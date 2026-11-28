@@ -28,7 +28,8 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<HexaTheme>()!;
-    final summary = viewModel.summary;
+    final summary = viewModel.summary();
+    final action = _primaryAction(summary);
     final stars = summary.stars;
     final headlineColor = summary.victory
         ? tokens.accent
@@ -87,7 +88,7 @@ class ResultScreen extends StatelessWidget {
               ],
               const SizedBox(height: 40),
               FilledButton(
-                onPressed: () => onAction(summary.primaryAction),
+                onPressed: () => _run(action),
                 style: FilledButton.styleFrom(
                   backgroundColor: tokens.accent,
                   foregroundColor: tokens.onAccent,
@@ -97,7 +98,7 @@ class ResultScreen extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  _actionLabel(l10n, summary.primaryAction),
+                  _actionLabel(l10n, action),
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
@@ -108,6 +109,24 @@ class ResultScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Next level after winning a level that has one, new game after any
+  /// other victory, retry after a defeat (statement §5.1.7).
+  static ResultAction _primaryAction(ResultView summary) => switch (summary) {
+    ResultView(victory: false) => ResultAction.retry,
+    ResultView(hasNextLevel: true) => ResultAction.nextLevel,
+    _ => ResultAction.newGame,
+  };
+
+  /// Asks the view model and, when the action is possible, reports it.
+  Future<void> _run(ResultAction action) async {
+    final result = switch (action) {
+      ResultAction.nextLevel => await viewModel.nextLevel(),
+      ResultAction.newGame => await viewModel.newGame(),
+      ResultAction.retry => await viewModel.retry(),
+    };
+    if (result.isSuccess()) onAction(action);
   }
 
   static String _actionLabel(AppLocalizations l10n, ResultAction action) =>

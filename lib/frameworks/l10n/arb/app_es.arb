@@ -5,5 +5,8 @@
   "variantHintLines": "Coloca piezas y completa líneas en 3 ejes",
   "variantHintFit": "Encaja todas las piezas en la figura cerrada",
   "variantHintSort": "Apila fichas y fusiona pilas del mismo color",
-  "variantHintMerge": "Desliza en 6 direcciones y fusiona números iguales"
+  "variantHintMerge": "Desliza en 6 direcciones y fusiona números iguales",
+  "homeLoadError": "No se pudieron cargar los juegos.",
+  "homeRetry": "Reintentar",
+  "comingSoon": "Próximamente"
 }

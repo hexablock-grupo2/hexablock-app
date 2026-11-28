@@ -134,6 +134,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slide in 6 directions and merge equal numbers'**
   String get variantHintMerge;
+
+  /// Shown on the home screen when the list of games fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'The games could not be loaded.'**
+  String get homeLoadError;
+
+  /// Button that tries to load the list of games again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get homeRetry;
+
+  /// Short message for a feature that is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
 }
 
 class _AppLocalizationsDelegate

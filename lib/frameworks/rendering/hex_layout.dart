@@ -1,0 +1,64 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+/// Pointy-top axial <-> pixel geometry (ADR-0005). The domain never sees
+/// pixels; only the renderer and gesture code use this class.
+///
+/// Formulas from Red Blob Games, "Hexagonal Grids":
+/// https://www.redblobgames.com/grids/hexagons/#hex-to-pixel
+class HexLayout {
+  const HexLayout({required this.size, this.origin = Offset.zero});
+
+  /// Largest layout whose hexagons fit inside [box], centred in it.
+  factory HexLayout.fitting(Iterable<(int, int)> cells, Size box) {
+    if (cells.isEmpty || box.isEmpty) return const HexLayout(size: 0);
+    const unit = HexLayout(size: 1);
+    var minX = double.infinity;
+    var maxX = double.negativeInfinity;
+    var minY = double.infinity;
+    var maxY = double.negativeInfinity;
+    for (final (q, r) in cells) {
+      final center = unit.centerOf(q, r);
+      minX = math.min(minX, center.dx - _halfWidthPerSize);
+      maxX = math.max(maxX, center.dx + _halfWidthPerSize);
+      minY = math.min(minY, center.dy - 1);
+      maxY = math.max(maxY, center.dy + 1);
+    }
+    final size = math.min(
+      box.width / (maxX - minX),
+      box.height / (maxY - minY),
+    );
+    final boundsCenter = Offset((minX + maxX) / 2, (minY + maxY) / 2);
+    return HexLayout(
+      size: size,
+      origin: box.center(Offset.zero) - boundsCenter * size,
+    );
+  }
+
+  static final double _sqrt3 = math.sqrt(3);
+  static final double _halfWidthPerSize = _sqrt3 / 2;
+
+  /// Distance from a hexagon's centre to any corner, in logical pixels.
+  final double size;
+
+  /// Pixel position of the hexagon (0, 0).
+  final Offset origin;
+
+  /// Pixel centre of the hexagon at axial ([q], [r]).
+  Offset centerOf(int q, int r) =>
+      origin + Offset(size * (_sqrt3 * q + _sqrt3 / 2 * r), size * 1.5 * r);
+
+  /// The six corners of the hexagon at ([q], [r]), shrunk by [inset] pixels.
+  List<Offset> cornersOf(int q, int r, {double inset = 0}) {
+    final center = centerOf(q, r);
+    final radius = math.max(0, size - inset);
+    return [
+      for (var i = 0; i < 6; i++)
+        center +
+            Offset.fromDirection(
+              math.pi / 180 * (60 * i - 30),
+              radius.toDouble(),
+            ),
+    ];
+  }
+}

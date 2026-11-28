@@ -23,5 +23,17 @@
   "variantHintMerge": "Slide in 6 directions and merge equal numbers",
   "@variantHintMerge": {
     "description": "One-line hint under the Hexa Merge card on the home screen."
+  },
+  "homeLoadError": "The games could not be loaded.",
+  "@homeLoadError": {
+    "description": "Shown on the home screen when the list of games fails to load."
+  },
+  "homeRetry": "Retry",
+  "@homeRetry": {
+    "description": "Button that tries to load the list of games again."
+  },
+  "comingSoon": "Coming soon",
+  "@comingSoon": {
+    "description": "Short message for a feature that is not available yet."
   }
 }

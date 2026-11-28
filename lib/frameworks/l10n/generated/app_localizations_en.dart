@@ -29,4 +29,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get variantHintMerge =>
       'Slide in 6 directions and merge equal numbers';
+
+  @override
+  String get homeLoadError => 'The games could not be loaded.';
+
+  @override
+  String get homeRetry => 'Retry';
+
+  @override
+  String get comingSoon => 'Coming soon';
 }

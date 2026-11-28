@@ -62,4 +62,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMuteMusic => 'Silenciar música';
+
+  @override
+  String levelSelectProgress(
+    int completed,
+    int total,
+    int stars,
+    int maxStars,
+  ) {
+    return '$completed/$total COMPLETADOS · ★ $stars/$maxStars';
+  }
+
+  @override
+  String levelLockedLabel(int number) {
+    return 'Nivel $number bloqueado';
+  }
+
+  @override
+  String get levelLoadError => 'No se pudieron cargar los niveles.';
 }

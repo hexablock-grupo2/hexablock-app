@@ -67,5 +67,36 @@
   "settingsMuteMusic": "Mute music",
   "@settingsMuteMusic": {
     "description": "Switch that mutes the background music."
+  },
+  "levelSelectProgress": "{completed}/{total} COMPLETED · ★ {stars}/{maxStars}",
+  "@levelSelectProgress": {
+    "description": "Progress line of the level selection: completed levels and stars earned.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      },
+      "maxStars": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLockedLabel": "Level {number} locked",
+  "@levelLockedLabel": {
+    "description": "Accessibility label of a locked level tile.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLoadError": "The levels could not be loaded.",
+  "@levelLoadError": {
+    "description": "Shown when the level list fails to load."
   }
 }

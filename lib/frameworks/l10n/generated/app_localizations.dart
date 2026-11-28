@@ -200,6 +200,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mute music'**
   String get settingsMuteMusic;
+
+  /// Progress line of the level selection: completed levels and stars earned.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} COMPLETED · ★ {stars}/{maxStars}'**
+  String levelSelectProgress(int completed, int total, int stars, int maxStars);
+
+  /// Accessibility label of a locked level tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number} locked'**
+  String levelLockedLabel(int number);
+
+  /// Shown when the level list fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'The levels could not be loaded.'**
+  String get levelLoadError;
 }
 
 class _AppLocalizationsDelegate

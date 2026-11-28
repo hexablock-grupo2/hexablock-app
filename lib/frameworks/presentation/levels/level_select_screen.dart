@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../adapters/presentation/common/app_error.dart';
+import '../../../adapters/presentation/common/result.dart';
 import '../../../adapters/presentation/levels/level_select_view_model.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
-import '../view_model_notifier.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/star_row.dart';
 
@@ -13,11 +14,13 @@ class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({
     super.key,
     required this.viewModel,
+    required this.gameId,
     required this.title,
     required this.onOpenLevel,
   });
 
   final LevelSelectViewModel viewModel;
+  final String gameId;
 
   /// Variant name, for example `HEXA FIT`.
   final String title;
@@ -28,19 +31,19 @@ class LevelSelectScreen extends StatefulWidget {
 }
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
-  late final ViewModelNotifier _notifier;
+  /// Null while loading.
+  Result<List<LevelSlotView>, AppError>? _slots;
 
   @override
   void initState() {
     super.initState();
-    _notifier = ViewModelNotifier(widget.viewModel);
-    widget.viewModel.load();
+    _load();
   }
 
-  @override
-  void dispose() {
-    _notifier.dispose();
-    super.dispose();
+  Future<void> _load() async {
+    setState(() => _slots = null);
+    final result = await widget.viewModel.slots(widget.gameId);
+    if (mounted) setState(() => _slots = result);
   }
 
   @override
@@ -49,42 +52,34 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Scaffold(
       appBar: HexaAppBar(title: widget.title),
-      body: ListenableBuilder(
-        listenable: _notifier,
-        builder: (context, _) => switch (widget.viewModel.state) {
-          LevelSelectLoading() => Center(
-            child: CircularProgressIndicator(color: tokens.accent),
+      body: switch (_slots) {
+        null => Center(child: CircularProgressIndicator(color: tokens.accent)),
+        Failure() => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.levelLoadError,
+                style: TextStyle(color: tokens.hintText),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _load, child: Text(l10n.homeRetry)),
+            ],
           ),
-          LevelSelectFailed() => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.levelLoadError,
-                  style: TextStyle(color: tokens.hintText),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: widget.viewModel.load,
-                  child: Text(l10n.homeRetry),
-                ),
-              ],
-            ),
-          ),
-          final LevelSelectLoaded loaded => _LevelGrid(
-            state: loaded,
-            onOpenLevel: widget.onOpenLevel,
-          ),
-        },
-      ),
+        ),
+        Success(:final value) => _LevelGrid(
+          slots: value,
+          onOpenLevel: widget.onOpenLevel,
+        ),
+      },
     );
   }
 }
 
 class _LevelGrid extends StatelessWidget {
-  const _LevelGrid({required this.state, required this.onOpenLevel});
+  const _LevelGrid({required this.slots, required this.onOpenLevel});
 
-  final LevelSelectLoaded state;
+  final List<LevelSlotView> slots;
   final void Function(String levelId) onOpenLevel;
 
   @override
@@ -98,10 +93,10 @@ class _LevelGrid extends StatelessWidget {
         children: [
           Text(
             l10n.levelSelectProgress(
-              state.completedCount,
-              state.slots.length,
-              state.starCount,
-              state.maxStarCount,
+              slots.completedCount,
+              slots.length,
+              slots.starCount,
+              slots.maxStarCount,
             ),
             style: TextStyle(
               color: tokens.hudLabel,
@@ -116,7 +111,7 @@ class _LevelGrid extends StatelessWidget {
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               children: [
-                for (final slot in state.slots)
+                for (final slot in slots)
                   _LevelTile(
                     slot: slot,
                     onTap: slot.unlocked
@@ -148,7 +143,7 @@ class _LevelTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                '${slot.number}',
+                '${slot.order}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 22,
@@ -160,7 +155,7 @@ class _LevelTile extends StatelessWidget {
             ],
           )
         : Semantics(
-            label: l10n.levelLockedLabel(slot.number),
+            label: l10n.levelLockedLabel(slot.order),
             child: Icon(Icons.lock_rounded, color: tokens.hudLabel),
           );
     return Material(

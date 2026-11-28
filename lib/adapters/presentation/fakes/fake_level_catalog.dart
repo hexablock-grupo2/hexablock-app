@@ -19,7 +19,7 @@ class FakeLevelCatalog implements ILevelCatalog {
       for (var number = 1; number <= count; number++)
         LevelSlotView(
           levelId: levelIdOf(variantId, number),
-          number: number,
+          order: number,
           unlocked: number <= stars.length + 1,
           completed: number <= stars.length,
           stars: number <= stars.length ? stars[number - 1] : 0,

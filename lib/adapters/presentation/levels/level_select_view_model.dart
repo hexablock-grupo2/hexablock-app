@@ -1,10 +1,12 @@
-import '../observable_view_model.dart';
+import '../common/app_error.dart';
+import '../common/result.dart';
 
-/// One level as the level selection shows it.
+/// One level as the level selection shows it (v0 `LevelSlot` fields, with a
+/// `String` level id until the engine's `LevelId` exists).
 final class LevelSlotView {
   const LevelSlotView({
     required this.levelId,
-    required this.number,
+    required this.order,
     required this.unlocked,
     this.completed = false,
     this.stars = 0,
@@ -13,7 +15,7 @@ final class LevelSlotView {
   final String levelId;
 
   /// 1-based position in the progression.
-  final int number;
+  final int order;
   final bool unlocked;
   final bool completed;
 
@@ -23,6 +25,13 @@ final class LevelSlotView {
   static const int maxStars = 3;
 }
 
+/// Totals shown above the level grid.
+extension LevelProgressSummary on List<LevelSlotView> {
+  int get completedCount => where((slot) => slot.completed).length;
+  int get starCount => fold(0, (sum, slot) => sum + slot.stars);
+  int get maxStarCount => length * LevelSlotView.maxStars;
+}
+
 /// Port: the levels of a level-based variant with the player's progress.
 /// Later backed by the level repository and the progress model (v0
 /// `GetLevelSelection` query).
@@ -30,50 +39,25 @@ abstract interface class ILevelCatalog {
   Future<List<LevelSlotView>> levelsOf(String variantId);
 }
 
-sealed class LevelSelectState {
-  const LevelSelectState();
+/// Error codes of [LevelSelectViewModel] failures.
+abstract final class LevelErrorCodes {
+  static const String levelsUnavailable = 'levels-unavailable';
 }
 
-final class LevelSelectLoading extends LevelSelectState {
-  const LevelSelectLoading();
-}
+/// Level selection view model with the v0 `LevelSelectViewModel` signature.
+class LevelSelectViewModel {
+  LevelSelectViewModel({required this.catalog});
 
-final class LevelSelectLoaded extends LevelSelectState {
-  const LevelSelectLoaded(this.slots);
-
-  final List<LevelSlotView> slots;
-
-  int get completedCount => slots.where((slot) => slot.completed).length;
-  int get starCount => slots.fold(0, (sum, slot) => sum + slot.stars);
-  int get maxStarCount => slots.length * LevelSlotView.maxStars;
-}
-
-final class LevelSelectFailed extends LevelSelectState {
-  const LevelSelectFailed();
-}
-
-/// Level selection view model for one variant (Hexa Fit, Hexa Sort).
-class LevelSelectViewModel extends ObservableViewModel {
-  LevelSelectViewModel({required this.variantId, required this.catalog});
-
-  final String variantId;
   final ILevelCatalog catalog;
-  LevelSelectState _state = const LevelSelectLoading();
 
-  LevelSelectState get state => _state;
-
-  Future<void> load() async {
-    _setState(const LevelSelectLoading());
+  /// The levels of [gameId] in progression order.
+  Future<Result<List<LevelSlotView>, AppError>> slots(String gameId) async {
     try {
-      final slots = await catalog.levelsOf(variantId);
-      _setState(LevelSelectLoaded(List.unmodifiable(slots)));
-    } on Exception {
-      _setState(const LevelSelectFailed());
+      return Success(List.unmodifiable(await catalog.levelsOf(gameId)));
+    } on Exception catch (error) {
+      return Failure(
+        AppError(LevelErrorCodes.levelsUnavailable, error.toString()),
+      );
     }
-  }
-
-  void _setState(LevelSelectState next) {
-    _state = next;
-    notify();
   }
 }

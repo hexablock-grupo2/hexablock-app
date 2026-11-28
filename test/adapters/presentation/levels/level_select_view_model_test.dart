@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/adapters/presentation/common/app_error.dart';
+import 'package:hexablock_app/adapters/presentation/common/result.dart';
 import 'package:hexablock_app/adapters/presentation/fakes/fake_level_catalog.dart';
 import 'package:hexablock_app/adapters/presentation/levels/level_select_view_model.dart';
 
@@ -8,66 +10,57 @@ class _ThrowingCatalog implements ILevelCatalog {
       throw Exception('offline');
 }
 
+List<LevelSlotView> _value(Result<List<LevelSlotView>, AppError> result) =>
+    (result as Success<List<LevelSlotView>, AppError>).value;
+
 void main() {
-  test('should_expose_levels_in_order_when_catalog_loads', () async {
+  test('should_return_levels_in_order_when_catalog_has_them', () async {
     // Arrange
-    final viewModel = LevelSelectViewModel(
-      variantId: 'hexa-fit',
-      catalog: const FakeLevelCatalog(),
-    );
+    final viewModel = LevelSelectViewModel(catalog: const FakeLevelCatalog());
 
     // Act
-    await viewModel.load();
+    final result = await viewModel.slots('hexa-fit');
 
     // Assert
-    final state = viewModel.state as LevelSelectLoaded;
-    expect(state.slots.map((s) => s.number), List.generate(15, (i) => i + 1));
+    expect(_value(result).map((s) => s.order), List.generate(15, (i) => i + 1));
   });
 
-  test('should_count_completed_levels_and_stars_when_loaded', () async {
+  test('should_count_completed_levels_and_stars_when_summarised', () async {
     // Arrange
-    final viewModel = LevelSelectViewModel(
-      variantId: 'hexa-fit',
-      catalog: const FakeLevelCatalog(),
-    );
+    final viewModel = LevelSelectViewModel(catalog: const FakeLevelCatalog());
+    final slots = _value(await viewModel.slots('hexa-fit'));
 
     // Act
-    await viewModel.load();
+    final summary = (slots.completedCount, slots.starCount, slots.maxStarCount);
 
     // Assert
-    final state = viewModel.state as LevelSelectLoaded;
-    expect(state.completedCount, 3);
-    expect(state.starCount, 6);
-    expect(state.maxStarCount, 45);
+    expect(summary, (3, 6, 45));
   });
 
   test('should_unlock_only_the_next_level_when_some_are_completed', () async {
     // Arrange
-    final viewModel = LevelSelectViewModel(
-      variantId: 'hexa-sort',
-      catalog: const FakeLevelCatalog(),
-    );
+    final viewModel = LevelSelectViewModel(catalog: const FakeLevelCatalog());
 
     // Act
-    await viewModel.load();
+    final result = await viewModel.slots('hexa-sort');
 
     // Assert
-    final slots = (viewModel.state as LevelSelectLoaded).slots;
+    final slots = _value(result);
     expect(slots, hasLength(10));
-    expect(slots.where((s) => s.unlocked).map((s) => s.number), [1, 2, 3]);
+    expect(slots.where((s) => s.unlocked).map((s) => s.order), [1, 2, 3]);
   });
 
-  test('should_expose_failure_when_catalog_throws', () async {
+  test('should_fail_when_catalog_throws', () async {
     // Arrange
-    final viewModel = LevelSelectViewModel(
-      variantId: 'hexa-fit',
-      catalog: _ThrowingCatalog(),
-    );
+    final viewModel = LevelSelectViewModel(catalog: _ThrowingCatalog());
 
     // Act
-    await viewModel.load();
+    final result = await viewModel.slots('hexa-fit');
 
     // Assert
-    expect(viewModel.state, isA<LevelSelectFailed>());
+    expect(
+      (result as Failure<List<LevelSlotView>, AppError>).error.code,
+      LevelErrorCodes.levelsUnavailable,
+    );
   });
 }

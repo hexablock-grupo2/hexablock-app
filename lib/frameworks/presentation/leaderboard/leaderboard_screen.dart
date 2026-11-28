@@ -88,7 +88,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         for (final level in viewModel.levelOptions)
                           DropdownMenuItem(
                             value: level.levelId,
-                            child: Text(l10n.leaderboardLevel(level.number)),
+                            child: Text(l10n.leaderboardLevel(level.order)),
                           ),
                       ],
                       onChanged: viewModel.selectLevel,

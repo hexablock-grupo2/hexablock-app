@@ -14,10 +14,8 @@ Future<void> _pumpLevels(
     tester,
     LevelSelectScreen(
       title: 'HEXA FIT',
-      viewModel: LevelSelectViewModel(
-        variantId: 'hexa-fit',
-        catalog: const FakeLevelCatalog(),
-      ),
+      gameId: 'hexa-fit',
+      viewModel: LevelSelectViewModel(catalog: const FakeLevelCatalog()),
       onOpenLevel: onOpenLevel ?? (_) {},
     ),
   );

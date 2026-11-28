@@ -71,10 +71,8 @@ class AppNavigator {
 
   Widget _levelSelect(IPlayableVariant variant) => LevelSelectScreen(
     title: variant.title(),
-    viewModel: LevelSelectViewModel(
-      variantId: variant.gameId(),
-      catalog: _deps.levels,
-    ),
+    gameId: variant.gameId(),
+    viewModel: LevelSelectViewModel(catalog: _deps.levels),
     onOpenLevel: (levelId) => _push(_game(variant, levelId)),
   );
 

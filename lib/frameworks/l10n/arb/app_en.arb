@@ -175,5 +175,29 @@
   "pauseExit": "Exit to menu",
   "@pauseExit": {
     "description": "Pause menu button that leaves the game."
+  },
+  "resultVictory": "VICTORY!",
+  "@resultVictory": {
+    "description": "Headline of the result screen after winning."
+  },
+  "resultDefeat": "GAME OVER",
+  "@resultDefeat": {
+    "description": "Headline of the result screen after losing."
+  },
+  "resultNextLevel": "Next level",
+  "@resultNextLevel": {
+    "description": "Result screen button that opens the next level."
+  },
+  "resultNewGame": "New game",
+  "@resultNewGame": {
+    "description": "Result screen button that starts a new game of the same variant."
+  },
+  "resultRetry": "Retry",
+  "@resultRetry": {
+    "description": "Result screen button that plays the same game or level again after a defeat."
+  },
+  "resultHome": "Back to home",
+  "@resultHome": {
+    "description": "Result screen button that goes back to the home screen."
   }
 }

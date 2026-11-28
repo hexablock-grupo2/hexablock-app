@@ -37,5 +37,11 @@
   "pauseTitle": "PAUSA",
   "pauseResume": "Continuar",
   "pauseRestart": "Reiniciar",
-  "pauseExit": "Salir al menú"
+  "pauseExit": "Salir al menú",
+  "resultVictory": "¡VICTORIA!",
+  "resultDefeat": "DERROTA",
+  "resultNextLevel": "Siguiente nivel",
+  "resultNewGame": "Nueva partida",
+  "resultRetry": "Reintentar",
+  "resultHome": "Volver al inicio"
 }

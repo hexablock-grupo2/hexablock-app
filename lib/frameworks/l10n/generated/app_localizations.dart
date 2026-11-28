@@ -326,6 +326,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit to menu'**
   String get pauseExit;
+
+  /// Headline of the result screen after winning.
+  ///
+  /// In en, this message translates to:
+  /// **'VICTORY!'**
+  String get resultVictory;
+
+  /// Headline of the result screen after losing.
+  ///
+  /// In en, this message translates to:
+  /// **'GAME OVER'**
+  String get resultDefeat;
+
+  /// Result screen button that opens the next level.
+  ///
+  /// In en, this message translates to:
+  /// **'Next level'**
+  String get resultNextLevel;
+
+  /// Result screen button that starts a new game of the same variant.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get resultNewGame;
+
+  /// Result screen button that plays the same game or level again after a defeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get resultRetry;
+
+  /// Result screen button that goes back to the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get resultHome;
 }
 
 class _AppLocalizationsDelegate

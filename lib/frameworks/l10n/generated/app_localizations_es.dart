@@ -136,4 +136,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pauseExit => 'Salir al menú';
+
+  @override
+  String get resultVictory => '¡VICTORIA!';
+
+  @override
+  String get resultDefeat => 'DERROTA';
+
+  @override
+  String get resultNextLevel => 'Siguiente nivel';
+
+  @override
+  String get resultNewGame => 'Nueva partida';
+
+  @override
+  String get resultRetry => 'Reintentar';
+
+  @override
+  String get resultHome => 'Volver al inicio';
 }

@@ -154,4 +154,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultHome => 'Back to home';
+
+  @override
+  String get authTitle => 'Account';
+
+  @override
+  String get authLogin => 'Sign in';
+
+  @override
+  String get authRegister => 'Register';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authUsername => 'Username';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authSubmitLogin => 'Sign in';
+
+  @override
+  String get authSubmitRegister => 'Create account';
+
+  @override
+  String get errorRequired => 'This field is required';
+
+  @override
+  String get errorInvalidEmail => 'Enter a valid email';
+
+  @override
+  String errorUsernameLength(int min, int max) {
+    return 'Use $min to $max characters';
+  }
+
+  @override
+  String get errorUsernameCharacters => 'Only letters, numbers and _';
+
+  @override
+  String errorPasswordTooShort(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String get authInvalidCredentials => 'Wrong email or password.';
+
+  @override
+  String get authEmailTaken => 'That email is already registered.';
+
+  @override
+  String get authNetwork => 'No connection. Try again.';
+
+  @override
+  String authWelcome(String username) {
+    return 'Hi, $username!';
+  }
 }

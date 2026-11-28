@@ -154,4 +154,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resultHome => 'Volver al inicio';
+
+  @override
+  String get authTitle => 'Cuenta';
+
+  @override
+  String get authLogin => 'Iniciar sesión';
+
+  @override
+  String get authRegister => 'Registrarse';
+
+  @override
+  String get authEmail => 'Correo electrónico';
+
+  @override
+  String get authUsername => 'Nombre de usuario';
+
+  @override
+  String get authPassword => 'Contraseña';
+
+  @override
+  String get authSubmitLogin => 'Entrar';
+
+  @override
+  String get authSubmitRegister => 'Crear cuenta';
+
+  @override
+  String get errorRequired => 'Este campo es obligatorio';
+
+  @override
+  String get errorInvalidEmail => 'Introduce un correo válido';
+
+  @override
+  String errorUsernameLength(int min, int max) {
+    return 'Usa entre $min y $max caracteres';
+  }
+
+  @override
+  String get errorUsernameCharacters => 'Solo letras, números y _';
+
+  @override
+  String errorPasswordTooShort(int min) {
+    return 'Mínimo $min caracteres';
+  }
+
+  @override
+  String get authInvalidCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get authEmailTaken => 'Ese correo ya está registrado.';
+
+  @override
+  String get authNetwork => 'Sin conexión. Inténtalo de nuevo.';
+
+  @override
+  String authWelcome(String username) {
+    return '¡Hola, $username!';
+  }
 }

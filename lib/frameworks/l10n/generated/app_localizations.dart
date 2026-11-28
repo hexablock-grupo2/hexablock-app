@@ -362,6 +362,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to home'**
   String get resultHome;
+
+  /// Title of the sign-in and registration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get authTitle;
+
+  /// Mode selector option for signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authLogin;
+
+  /// Mode selector option for creating an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get authRegister;
+
+  /// Label of the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// Label of the username field (registration only).
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get authUsername;
+
+  /// Label of the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// Button that sends the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSubmitLogin;
+
+  /// Button that sends the registration form.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSubmitRegister;
+
+  /// Validation error for an empty required field.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get errorRequired;
+
+  /// Validation error for a malformed email.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get errorInvalidEmail;
+
+  /// Validation error for a username that is too short or too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {min} to {max} characters'**
+  String errorUsernameLength(int min, int max);
+
+  /// Validation error for a username with forbidden characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Only letters, numbers and _'**
+  String get errorUsernameCharacters;
+
+  /// Validation error for a password that is too short.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters'**
+  String errorPasswordTooShort(int min);
+
+  /// Shown when the server rejects the sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get authInvalidCredentials;
+
+  /// Shown when registering an email that already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already registered.'**
+  String get authEmailTaken;
+
+  /// Shown when the server cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again.'**
+  String get authNetwork;
+
+  /// Message shown after signing in or registering.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {username}!'**
+  String authWelcome(String username);
 }
 
 class _AppLocalizationsDelegate

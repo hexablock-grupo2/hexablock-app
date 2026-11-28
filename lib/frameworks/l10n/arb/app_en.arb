@@ -199,5 +199,91 @@
   "resultHome": "Back to home",
   "@resultHome": {
     "description": "Result screen button that goes back to the home screen."
+  },
+  "authTitle": "Account",
+  "@authTitle": {
+    "description": "Title of the sign-in and registration screen."
+  },
+  "authLogin": "Sign in",
+  "@authLogin": {
+    "description": "Mode selector option for signing in."
+  },
+  "authRegister": "Register",
+  "@authRegister": {
+    "description": "Mode selector option for creating an account."
+  },
+  "authEmail": "Email",
+  "@authEmail": {
+    "description": "Label of the email field."
+  },
+  "authUsername": "Username",
+  "@authUsername": {
+    "description": "Label of the username field (registration only)."
+  },
+  "authPassword": "Password",
+  "@authPassword": {
+    "description": "Label of the password field."
+  },
+  "authSubmitLogin": "Sign in",
+  "@authSubmitLogin": {
+    "description": "Button that sends the sign-in form."
+  },
+  "authSubmitRegister": "Create account",
+  "@authSubmitRegister": {
+    "description": "Button that sends the registration form."
+  },
+  "errorRequired": "This field is required",
+  "@errorRequired": {
+    "description": "Validation error for an empty required field."
+  },
+  "errorInvalidEmail": "Enter a valid email",
+  "@errorInvalidEmail": {
+    "description": "Validation error for a malformed email."
+  },
+  "errorUsernameLength": "Use {min} to {max} characters",
+  "@errorUsernameLength": {
+    "description": "Validation error for a username that is too short or too long.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUsernameCharacters": "Only letters, numbers and _",
+  "@errorUsernameCharacters": {
+    "description": "Validation error for a username with forbidden characters."
+  },
+  "errorPasswordTooShort": "At least {min} characters",
+  "@errorPasswordTooShort": {
+    "description": "Validation error for a password that is too short.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "authInvalidCredentials": "Wrong email or password.",
+  "@authInvalidCredentials": {
+    "description": "Shown when the server rejects the sign-in."
+  },
+  "authEmailTaken": "That email is already registered.",
+  "@authEmailTaken": {
+    "description": "Shown when registering an email that already has an account."
+  },
+  "authNetwork": "No connection. Try again.",
+  "@authNetwork": {
+    "description": "Shown when the server cannot be reached."
+  },
+  "authWelcome": "Hi, {username}!",
+  "@authWelcome": {
+    "description": "Message shown after signing in or registering.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
   }
 }

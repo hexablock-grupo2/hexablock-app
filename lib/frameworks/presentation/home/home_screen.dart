@@ -3,13 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../adapters/presentation/home/home_view_model.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
+import '../variant_hint.dart';
 import '../view_model_notifier.dart';
 import 'variant_card.dart';
-
-/// Translated hint of one variant. Registered per variant id in the
-/// composition root, so a new variant adds an entry instead of editing this
-/// screen (no conditional on the variant here).
-typedef VariantHint = String Function(AppLocalizations l10n);
 
 /// Home screen (statement §5.1.1): suite name, settings access and the
 /// selector with the game variants.

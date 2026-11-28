@@ -80,4 +80,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelLoadError => 'The levels could not be loaded.';
+
+  @override
+  String get hudScore => 'POINTS';
+
+  @override
+  String get hudBest => 'BEST';
+
+  @override
+  String get hudLevel => 'LEVEL';
+
+  @override
+  String get hudPieces => 'PIECES';
+
+  @override
+  String get hudGoals => 'GOAL';
+
+  @override
+  String get hudMoves => 'MOVES';
+
+  @override
+  String get gameTrayPieces => 'PIECES';
+
+  @override
+  String get gameTrayNextStack => 'NEXT STACK';
+
+  @override
+  String get gameTrayNextTiles => 'NEW RANDOM TILE';
+
+  @override
+  String gameMessagePoints(int points) {
+    return '+$points POINTS';
+  }
+
+  @override
+  String get gameMessageGoal => 'STACK COMPLETE · +1 GOAL';
+
+  @override
+  String get gameUndo => 'Undo';
+
+  @override
+  String get gameRedo => 'Redo';
+
+  @override
+  String get gamePause => 'Pause';
+
+  @override
+  String get pauseTitle => 'PAUSED';
+
+  @override
+  String get pauseResume => 'Resume';
+
+  @override
+  String get pauseRestart => 'Restart';
+
+  @override
+  String get pauseExit => 'Exit to menu';
 }

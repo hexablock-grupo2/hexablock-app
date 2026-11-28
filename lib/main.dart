@@ -9,6 +9,7 @@ import 'adapters/presentation/home/home_view_model.dart';
 import 'frameworks/app/hexablock_app.dart';
 import 'frameworks/l10n/generated/app_localizations.dart';
 import 'frameworks/presentation/home/home_screen.dart';
+import 'frameworks/presentation/variant_hint.dart';
 
 /// Translated hint per variant id. A fifth variant adds one entry here.
 final Map<String, VariantHint> variantHints = {

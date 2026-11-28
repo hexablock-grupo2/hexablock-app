@@ -48,6 +48,29 @@ class HexLayout {
   Offset centerOf(int q, int r) =>
       origin + Offset(size * (_sqrt3 * q + _sqrt3 / 2 * r), size * 1.5 * r);
 
+  /// Axial coordinates of the hexagon that contains [point] (pixel to hex
+  /// plus cube rounding, Red Blob Games "Hexagonal Grids", sections
+  /// "Pixel to Hex" and "Rounding to the nearest hex").
+  (int, int) hexAt(Offset point) {
+    if (size <= 0) return (0, 0);
+    final local = (point - origin) / size;
+    final qf = _sqrt3 / 3 * local.dx - 1 / 3 * local.dy;
+    final rf = 2 / 3 * local.dy;
+    final sf = -qf - rf;
+    var q = qf.round();
+    var r = rf.round();
+    final s = sf.round();
+    final dq = (q - qf).abs();
+    final dr = (r - rf).abs();
+    final ds = (s - sf).abs();
+    if (dq > dr && dq > ds) {
+      q = -r - s;
+    } else if (dr > ds) {
+      r = -q - s;
+    }
+    return (q, r);
+  }
+
   /// The six corners of the hexagon at ([q], [r]), shrunk by [inset] pixels.
   List<Offset> cornersOf(int q, int r, {double inset = 0}) {
     final center = centerOf(q, r);

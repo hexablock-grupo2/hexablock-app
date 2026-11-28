@@ -98,5 +98,82 @@
   "levelLoadError": "The levels could not be loaded.",
   "@levelLoadError": {
     "description": "Shown when the level list fails to load."
+  },
+  "hudScore": "POINTS",
+  "@hudScore": {
+    "description": "HUD label of the current score."
+  },
+  "hudBest": "BEST",
+  "@hudBest": {
+    "description": "HUD label of the best score."
+  },
+  "hudLevel": "LEVEL",
+  "@hudLevel": {
+    "description": "HUD label of the level number."
+  },
+  "hudPieces": "PIECES",
+  "@hudPieces": {
+    "description": "HUD label of placed pieces out of the total."
+  },
+  "hudGoals": "GOAL",
+  "@hudGoals": {
+    "description": "HUD label of goals reached out of the level target."
+  },
+  "hudMoves": "MOVES",
+  "@hudMoves": {
+    "description": "HUD label of moves made out of the allowed moves."
+  },
+  "gameTrayPieces": "PIECES",
+  "@gameTrayPieces": {
+    "description": "Title of the tray that offers pieces to place."
+  },
+  "gameTrayNextStack": "NEXT STACK",
+  "@gameTrayNextStack": {
+    "description": "Title of the tray that shows the next stack (Hexa Sort style)."
+  },
+  "gameTrayNextTiles": "NEW RANDOM TILE",
+  "@gameTrayNextTiles": {
+    "description": "Title of the tray that shows the tiles that may appear (Hexa Merge style)."
+  },
+  "gameMessagePoints": "+{points} POINTS",
+  "@gameMessagePoints": {
+    "description": "Yellow message above the board after scoring.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "gameMessageGoal": "STACK COMPLETE · +1 GOAL",
+  "@gameMessageGoal": {
+    "description": "Yellow message above the board when a goal is reached."
+  },
+  "gameUndo": "Undo",
+  "@gameUndo": {
+    "description": "Button that undoes the last move."
+  },
+  "gameRedo": "Redo",
+  "@gameRedo": {
+    "description": "Button that redoes the last undone move."
+  },
+  "gamePause": "Pause",
+  "@gamePause": {
+    "description": "Tooltip of the pause button on the game screen."
+  },
+  "pauseTitle": "PAUSED",
+  "@pauseTitle": {
+    "description": "Title of the pause menu."
+  },
+  "pauseResume": "Resume",
+  "@pauseResume": {
+    "description": "Pause menu button that resumes the game."
+  },
+  "pauseRestart": "Restart",
+  "@pauseRestart": {
+    "description": "Pause menu button that restarts the game from the beginning."
+  },
+  "pauseExit": "Exit to menu",
+  "@pauseExit": {
+    "description": "Pause menu button that leaves the game."
   }
 }

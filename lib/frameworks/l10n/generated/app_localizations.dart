@@ -218,6 +218,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The levels could not be loaded.'**
   String get levelLoadError;
+
+  /// HUD label of the current score.
+  ///
+  /// In en, this message translates to:
+  /// **'POINTS'**
+  String get hudScore;
+
+  /// HUD label of the best score.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST'**
+  String get hudBest;
+
+  /// HUD label of the level number.
+  ///
+  /// In en, this message translates to:
+  /// **'LEVEL'**
+  String get hudLevel;
+
+  /// HUD label of placed pieces out of the total.
+  ///
+  /// In en, this message translates to:
+  /// **'PIECES'**
+  String get hudPieces;
+
+  /// HUD label of goals reached out of the level target.
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL'**
+  String get hudGoals;
+
+  /// HUD label of moves made out of the allowed moves.
+  ///
+  /// In en, this message translates to:
+  /// **'MOVES'**
+  String get hudMoves;
+
+  /// Title of the tray that offers pieces to place.
+  ///
+  /// In en, this message translates to:
+  /// **'PIECES'**
+  String get gameTrayPieces;
+
+  /// Title of the tray that shows the next stack (Hexa Sort style).
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT STACK'**
+  String get gameTrayNextStack;
+
+  /// Title of the tray that shows the tiles that may appear (Hexa Merge style).
+  ///
+  /// In en, this message translates to:
+  /// **'NEW RANDOM TILE'**
+  String get gameTrayNextTiles;
+
+  /// Yellow message above the board after scoring.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} POINTS'**
+  String gameMessagePoints(int points);
+
+  /// Yellow message above the board when a goal is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'STACK COMPLETE · +1 GOAL'**
+  String get gameMessageGoal;
+
+  /// Button that undoes the last move.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get gameUndo;
+
+  /// Button that redoes the last undone move.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get gameRedo;
+
+  /// Tooltip of the pause button on the game screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get gamePause;
+
+  /// Title of the pause menu.
+  ///
+  /// In en, this message translates to:
+  /// **'PAUSED'**
+  String get pauseTitle;
+
+  /// Pause menu button that resumes the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get pauseResume;
+
+  /// Pause menu button that restarts the game from the beginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get pauseRestart;
+
+  /// Pause menu button that leaves the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit to menu'**
+  String get pauseExit;
 }
 
 class _AppLocalizationsDelegate

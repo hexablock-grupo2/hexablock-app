@@ -80,4 +80,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get levelLoadError => 'No se pudieron cargar los niveles.';
+
+  @override
+  String get hudScore => 'PUNTOS';
+
+  @override
+  String get hudBest => 'MEJOR';
+
+  @override
+  String get hudLevel => 'NIVEL';
+
+  @override
+  String get hudPieces => 'PIEZAS';
+
+  @override
+  String get hudGoals => 'META';
+
+  @override
+  String get hudMoves => 'MOVIMIENTOS';
+
+  @override
+  String get gameTrayPieces => 'PIEZAS';
+
+  @override
+  String get gameTrayNextStack => 'SIGUIENTE PILA';
+
+  @override
+  String get gameTrayNextTiles => 'NUEVA FICHA ALEATORIA';
+
+  @override
+  String gameMessagePoints(int points) {
+    return '+$points PUNTOS';
+  }
+
+  @override
+  String get gameMessageGoal => 'PILA COMPLETA · +1 META';
+
+  @override
+  String get gameUndo => 'Deshacer';
+
+  @override
+  String get gameRedo => 'Rehacer';
+
+  @override
+  String get gamePause => 'Pausa';
+
+  @override
+  String get pauseTitle => 'PAUSA';
+
+  @override
+  String get pauseResume => 'Continuar';
+
+  @override
+  String get pauseRestart => 'Reiniciar';
+
+  @override
+  String get pauseExit => 'Salir al menú';
 }

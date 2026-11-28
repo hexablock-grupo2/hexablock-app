@@ -44,55 +44,59 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         listenable: _notifier,
         builder: (context, _) {
           final viewModel = widget.viewModel;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final game in viewModel.games)
-                      ChoiceChip(
-                        label: Text(game.title),
-                        selected: game.id == viewModel.selectedGame,
-                        selectedColor: tokens.accent,
-                        labelStyle: TextStyle(
-                          color: game.id == viewModel.selectedGame
-                              ? tokens.onAccent
-                              : Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        onSelected: (_) => viewModel.selectGame(game.id),
-                      ),
-                  ],
-                ),
-                if (viewModel.levelOptions.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  DropdownButton<String?>(
-                    key: const ValueKey('leaderboard-level'),
-                    value: viewModel.selectedLevel,
-                    isExpanded: true,
-                    dropdownColor: tokens.surface,
-                    style: const TextStyle(color: Colors.white),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.leaderboardOverall),
-                      ),
-                      for (final level in viewModel.levelOptions)
-                        DropdownMenuItem(
-                          value: level.levelId,
-                          child: Text(l10n.leaderboardLevel(level.number)),
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final game in viewModel.games)
+                        ChoiceChip(
+                          label: Text(game.title),
+                          selected: game.id == viewModel.selectedGame,
+                          selectedColor: tokens.accent,
+                          checkmarkColor: tokens.onAccent,
+                          labelStyle: TextStyle(
+                            color: game.id == viewModel.selectedGame
+                                ? tokens.onAccent
+                                : Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          onSelected: (_) => viewModel.selectGame(game.id),
                         ),
                     ],
-                    onChanged: viewModel.selectLevel,
                   ),
+                  if (viewModel.levelOptions.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButton<String?>(
+                      key: const ValueKey('leaderboard-level'),
+                      value: viewModel.selectedLevel,
+                      isExpanded: true,
+                      dropdownColor: tokens.surface,
+                      style: const TextStyle(color: Colors.white),
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(l10n.leaderboardOverall),
+                        ),
+                        for (final level in viewModel.levelOptions)
+                          DropdownMenuItem(
+                            value: level.levelId,
+                            child: Text(l10n.leaderboardLevel(level.number)),
+                          ),
+                      ],
+                      onChanged: viewModel.selectLevel,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Expanded(child: _buildTable(l10n, tokens, viewModel.state)),
                 ],
-                const SizedBox(height: 12),
-                Expanded(child: _buildTable(l10n, tokens, viewModel.state)),
-              ],
+              ),
             ),
           );
         },

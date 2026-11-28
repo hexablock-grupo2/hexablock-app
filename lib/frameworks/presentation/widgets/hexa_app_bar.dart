@@ -17,6 +17,9 @@ class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
       elevation: 0,
+      // Keep the navy background when content scrolls under the bar.
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
       actions: actions,
     );

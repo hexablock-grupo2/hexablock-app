@@ -86,6 +86,22 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** An import written in an unusual way (for example, split across several lines) could slip past the check; we accept that for this project, and the alternative would be `package:analyzer`. When `hexa_engine` and `hexa_application` exist, they must be added to the allowlist.
 - **Related commits / PR:** `fb2d1d9` (branch `feat/frontend`, not pushed; PR pending).
 
+### 2026-11-28 — Remaining frontend screens with fake data (client)
+
+- **Task / problem:** Build the rest of the client UI on fake data while the engine is developed separately: settings, level selection, one generic game screen for the four variants, victory/defeat, sign-in/registration, leaderboard and navigation between all screens, respecting ADR-0002/0004/0005 and the layer guard test.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), working autonomously from an approved plan.
+- **Prompt (literal or faithful paraphrase):** "Work autonomously and build the rest of the frontend with fake data, one commit per screen: settings (language, mute sound and music, UI and view model state only), level selection for Hexa Fit and Hexa Sort, one generic GameScreen for the four variants with no switch per variant and a FakeGameViewModel, victory and defeat screens, sign-in and registration with validation, leaderboard by game and level, and navigation from the home screen. Respect the ADRs and the architecture test, all texts in Spanish and English ARB files, widget and view model tests for every screen, analyzer clean and tests green before each commit, no engine packages, no new dependencies (leave interfaces with fakes), push only feat/frontend, and end with an AI usage draft, a summary and emulator screenshots."
+- **Result obtained:**
+  - Nine commits (`599cf8d` to `bb5b7a3`): seven screens/steps plus two visual fixes found while checking the emulator screenshots.
+  - Pure Dart view models and ports in `lib/adapters/presentation/` (settings, levels, game, result, auth, leaderboard) with fakes in `fakes/`.
+  - Flutter screens in `lib/frameworks/presentation/`, `AppNavigator`, `HexaBlockRoot` (live language switch) and `AppDependencies` wired in `main.dart`.
+  - Generic `GameScreen` driven by `GameScreenState`; `HexLayout.hexAt` (axial rounding) and swipe-to-direction mapping for input.
+  - 121 tests passing, including end-to-end navigation tests; `flutter analyze` clean. Screenshots of every screen taken on the Android emulator.
+  - Decisions taken by the AI and reported for review: the `IGameViewModel` contract, `hasLevels` in `VariantCardView`, a single result screen and a single account screen, the "Automatic" language option, the fake game rules.
+- **Modifications made by the team:** The full plan was approved and the AI was left to work in autonomous mode. The decisions it took on its own remain pending review by the team, above all the `IGameViewModel` contract, which has to be agreed before the engine is implemented.
+- **Lessons learned / limitations found:** Reviewing the emulator screenshots found visual errors that the tests did not catch. The fake game rules can be exploited (emptying and refilling a cell adds points), but they exist only for the demo. Next time, autonomous mode should be enabled earlier and several screens should be requested in a single plan.
+- **Related commits / PR:** `599cf8d`, `c7cd2fd`, `8483404`, `4dd4b6a`, `913ed5e`, `2b0d9a3`, `7eb08e7`, `50f1c2d`, `bb5b7a3` (branch `feat/frontend`, pushed; PR pending).
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

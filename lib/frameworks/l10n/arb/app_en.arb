@@ -35,5 +35,37 @@
   "comingSoon": "Coming soon",
   "@comingSoon": {
     "description": "Short message for a feature that is not available yet."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsLanguageSection": "LANGUAGE",
+  "@settingsLanguageSection": {
+    "description": "Section header for the language choice, uppercase like the mockup HUD labels."
+  },
+  "settingsLanguageSystem": "Automatic",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the device language."
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Name of the Spanish language, always written in Spanish."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Name of the English language, always written in English."
+  },
+  "settingsAudioSection": "SOUND",
+  "@settingsAudioSection": {
+    "description": "Section header for the audio switches."
+  },
+  "settingsMuteSound": "Mute sound effects",
+  "@settingsMuteSound": {
+    "description": "Switch that mutes the sound effects."
+  },
+  "settingsMuteMusic": "Mute music",
+  "@settingsMuteMusic": {
+    "description": "Switch that mutes the background music."
   }
 }

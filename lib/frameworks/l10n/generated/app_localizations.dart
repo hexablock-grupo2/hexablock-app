@@ -152,6 +152,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoon;
+
+  /// Title of the settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Section header for the language choice, uppercase like the mockup HUD labels.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGE'**
+  String get settingsLanguageSection;
+
+  /// Language option that follows the device language.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get settingsLanguageSystem;
+
+  /// Name of the Spanish language, always written in Spanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// Name of the English language, always written in English.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Section header for the audio switches.
+  ///
+  /// In en, this message translates to:
+  /// **'SOUND'**
+  String get settingsAudioSection;
+
+  /// Switch that mutes the sound effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute sound effects'**
+  String get settingsMuteSound;
+
+  /// Switch that mutes the background music.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute music'**
+  String get settingsMuteMusic;
 }
 
 class _AppLocalizationsDelegate

@@ -38,4 +38,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'Coming soon';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguageSection => 'LANGUAGE';
+
+  @override
+  String get settingsLanguageSystem => 'Automatic';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get settingsAudioSection => 'SOUND';
+
+  @override
+  String get settingsMuteSound => 'Mute sound effects';
+
+  @override
+  String get settingsMuteMusic => 'Mute music';
 }

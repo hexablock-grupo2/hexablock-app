@@ -8,21 +8,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../pump_screen.dart';
 
-SettingsViewModel _viewModel([SettingsView saved = const SettingsView()]) =>
-    SettingsViewModel(
-      store: InMemorySettingsStore(saved),
-      audio: SilentAudioControl(),
-    );
+Future<InMemorySettingsStore> _pumpSettings(
+  WidgetTester tester, {
+  SettingsView saved = const SettingsView(),
+  void Function(String? code)? onLanguageChanged,
+}) async {
+  final store = InMemorySettingsStore(saved);
+  await pumpScreen(
+    tester,
+    SettingsScreen(
+      viewModel: SettingsViewModel(store: store, audio: SilentAudioControl()),
+      onLanguageChanged: onLanguageChanged,
+    ),
+  );
+  return store;
+}
 
 void main() {
   testWidgets('should_show_saved_values_when_screen_opens', (tester) async {
     // Arrange
-    final viewModel = _viewModel(
-      const SettingsView(languageCode: 'es', soundMuted: true),
-    );
+    const saved = SettingsView(languageCode: 'es', soundMuted: true);
 
     // Act
-    await pumpScreen(tester, SettingsScreen(viewModel: viewModel));
+    await _pumpSettings(tester, saved: saved);
 
     // Assert
     expect(find.text('Ajustes'), findsOneWidget);
@@ -36,47 +44,57 @@ void main() {
     expect(switches.map((s) => s.value), [true, false]);
   });
 
-  testWidgets('should_choose_english_when_english_segment_is_tapped', (
+  testWidgets('should_save_and_report_english_when_english_is_tapped', (
     tester,
   ) async {
     // Arrange
-    final viewModel = _viewModel();
-    await pumpScreen(tester, SettingsScreen(viewModel: viewModel));
+    String? reported;
+    final store = await _pumpSettings(
+      tester,
+      onLanguageChanged: (code) => reported = code,
+    );
 
     // Act
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
     // Assert
-    expect(viewModel.settings.languageCode, 'en');
+    expect((await store.load()).languageCode, 'en');
+    expect(reported, 'en');
   });
 
   testWidgets('should_follow_device_when_automatic_segment_is_tapped', (
     tester,
   ) async {
     // Arrange
-    final viewModel = _viewModel(const SettingsView(languageCode: 'en'));
-    await pumpScreen(tester, SettingsScreen(viewModel: viewModel));
+    final store = await _pumpSettings(
+      tester,
+      saved: const SettingsView(languageCode: 'en'),
+    );
 
     // Act
     await tester.tap(find.text('Automático'));
     await tester.pumpAndSettle();
 
     // Assert
-    expect(viewModel.settings.languageCode, isNull);
+    expect((await store.load()).languageCode, isNull);
   });
 
   testWidgets('should_mute_music_when_music_switch_is_toggled', (tester) async {
     // Arrange
-    final viewModel = _viewModel();
-    await pumpScreen(tester, SettingsScreen(viewModel: viewModel));
+    final store = await _pumpSettings(tester);
 
     // Act
     await tester.tap(find.text('Silenciar música'));
     await tester.pumpAndSettle();
 
     // Assert
-    expect(viewModel.settings.musicMuted, isTrue);
-    expect(viewModel.settings.soundMuted, isFalse);
+    final saved = await store.load();
+    expect(saved.musicMuted, isTrue);
+    expect(saved.soundMuted, isFalse);
+    final switches = tester.widgetList<SwitchListTile>(
+      find.byType(SwitchListTile),
+    );
+    expect(switches.map((s) => s.value), [false, true]);
   });
 }

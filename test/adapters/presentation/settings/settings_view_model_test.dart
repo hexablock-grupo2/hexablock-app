@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/adapters/presentation/common/app_error.dart';
+import 'package:hexablock_app/adapters/presentation/common/result.dart';
 import 'package:hexablock_app/adapters/presentation/fakes/in_memory_settings_store.dart';
 import 'package:hexablock_app/adapters/presentation/fakes/silent_audio_control.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_view.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_view_model.dart';
+
+SettingsView _value(Result<SettingsView, AppError> result) =>
+    (result as Success<SettingsView, AppError>).value;
 
 void main() {
   test('should_follow_device_language_when_nothing_was_saved', () async {
@@ -13,11 +18,10 @@ void main() {
     );
 
     // Act
-    await viewModel.load();
+    final result = await viewModel.settings();
 
     // Assert
-    expect(viewModel.settings.languageCode, isNull);
-    expect(viewModel.isLoaded, isTrue);
+    expect(_value(result).languageCode, isNull);
   });
 
   test('should_save_language_when_user_picks_english', () async {
@@ -27,74 +31,63 @@ void main() {
       store: store,
       audio: SilentAudioControl(),
     );
-    await viewModel.load();
 
     // Act
-    await viewModel.setLanguage('en');
+    final result = await viewModel.changeLanguage('en');
 
     // Assert
-    expect(viewModel.settings.languageCode, 'en');
+    expect(result.isSuccess(), isTrue);
     expect((await store.load()).languageCode, 'en');
   });
 
-  test('should_reject_language_when_code_is_not_supported', () async {
+  test('should_fail_when_language_is_not_supported', () async {
     // Arrange
+    final store = InMemorySettingsStore();
     final viewModel = SettingsViewModel(
-      store: InMemorySettingsStore(),
+      store: store,
       audio: SilentAudioControl(),
     );
 
     // Act
-    Future<void> act() => viewModel.setLanguage('fr');
+    final result = await viewModel.changeLanguage('fr');
 
     // Assert
-    await expectLater(act, throwsArgumentError);
-    expect(viewModel.settings.languageCode, isNull);
+    expect(
+      (result as Failure<void, AppError>).error.code,
+      SettingsErrorCodes.unsupportedLanguage,
+    );
+    expect((await store.load()).languageCode, isNull);
   });
 
-  test('should_mute_audio_and_save_when_sound_is_muted', () async {
+  test('should_mute_sound_and_save_when_sound_is_muted', () async {
     // Arrange
     final store = InMemorySettingsStore();
     final audio = SilentAudioControl();
     final viewModel = SettingsViewModel(store: store, audio: audio);
 
     // Act
-    await viewModel.setSoundMuted(true);
+    final result = await viewModel.setMuted(true);
 
     // Assert
+    expect(result.isSuccess(), isTrue);
     expect(audio.soundMuted, isTrue);
     expect(audio.musicMuted, isFalse);
     expect((await store.load()).soundMuted, isTrue);
   });
 
-  test('should_apply_saved_mute_to_audio_when_settings_load', () async {
+  test('should_mute_music_and_keep_language_when_music_is_muted', () async {
     // Arrange
+    final store = InMemorySettingsStore(const SettingsView(languageCode: 'es'));
     final audio = SilentAudioControl();
-    final viewModel = SettingsViewModel(
-      store: InMemorySettingsStore(const SettingsView(musicMuted: true)),
-      audio: audio,
-    );
-
-    // Act
-    await viewModel.load();
-
-    // Assert
-    expect(audio.musicMuted, isTrue);
-  });
-
-  test('should_notify_listeners_when_a_setting_changes', () async {
-    // Arrange
-    final viewModel = SettingsViewModel(
-      store: InMemorySettingsStore(),
-      audio: SilentAudioControl(),
-    );
-    var notified = 0;
-    viewModel.addListener(() => notified++);
+    final viewModel = SettingsViewModel(store: store, audio: audio);
 
     // Act
     await viewModel.setMusicMuted(true);
 
     // Assert
-    expect(notified, 1);
+    final saved = await store.load();
+    expect(audio.musicMuted, isTrue);
+    expect(saved.musicMuted, isTrue);
+    expect(saved.languageCode, 'es');
   });
 }

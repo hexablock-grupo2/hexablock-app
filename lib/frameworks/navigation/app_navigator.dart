@@ -20,9 +20,12 @@ import '../presentation/settings/settings_screen.dart';
 /// routing package is needed. Screens only receive callbacks; this class is
 /// the only one that knows which screen comes next.
 class AppNavigator {
-  AppNavigator(this._deps);
+  AppNavigator(this._deps, {this.onLanguageChanged});
 
   final AppDependencies _deps;
+
+  /// Lets the app root switch the language live after it is saved.
+  final void Function(String? code)? onLanguageChanged;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>();
@@ -34,7 +37,12 @@ class AppNavigator {
     _push(variant.hasLevels() ? _levelSelect(variant) : _game(variant, null));
   }
 
-  void openSettings() => _push(SettingsScreen(viewModel: _deps.settings));
+  void openSettings() => _push(
+    SettingsScreen(
+      viewModel: _deps.settings,
+      onLanguageChanged: onLanguageChanged,
+    ),
+  );
 
   void openLeaderboard() => _push(
     LeaderboardScreen(

@@ -22,7 +22,7 @@ final class AppDependencies {
   final VariantCatalog catalog;
   final ILevelCatalog levels;
 
-  /// One instance for the whole app: the root listens to it for the language.
+  /// One instance for the whole app; the root reads the saved language.
   final SettingsViewModel settings;
   final IAuthGateway auth;
   final ILeaderboardGateway leaderboard;

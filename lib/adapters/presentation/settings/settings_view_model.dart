@@ -1,9 +1,18 @@
-import '../observable_view_model.dart';
+import '../common/app_error.dart';
+import '../common/result.dart';
 import 'settings_ports.dart';
 import 'settings_view.dart';
 
-/// Settings screen view model: language and mute switches.
-class SettingsViewModel extends ObservableViewModel {
+/// Error codes of [SettingsViewModel] failures.
+abstract final class SettingsErrorCodes {
+  static const String unsupportedLanguage = 'unsupported-language';
+}
+
+/// Settings screen view model with the v0 `SettingsViewModel` signatures:
+/// [changeLanguage] and [setMuted] (sound effects). [setMusicMuted] and the
+/// [settings] query are added in the same style because the screen has a
+/// separate music switch and shows the saved values.
+class SettingsViewModel {
   SettingsViewModel({required this.store, required this.audio});
 
   /// Languages the app ships (statement §5.1.11).
@@ -11,43 +20,40 @@ class SettingsViewModel extends ObservableViewModel {
 
   final ISettingsStore store;
   final IAudioControl audio;
-  SettingsView _settings = const SettingsView();
-  bool _loaded = false;
 
-  SettingsView get settings => _settings;
-  bool get isLoaded => _loaded;
+  /// The saved settings.
+  Future<Result<SettingsView, AppError>> settings() async =>
+      Success(await store.load());
 
-  /// Reads the saved settings and applies the mute switches to the audio.
-  Future<void> load() async {
-    _settings = await store.load();
-    audio
-      ..setSoundMuted(_settings.soundMuted)
-      ..setMusicMuted(_settings.musicMuted);
-    _loaded = true;
-    notify();
-  }
-
-  /// [code] is `es`, `en`, or null to follow the device language.
-  Future<void> setLanguage(String? code) async {
+  /// [code] is `es`, `en`, or null to follow the device language (the
+  /// "Automatic" option; the v0 parameter is a non-null `String`).
+  Future<Result<void, AppError>> changeLanguage(String? code) async {
     if (code != null && !supportedLanguages.contains(code)) {
-      throw ArgumentError.value(code, 'code', 'Unsupported language');
+      return Failure(
+        AppError(
+          SettingsErrorCodes.unsupportedLanguage,
+          'Language $code is not supported',
+        ),
+      );
     }
-    await _update(_settings.withLanguage(code));
+    final current = await store.load();
+    await store.save(current.withLanguage(code));
+    return const Success(null);
   }
 
-  Future<void> setSoundMuted(bool muted) async {
+  /// Mutes or unmutes the sound effects.
+  Future<Result<void, AppError>> setMuted(bool muted) async {
     audio.setSoundMuted(muted);
-    await _update(_settings.withSoundMuted(muted));
+    final current = await store.load();
+    await store.save(current.withSoundMuted(muted));
+    return const Success(null);
   }
 
-  Future<void> setMusicMuted(bool muted) async {
+  /// Mutes or unmutes the background music.
+  Future<Result<void, AppError>> setMusicMuted(bool muted) async {
     audio.setMusicMuted(muted);
-    await _update(_settings.withMusicMuted(muted));
-  }
-
-  Future<void> _update(SettingsView next) async {
-    _settings = next;
-    notify();
-    await store.save(next);
+    final current = await store.load();
+    await store.save(current.withMusicMuted(muted));
+    return const Success(null);
   }
 }

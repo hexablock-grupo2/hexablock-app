@@ -22,7 +22,7 @@ class _SpyGateway implements ILeaderboardGateway {
 
 LeaderboardViewModel _viewModel(ILeaderboardGateway gateway) =>
     LeaderboardViewModel(
-      variants: const FakeVariantCatalog(),
+      variants: fakeVariantCatalog(),
       levels: const FakeLevelCatalog(),
       gateway: gateway,
     );

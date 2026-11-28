@@ -1,4 +1,4 @@
-import '../home/variant_card_view.dart';
+import '../home/playable_variant.dart';
 import '../home/variant_catalog.dart';
 import '../levels/level_select_view_model.dart';
 import '../observable_view_model.dart';
@@ -48,17 +48,17 @@ class LeaderboardViewModel extends ObservableViewModel {
     required this.gateway,
   });
 
-  final IVariantCatalog variants;
+  final VariantCatalog variants;
   final ILevelCatalog levels;
   final ILeaderboardGateway gateway;
 
-  List<VariantCardView> _games = const [];
+  List<IPlayableVariant> _games = const [];
   String? _selectedGame;
   List<LevelSlotView> _levelOptions = const [];
   String? _selectedLevel;
   LeaderboardState _state = const LeaderboardLoading();
 
-  List<VariantCardView> get games => _games;
+  List<IPlayableVariant> get games => _games;
   String? get selectedGame => _selectedGame;
 
   /// Levels to filter by; empty for endless games (Hexa Lines, Hexa Merge).
@@ -71,7 +71,7 @@ class LeaderboardViewModel extends ObservableViewModel {
   /// Loads the games and shows the first one.
   Future<void> load() async {
     try {
-      _games = List.unmodifiable(await variants.loadVariants());
+      _games = variants.all();
     } on Exception {
       _setState(const LeaderboardFailed());
       return;
@@ -80,17 +80,17 @@ class LeaderboardViewModel extends ObservableViewModel {
       _setState(const LeaderboardLoaded([]));
       return;
     }
-    await selectGame(_games.first.id);
+    await selectGame(_games.first.gameId());
   }
 
   Future<void> selectGame(String variantId) async {
-    final game = _games.firstWhere((g) => g.id == variantId);
+    final game = _games.firstWhere((g) => g.gameId() == variantId);
     _selectedGame = variantId;
     _selectedLevel = null;
     _levelOptions = const [];
     _setState(const LeaderboardLoading());
     try {
-      if (game.hasLevels) {
+      if (game.hasLevels()) {
         _levelOptions = List.unmodifiable(await levels.levelsOf(variantId));
       }
     } on Exception {

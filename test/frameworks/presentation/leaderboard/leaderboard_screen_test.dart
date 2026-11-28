@@ -10,7 +10,7 @@ import '../../pump_screen.dart';
 
 Future<LeaderboardViewModel> _pumpLeaderboard(WidgetTester tester) async {
   final viewModel = LeaderboardViewModel(
-    variants: const FakeVariantCatalog(),
+    variants: fakeVariantCatalog(),
     levels: const FakeLevelCatalog(),
     gateway: const FakeLeaderboardGateway(),
   );

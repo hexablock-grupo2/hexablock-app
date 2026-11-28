@@ -31,9 +31,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desliza en 6 direcciones y fusiona números iguales';
 
   @override
-  String get homeLoadError => 'No se pudieron cargar los juegos.';
-
-  @override
   String get homeRetry => 'Reintentar';
 
   @override

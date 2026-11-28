@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../adapters/presentation/auth/auth_view_model.dart';
-import '../../adapters/presentation/home/variant_card_view.dart';
+import '../../adapters/presentation/home/playable_variant.dart';
 import '../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
 import '../../adapters/presentation/levels/level_select_view_model.dart';
 import '../../adapters/presentation/result/game_result_view.dart';
@@ -30,8 +30,8 @@ class AppNavigator {
   NavigatorState get _navigator => navigatorKey.currentState!;
 
   /// Level-based games open the level selection first; endless games start.
-  void openVariant(VariantCardView variant) {
-    _push(variant.hasLevels ? _levelSelect(variant) : _game(variant, null));
+  void openVariant(IPlayableVariant variant) {
+    _push(variant.hasLevels() ? _levelSelect(variant) : _game(variant, null));
   }
 
   void openSettings() => _push(SettingsScreen(viewModel: _deps.settings));
@@ -39,7 +39,7 @@ class AppNavigator {
   void openLeaderboard() => _push(
     LeaderboardScreen(
       viewModel: LeaderboardViewModel(
-        variants: _deps.variants,
+        variants: _deps.catalog,
         levels: _deps.levels,
         gateway: _deps.leaderboard,
       ),
@@ -61,27 +61,27 @@ class AppNavigator {
     ),
   );
 
-  Widget _levelSelect(VariantCardView variant) => LevelSelectScreen(
-    title: variant.title,
+  Widget _levelSelect(IPlayableVariant variant) => LevelSelectScreen(
+    title: variant.title(),
     viewModel: LevelSelectViewModel(
-      variantId: variant.id,
+      variantId: variant.gameId(),
       catalog: _deps.levels,
     ),
     onOpenLevel: (levelId) => _push(_game(variant, levelId)),
   );
 
-  Widget _game(VariantCardView variant, String? levelId) => GameScreen(
-    title: variant.title,
-    hint: _deps.variantHints[variant.id],
-    viewModel: _deps.games(variant.id),
+  Widget _game(IPlayableVariant variant, String? levelId) => GameScreen(
+    title: variant.title(),
+    hint: _deps.variantHints[variant.gameId()],
+    viewModel: variant.createGameViewModel(),
     levelId: levelId,
     onFinished: (result) => _replace(_result(variant, result)),
     onExit: () => _navigator.pop(),
   );
 
-  Widget _result(VariantCardView variant, GameResultView result) =>
+  Widget _result(IPlayableVariant variant, GameResultView result) =>
       ResultScreen(
-        title: variant.title,
+        title: variant.title(),
         viewModel: ResultViewModel(result),
         onAction: (action) => _replace(
           _game(

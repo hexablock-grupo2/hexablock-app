@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../adapters/presentation/home/home_view_model.dart';
-import '../../../adapters/presentation/home/variant_card_view.dart';
+import '../../../adapters/presentation/home/playable_variant.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
 import '../variant_hint.dart';
-import '../view_model_notifier.dart';
 import 'variant_card.dart';
 
 /// Home screen (statement §5.1.1): suite name, settings access and the
@@ -24,7 +23,7 @@ class HomeScreen extends StatefulWidget {
 
   final HomeViewModel viewModel;
   final Map<String, VariantHint> variantHints;
-  final void Function(VariantCardView variant) onOpenVariant;
+  final void Function(IPlayableVariant variant) onOpenVariant;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenLeaderboard;
   final VoidCallback onOpenAccount;
@@ -34,19 +33,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final ViewModelNotifier _notifier;
-
   @override
   void initState() {
     super.initState();
-    _notifier = ViewModelNotifier(widget.viewModel);
-    widget.viewModel.load();
-  }
-
-  @override
-  void dispose() {
-    _notifier.dispose();
-    super.dispose();
+    widget.viewModel.open();
   }
 
   @override
@@ -93,12 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _notifier,
-                  builder: (context, _) => _buildBody(l10n, tokens),
-                ),
-              ),
+              Expanded(child: _buildGames(l10n)),
             ],
           ),
         ),
@@ -106,38 +91,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody(AppLocalizations l10n, HexaTheme tokens) {
-    return switch (widget.viewModel.state) {
-      HomeLoading() => Center(
-        child: CircularProgressIndicator(color: tokens.accent),
-      ),
-      HomeFailed() => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.homeLoadError, style: TextStyle(color: tokens.hintText)),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: widget.viewModel.load,
-              child: Text(l10n.homeRetry),
-            ),
-          ],
-        ),
-      ),
-      HomeLoaded(:final variants) => GridView.count(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.62,
-        children: [
-          for (final variant in variants)
-            VariantCard(
-              variant: variant,
-              hint: widget.variantHints[variant.id]?.call(l10n) ?? '',
-              onOpen: () => widget.onOpenVariant(variant),
-            ),
-        ],
-      ),
-    };
+  Widget _buildGames(AppLocalizations l10n) {
+    return GridView.count(
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 0.62,
+      children: [
+        for (final variant in widget.viewModel.games())
+          VariantCard(
+            variant: variant,
+            hint: widget.variantHints[variant.gameId()]?.call(l10n) ?? '',
+            onOpen: () => widget.onOpenVariant(variant),
+          ),
+      ],
+    );
   }
 }

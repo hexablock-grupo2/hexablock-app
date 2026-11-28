@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../adapters/presentation/home/variant_card_view.dart';
+import '../../../adapters/presentation/home/playable_variant.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../theme/hexa_theme.dart';
 
@@ -14,7 +14,7 @@ class VariantCard extends StatelessWidget {
     required this.onOpen,
   });
 
-  final VariantCardView variant;
+  final IPlayableVariant variant;
   final String hint;
   final VoidCallback onOpen;
 
@@ -34,7 +34,10 @@ class VariantCard extends StatelessWidget {
           children: [
             Expanded(
               child: CustomPaint(
-                painter: HexBoardPainter(board: variant.preview, theme: tokens),
+                painter: HexBoardPainter(
+                  board: variant.preview(),
+                  theme: tokens,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -56,7 +59,7 @@ class VariantCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                variant.title,
+                variant.title(),
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.8,

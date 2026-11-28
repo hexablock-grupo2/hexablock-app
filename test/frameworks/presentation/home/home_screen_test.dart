@@ -1,36 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/adapters/presentation/board_view.dart';
 import 'package:hexablock_app/adapters/presentation/fakes/fake_variant_catalog.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_view_model.dart';
-import 'package:hexablock_app/adapters/presentation/home/variant_card_view.dart';
+import 'package:hexablock_app/adapters/presentation/home/playable_variant.dart';
 import 'package:hexablock_app/adapters/presentation/home/variant_catalog.dart';
 import 'package:hexablock_app/frameworks/app/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/presentation/home/home_screen.dart';
 import 'package:hexablock_app/main.dart' show variantHints;
 import 'package:material_ui/material_ui.dart';
 
-class _FailOnceCatalog implements IVariantCatalog {
-  var _calls = 0;
-
-  @override
-  Future<List<VariantCardView>> loadVariants() async {
-    if (_calls++ == 0) throw Exception('offline');
-    return const [
-      VariantCardView(
-        id: 'hexa-lines',
-        title: 'HEXA LINES',
-        preview: BoardView([]),
-      ),
-    ];
-  }
-}
-
 /// Pumps the home screen on a phone-sized surface (Pixel 7, 411x914 dp).
 Future<void> _pumpHome(
   WidgetTester tester, {
-  IVariantCatalog catalog = const FakeVariantCatalog(),
+  VariantCatalog? catalog,
   Locale locale = const Locale('es'),
-  void Function(VariantCardView variant)? onOpenVariant,
+  void Function(IPlayableVariant variant)? onOpenVariant,
   VoidCallback? onOpenSettings,
 }) async {
   tester.view
@@ -41,7 +24,7 @@ Future<void> _pumpHome(
     HexaBlockApp(
       locale: locale,
       home: HomeScreen(
-        viewModel: HomeViewModel(catalog),
+        viewModel: HomeViewModel(catalog: catalog ?? fakeVariantCatalog()),
         variantHints: variantHints,
         onOpenVariant: onOpenVariant ?? (_) {},
         onOpenSettings: onOpenSettings ?? () {},
@@ -54,7 +37,7 @@ Future<void> _pumpHome(
 }
 
 void main() {
-  testWidgets('should_show_the_four_variant_buttons_when_catalog_loads', (
+  testWidgets('should_show_the_four_variant_buttons_when_home_opens', (
     tester,
   ) async {
     // Arrange
@@ -108,7 +91,7 @@ void main() {
   ) async {
     // Arrange
     String? opened;
-    await _pumpHome(tester, onOpenVariant: (v) => opened = v.id);
+    await _pumpHome(tester, onOpenVariant: (v) => opened = v.gameId());
 
     // Act
     await tester.tap(find.widgetWithText(FilledButton, 'HEXA SORT'));
@@ -131,20 +114,5 @@ void main() {
 
     // Assert
     expect(settingsOpened, isTrue);
-  });
-
-  testWidgets('should_show_variants_when_retry_is_tapped_after_failure', (
-    tester,
-  ) async {
-    // Arrange
-    await _pumpHome(tester, catalog: _FailOnceCatalog());
-    expect(find.text('No se pudieron cargar los juegos.'), findsOneWidget);
-
-    // Act
-    await tester.tap(find.text('Reintentar'));
-    await tester.pumpAndSettle();
-
-    // Assert
-    expect(find.widgetWithText(FilledButton, 'HEXA LINES'), findsOneWidget);
   });
 }

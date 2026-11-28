@@ -28,7 +28,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
     super.initState();
     final deps = widget.dependencies;
     _navigator = AppNavigator(deps);
-    _home = HomeViewModel(deps.variants);
+    _home = HomeViewModel(catalog: deps.catalog);
     _settings = ViewModelNotifier(deps.settings);
     deps.settings.load();
   }

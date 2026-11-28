@@ -57,17 +57,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     children: [
                       for (final game in viewModel.games)
                         ChoiceChip(
-                          label: Text(game.title),
-                          selected: game.id == viewModel.selectedGame,
+                          label: Text(game.title()),
+                          selected: game.gameId() == viewModel.selectedGame,
                           selectedColor: tokens.accent,
                           checkmarkColor: tokens.onAccent,
                           labelStyle: TextStyle(
-                            color: game.id == viewModel.selectedGame
+                            color: game.gameId() == viewModel.selectedGame
                                 ? tokens.onAccent
                                 : Colors.white,
                             fontWeight: FontWeight.w800,
                           ),
-                          onSelected: (_) => viewModel.selectGame(game.id),
+                          onSelected: (_) =>
+                              viewModel.selectGame(game.gameId()),
                         ),
                     ],
                   ),

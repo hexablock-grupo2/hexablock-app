@@ -5,7 +5,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'adapters/presentation/fakes/fake_auth_gateway.dart';
-import 'adapters/presentation/fakes/fake_game_view_model.dart';
 import 'adapters/presentation/fakes/fake_leaderboard_gateway.dart';
 import 'adapters/presentation/fakes/fake_level_catalog.dart';
 import 'adapters/presentation/fakes/fake_variant_catalog.dart';
@@ -26,9 +25,8 @@ final Map<String, VariantHint> variantHints = {
 
 /// The app wired with fakes for every port.
 AppDependencies fakeDependencies() => AppDependencies(
-  variants: const FakeVariantCatalog(),
+  catalog: fakeVariantCatalog(),
   levels: const FakeLevelCatalog(),
-  games: FakeGameViewModel.forVariant,
   settings: SettingsViewModel(
     store: InMemorySettingsStore(),
     audio: SilentAudioControl(),

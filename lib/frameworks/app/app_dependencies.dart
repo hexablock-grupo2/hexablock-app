@@ -1,5 +1,4 @@
 import '../../adapters/presentation/auth/auth_view_model.dart';
-import '../../adapters/presentation/game/game_view_model.dart';
 import '../../adapters/presentation/home/variant_catalog.dart';
 import '../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
 import '../../adapters/presentation/levels/level_select_view_model.dart';
@@ -11,18 +10,17 @@ import '../presentation/variant_hint.dart';
 /// swapping a fake for a real adapter changes main.dart only.
 final class AppDependencies {
   const AppDependencies({
-    required this.variants,
+    required this.catalog,
     required this.levels,
-    required this.games,
     required this.settings,
     required this.auth,
     required this.leaderboard,
     required this.variantHints,
   });
 
-  final IVariantCatalog variants;
+  /// The games of the suite; each one creates its own game view model.
+  final VariantCatalog catalog;
   final ILevelCatalog levels;
-  final GameViewModelFactory games;
 
   /// One instance for the whole app: the root listens to it for the language.
   final SettingsViewModel settings;

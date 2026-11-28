@@ -46,12 +46,13 @@ Future<void> _pumpApp(WidgetTester tester) async {
   tester.platformDispatcher.localesTestValue = [const Locale('es')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   final dependencies = AppDependencies(
-    variants: const FakeVariantCatalog(),
-    levels: const FakeLevelCatalog(),
-    games: (variantId) => FakeGameViewModel(
-      variantId: variantId,
-      setup: _oneTapSetup(wins: _levelBased.contains(variantId)),
+    catalog: fakeVariantCatalog(
+      games: (variantId) => FakeGameViewModel(
+        variantId: variantId,
+        setup: _oneTapSetup(wins: _levelBased.contains(variantId)),
+      ),
     ),
+    levels: const FakeLevelCatalog(),
     settings: SettingsViewModel(
       store: InMemorySettingsStore(),
       audio: SilentAudioControl(),

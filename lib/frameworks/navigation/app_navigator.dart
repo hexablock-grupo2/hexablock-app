@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../adapters/presentation/auth/auth_view_model.dart';
+import '../../adapters/presentation/home/variant_card_view.dart';
+import '../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
+import '../../adapters/presentation/levels/level_select_view_model.dart';
+import '../../adapters/presentation/result/game_result_view.dart';
+import '../../adapters/presentation/result/result_view_model.dart';
+import '../app/app_dependencies.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../presentation/auth/auth_screen.dart';
+import '../presentation/game/game_screen.dart';
+import '../presentation/leaderboard/leaderboard_screen.dart';
+import '../presentation/levels/level_select_screen.dart';
+import '../presentation/result/result_screen.dart';
+import '../presentation/settings/settings_screen.dart';
+
+/// Moves between screens (statement §3.6: home, game selection, level
+/// selection, game, victory, defeat). Navigator 1.0 with page routes, so no
+/// routing package is needed. Screens only receive callbacks; this class is
+/// the only one that knows which screen comes next.
+class AppNavigator {
+  AppNavigator(this._deps);
+
+  final AppDependencies _deps;
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<ScaffoldMessengerState> messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
+  NavigatorState get _navigator => navigatorKey.currentState!;
+
+  /// Level-based games open the level selection first; endless games start.
+  void openVariant(VariantCardView variant) {
+    _push(variant.hasLevels ? _levelSelect(variant) : _game(variant, null));
+  }
+
+  void openSettings() => _push(SettingsScreen(viewModel: _deps.settings));
+
+  void openLeaderboard() => _push(
+    LeaderboardScreen(
+      viewModel: LeaderboardViewModel(
+        variants: _deps.variants,
+        levels: _deps.levels,
+        gateway: _deps.leaderboard,
+      ),
+    ),
+  );
+
+  void openAccount() => _push(
+    AuthScreen(
+      viewModel: AuthViewModel(gateway: _deps.auth),
+      onAuthenticated: (username) {
+        _navigator.pop();
+        final context = navigatorKey.currentContext!;
+        messengerKey.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).authWelcome(username)),
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _levelSelect(VariantCardView variant) => LevelSelectScreen(
+    title: variant.title,
+    viewModel: LevelSelectViewModel(
+      variantId: variant.id,
+      catalog: _deps.levels,
+    ),
+    onOpenLevel: (levelId) => _push(_game(variant, levelId)),
+  );
+
+  Widget _game(VariantCardView variant, String? levelId) => GameScreen(
+    title: variant.title,
+    hint: _deps.variantHints[variant.id],
+    viewModel: _deps.games(variant.id, levelId),
+    onFinished: (result) => _replace(_result(variant, result)),
+    onExit: () => _navigator.pop(),
+  );
+
+  Widget _result(VariantCardView variant, GameResultView result) =>
+      ResultScreen(
+        title: variant.title,
+        viewModel: ResultViewModel(result),
+        onAction: (action) => _replace(
+          _game(
+            variant,
+            action == ResultAction.nextLevel
+                ? result.nextLevelId
+                : result.levelId,
+          ),
+        ),
+        onHome: () => _navigator.popUntil((route) => route.isFirst),
+      );
+
+  void _push(Widget screen) =>
+      _navigator.push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  void _replace(Widget screen) => _navigator.pushReplacement(
+    MaterialPageRoute<void>(builder: (_) => screen),
+  );
+}

@@ -30,7 +30,7 @@ Future<void> _pumpHome(
   WidgetTester tester, {
   IVariantCatalog catalog = const FakeVariantCatalog(),
   Locale locale = const Locale('es'),
-  void Function(String id)? onOpenVariant,
+  void Function(VariantCardView variant)? onOpenVariant,
   VoidCallback? onOpenSettings,
 }) async {
   tester.view
@@ -45,6 +45,8 @@ Future<void> _pumpHome(
         variantHints: variantHints,
         onOpenVariant: onOpenVariant ?? (_) {},
         onOpenSettings: onOpenSettings ?? () {},
+        onOpenLeaderboard: () {},
+        onOpenAccount: () {},
       ),
     ),
   );
@@ -106,7 +108,7 @@ void main() {
   ) async {
     // Arrange
     String? opened;
-    await _pumpHome(tester, onOpenVariant: (id) => opened = id);
+    await _pumpHome(tester, onOpenVariant: (v) => opened = v.id);
 
     // Act
     await tester.tap(find.widgetWithText(FilledButton, 'HEXA SORT'));

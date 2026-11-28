@@ -147,12 +147,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get homeRetry;
 
-  /// Short message for a feature that is not available yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
-
   /// Title of the settings screen.
   ///
   /// In en, this message translates to:

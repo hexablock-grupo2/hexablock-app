@@ -1,14 +1,19 @@
 // Composition root (ADR-0002): the only place that picks concrete classes.
-// Today it wires fake data; when the engine exists, swap FakeVariantCatalog
-// for the real catalog here without touching any screen.
+// Today every port is a fake; when the engine and the backend client exist,
+// swap the fakes here without touching any screen.
 
 import 'package:material_ui/material_ui.dart';
 
+import 'adapters/presentation/fakes/fake_auth_gateway.dart';
+import 'adapters/presentation/fakes/fake_game_view_model.dart';
+import 'adapters/presentation/fakes/fake_leaderboard_gateway.dart';
+import 'adapters/presentation/fakes/fake_level_catalog.dart';
 import 'adapters/presentation/fakes/fake_variant_catalog.dart';
-import 'adapters/presentation/home/home_view_model.dart';
-import 'frameworks/app/hexablock_app.dart';
-import 'frameworks/l10n/generated/app_localizations.dart';
-import 'frameworks/presentation/home/home_screen.dart';
+import 'adapters/presentation/fakes/in_memory_settings_store.dart';
+import 'adapters/presentation/fakes/silent_audio_control.dart';
+import 'adapters/presentation/settings/settings_view_model.dart';
+import 'frameworks/app/app_dependencies.dart';
+import 'frameworks/app/hexablock_root.dart';
 import 'frameworks/presentation/variant_hint.dart';
 
 /// Translated hint per variant id. A fifth variant adds one entry here.
@@ -19,27 +24,20 @@ final Map<String, VariantHint> variantHints = {
   'hexa-merge': (l10n) => l10n.variantHintMerge,
 };
 
-void main() {
-  final homeViewModel = HomeViewModel(const FakeVariantCatalog());
-  runApp(
-    HexaBlockApp(
-      home: Builder(
-        builder: (context) => HomeScreen(
-          viewModel: homeViewModel,
-          variantHints: variantHints,
-          // Game and settings screens do not exist yet.
-          onOpenVariant: (_) => _showComingSoon(context),
-          onOpenSettings: () => _showComingSoon(context),
-        ),
-      ),
-    ),
-  );
-}
+/// The app wired with fakes for every port.
+AppDependencies fakeDependencies() => AppDependencies(
+  variants: const FakeVariantCatalog(),
+  levels: const FakeLevelCatalog(),
+  games: FakeGameViewModel.forVariant,
+  settings: SettingsViewModel(
+    store: InMemorySettingsStore(),
+    audio: SilentAudioControl(),
+  ),
+  auth: const FakeAuthGateway(),
+  leaderboard: const FakeLeaderboardGateway(),
+  variantHints: variantHints,
+);
 
-void _showComingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).comingSoon)),
-    );
+void main() {
+  runApp(HexaBlockRoot(dependencies: fakeDependencies()));
 }

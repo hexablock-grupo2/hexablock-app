@@ -37,9 +37,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeRetry => 'Reintentar';
 
   @override
-  String get comingSoon => 'Próximamente';
-
-  @override
   String get settingsTitle => 'Ajustes';
 
   @override

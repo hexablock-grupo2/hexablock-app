@@ -5,15 +5,23 @@ import '../l10n/generated/app_localizations.dart';
 import '../l10n/supported_locales.dart';
 import '../theme/hexa_theme.dart';
 
-/// Root widget: theme, languages and the first screen. What [home] is and
+/// App shell: theme, languages and the first screen. What [home] is and
 /// which data it uses is decided by the composition root (lib/main.dart).
 class HexaBlockApp extends StatelessWidget {
-  const HexaBlockApp({super.key, required this.home, this.locale});
+  const HexaBlockApp({
+    super.key,
+    required this.home,
+    this.locale,
+    this.navigatorKey,
+    this.scaffoldMessengerKey,
+  });
 
   final Widget home;
 
-  /// Forces a language (tests); null follows the device.
+  /// Chosen language; null follows the device.
   final Locale? locale;
+  final GlobalKey<NavigatorState>? navigatorKey;
+  final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +31,8 @@ class HexaBlockApp extends StatelessWidget {
       locale: locale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
+      navigatorKey: navigatorKey,
+      scaffoldMessengerKey: scaffoldMessengerKey,
       home: home,
     );
   }

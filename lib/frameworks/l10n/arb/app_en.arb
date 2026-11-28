@@ -32,10 +32,6 @@
   "@homeRetry": {
     "description": "Button that tries to load the list of games again."
   },
-  "comingSoon": "Coming soon",
-  "@comingSoon": {
-    "description": "Short message for a feature that is not available yet."
-  },
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "Title of the settings screen."

@@ -52,6 +52,40 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** Claude interpreted "I accept the ADRs" as team approval; we need to be explicit about who approves and what status to set. The pointy-top orientation was inferred from the mockups and still has to be confirmed against the statement PDF.
 - **Related commits / PR:** `1614c25`, `77afe26`, `2849dcc`, `d6c6c24`, `b57eaa8` (branch `feat/frontend`, not pushed; PR pending).
 
+### 2026-11-28 — Flutter project scaffold (client)
+
+- **Task / problem:** Create the Flutter app inside the existing repository (plan step 1, ADR-0001) without overwriting the repository's README or .gitignore, and verify that it builds and runs on the Android emulator.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):**
+  1. "Use io.github.hexablockgrupo2 as the org, i18n from the start with flutter_localizations and intl, and the system font for now. Show me a short plan to get the first screen visible on the emulator and wait for my confirmation before creating the Flutter project."
+  2. "Yes, create the Flutter project."
+  3. "Yes, remove cupertino_icons."
+- **Result obtained:**
+  - Ran `flutter create --platforms android,ios --org io.github.hexablockgrupo2 --project-name hexablock_app` in a scratch folder. Copied `lib/`, `test/`, `android/`, `ios/`, `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml` and `.metadata` into the repository; nothing existing was overwritten.
+  - Merged the Flutter entries into the existing `.gitignore` and removed the template's `cupertino_icons` dependency.
+  - Verified with `flutter analyze` (no issues), `flutter test` (1 template test passing) and `flutter build apk --debug`. Installed and launched the APK on the emulator and checked it with a screenshot; the spaces in the repository path caused no problems.
+- **Modifications made by the team:** I chose the org `io.github.hexablockgrupo2` and asked to remove `cupertino_icons`. We kept `compileSdk` 36 as Flutter sets it, instead of changing it to 37, so the whole team uses the same versions.
+- **Lessons learned / limitations found:** The first build failed because Norton intercepts HTTPS, and API 36 and the NDK were missing. The AI's first fix (`Windows-ROOT`) did not work; the second one (a copy of the truststore with Norton's certificate) did, because it was tested before being applied. We documented it in `CONTRIBUTING.md` for the rest of the team.
+- **Related commits / PR:** `9621753` (branch `feat/frontend`, not pushed; PR pending).
+
+### 2026-11-28 — Layer dependency guard for the adapters layer (client)
+
+- **Task / problem:** Enforce in an automated test that `lib/adapters` (layer 3) stays pure Dart and never depends on Flutter, plugins or the frameworks layer (ADR-0002, ADR-0004), since the Dart compiler only enforces this for separate packages.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):**
+  1. "Continue with step 2 and show me the design before writing code."
+  2. "Yes, implement it that way."
+- **Result obtained:**
+  - Proposed design, approved by the user: an allowlist instead of a denylist. A file in `lib/adapters` may only import a fixed set of pure `dart:` libraries, `package:hexablock_app/adapters/...`, and relative imports that resolve inside `lib/adapters/`.
+  - Created `test/architecture/import_rules.dart` (`findLayerViolations`, `ImportViolation`).
+  - Created `test/architecture/import_rules_test.dart` with 7 rule tests (Flutter, plugin, `dart:ui`, relative import into frameworks, `export`, and two allowed cases).
+  - Created `test/architecture/layer_dependency_test.dart`, which scans `lib/adapters/**/*.dart`.
+  - Verified with `flutter test test/architecture` (8/8 passing) and `flutter analyze` (no issues). Also checked that the guard actually fails, using a temporary file in `lib/adapters` that imported `package:flutter/foundation.dart`; the file was deleted afterwards.
+  - Known limitation, stated in the design: the check is text-based (it reads import/export lines) rather than a full parse with `package:analyzer`.
+- **Modifications made by the team:** None. I approved the allowlist design with a text-based check because it adds no dependencies.
+- **Lessons learned / limitations found:** An import written in an unusual way (for example, split across several lines) could slip past the check; we accept that for this project, and the alternative would be `package:analyzer`. When `hexa_engine` and `hexa_application` exist, they must be added to the allowlist.
+- **Related commits / PR:** `fb2d1d9` (branch `feat/frontend`, not pushed; PR pending).
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

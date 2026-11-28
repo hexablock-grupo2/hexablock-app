@@ -1,0 +1,27 @@
+{
+  "@@locale": "en",
+  "appTitle": "HexaBlock Suite",
+  "@appTitle": {
+    "description": "Name of the suite, shown on the home screen and as the app title. Not translated."
+  },
+  "homeSettingsTooltip": "Settings",
+  "@homeSettingsTooltip": {
+    "description": "Tooltip and accessibility label of the settings button on the home screen."
+  },
+  "variantHintLines": "Place pieces and complete lines on 3 axes",
+  "@variantHintLines": {
+    "description": "One-line hint under the Hexa Lines card on the home screen."
+  },
+  "variantHintFit": "Fit every piece into the closed shape",
+  "@variantHintFit": {
+    "description": "One-line hint under the Hexa Fit card on the home screen."
+  },
+  "variantHintSort": "Stack chips and merge same-colour stacks",
+  "@variantHintSort": {
+    "description": "One-line hint under the Hexa Sort card on the home screen."
+  },
+  "variantHintMerge": "Slide in 6 directions and merge equal numbers",
+  "@variantHintMerge": {
+    "description": "One-line hint under the Hexa Merge card on the home screen."
+  }
+}

@@ -1,0 +1,32 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'HexaBlock Suite';
+
+  @override
+  String get homeSettingsTooltip => 'Ajustes';
+
+  @override
+  String get variantHintLines => 'Coloca piezas y completa líneas en 3 ejes';
+
+  @override
+  String get variantHintFit => 'Encaja todas las piezas en la figura cerrada';
+
+  @override
+  String get variantHintSort => 'Apila fichas y fusiona pilas del mismo color';
+
+  @override
+  String get variantHintMerge =>
+      'Desliza en 6 direcciones y fusiona números iguales';
+}

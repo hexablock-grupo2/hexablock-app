@@ -39,6 +39,8 @@ FakeGameSetup _oneTapSetup({required bool wins}) => FakeGameSetup(
   levelCount: 15,
 );
 
+const _levelBased = {'hexa-fit', 'hexa-sort'};
+
 Future<void> _pumpApp(WidgetTester tester) async {
   setPhoneSurface(tester);
   tester.platformDispatcher.localesTestValue = [const Locale('es')];
@@ -46,10 +48,9 @@ Future<void> _pumpApp(WidgetTester tester) async {
   final dependencies = AppDependencies(
     variants: const FakeVariantCatalog(),
     levels: const FakeLevelCatalog(),
-    games: (variantId, levelId) => FakeGameViewModel(
+    games: (variantId) => FakeGameViewModel(
       variantId: variantId,
-      levelId: levelId,
-      setup: _oneTapSetup(wins: levelId != null),
+      setup: _oneTapSetup(wins: _levelBased.contains(variantId)),
     ),
     settings: SettingsViewModel(
       store: InMemorySettingsStore(),

@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../adapters/presentation/common/app_error.dart';
+import '../../../adapters/presentation/common/result.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../../adapters/presentation/game/game_view_model.dart';
 import '../../../adapters/presentation/result/game_result_view.dart';
@@ -23,10 +25,14 @@ class GameScreen extends StatefulWidget {
     required this.title,
     required this.onFinished,
     required this.onExit,
+    this.levelId,
     this.hint,
   });
 
   final IGameViewModel viewModel;
+
+  /// Level to start; null for endless variants.
+  final String? levelId;
 
   /// Variant name, for example `HEXA LINES`.
   final String title;
@@ -39,14 +45,18 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
+  /// Only for changes that no player action causes (the timer).
   late final ViewModelNotifier _notifier;
+  late GameScreenState _state;
   bool _finishReported = false;
 
   @override
   void initState() {
     super.initState();
-    _notifier = ViewModelNotifier(widget.viewModel)..addListener(_onChanged);
-    widget.viewModel.start();
+    _state = widget.viewModel.state;
+    _notifier = ViewModelNotifier(widget.viewModel)
+      ..addListener(() => _show(widget.viewModel.state));
+    _run(widget.viewModel.start(widget.levelId));
   }
 
   @override
@@ -55,9 +65,17 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
-  void _onChanged() {
-    final state = widget.viewModel.state;
-    if (state.outcome == GameOutcomeView.inProgress) {
+  /// Runs a view model action and shows the state it returns. A failure
+  /// (for example a rejected move) leaves the screen as it was.
+  Future<void> _run(Future<Result<GameScreenState, AppError>> action) async {
+    final result = await action;
+    if (!mounted) return;
+    if (result case Success(:final value)) _show(value);
+  }
+
+  void _show(GameScreenState state) {
+    setState(() => _state = state);
+    if (!state.finished) {
       _finishReported = false;
       return;
     }
@@ -73,43 +91,38 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = widget.viewModel;
-    return ListenableBuilder(
-      listenable: _notifier,
-      builder: (context, _) {
-        final state = viewModel.state;
-        return Scaffold(
-          appBar: HexaAppBar(
-            title: widget.title,
-            actions: [
-              IconButton(
-                tooltip: l10n.gamePause,
-                icon: const Icon(Icons.pause_rounded),
-                onPressed: state.paused ? null : viewModel.pause,
-              ),
-            ],
+    final state = _state;
+    return Scaffold(
+      appBar: HexaAppBar(
+        title: widget.title,
+        actions: [
+          IconButton(
+            tooltip: l10n.gamePause,
+            icon: const Icon(Icons.pause_rounded),
+            onPressed: state.paused ? null : () => _run(viewModel.pause()),
           ),
-          body: Stack(
-            children: [
-              SafeArea(
-                top: false,
-                child: _GameBody(
-                  state: state,
-                  hint: widget.hint?.call(l10n),
-                  onGesture: viewModel.play,
-                  onUndo: viewModel.undo,
-                  onRedo: viewModel.redo,
-                ),
-              ),
-              if (state.paused)
-                _PauseMenu(
-                  onResume: viewModel.resume,
-                  onRestart: viewModel.restart,
-                  onExit: widget.onExit,
-                ),
-            ],
+        ],
+      ),
+      body: Stack(
+        children: [
+          SafeArea(
+            top: false,
+            child: _GameBody(
+              state: state,
+              hint: widget.hint?.call(l10n),
+              onGesture: (gesture) => _run(viewModel.play(gesture)),
+              onUndo: () => _run(viewModel.undo()),
+              onRedo: () => _run(viewModel.redo()),
+            ),
           ),
-        );
-      },
+          if (state.paused)
+            _PauseMenu(
+              onResume: () => _run(viewModel.resume()),
+              onRestart: () => _run(viewModel.start(widget.levelId)),
+              onExit: widget.onExit,
+            ),
+        ],
+      ),
     );
   }
 }

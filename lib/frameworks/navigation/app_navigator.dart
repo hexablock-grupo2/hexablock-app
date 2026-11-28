@@ -73,7 +73,8 @@ class AppNavigator {
   Widget _game(VariantCardView variant, String? levelId) => GameScreen(
     title: variant.title,
     hint: _deps.variantHints[variant.id],
-    viewModel: _deps.games(variant.id, levelId),
+    viewModel: _deps.games(variant.id),
+    levelId: levelId,
     onFinished: (result) => _replace(_result(variant, result)),
     onExit: () => _navigator.pop(),
   );

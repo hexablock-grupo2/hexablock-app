@@ -8,19 +8,21 @@ import 'package:hexablock_app/adapters/presentation/game/game_view_model.dart';
 import 'package:hexablock_app/adapters/presentation/result/game_result_view.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
-import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 
+import '../../board_tap.dart';
 import '../../pump_screen.dart';
 
 Future<void> _pumpGame(
   WidgetTester tester,
   IGameViewModel viewModel, {
+  String? levelId,
   void Function(GameResultView result)? onFinished,
 }) async {
   await pumpScreen(
     tester,
     GameScreen(
       viewModel: viewModel,
+      levelId: levelId,
       title: 'HEXA TEST',
       onFinished: onFinished ?? (_) {},
       onExit: () {},
@@ -28,30 +30,15 @@ Future<void> _pumpGame(
   );
 }
 
-/// Taps the centre of cell (q, r) as drawn on the screen.
-Future<void> _tapCell(
-  WidgetTester tester,
-  BoardView board,
-  int q,
-  int r,
-) async {
-  final rect = tester.getRect(find.byType(HexBoardView));
-  final layout = HexLayout.fitting([
-    for (final cell in board.cells) (cell.q, cell.r),
-  ], rect.size);
-  await tester.tapAt(rect.topLeft + layout.centerOf(q, r));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets(
     'should_show_level_hud_and_undo_redo_when_variant_supports_them',
     (tester) async {
       // Arrange
-      final viewModel = FakeGameViewModel.forVariant('hexa-fit', 'hexa-fit-04');
+      final viewModel = FakeGameViewModel.forVariant('hexa-fit');
 
       // Act
-      await _pumpGame(tester, viewModel);
+      await _pumpGame(tester, viewModel, levelId: 'hexa-fit-04');
 
       // Assert
       expect(find.text('NIVEL'), findsOneWidget);
@@ -66,7 +53,7 @@ void main() {
     tester,
   ) async {
     // Arrange
-    final viewModel = FakeGameViewModel.forVariant('hexa-lines', null);
+    final viewModel = FakeGameViewModel.forVariant('hexa-lines');
 
     // Act
     await _pumpGame(tester, viewModel);
@@ -81,11 +68,11 @@ void main() {
     tester,
   ) async {
     // Arrange
-    final viewModel = FakeGameViewModel.forVariant('hexa-fit', 'hexa-fit-01');
-    await _pumpGame(tester, viewModel);
+    final viewModel = FakeGameViewModel.forVariant('hexa-fit');
+    await _pumpGame(tester, viewModel, levelId: 'hexa-fit-01');
 
     // Act
-    await _tapCell(tester, viewModel.state.board, 0, 0);
+    await tapBoardCell(tester, 0, 0);
 
     // Assert
     expect(find.text('6/19'), findsOneWidget);
@@ -94,7 +81,7 @@ void main() {
 
   testWidgets('should_slide_when_the_board_is_swiped', (tester) async {
     // Arrange
-    final viewModel = FakeGameViewModel.forVariant('hexa-merge', null);
+    final viewModel = FakeGameViewModel.forVariant('hexa-merge');
     await _pumpGame(tester, viewModel);
 
     // Act
@@ -109,8 +96,8 @@ void main() {
     tester,
   ) async {
     // Arrange
-    final viewModel = FakeGameViewModel.forVariant('hexa-sort', 'hexa-sort-01');
-    await _pumpGame(tester, viewModel);
+    final viewModel = FakeGameViewModel.forVariant('hexa-sort');
+    await _pumpGame(tester, viewModel, levelId: 'hexa-sort-01');
 
     // Act
     await tester.tap(find.byTooltip('Pausa'));
@@ -125,11 +112,30 @@ void main() {
     expect(viewModel.state.paused, isFalse);
   });
 
+  testWidgets('should_start_level_again_when_restart_is_chosen', (
+    tester,
+  ) async {
+    // Arrange
+    final viewModel = FakeGameViewModel.forVariant('hexa-fit');
+    await _pumpGame(tester, viewModel, levelId: 'hexa-fit-01');
+    await tapBoardCell(tester, 0, 0);
+    await tester.tap(find.byTooltip('Pausa'));
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.tap(find.text('Reiniciar'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text('PAUSA'), findsNothing);
+    expect(find.text('5/19'), findsOneWidget);
+    expect(find.text('0/20'), findsOneWidget);
+  });
+
   testWidgets('should_report_result_when_the_game_is_won', (tester) async {
     // Arrange
     final viewModel = FakeGameViewModel(
       variantId: 'hexa-fit',
-      levelId: 'hexa-fit-01',
       setup: FakeGameSetup(
         board: const BoardView([
           CellView(q: 0, r: 0),
@@ -144,10 +150,15 @@ void main() {
       ),
     );
     GameResultView? finished;
-    await _pumpGame(tester, viewModel, onFinished: (r) => finished = r);
+    await _pumpGame(
+      tester,
+      viewModel,
+      levelId: 'hexa-fit-01',
+      onFinished: (r) => finished = r,
+    );
 
     // Act
-    await _tapCell(tester, viewModel.state.board, 0, 0);
+    await tapBoardCell(tester, 0, 0);
 
     // Assert
     expect(finished?.victory, isTrue);

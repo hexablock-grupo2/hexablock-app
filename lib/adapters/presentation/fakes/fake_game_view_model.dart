@@ -4,9 +4,12 @@
 // - tapping a filled cell empties it;
 // - swiping fills the first empty cell with a "2" (+4 points);
 // - filling the whole board wins; reaching the move limit first loses.
-// Replace with the real GameViewModel over the generic use cases.
+// It has no timer and no saved game. Replace with the real GameViewModel over
+// the generic use cases.
 
 import '../board_view.dart';
+import '../common/app_error.dart';
+import '../common/result.dart';
 import '../game/game_screen_state.dart';
 import '../game/game_view_model.dart';
 import '../observable_view_model.dart';
@@ -23,33 +26,25 @@ final class _Snapshot {
 }
 
 class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
-  FakeGameViewModel({
-    required this.variantId,
-    required this.setup,
-    this.levelId,
-  }) {
-    _reset();
+  FakeGameViewModel({required this.variantId, required this.setup}) {
+    _reset(null);
   }
 
   /// Uses the setup registered for [variantId] in [fakeGameSetups].
-  factory FakeGameViewModel.forVariant(String variantId, String? levelId) {
+  factory FakeGameViewModel.forVariant(String variantId) {
     final setup = fakeGameSetups[variantId];
     if (setup == null) {
       throw ArgumentError.value(variantId, 'variantId', 'No fake setup');
     }
-    return FakeGameViewModel(
-      variantId: variantId,
-      levelId: levelId,
-      setup: setup,
-    );
+    return FakeGameViewModel(variantId: variantId, setup: setup);
   }
 
   static const int bestScore = 8192;
 
   final String variantId;
-  final String? levelId;
   final FakeGameSetup setup;
 
+  String? _levelId;
   late _Snapshot _current;
   final List<_Snapshot> _undone = [];
   final List<_Snapshot> _history = [];
@@ -63,63 +58,84 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   GameScreenState get state => _state;
 
   @override
-  Future<void> start() async => _publish();
-
-  @override
-  Future<void> play(BoardGesture gesture) async {
-    if (_paused || _outcome != GameOutcomeView.inProgress) return;
-    switch (gesture) {
-      case SelectTrayItem(:final index):
-        if (index < 0 || index >= setup.tray.length) return;
-        _selected = index;
-        _publish();
-      case TapCell(:final q, :final r):
-        _tap(q, r);
-      case Swipe():
-        _swipe();
-    }
+  Future<Result<GameScreenState, AppError>> start(String? levelId) async {
+    _reset(levelId);
+    return Success(_state);
   }
 
   @override
-  Future<void> undo() async {
-    if (!_canUndo) return;
+  Future<Result<GameScreenState, AppError>> continueGame() async =>
+      const Failure(
+        AppError(GameErrorCodes.noSavedGame, 'The fake game saves nothing'),
+      );
+
+  @override
+  Future<Result<GameScreenState, AppError>> play(BoardGesture gesture) async {
+    if (_paused || !_inProgress) return _rejected('Game paused or finished');
+    switch (gesture) {
+      case SelectTrayItem(:final index):
+        if (index < 0 || index >= setup.tray.length) {
+          return _rejected('No tray item $index');
+        }
+        _selected = index;
+        _refresh();
+      case TapCell(:final q, :final r):
+        if (!_tap(q, r)) return _rejected('No cell ($q, $r)');
+      case Swipe():
+        if (!_swipe()) return _rejected('No empty cell to fill');
+    }
+    return Success(_state);
+  }
+
+  @override
+  Future<Result<GameScreenState, AppError>> undo() async {
+    if (!_canUndo) {
+      return const Failure(
+        AppError(GameErrorCodes.nothingToUndo, 'Nothing to undo'),
+      );
+    }
     if (setup.redo) _undone.add(_current);
     _current = _history.removeLast();
     _message = null;
     _evaluate();
-    _publish();
+    _refresh();
+    return Success(_state);
   }
 
   @override
-  Future<void> redo() async {
-    if (!_canRedo) return;
+  Future<Result<GameScreenState, AppError>> redo() async {
+    if (!_canRedo) {
+      return const Failure(
+        AppError(GameErrorCodes.nothingToRedo, 'Nothing to redo'),
+      );
+    }
     _history.add(_current);
     _current = _undone.removeLast();
     _evaluate();
-    _publish();
+    _refresh();
+    return Success(_state);
   }
 
   @override
-  Future<void> pause() async {
+  Future<Result<GameScreenState, AppError>> pause() async {
     _paused = true;
-    _publish();
+    _refresh();
+    return Success(_state);
   }
 
   @override
-  Future<void> resume() async {
+  Future<Result<GameScreenState, AppError>> resume() async {
     _paused = false;
-    _publish();
+    _refresh();
+    return Success(_state);
   }
 
-  @override
-  Future<void> restart() async {
-    _reset();
-    notify();
-  }
+  Result<GameScreenState, AppError> _rejected(String message) =>
+      Failure(AppError(GameErrorCodes.moveRejected, message));
 
-  void _tap(int q, int r) {
+  bool _tap(int q, int r) {
     final cell = _current.cells[(q, r)];
-    if (cell == null) return;
+    if (cell == null) return false;
     final next = Map.of(_current.cells);
     if (_isEmpty(cell)) {
       final piece = setup.tray[_selected].cells.first;
@@ -139,11 +155,12 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
       next[(q, r)] = CellView(q: q, r: r);
       _commit(next, 0, null);
     }
+    return true;
   }
 
-  void _swipe() {
+  bool _swipe() {
     final empty = _current.cells.values.where(_isEmpty).firstOrNull;
-    if (empty == null) return;
+    if (empty == null) return false;
     final next = Map.of(_current.cells);
     next[(empty.q, empty.r)] = CellView(
       q: empty.q,
@@ -156,6 +173,7 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
       4,
       const GameMessage(GameMessageKind.merged, detail: '2 + 2 = 4'),
     );
+    return true;
   }
 
   void _commit(
@@ -176,7 +194,7 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
     );
     _message = message;
     _evaluate();
-    _publish();
+    _refresh();
   }
 
   void _evaluate() {
@@ -198,7 +216,8 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   static bool _isEmpty(CellView cell) =>
       cell.color == null && cell.label == null && cell.layers.isEmpty;
 
-  void _reset() {
+  void _reset(String? levelId) {
+    _levelId = levelId;
     _current = _Snapshot(
       Map.unmodifiable({
         for (final cell in setup.board.cells) (cell.q, cell.r): cell,
@@ -212,10 +231,11 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
     _paused = false;
     _message = null;
     _outcome = GameOutcomeView.inProgress;
-    _publish(notifyListeners: false);
+    _refresh();
   }
 
-  void _publish({bool notifyListeners = true}) {
+  /// Rebuilds [state]. Player actions return it; they do not notify.
+  void _refresh() {
     _state = GameScreenState(
       board: BoardView(List.unmodifiable(_current.cells.values)),
       hud: [for (final kind in setup.hud) _stat(kind)],
@@ -224,6 +244,8 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
           TrayItemView(shape: setup.tray[i], selected: i == _selected),
       ],
       trayKind: setup.trayKind,
+      score: _current.score,
+      moves: _current.moves,
       message: _message,
       showUndo: setup.hasUndo,
       showRedo: setup.redo,
@@ -233,7 +255,6 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
       outcome: _outcome,
       result: _inProgress ? null : _result(),
     );
-    if (notifyListeners) notify();
   }
 
   HudStat _stat(HudStatKind kind) {
@@ -260,7 +281,7 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   }
 
   int? get _levelNumber {
-    final id = levelId;
+    final id = _levelId;
     return id == null ? null : int.tryParse(id.split('-').last);
   }
 
@@ -269,10 +290,10 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
     final number = _levelNumber;
     return GameResultView(
       variantId: variantId,
-      levelId: levelId,
+      levelId: _levelId,
       victory: victory,
       score: _current.score,
-      stars: levelId == null ? null : (victory ? _stars() : 0),
+      stars: _levelId == null ? null : (victory ? _stars() : 0),
       nextLevelId: number != null && number < setup.levelCount
           ? FakeLevelCatalog.levelIdOf(variantId, number + 1)
           : null,

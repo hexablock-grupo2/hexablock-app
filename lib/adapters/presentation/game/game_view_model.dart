@@ -1,3 +1,5 @@
+import '../common/app_error.dart';
+import '../common/result.dart';
 import '../observable_view_model.dart';
 import 'game_screen_state.dart';
 
@@ -29,23 +31,39 @@ final class Swipe extends BoardGesture {
   final SwipeDirection direction;
 }
 
-/// Game screen view model, one interface for every variant (v0
-/// `IGameViewModel`). Follows the project's view model style: a [state]
-/// getter plus notifications, and commands that return nothing.
+/// Game screen view model, one interface for every variant, with the v0
+/// `IGameViewModel` signatures: every player action returns the new screen
+/// state, or an [AppError] when it is not possible. Level ids are `String`
+/// until the engine's `LevelId` exists (ADR-0004 update).
+///
+/// It is also an [IObservableViewModel], only for changes that no player
+/// action causes, such as the timer: on a notification the screen reads
+/// [state].
 abstract interface class IGameViewModel implements IObservableViewModel {
+  /// Current state, for changes reported through notifications.
   GameScreenState get state;
 
-  Future<void> start();
-  Future<void> play(BoardGesture gesture);
-  Future<void> undo();
-  Future<void> redo();
-  Future<void> pause();
-  Future<void> resume();
-  Future<void> restart();
+  /// Starts a new game; [levelId] is null for endless variants. Also used to
+  /// restart from the pause menu.
+  Future<Result<GameScreenState, AppError>> start(String? levelId);
+
+  /// Resumes the saved game, if there is one.
+  Future<Result<GameScreenState, AppError>> continueGame();
+  Future<Result<GameScreenState, AppError>> play(BoardGesture gesture);
+  Future<Result<GameScreenState, AppError>> undo();
+  Future<Result<GameScreenState, AppError>> redo();
+  Future<Result<GameScreenState, AppError>> pause();
+  Future<Result<GameScreenState, AppError>> resume();
 }
 
-/// Creates the view model of a game; [levelId] is null for endless variants.
-typedef GameViewModelFactory = IGameViewModel Function(
-  String variantId,
-  String? levelId,
-);
+/// Error codes of [IGameViewModel] failures.
+abstract final class GameErrorCodes {
+  static const String moveRejected = 'move-rejected';
+  static const String nothingToUndo = 'nothing-to-undo';
+  static const String nothingToRedo = 'nothing-to-redo';
+  static const String noSavedGame = 'no-saved-game';
+}
+
+/// Creates the view model of a game of [variantId]; the level is chosen when
+/// the game starts.
+typedef GameViewModelFactory = IGameViewModel Function(String variantId);

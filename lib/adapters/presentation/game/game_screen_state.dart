@@ -1,6 +1,9 @@
-// Presentation contract of the single generic game screen (v0
-// `GameScreenState`, ADR-0003). Everything that differs between variants
-// arrives here as data, so the screen never asks which variant it shows.
+// Presentation contract of the single generic game screen. It has every
+// field of the v0 `GameScreenState` (board, score, moves, playedTime,
+// timerRunning, paused, finished, canUndo, canRedo) plus, in the same style,
+// the data the screens of the statement mockups need (HUD, tray, message,
+// capabilities, result). Everything that differs between variants arrives
+// here as data, so the screen never asks which variant it shows.
 
 import '../board_view.dart';
 import '../result/game_result_view.dart';
@@ -52,6 +55,10 @@ final class GameScreenState {
     required this.hud,
     required this.tray,
     required this.trayKind,
+    this.score = 0,
+    this.moves = 0,
+    this.playedTime,
+    this.timerRunning = false,
     this.message,
     this.showUndo = false,
     this.showRedo = false,
@@ -66,6 +73,15 @@ final class GameScreenState {
   final List<HudStat> hud;
   final List<TrayItemView> tray;
   final TrayKind trayKind;
+
+  /// v0 fields.
+  final int score;
+  final int moves;
+
+  /// Time played; null for variants that are not timed.
+  final Duration? playedTime;
+  final bool timerRunning;
+
   final GameMessage? message;
 
   /// Whether the variant supports undo/redo at all (statement §1.5 table).
@@ -80,4 +96,7 @@ final class GameScreenState {
 
   /// Set when [outcome] is not [GameOutcomeView.inProgress].
   final GameResultView? result;
+
+  /// v0 `finished`: the game ended in a victory or a defeat.
+  bool get finished => outcome != GameOutcomeView.inProgress;
 }

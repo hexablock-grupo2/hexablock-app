@@ -20,15 +20,27 @@ class HexBoardPainter extends CustomPainter {
     ], size);
     if (layout.size <= 0) return;
     final gap = layout.size * 0.08;
+    // Flat cells first, then stacks from the top row down, so a stack that
+    // rises over the row above is never covered by it.
+    final stacks = [
+      for (final cell in board.cells)
+        if (cell.layers.isNotEmpty) cell,
+    ]..sort((a, b) => a.r != b.r ? a.r.compareTo(b.r) : a.q.compareTo(b.q));
     for (final cell in board.cells) {
       if (cell.layers.isEmpty) {
         _drawHex(canvas, layout, cell.q, cell.r, gap, cell.color);
-      } else {
-        _drawStack(canvas, layout, cell, gap);
+        _drawLabelOf(canvas, layout, cell);
       }
-      final label = cell.label;
-      if (label != null) _drawLabel(canvas, layout, cell, label);
     }
+    for (final cell in stacks) {
+      _drawStack(canvas, layout, cell, gap);
+      _drawLabelOf(canvas, layout, cell);
+    }
+  }
+
+  void _drawLabelOf(Canvas canvas, HexLayout layout, CellView cell) {
+    final label = cell.label;
+    if (label != null) _drawLabel(canvas, layout, cell, label);
   }
 
   void _drawHex(

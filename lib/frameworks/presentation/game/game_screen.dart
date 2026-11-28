@@ -90,12 +90,15 @@ class _GameScreenState extends State<GameScreen> {
           ),
           body: Stack(
             children: [
-              _GameBody(
-                state: state,
-                hint: widget.hint?.call(l10n),
-                onGesture: viewModel.play,
-                onUndo: viewModel.undo,
-                onRedo: viewModel.redo,
+              SafeArea(
+                top: false,
+                child: _GameBody(
+                  state: state,
+                  hint: widget.hint?.call(l10n),
+                  onGesture: viewModel.play,
+                  onUndo: viewModel.undo,
+                  onRedo: viewModel.redo,
+                ),
               ),
               if (state.paused)
                 _PauseMenu(

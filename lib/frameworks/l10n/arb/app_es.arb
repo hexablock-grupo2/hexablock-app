@@ -60,5 +60,10 @@
   "authInvalidCredentials": "Correo o contraseña incorrectos.",
   "authEmailTaken": "Ese correo ya está registrado.",
   "authNetwork": "Sin conexión. Inténtalo de nuevo.",
-  "authWelcome": "¡Hola, {username}!"
+  "authWelcome": "¡Hola, {username}!",
+  "leaderboardTitle": "Clasificación",
+  "leaderboardOverall": "General",
+  "leaderboardLevel": "Nivel {number}",
+  "leaderboardLoadError": "No se pudo cargar la clasificación.",
+  "leaderboardEmpty": "Aún no hay puntuaciones."
 }

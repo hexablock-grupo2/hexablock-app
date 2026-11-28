@@ -464,6 +464,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hi, {username}!'**
   String authWelcome(String username);
+
+  /// Title of the leaderboard screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboardTitle;
+
+  /// Leaderboard filter option that shows the whole game, not a single level.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall'**
+  String get leaderboardOverall;
+
+  /// Leaderboard filter option for one level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String leaderboardLevel(int number);
+
+  /// Shown when the leaderboard fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard could not be loaded.'**
+  String get leaderboardLoadError;
+
+  /// Shown when the selected leaderboard has no entries.
+  ///
+  /// In en, this message translates to:
+  /// **'No scores yet.'**
+  String get leaderboardEmpty;
 }
 
 class _AppLocalizationsDelegate

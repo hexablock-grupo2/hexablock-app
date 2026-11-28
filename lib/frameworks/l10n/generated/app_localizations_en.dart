@@ -211,4 +211,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String authWelcome(String username) {
     return 'Hi, $username!';
   }
+
+  @override
+  String get leaderboardTitle => 'Leaderboard';
+
+  @override
+  String get leaderboardOverall => 'Overall';
+
+  @override
+  String leaderboardLevel(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String get leaderboardLoadError => 'The leaderboard could not be loaded.';
+
+  @override
+  String get leaderboardEmpty => 'No scores yet.';
 }

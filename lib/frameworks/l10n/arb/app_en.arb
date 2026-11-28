@@ -285,5 +285,30 @@
         "type": "String"
       }
     }
+  },
+  "leaderboardTitle": "Leaderboard",
+  "@leaderboardTitle": {
+    "description": "Title of the leaderboard screen."
+  },
+  "leaderboardOverall": "Overall",
+  "@leaderboardOverall": {
+    "description": "Leaderboard filter option that shows the whole game, not a single level."
+  },
+  "leaderboardLevel": "Level {number}",
+  "@leaderboardLevel": {
+    "description": "Leaderboard filter option for one level.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLoadError": "The leaderboard could not be loaded.",
+  "@leaderboardLoadError": {
+    "description": "Shown when the leaderboard fails to load."
+  },
+  "leaderboardEmpty": "No scores yet.",
+  "@leaderboardEmpty": {
+    "description": "Shown when the selected leaderboard has no entries."
   }
 }

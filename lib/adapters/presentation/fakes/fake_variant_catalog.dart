@@ -32,6 +32,7 @@ class FakeVariantCatalog implements IVariantCatalog {
     VariantCardView(
       id: 'hexa-fit',
       title: 'HEXA FIT',
+      hasLevels: true,
       preview: fakeHexagon(
         colors: {
           (0, -2): 'red',
@@ -48,6 +49,7 @@ class FakeVariantCatalog implements IVariantCatalog {
     VariantCardView(
       id: 'hexa-sort',
       title: 'HEXA SORT',
+      hasLevels: true,
       preview: fakeHexagon(
         stacks: {
           (0, -1): ['purple', 'red', 'red'],

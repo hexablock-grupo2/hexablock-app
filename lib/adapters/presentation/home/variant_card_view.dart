@@ -6,6 +6,7 @@ final class VariantCardView {
     required this.id,
     required this.title,
     required this.preview,
+    this.hasLevels = false,
   });
 
   /// Stable variant id (for example `hexa-lines`), also used to look up the
@@ -17,4 +18,8 @@ final class VariantCardView {
 
   /// Small board drawn on the card.
   final BoardView preview;
+
+  /// Level-based variant (Hexa Fit, Hexa Sort): it opens the level selection
+  /// and its leaderboard can be filtered by level.
+  final bool hasLevels;
 }

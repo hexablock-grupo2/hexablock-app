@@ -1,37 +1,87 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../adapters/presentation/common/app_error.dart';
+import '../../../adapters/presentation/common/result.dart';
+import '../../../adapters/presentation/home/playable_variant.dart';
 import '../../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
+import '../../../adapters/presentation/levels/level_select_view_model.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
-import '../view_model_notifier.dart';
 import '../widgets/hexa_app_bar.dart';
 
 /// Global leaderboard by game and, for level-based games, by level
-/// (statement §5.2.3).
+/// (statement §5.2.3). The chosen game and level are screen state; the view
+/// model only answers queries.
 class LeaderboardScreen extends StatefulWidget {
-  const LeaderboardScreen({super.key, required this.viewModel});
+  const LeaderboardScreen({
+    super.key,
+    required this.viewModel,
+    required this.games,
+  });
 
   final LeaderboardViewModel viewModel;
+
+  /// The games to choose from, the first one selected at start.
+  final List<IPlayableVariant> games;
 
   @override
   State<LeaderboardScreen> createState() => _LeaderboardScreenState();
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  late final ViewModelNotifier _notifier;
+  String? _selectedGame;
+  String? _selectedLevel;
+  List<LevelSlotView> _levelOptions = const [];
+
+  /// Null while loading.
+  Result<List<LeaderboardEntryView>, AppError>? _entries;
 
   @override
   void initState() {
     super.initState();
-    _notifier = ViewModelNotifier(widget.viewModel);
-    widget.viewModel.load();
+    final games = widget.games;
+    if (games.isEmpty) {
+      _entries = const Success([]);
+    } else {
+      _selectGame(games.first);
+    }
   }
 
-  @override
-  void dispose() {
-    _notifier.dispose();
-    super.dispose();
+  Future<void> _selectGame(IPlayableVariant game) async {
+    setState(() {
+      _selectedGame = game.gameId();
+      _selectedLevel = null;
+      _levelOptions = const [];
+      _entries = null;
+    });
+    if (game.hasLevels()) {
+      final levels = await widget.viewModel.levels(game.gameId());
+      if (!mounted) return;
+      switch (levels) {
+        case Success(:final value):
+          setState(() => _levelOptions = value);
+        case Failure(:final error):
+          setState(() => _entries = Failure(error));
+          return;
+      }
+    }
+    await _loadEntries();
+  }
+
+  Future<void> _selectLevel(String? levelId) async {
+    setState(() {
+      _selectedLevel = levelId;
+      _entries = null;
+    });
+    await _loadEntries();
+  }
+
+  Future<void> _loadEntries() async {
+    final game = _selectedGame;
+    if (game == null) return;
+    final result = await widget.viewModel.load(game, _selectedLevel);
+    if (mounted) setState(() => _entries = result);
   }
 
   @override
@@ -40,67 +90,60 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Scaffold(
       appBar: HexaAppBar(title: l10n.leaderboardTitle),
-      body: ListenableBuilder(
-        listenable: _notifier,
-        builder: (context, _) {
-          final viewModel = widget.viewModel;
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final game in viewModel.games)
-                        ChoiceChip(
-                          label: Text(game.title()),
-                          selected: game.gameId() == viewModel.selectedGame,
-                          selectedColor: tokens.accent,
-                          checkmarkColor: tokens.onAccent,
-                          labelStyle: TextStyle(
-                            color: game.gameId() == viewModel.selectedGame
-                                ? tokens.onAccent
-                                : Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          onSelected: (_) =>
-                              viewModel.selectGame(game.gameId()),
-                        ),
-                    ],
-                  ),
-                  if (viewModel.levelOptions.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    DropdownButton<String?>(
-                      key: const ValueKey('leaderboard-level'),
-                      value: viewModel.selectedLevel,
-                      isExpanded: true,
-                      dropdownColor: tokens.surface,
-                      style: const TextStyle(color: Colors.white),
-                      items: [
-                        DropdownMenuItem(
-                          value: null,
-                          child: Text(l10n.leaderboardOverall),
-                        ),
-                        for (final level in viewModel.levelOptions)
-                          DropdownMenuItem(
-                            value: level.levelId,
-                            child: Text(l10n.leaderboardLevel(level.order)),
-                          ),
-                      ],
-                      onChanged: viewModel.selectLevel,
+                  for (final game in widget.games)
+                    ChoiceChip(
+                      label: Text(game.title()),
+                      selected: game.gameId() == _selectedGame,
+                      selectedColor: tokens.accent,
+                      checkmarkColor: tokens.onAccent,
+                      labelStyle: TextStyle(
+                        color: game.gameId() == _selectedGame
+                            ? tokens.onAccent
+                            : Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      onSelected: (_) => _selectGame(game),
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  Expanded(child: _buildTable(l10n, tokens, viewModel.state)),
                 ],
               ),
-            ),
-          );
-        },
+              if (_levelOptions.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                DropdownButton<String?>(
+                  key: const ValueKey('leaderboard-level'),
+                  value: _selectedLevel,
+                  isExpanded: true,
+                  dropdownColor: tokens.surface,
+                  style: const TextStyle(color: Colors.white),
+                  items: [
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(l10n.leaderboardOverall),
+                    ),
+                    for (final level in _levelOptions)
+                      DropdownMenuItem(
+                        value: level.levelId,
+                        child: Text(l10n.leaderboardLevel(level.order)),
+                      ),
+                  ],
+                  onChanged: _selectLevel,
+                ),
+              ],
+              const SizedBox(height: 12),
+              Expanded(child: _buildTable(l10n, tokens, _entries)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -108,26 +151,24 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _buildTable(
     AppLocalizations l10n,
     HexaTheme tokens,
-    LeaderboardState state,
+    Result<List<LeaderboardEntryView>, AppError>? state,
   ) {
     final number = NumberFormat.decimalPattern(l10n.localeName);
     return switch (state) {
-      LeaderboardLoading() => Center(
-        child: CircularProgressIndicator(color: tokens.accent),
-      ),
-      LeaderboardFailed() => Center(
+      null => Center(child: CircularProgressIndicator(color: tokens.accent)),
+      Failure() => Center(
         child: Text(
           l10n.leaderboardLoadError,
           style: TextStyle(color: tokens.hintText),
         ),
       ),
-      LeaderboardLoaded(:final entries) when entries.isEmpty => Center(
+      Success(value: final entries) when entries.isEmpty => Center(
         child: Text(
           l10n.leaderboardEmpty,
           style: TextStyle(color: tokens.hintText),
         ),
       ),
-      LeaderboardLoaded(:final entries) => ListView.separated(
+      Success(value: final entries) => ListView.separated(
         itemCount: entries.length,
         separatorBuilder: (_, _) => Divider(color: tokens.surfaceBorder),
         itemBuilder: (context, index) {

@@ -1,8 +1,8 @@
-import '../home/playable_variant.dart';
-import '../home/variant_catalog.dart';
+import '../common/app_error.dart';
+import '../common/result.dart';
 import '../levels/level_select_view_model.dart';
-import '../observable_view_model.dart';
 
+/// One row of the leaderboard (v0 `LeaderboardEntry` fields).
 final class LeaderboardEntryView {
   const LeaderboardEntryView({
     required this.rank,
@@ -21,105 +21,43 @@ abstract interface class ILeaderboardGateway {
   Future<List<LeaderboardEntryView>> top(String variantId, {String? levelId});
 }
 
-sealed class LeaderboardState {
-  const LeaderboardState();
+/// Error codes of [LeaderboardViewModel] failures.
+abstract final class LeaderboardErrorCodes {
+  static const String unavailable = 'leaderboard-unavailable';
 }
 
-final class LeaderboardLoading extends LeaderboardState {
-  const LeaderboardLoading();
-}
+/// Leaderboard view model with the v0 `LeaderboardViewModel` signature.
+/// [levels] is added in the same style: the level filter needs the levels
+/// of the chosen game.
+class LeaderboardViewModel {
+  LeaderboardViewModel({required this.levelCatalog, required this.gateway});
 
-final class LeaderboardLoaded extends LeaderboardState {
-  const LeaderboardLoaded(this.entries);
-
-  final List<LeaderboardEntryView> entries;
-}
-
-final class LeaderboardFailed extends LeaderboardState {
-  const LeaderboardFailed();
-}
-
-/// Leaderboard view model: pick a game and, if it has levels, a level or
-/// the overall table.
-class LeaderboardViewModel extends ObservableViewModel {
-  LeaderboardViewModel({
-    required this.variants,
-    required this.levels,
-    required this.gateway,
-  });
-
-  final VariantCatalog variants;
-  final ILevelCatalog levels;
+  final ILevelCatalog levelCatalog;
   final ILeaderboardGateway gateway;
 
-  List<IPlayableVariant> _games = const [];
-  String? _selectedGame;
-  List<LevelSlotView> _levelOptions = const [];
-  String? _selectedLevel;
-  LeaderboardState _state = const LeaderboardLoading();
-
-  List<IPlayableVariant> get games => _games;
-  String? get selectedGame => _selectedGame;
-
-  /// Levels to filter by; empty for endless games (Hexa Lines, Hexa Merge).
-  List<LevelSlotView> get levelOptions => _levelOptions;
-
-  /// Null means the overall table of the game.
-  String? get selectedLevel => _selectedLevel;
-  LeaderboardState get state => _state;
-
-  /// Loads the games and shows the first one.
-  Future<void> load() async {
+  /// Top players of [gameId]; [levelId] null is the overall table.
+  Future<Result<List<LeaderboardEntryView>, AppError>> load(
+    String gameId,
+    String? levelId,
+  ) async {
     try {
-      _games = variants.all();
-    } on Exception {
-      _setState(const LeaderboardFailed());
-      return;
+      final entries = await gateway.top(gameId, levelId: levelId);
+      return Success(List.unmodifiable(entries));
+    } on Exception catch (error) {
+      return Failure(
+        AppError(LeaderboardErrorCodes.unavailable, error.toString()),
+      );
     }
-    if (_games.isEmpty) {
-      _setState(const LeaderboardLoaded([]));
-      return;
-    }
-    await selectGame(_games.first.gameId());
   }
 
-  Future<void> selectGame(String variantId) async {
-    final game = _games.firstWhere((g) => g.gameId() == variantId);
-    _selectedGame = variantId;
-    _selectedLevel = null;
-    _levelOptions = const [];
-    _setState(const LeaderboardLoading());
+  /// The levels of [gameId], to filter the table by level.
+  Future<Result<List<LevelSlotView>, AppError>> levels(String gameId) async {
     try {
-      if (game.hasLevels()) {
-        _levelOptions = List.unmodifiable(await levels.levelsOf(variantId));
-      }
-    } on Exception {
-      _setState(const LeaderboardFailed());
-      return;
+      return Success(List.unmodifiable(await levelCatalog.levelsOf(gameId)));
+    } on Exception catch (error) {
+      return Failure(
+        AppError(LeaderboardErrorCodes.unavailable, error.toString()),
+      );
     }
-    await _refresh();
-  }
-
-  /// [levelId] null shows the overall table of the selected game.
-  Future<void> selectLevel(String? levelId) async {
-    _selectedLevel = levelId;
-    await _refresh();
-  }
-
-  Future<void> _refresh() async {
-    final game = _selectedGame;
-    if (game == null) return;
-    _setState(const LeaderboardLoading());
-    try {
-      final entries = await gateway.top(game, levelId: _selectedLevel);
-      _setState(LeaderboardLoaded(List.unmodifiable(entries)));
-    } on Exception {
-      _setState(const LeaderboardFailed());
-    }
-  }
-
-  void _setState(LeaderboardState next) {
-    _state = next;
-    notify();
   }
 }

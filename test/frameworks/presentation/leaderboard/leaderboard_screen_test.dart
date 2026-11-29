@@ -8,14 +8,30 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../pump_screen.dart';
 
-Future<LeaderboardViewModel> _pumpLeaderboard(WidgetTester tester) async {
-  final viewModel = LeaderboardViewModel(
-    variants: fakeVariantCatalog(),
-    levels: const FakeLevelCatalog(),
-    gateway: const FakeLeaderboardGateway(),
+/// Remembers the last table the screen asked for.
+class _RecordingGateway implements ILeaderboardGateway {
+  (String, String?)? last;
+
+  @override
+  Future<List<LeaderboardEntryView>> top(String variantId, {String? levelId}) {
+    last = (variantId, levelId);
+    return const FakeLeaderboardGateway().top(variantId, levelId: levelId);
+  }
+}
+
+Future<_RecordingGateway> _pumpLeaderboard(WidgetTester tester) async {
+  final gateway = _RecordingGateway();
+  await pumpScreen(
+    tester,
+    LeaderboardScreen(
+      games: fakeVariantCatalog().all(),
+      viewModel: LeaderboardViewModel(
+        levelCatalog: const FakeLevelCatalog(),
+        gateway: gateway,
+      ),
+    ),
   );
-  await pumpScreen(tester, LeaderboardScreen(viewModel: viewModel));
-  return viewModel;
+  return gateway;
 }
 
 final _levelFilter = find.byKey(const ValueKey('leaderboard-level'));
@@ -54,7 +70,7 @@ void main() {
 
   testWidgets('should_filter_by_level_when_a_level_is_picked', (tester) async {
     // Arrange
-    final viewModel = await _pumpLeaderboard(tester);
+    final gateway = await _pumpLeaderboard(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, 'HEXA SORT'));
     await tester.pumpAndSettle();
 
@@ -65,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Assert
-    expect(viewModel.selectedLevel, 'hexa-sort-02');
+    expect(gateway.last, ('hexa-sort', 'hexa-sort-02'));
     expect(find.text('Nivel 2'), findsOneWidget);
   });
 }

@@ -46,9 +46,9 @@ class AppNavigator {
 
   void openLeaderboard() => _push(
     LeaderboardScreen(
+      games: _deps.catalog.all(),
       viewModel: LeaderboardViewModel(
-        variants: _deps.catalog,
-        levels: _deps.levels,
+        levelCatalog: _deps.levels,
         gateway: _deps.leaderboard,
       ),
     ),

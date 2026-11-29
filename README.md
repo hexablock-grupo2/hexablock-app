@@ -46,7 +46,9 @@ TODO: generic types, their parameters and **bounded constraints with the reason 
 | `TMove` | TODO | TODO | TODO | TODO |
 | `TState` | TODO | TODO | TODO | TODO |
 
-![Class diagram](docs/diagrams/img/class-diagram.png)
+![Class diagram](docs/diagrams/img/class-diagram.svg)
+
+The class diagram is a large vector image: open it on its own to zoom in. PlantUML source: [`docs/diagrams/src/class-diagram.puml`](docs/diagrams/src/class-diagram.puml).
 
 How to add a fifth variant: see [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
 

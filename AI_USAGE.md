@@ -31,6 +31,45 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:**
 - **Related commits / PR:**
 
+### 2026-11-29 — Domain layer foundations: `hexa_engine` package, CI and core value types (client)
+
+- **Task / problem:** Start the client domain layer (layer 1) in the repository, following class diagram v2 and the agreed package layout (ADR-0002, with layer 1 split into the pure Dart packages `hexa_engine` and `hexa_variants`). This first, small PR creates `hexa_engine`, adds a CI check for Dart packages and implements the value types the rest of the engine builds on.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Act as the implementer of the domain layer. Write the code and its tests, explain briefly what you did, and wait for my approval or change requests before committing. Class diagram v2 is the source of truth. Split layer 1 into two pure Dart packages, `hexa_engine` (generic engine) and `hexa_variants` (the four variants), so the compiler stops the engine from importing a variant. Public signatures use `Optional<T>` instead of nullable `?`, and the code uses Dart's `Future` (the diagram keeps `Promise`). Keep `Optional` and `Result` inside the domain for now. Start with a small, reviewable PR: the package skeleton with strict analysis, a CI workflow for pull requests, `Optional` and `Result`, and axial hex coordinates and directions."
+  Follow-up, after reviewing the first version: "Do not pin an old Dart version: use the SDK the project requires, the one that ships with the team's Flutter version. Leave tests out of this PR: the team is just starting to study testing and could not review them responsibly yet."
+- **Result obtained:**
+  - `packages/hexa_engine/`: pure Dart package with no runtime dependencies, the same SDK constraint as the Flutter app (`^3.14.0`) and strict analysis (`depend_on_referenced_packages` as an error). Dev dependency: `lints`.
+  - `Optional<T extends Object>` (`Present` / `Empty`) and `Result<T, E extends Object>` (`Success` / `Failure`) as sealed classes, so a `switch` must handle both cases. The bounded generics and their reasons are in the package README.
+  - `HexCoord` (axial coordinates: neighbour, distance and 60° rotation around a centre, with the reasoning behind each formula in the comments) and `HexDirection` (six directions, clockwise, with `opposite`).
+  - `.github/workflows/dart-packages.yml`: on the latest stable Dart, runs `dart pub get --enforce-lockfile`, `dart format`, `dart analyze --fatal-infos` and, only when a package has a `test/` folder, `dart test`, for every package under `packages/`.
+  - No tests in this PR (team decision). A temporary file importing Flutter made `dart analyze` fail, which shows the dependency rule is enforced by the compiler.
+- **Modifications made by the team:**
+  - Before the code: the team chose to split layer 1 into two packages on top of ADR-0002, and to use `Optional<T>` instead of nullable types. The code uses Dart's `Future`, while the diagram keeps the course's `Promise`. `Optional` and `Result` stay inside the domain for now.
+  - After reviewing the first version, the team rejected two things. First, the tests: the team is just starting to study testing and could not review them responsibly, so they will come later. Second, the Dart SDK pinned to an older version, replaced by the SDK of the team's Flutter version (Flutter 3.50.1, Dart 3.14).
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO: add the commits and the PR link once it is opened.
+
+### 2026-11-29 — Client class diagram v2 published in `docs/diagrams` (client)
+
+- **Task / problem:** Publish the current client class diagram as §4 requires: a high-resolution image plus an editable source in `/docs`, in English like the rest of the repository.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Add the current version of the client class diagram to this pull request, as an image and an editable source, adapted to the repository. Keep my working draft as it is."
+- **Result obtained:**
+  - `docs/diagrams/img/class-diagram.svg`: a vector image with 209 classes and 270 relations, arranged by Clean Architecture layer (automatic layout with the ELK library).
+  - `docs/diagrams/src/class-diagram.puml`: a PlantUML copy of the same model, as the editable source. Its syntax was checked with PlantUML.
+  - Both are generated from the team's draft model by a local export script. The script translates the labels to English and updates the package names to ADR-0002, with layer 1 split into `hexa_engine` and `hexa_variants`. The draft output was checked to stay byte-for-byte the same.
+  - `README.md` embeds the SVG instead of the PNG placeholder.
+  - Background: Claude drafted the first version of the diagram (v0, 7 November) from the statement and built the layout tooling. The team then reviewed it in seven rounds up to v2 (28 November).
+- **Modifications made by the team:** The team decided every change across the review rounds. These came from the team, either from the course material or from its own review:
+  - Adapters implement each port directly and use the library inside, as on the professor's whiteboard. Claude's extra technical ports (key-value store, HTTP client, asset bundle and sound driver) were removed, and storage ports became repositories.
+  - No nullable types in public signatures: `Optional<T>` for normal absence and `Result<T, E>` for failures with a reason, and use cases return `Result` instead of throwing. `Promise<T>` follows the course notation.
+  - Claude's proposal of State for the game session was accepted with changes: a single finished phase that keeps the outcome, the played time computed by the phases so that time in pause never counts, and the time passed to the domain as data.
+  - Every class name must say what the class does: nine classes were renamed, and abstract classes do not take the `I` prefix.
+  - Reductions: a DTO only when there is something to convert, no animations in the diagram, and one `SetPaused` use case instead of separate pause and resume.
+  - An explicit Iterator (`IHexIterator`, with three traversals created by `HexBoard`), so the pattern is visible instead of relying on the language's `Iterable`.
+- **Lessons learned / limitations found:** TODO(team): what did you learn while building and reviewing the diagram?
+- **Related commits / PR:** TODO: add the commits and the PR link once it is opened.
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

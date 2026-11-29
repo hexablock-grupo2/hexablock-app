@@ -1,19 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/adapters/presentation/auth/auth_view_model.dart';
+import 'package:hexablock_app/adapters/presentation/auth/login_view_model.dart';
 import 'package:hexablock_app/adapters/presentation/fakes/fake_auth_gateway.dart';
-import 'package:hexablock_app/frameworks/presentation/auth/auth_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/auth/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../pump_screen.dart';
 
-Future<AuthViewModel> _pumpAuth(
+Future<LoginViewModel> _pumpAuth(
   WidgetTester tester, {
   void Function(String username)? onAuthenticated,
 }) async {
-  final viewModel = AuthViewModel(gateway: const FakeAuthGateway());
+  final viewModel = LoginViewModel(gateway: const FakeAuthGateway());
   await pumpScreen(
     tester,
-    AuthScreen(
+    LoginScreen(
       viewModel: viewModel,
       onAuthenticated: onAuthenticated ?? (_) {},
     ),

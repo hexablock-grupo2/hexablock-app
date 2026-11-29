@@ -1,4 +1,4 @@
-import '../../adapters/presentation/auth/auth_view_model.dart';
+import '../../adapters/presentation/auth/auth_gateway.dart';
 import '../../adapters/presentation/home/variant_catalog.dart';
 import '../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
 import '../../adapters/presentation/levels/level_select_view_model.dart';

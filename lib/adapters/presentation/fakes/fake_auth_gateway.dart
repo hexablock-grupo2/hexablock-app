@@ -4,7 +4,7 @@
 // - registering [takenEmail] fails because it already exists;
 // - everything else succeeds. Nothing is stored.
 
-import '../auth/auth_view_model.dart';
+import '../auth/auth_gateway.dart';
 
 class FakeAuthGateway implements IAuthGateway {
   const FakeAuthGateway();

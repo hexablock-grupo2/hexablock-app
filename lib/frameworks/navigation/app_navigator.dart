@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../adapters/presentation/auth/auth_view_model.dart';
+import '../../adapters/presentation/auth/login_view_model.dart';
 import '../../adapters/presentation/home/playable_variant.dart';
 import '../../adapters/presentation/leaderboard/leaderboard_view_model.dart';
 import '../../adapters/presentation/levels/level_select_view_model.dart';
@@ -8,7 +8,7 @@ import '../../adapters/presentation/result/game_result_view.dart';
 import '../../adapters/presentation/result/result_view_model.dart';
 import '../app/app_dependencies.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../presentation/auth/auth_screen.dart';
+import '../presentation/auth/login_screen.dart';
 import '../presentation/game/game_screen.dart';
 import '../presentation/leaderboard/leaderboard_screen.dart';
 import '../presentation/levels/level_select_screen.dart';
@@ -55,8 +55,8 @@ class AppNavigator {
   );
 
   void openAccount() => _push(
-    AuthScreen(
-      viewModel: AuthViewModel(gateway: _deps.auth),
+    LoginScreen(
+      viewModel: LoginViewModel(gateway: _deps.auth),
       onAuthenticated: (username) {
         _navigator.pop();
         final context = navigatorKey.currentContext!;

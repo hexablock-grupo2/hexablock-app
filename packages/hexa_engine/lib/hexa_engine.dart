@@ -8,3 +8,5 @@ library;
 
 export 'src/core/optional.dart';
 export 'src/core/result.dart';
+export 'src/geometry/hex_coord.dart';
+export 'src/geometry/hex_direction.dart';

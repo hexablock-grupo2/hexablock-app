@@ -5,3 +5,6 @@
 /// live in `hexa_variants`, which depends on this package and never the
 /// other way round.
 library;
+
+export 'src/core/optional.dart';
+export 'src/core/result.dart';

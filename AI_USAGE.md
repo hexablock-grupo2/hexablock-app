@@ -102,6 +102,30 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** Reviewing the emulator screenshots found visual errors that the tests did not catch. The fake game rules can be exploited (emptying and refilling a cell adds points), but they exist only for the demo. Next time, autonomous mode should be enabled earlier and several screens should be requested in a single plan.
 - **Related commits / PR:** `599cf8d`, `c7cd2fd`, `8483404`, `4dd4b6a`, `913ed5e`, `2b0d9a3`, `7eb08e7`, `50f1c2d`, `bb5b7a3` (branch `feat/frontend`, pushed; PR pending).
 
+### 2026-11-28 — View models aligned with the v0 class model (client)
+
+- **Task / problem:** Make every view model follow the signatures of the v0 class model (`diagrams-viewer.html`) instead of the state-plus-notifications style used so far, without changing anything visual, and record the decision in ADR-0004.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "View models should follow the v0 diagram exactly. Review the signatures of IGameViewModel and the other v0 view models (for example, methods returning Result<GameScreenState> as in the diagram) and adjust the code to match. Keep the ObservableViewModel/ViewModelNotifier bridge only for changes that do not come from a player action, such as the timer. Where the v0 does not define something, follow the v0 style. Do not change anything visual. Update the tests, keep flutter analyze clean and all tests green, update the ADR-0004 note saying the v0 was followed, one commit per change and push only feat/frontend. At the end, explain briefly and simply what changed."
+- **Result obtained:**
+  - Added the v0 `Result<T, E>` (sealed, `Success`/`Failure`) and the `AppError` value object in `lib/adapters/presentation/common/`.
+  - Aligned each view model with its v0 signatures, one commit each:
+    - `IGameViewModel`: `start(level)`, `continueGame`, `play`, `undo`, `redo`, `pause`, `resume`, all returning `Result<GameScreenState, AppError>`; `GameScreenState` gains the v0 fields.
+    - `HomeViewModel`: `games()` and `open()`, over the v0 `IPlayableVariant` and `VariantCatalog`.
+    - `SettingsViewModel`: `changeLanguage` and `setMuted`.
+    - `LevelSelectViewModel`: `slots(gameId)`.
+    - `ResultViewModel`: `summary(): ResultView`, `nextLevel`, `retry` and `newGame`.
+    - `LoginViewModel`: `login(LoginForm)` and `register(RegisterForm)`, renamed from `AuthViewModel`.
+    - `LeaderboardViewModel`: `load(gameId, level)`.
+  - The observable bridge is now used only by the game view model, for the timer.
+  - Additions in the v0 style and deviations are recorded in a table in ADR-0004: `String` ids, `title()`/`preview()` in `IPlayableVariant`, a separate music mute, the `state` getter, `InvalidFormError`, etc.
+  - Side effects: the home loading and error states were removed (the v0 `games()` cannot fail), and the saved mute is no longer applied to the audio at startup.
+  - Verified with `flutter analyze` (no issues) and `flutter test` (129 passing). Screens were not re-checked on the emulator after this change.
+  - The work was interrupted by a usage limit after the result screen step and finished afterwards.
+- **Modifications made by the team:** All view models were aligned with the signatures of the v0 diagram, which was the agreed design.
+- **Lessons learned / limitations found:** The v0 is followed as it is, and any deviation from it is consulted with the team first.
+- **Related commits / PR:** `56fd63c`, `1439ca3`, `f6be0e3`, `e00917c`, `94442ce`, `6ee2df3`, `c3afc56`, `6edad2f`, `5c8849a` (branch `feat/frontend`, pushed; PR pending).
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

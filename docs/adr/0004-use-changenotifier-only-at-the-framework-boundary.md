@@ -36,6 +36,26 @@ Option 4.
 - Harder: about 30 extra lines (the base class and the bridge), each with its own tests. The bridge needs a widget test that checks `notifyListeners` and `dispose`.
 - Open, resolved in plan step 3: v0's `IGameViewModel` methods return `Future<Result<GameScreenState, AppError>>`. With a `state` getter plus notifications, those methods could return `Future<Result<void, AppError>>`. Keeping both means two sources of truth, so the team should pick one.
 
+## Update 2026-11-28: view models follow the v0 signatures
+
+The team chose to follow the v0 class model exactly. Every view model now has the v0 signatures and returns `Result<T, AppError>` from each call (`HomeViewModel.games()/open()`, `IGameViewModel.start/continueGame/play/undo/redo/pause/resume`, `SettingsViewModel.changeLanguage/setMuted`, `LevelSelectViewModel.slots`, `ResultViewModel.summary/nextLevel/retry/newGame`, `LoginViewModel.login/register`, `LeaderboardViewModel.load`). Screens show the state each call returns.
+
+The observable port and `ViewModelNotifier` are kept only for changes that no player action causes. Today that is only `IGameViewModel` (the game timer); no other view model notifies.
+
+Where the v0 does not define something, the same style is used. Deviations from the v0, all forced by the current state of the project or by the screens of the statement:
+
+| Deviation | Why |
+| --- | --- |
+| `GameId` / `LevelId` are `String` | The engine package that defines them does not exist yet |
+| `Result` / `AppError` live in `lib/adapters/presentation/common/` | Same reason; they move to the shared kernel of `hexa_engine` |
+| `IGameViewModel` has a `state` getter | The screen reads it when the timer notifies |
+| `GameScreenState` keeps HUD, tray, message, capabilities and result besides the v0 fields | The statement mockups show them |
+| `IPlayableVariant` adds `title()` and `preview()` | The home cards show the name and a small board |
+| `SettingsViewModel` adds `setMusicMuted` and a `settings()` query; `changeLanguage` accepts null | Separate music switch, saved values on screen, and the "Automatic" language |
+| `LeaderboardViewModel` adds `levels(gameId)` | The level filter needs the levels of the chosen game |
+| `LoginViewModel` adds `signedInUser`; validation errors travel in `InvalidFormError extends AppError` | Greeting after sign-in; a message under each invalid field |
+| No `restart()`; the pause menu restarts with `start(level)` | Same as the v0 |
+
 ## AI assistance
 
 Claude Code (Claude Opus 5.5) found the conflict and drafted the options. The team chose `ChangeNotifier` (2026-11-28) and decides how to reconcile it with the rule. AI_USAGE.md entry: pending.

@@ -8,6 +8,18 @@ Layer 1 (Entities) of HexaBlock Suite: the hex geometry and the single generic g
 - **The engine does not know the variants.** They live in the `hexa_variants` package, which depends on this one and never the other way round (ADR-0002, with layer 1 split into two packages).
 - **No nullable types in public signatures.** Absence is `Optional<T>`, and an operation that can fail returns `Result<T, E>`; both come from `hexa_common`.
 
+## Bounded generics
+
+| Type | Constraint | Why |
+| --- | --- | --- |
+| `HexBoard<TCell>` | `TCell extends Object` | `cellAt` returns `Optional<TCell>`, so an empty cell is `Optional.empty()` and never a cell holding null. |
+
+The bounds of `Optional` and `Result` are explained in `hexa_common`.
+
+## Walking the board
+
+`HexBoard` hands out `IHexIterator` objects (Iterator pattern) for its lines along an axis, the neighbours of a cell and the ring around a centre. The concrete iterators depend on how the board is built, so they are not exported: code that walks the board only knows the interface.
+
 ## Commands
 
 Run them from this folder:

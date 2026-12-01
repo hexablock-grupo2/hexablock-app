@@ -3,6 +3,8 @@
 | Path | Content | Required by the statement? |
 | --- | --- | --- |
 | `adr/` | Architecture Decision Records (one file per decision, numbered) | No (strongly recommended) |
+| `DESIGN_DECISIONS.md` | Current client design: every decision with its reason, statement section and status | No (base for the README and the defense) |
+| `KNOWN_ISSUES.md` | Known problems, open questions for the professor and missing deliverables | No |
 | `EXTENSIBILITY.md` | How to add a fifth variant and swap an infrastructure adapter | Yes (§3.1) |
 | `SCORING.md` | Scoring criteria per variant | Yes (§5.1.6) |
 | `diagrams/src/` | Editable diagram sources (`.puml` / `.drawio`) | Yes (§4) |

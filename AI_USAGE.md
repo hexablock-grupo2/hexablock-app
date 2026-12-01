@@ -98,6 +98,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from this change?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
+### 2026-12-01 — Generic board, shapes, pieces and board traversals (client)
+
+- **Task / problem:** Continue the domain layer with the single generic board that the four variants share, following the "board geometry and traversals" group of class diagram v3.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue the domain layer with the board, on top of the engine foundations branch. Implement the board geometry group of class diagram v3 with its signatures: the three axes, the board shape interface with the hexagon and figure shapes, lines, pieces, and `HexBoard<TCell>` with `cellAt` returning `Optional`. Make the Iterator pattern explicit: `IHexIterator` with axis-line, neighbour and ring traversals created by the board, so whoever walks the board only knows the interface. Keep the package pure Dart and leave tests out of this pull request."
+- **Result obtained:**
+  - `HexAxis`, `BoardShape` with `HexagonShape` and `FigureShape`, `HexLine` and `Piece` (rotation and placement), in `lib/src/geometry/`.
+  - `HexBoard<TCell extends Object>`, which is immutable (`put` and `clear` return a new board) and takes `Optional` from `hexa_common` (the engine's only dependency), and the explicit Iterator: `IHexIterator<T>` with `AxisLineIterator`, `NeighborIterator` and `RingIterator`, in `lib/src/board/`. The concrete iterators are not exported.
+  - The package README documents the new bounded generic and why the iterators stay private.
+  - Format and analysis clean. The behaviour was checked with tests kept outside the repository, because the team decided to focus tests on the backend.
+- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#9](https://github.com/hexablock-grupo2/hexablock-app/pull/9)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

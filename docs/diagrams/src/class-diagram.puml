@@ -980,25 +980,6 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
   }
 }
 package "Layer 1 · Entities (Domain) / Turn results and values" #F6E2A0 {
-  abstract class "Result<T, E>" as Result {
-    + isSuccess(): bool
-  }
-  class "Success<T, E>" as Success {
-    + value: T
-  }
-  class "Failure<T, E>" as Failure {
-    + error: E
-  }
-  abstract class "Optional<T>" as Optional {
-    + of(value: T): Optional<T>
-    + empty(): Optional<T>
-    + isPresent(): bool
-  }
-  class "Present<T>" as Present {
-    + value: T
-  }
-  class "Empty<T>" as Empty {
-  }
   class "RejectionReason" as RejectionReason {
     + code: String
   }
@@ -1141,6 +1122,27 @@ package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
     + best: Score
     + stars: int
     + merge(other: LevelProgress): LevelProgress
+  }
+}
+package "Common helpers · used by every layer / Optional and Result (no game concepts, no dependencies)" #CBE6E3 {
+  abstract class "Result<T, E>" as Result {
+    + isSuccess(): bool
+  }
+  class "Success<T, E>" as Success {
+    + value: T
+  }
+  class "Failure<T, E>" as Failure {
+    + error: E
+  }
+  abstract class "Optional<T>" as Optional {
+    + of(value: T): Optional<T>
+    + empty(): Optional<T>
+    + isPresent(): bool
+  }
+  class "Present<T>" as Present {
+    + value: T
+  }
+  class "Empty<T>" as Empty {
   }
 }
 HomeScreen --> HomeVM

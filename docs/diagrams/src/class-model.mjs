@@ -18,12 +18,13 @@ export const bands = {
   C3: { title: 'Layer 3 · Interface Adapters', pkg: 'lib/adapters/', fill: '#ECF3FC', stroke: '#6E9BD3', head: '#C4DAF5' },
   C2: { title: 'Layer 2 · Use Cases (Application)', pkg: 'packages/hexa_application', fill: '#F3EEFA', stroke: '#9A7CC4', head: '#D9C9EF' },
   C1: { title: 'Layer 1 · Entities (Domain)', pkg: 'packages/hexa_engine · packages/hexa_variants', fill: '#FDF7E3', stroke: '#C9A227', head: '#F6E2A0' },
+  C0: { title: 'Common helpers · used by every layer', pkg: 'packages/hexa_common', fill: '#EEF6F5', stroke: '#5B9A95', head: '#CBE6E3' },
 };
-export const layout = { 'elk.randomSeed': '31' }; // fewest crossings in the last ELK_SEARCH (~390)
+export const layout = { 'elk.randomSeed': '13' }; // fewest crossings in the last ELK_SEARCH (~417)
 export const portColor = { head: '#CFEBC8', label: 'Port (interface between layers)' };
 export const notes = [
   "Only inheritance, implementation, aggregation/composition (with multiplicity) and «uses» between collaborating classes are drawn. A data type that already appears in an attribute or parameter gets no arrow, except short links so that no class is left unconnected.",
-  "Result<T, E> and Optional<T> appear in many signatures; only the arrows from GameEngine and GameSession are drawn.",
+  "Result<T, E> and Optional<T> live in packages/hexa_common, which every layer may use. They appear in many signatures; only the arrows from GameEngine and GameSession are drawn.",
   "External libraries (SharedPreferences, Client, AudioPlayer, FlutterSecureStorage, AssetBundle, Canvas) only appear as attribute or parameter types.",
   "Promise<T> follows the course notation; the Dart code uses Future<T>. The domain receives the time as data (at: DateTime); IClock is a layer 2 port.",
   "Use cases never return the game session, the player progress or any other domain object with behaviour; responses may carry immutable domain values. A DTO exists only when there is something to convert; simple data is passed as is.",
@@ -63,6 +64,7 @@ export const groups = [
   { id: 'c1r', band: 'C1', sub: 'Turn results and values' },
   { id: 'c1g', band: 'C1', sub: 'Board geometry and traversals' },
   { id: 'c1h', band: 'C1', sub: 'Shared concepts' },
+  { id: 'c0', band: 'C0', sub: 'Optional and Result (no game concepts, no dependencies)' },
 ];
 
 const K = (id, g, name, st, attrs = [], ops = [], port = false) => ({ id, g, name, st, attrs, ops, port });
@@ -326,12 +328,13 @@ export const classes = [
   K('FinishedPhase', 'c1p', 'FinishedPhase', '', ['- played: Duration', '- outcome: GameOutcome'], PHASE_OPS),
 
   // ================================================================== C1 results and turn values
-  K('Result', 'c1r', 'Result<T, E>', AB, [], ['+ isSuccess(): bool']),
-  K('Success', 'c1r', 'Success<T, E>', '', ['+ value: T']),
-  K('Failure', 'c1r', 'Failure<T, E>', '', ['+ error: E']),
-  K('Optional', 'c1r', 'Optional<T>', AB, [], ['+ of(value: T): Optional<T>', '+ empty(): Optional<T>', '+ isPresent(): bool']),
-  K('Present', 'c1r', 'Present<T>', '', ['+ value: T']),
-  K('Empty', 'c1r', 'Empty<T>', ''),
+  // Optional and Result live in packages/hexa_common (band C0).
+  K('Result', 'c0', 'Result<T, E>', AB, [], ['+ isSuccess(): bool']),
+  K('Success', 'c0', 'Success<T, E>', '', ['+ value: T']),
+  K('Failure', 'c0', 'Failure<T, E>', '', ['+ error: E']),
+  K('Optional', 'c0', 'Optional<T>', AB, [], ['+ of(value: T): Optional<T>', '+ empty(): Optional<T>', '+ isPresent(): bool']),
+  K('Present', 'c0', 'Present<T>', '', ['+ value: T']),
+  K('Empty', 'c0', 'Empty<T>', ''),
   K('RejectionReason', 'c1r', 'RejectionReason', '', ['+ code: String']),
   K('PlayedTurn', 'c1r', 'PlayedTurn<TState>', '', ['+ snapshot: GameSnapshot<TState>', '+ events: List<GameEvent>']),
   K('StateChange', 'c1r', 'StateChange<TState>', '', ['+ state: TState', '+ events: List<GameEvent>']),

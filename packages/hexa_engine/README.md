@@ -4,16 +4,9 @@ Layer 1 (Entities) of HexaBlock Suite: the hex geometry and the single generic g
 
 ## Rules
 
-- **Pure Dart.** `pubspec.yaml` has no runtime dependencies, so importing Flutter or any other package does not compile.
+- **Pure Dart.** `pubspec.yaml` declares no Flutter and no outer layer, so importing them does not compile. The only package it may depend on is `hexa_common`.
 - **The engine does not know the variants.** They live in the `hexa_variants` package, which depends on this one and never the other way round (ADR-0002, with layer 1 split into two packages).
-- **No nullable types in public signatures.** Absence is `Optional<T>`, and an operation that can fail returns `Result<T, E>`.
-
-## Bounded generics
-
-| Type | Constraint | Why |
-| --- | --- | --- |
-| `Optional<T>` | `T extends Object` | Forbids `Optional<int?>`, so absence has exactly one representation (`Empty`). |
-| `Result<T, E>` | `E extends Object` | A failure always carries a reason. `T` stays open, so `Result<void, E>` works for operations with nothing to return. |
+- **No nullable types in public signatures.** Absence is `Optional<T>`, and an operation that can fail returns `Result<T, E>`; both come from `hexa_common`.
 
 ## Commands
 

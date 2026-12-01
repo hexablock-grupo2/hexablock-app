@@ -6,6 +6,8 @@
 /// `hexa_common`.
 library;
 
+export 'src/board/hex_board.dart';
+export 'src/board/hex_iterator.dart';
 export 'src/geometry/board_shape.dart';
 export 'src/geometry/figure_shape.dart';
 export 'src/geometry/hex_axis.dart';

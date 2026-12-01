@@ -1,0 +1,131 @@
+# Client design decisions
+
+The current design of the game client (`hexablock-app`): what the team has decided, why, and what is still open. The class diagram shows the same design class by class: open [`diagrams/viewer.html`](diagrams/viewer.html) and click a class to see its relations. Known problems and questions for the professor are in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
+
+- **Status:** **Decided** = agreed by the team. **Proposed** = recommended; the team still has to confirm it. **Open** = waiting for the professor or a team discussion.
+- **§** refers to a section of the project statement.
+- **Last updated:** 2026-12-01, with class diagram v3.
+
+## 1. What matters most
+
+The statement grades one generic engine, not four games (§2). When time is short, this is the order of priority:
+
+1. A generic engine, with the four variants as instances of it.
+2. Being able to show live where a fifth variant goes without touching the engine (§3.1).
+3. Every team member can explain the generics and the split between engine and variants (§7).
+4. Complete documentation: README, diagrams, `EXTENSIBILITY.md` and `AI_USAGE.md`.
+5. Everything else (sound, languages, sync) in the simplest version that meets the statement.
+
+## 2. Code structure
+
+| ID | Decision | Why | § | Status |
+| --- | --- | --- | --- | --- |
+| S1 | Five places, one per layer: `packages/hexa_engine` (generic engine, layer 1), `packages/hexa_variants` (the four variants, layer 1, depends on `hexa_engine`), `packages/hexa_application` (layer 2), `lib/adapters/` (layer 3) and `lib/frameworks/` (layer 4). `lib/main.dart` is the composition root. Besides them, `packages/hexa_common` holds the language-level helpers that every layer may use (D14). | The pure Dart packages let the compiler enforce the dependency rule: the engine cannot import a variant, and no inner layer can import Flutter. | §3.4 | Decided (ADR-0002, with layer 1 split in two packages) |
+| S2 | Importing a package that `pubspec.yaml` does not declare is an analysis error, and CI fails on any analyzer message. | Without this, a forbidden import is only a hint. | §3.4 | Decided |
+| S3 | `lib/adapters/` stays pure Dart and is guarded by an architecture test (`test/architecture/`). | View models are tested without Flutter. Whether repositories and gateways may import storage, HTTP or audio libraries is still open (see F4). | §3.4 | Decided, except F4 |
+| S4 | No dependency-injection container: everything is wired by hand in the composition root. | Fewer libraries to explain; it is what the course material teaches (Seemann, ch. 4). | §3.4 | Proposed |
+| S5 | Each variant's adapters (cell view mapper, gesture mapper, level reader, state serializer) go in `lib/adapters/variants/<variant>/`. | Adding Hexa Fill means adding folders, not editing existing ones. | §3.1 | Proposed |
+
+## 3. Domain (layer 1)
+
+| ID | Decision | Why | § | Status |
+| --- | --- | --- | --- | --- |
+| D1 | The board and the game state are immutable: every move returns a new state. | Undo means going back to the previous snapshot, and tests compare before and after. | §3.2, §5.1 | Decided |
+| D2 | The domain imports nothing external: no Flutter, JSON, clock or logger. Time comes in as data (`at: DateTime`), and colours are the project's own enum. | The statement requires a domain that is tested in total isolation. | §3.4 | Decided |
+| D3 | One generic board, `HexBoard<TCell>`, in axial coordinates (`HexCoord`). Board shapes are classes (`HexagonShape`, `FigureShape`). Traversals go through `IHexIterator<T>` (`AxisLineIterator`, `NeighborIterator`, `RingIterator`), which `HexBoard` creates. | The board is written once for the four variants, and nobody outside sees its internal map. | §3.1, §3.3 | Decided |
+| D4 | A turn is a Template Method: `GameRulesTemplate.playTurn` always runs validate → apply → resolve → evaluate. Each variant implements the steps, and `resolve` is a hook that does nothing by default. The engine and the factories depend on the `IGameRules` interface, which the template implements. | The order of a turn is fixed in one place, and the statement names `IGameRules`. | §3.1, §3.3 | Decided |
+| D5 | The engine scores the turn (`IScoringPolicy`) and notifies listeners (`IGameEventListener`). Rules do not score. | Changing the scoring means changing one class, without touching rules or engine. | §3.1 | Decided |
+| D6 | Each variant has a factory (`GameVariantFactory`) that builds a matching family: shape, random source, piece source, rules, scoring and star rating. Factories receive the scoring policy in the constructor. | Rules of one variant can never be mixed with the scoring of another. "Another scoring policy" in the defense is one line in the composition root. | §3.3 | Decided |
+| D7 | Randomness is injected (`IRandomSource`) with a seed. | The statement requires reproducible, testable randomness. | §1.4, §3.6 | Decided |
+| D8 | The Hexa Merge cell is `NumberTile`, not `int`, with the bounded generic `IMergeable<T extends IMergeable<T>>`. | In Dart, `int` cannot implement an interface. | §3.1 | Decided |
+| D9 | `GameId` is an open value class, not an enum. | With an enum, a fifth variant would have to edit it. | §3.2 | Decided |
+| D10 | The game session uses State: `PlayingPhase`, `PausedPhase` and `FinishedPhase`. A single finished phase keeps the outcome. The phases compute the played time, so time spent paused never counts. | Pausing without an `if` per phase; paused time must not count for Hexa Fit's stars. | §3.3, §5.1 | Decided |
+| D11 | Undo and redo use Memento: `GameSnapshot` and `MoveHistory`. How much can be undone is a strategy: `LimitedUndo(1)` for Merge, `UnlimitedUndo` for Fit. | The state is immutable, so undo is the previous snapshot for all four variants. Command would need the inverse of every move. | §3.3, §5.1 | Decided |
+| D12 | Optional capabilities instead of type checks: the session offers `Optional<IUndoable>`, `Optional<IRedoable>` and `Optional<ITimed>`. Lines and Sort have no undo. | Nobody asks "which variant are you?" (ISP). | §3.2 | Decided |
+| D13 | Progress is a strategy: `IProgressModel.record`, with `HighScoreProgressModel` (Lines, Merge) and `LevelsProgressModel` (Fit, Sort). Level unlocking is a separate interface, `ILevelUnlockPolicy`, implemented only by `LevelsProgressModel`. | The endless mode does not have to implement a method it never needs (ISP). | §3.1, §3.2 | Decided |
+| D14 | No nullable types in public signatures: `Optional<T>` for normal absence, `Result<T, E>` for failures with a reason. Both live in `packages/hexa_common`, a package with no dependencies that every layer may use. It only holds helpers that would make sense in any Dart project; game concepts stay in the domain. | The team considers them a better alternative to nullable types (`?`): absence and failure are part of the type, and the caller has to handle both cases. They are not game concepts, so no layer has to import the domain to use them. | — | Decided |
+| D15 | Every `GameEvent` has a neutral `name()`, and the audio listener maps names to sounds with a table. | A new variant adds rows to the table instead of editing the listener (OCP). | §3.2, §3.3 | Decided |
+
+## 4. Application (layer 2)
+
+| ID | Decision | Why | § | Status |
+| --- | --- | --- | --- | --- |
+| A1 | Two generic input ports, `ICommandService<TCommand>` and `IQueryService<TQuery, TResult>`. One use case per action, never one per game. | One decorator serves every use case and the four variants. | §3.4, §3.5 | Decided |
+| A2 | Use cases: `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `SetPaused`, `GetActiveGame`, `SaveProgress`, `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard`, `GetLevelSelection`, `Login`, `RegisterUser`, `ChangeLanguage` and `SetSoundMuted`. | The ones the statement names, plus those the minimum features need. | §3.4, §5.1 | Decided |
+| A3 | Output ports live in layer 2: repositories (`IGameSessionRepository`, `IProgressRepository`, `ISettingsRepository`, `ILevelRepository`, `IAuthTokenRepository`), gateways (`IRemoteProgressGateway`, `ILeaderboardGateway`, `IAuthGateway`), `IClock`, `ILogger` and `IAudioControl`. Storage ports are named *Repository*. | Use cases depend only on ports of their own layer; the naming follows the professor's whiteboard. | §3.4 | Decided |
+| A4 | Use cases return `Result<T, AppError>` (asynchronous) instead of throwing. `AppError` belongs to layer 2. | A failure is part of the signature. | §3.4 | Decided |
+| A5 | Use cases never return the game session or the player progress. Query responses may carry immutable domain values (board, score, ids). A DTO exists only when there is something to convert. | The objects with behaviour stay inside; simple data is not copied for nothing. | §3.4 | Decided (question Q1 to the professor) |
+| A6 | "Continue game": one repository, `IGameSessionRepository`, saves the active session after every command, with one state serializer per variant. A restored game starts paused. The undo history and the original seed are not saved. | The statement asks for the serialization of each variant's state in layer 3. | §3.4, §5.1 | Decided |
+
+## 5. Cross-cutting concerns (AOP)
+
+| ID | Decision | Why | § | Status |
+| --- | --- | --- | --- | --- |
+| X1 | Decorators over the two input ports, without any library: `LoggingCommandDecorator`, `AuthorizationCommandDecorator` (sync and leaderboard upload need a session) and `CachingQueryDecorator` (leaderboard). There is no retry decorator. | Business code has no logging calls, and each aspect applies to every use case and variant. | §3.5 | Decided |
+
+## 6. Adapters and frameworks (layers 3 and 4)
+
+| ID | Decision | Why | § | Status |
+| --- | --- | --- | --- | --- |
+| F1 | One game screen, one board painter (`CustomPainter`) and one `IGameViewModel` for the four variants. Each `PlayableVariant` creates its own view model. | Rendering is part of what is shared; duplicating it fails the "one engine" rule. | §2, §3.1 | Decided |
+| F2 | View models are plain Dart and answer `Result<…, AppError>` (asynchronous). Flutter's `ChangeNotifier` appears only in a layer 4 bridge. | View models are tested without Flutter. | §3.4 | Decided (ADR-0004) |
+| F3 | Screens in layer 4: home, level selection, game, pause menu, result, settings, login and leaderboard. The pause button, or the app going to the background, pauses the game. | The minimum features (§5.1). | §5.1 | Decided |
+| F4 | Adapters implement the layer 2 ports directly and use the library inside (one hop, as on the professor's whiteboard). ADR-0002 and ADR-0003 propose extra driver ports with wrappers in layer 4 instead. | See issue K-01. | §3.4 | Open (question Q4) |
+| F5 | Libraries: `shared_preferences` (local data), `http`, `flutter_secure_storage` (tokens), `audioplayers`, and `flutter_localizations` with ARB files (Spanish and English). | Common and small. Versions and licences still have to be checked. | §5.1 | Proposed |
+| F6 | Offline first: the game is always played and saved on the device. When online, progress syncs and keeps the best result from each side (`PlayerProgress.merge`). | The professor asked for offline and online play; keeping the best avoids hard conflicts. | §5.1 | Decided |
+| F7 | Levels: the 15 Fit and 10 Sort levels ship as JSON in the app (`AssetLevelSource`), and downloaded levels are cached (`CachedRemoteLevelSource`). `CompositeLevelSource` combines both. Each level has a common part plus a section per game, and builders validate it. | The app works offline, and the backend can add levels. | §5.1, §5.2 | Decided |
+
+## 7. Game rules the statement leaves open
+
+| ID | Variant | Decision | § | Status |
+| --- | --- | --- | --- | --- |
+| R1 | Merge | Endless for now: no target tile and no victory. The game ends when no slide changes the board. Changing this later only touches `MergeRules.evaluate`. | §1.4, §5.1 | Decided (question Q3 to the professor) |
+| R2 | Merge | A tile merges at most once per slide, resolved from the destination edge. | §1.4 | Proposed |
+| R3 | Sort | When a stack holds 10 tiles of the same colour, those 10 tiles are removed and count as one goal. | §1.3 | Decided |
+| R4 | Sort | Tiles move to the neighbouring stack with the most tiles of that colour on top; on a tie, to the first cell by (q, r). The cascade repeats until nothing changes. | §1.3 | Proposed |
+| R5 | Fit | Placing and removing a piece count as moves; rotating does not. A placed piece must be removed before rotating it. Stars: one for finishing, one for few moves, one for speed; the thresholds are in each level's JSON. | §1.2 | Proposed |
+| R6 | Lines | Points = placed cells + cleared cells × 10 × multiplier. The multiplier is the number of lines in the turn, plus 1 for each consecutive previous turn with a line, up to +4. | §1.1 | Proposed |
+
+The exact formulas go in [`SCORING.md`](SCORING.md) (§5.1).
+
+## 8. Design patterns
+
+| Pattern | Category | Main classes | Problem it solves here |
+| --- | --- | --- | --- |
+| Abstract Factory | Creational | `GameVariantFactory` and one factory per variant | Each variant needs a matching family of shape, pieces, rules and scoring |
+| Builder | Creational | `FitLevelBuilder`, `SortLevelBuilder` (directed by the level readers) | Build a level from JSON step by step and validate it once, at the end |
+| Singleton (by injection) | Creational | Composition root | One audio facade, variant catalog and clock, without `getInstance()` |
+| Adapter | Structural | Repositories and gateways | Swap any library without the rest of the app noticing |
+| Decorator | Structural | `LoggingCommandDecorator`, `AuthorizationCommandDecorator`, `CachingQueryDecorator`; `BonusMultiplierScoring` | Add aspects without touching the use cases; a scoring variation without touching the scoring |
+| Composite | Structural | `CompositeLevelSource` | Treat the app's and the server's levels as one source |
+| Facade | Structural | `AudioFacade` | One simple audio interface over music, sound effects and mute |
+| Strategy | Behavioural | `IGameRules`, `IScoringPolicy`, `IPieceSource`, `IStarRating`, `IProgressModel`, `ILevelUnlockPolicy`, `IStateSerializer`, cell and gesture mappers | Everything that varies between variants is an interchangeable class, with no `if` per variant |
+| Template Method | Behavioural | `GameRulesTemplate.playTurn` | Fix the order of a turn and leave each variant only its steps |
+| State | Behavioural | `GameSession` with `ISessionPhase` | Pause and finish without an `if` per phase |
+| Observer | Behavioural | `GameEngine` with `IGameEventListener` | Sound reacts to the game without the engine knowing about it |
+| Memento | Behavioural | `GameSession`, `GameSnapshot`, `MoveHistory` | Undo, redo and continue a game from snapshots |
+| Iterator | Behavioural | `HexBoard` with `IHexIterator<T>` | Walk the board by axes, rings and neighbours without exposing its map |
+
+Not used: **Command** (GoF), because undo is solved by Memento and the moves are plain data (`ICommandService` is the command and handler style of the course material, not GoF Command); **Prototype**, because immutable state already creates new objects; **Visitor**, because each `PlayableVariant` creates its own view model.
+
+Other patterns that appear: Repository, DTO, command/query handlers (CQS) and Composition Root.
+
+## 9. Naming and notation
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| N1 | Class names say what the class does. The `I` prefix is only for interfaces, and a pattern suffix is allowed when it helps (`GameRulesTemplate`, `LoggingCommandDecorator`). | Decided |
+| N2 | The class diagram follows the professor's whiteboard notation. Boxes show the kind (interface, abstract, enum), the name with its generics, attributes and methods, with no pattern labels. Relations are inheritance, implementation, «uses», and aggregation or composition with multiplicity. | Decided |
+| N3 | The diagram writes `Promise<T>`, as in the course material; the Dart code uses `Future<T>`. | Decided |
+| N4 | The class diagram's source is [`diagrams/src/class-model.mjs`](diagrams/src/class-model.mjs). The SVG, the PlantUML copy and the viewer are rebuilt from it (see [`diagrams/README.md`](diagrams/README.md)). | Decided |
+
+## 10. Process
+
+| ID | Decision | § | Status |
+| --- | --- | --- | --- |
+| P1 | Everything goes through a branch and a pull request. `main` is protected: one approval, the `commitlint` check, linear history, and *rebase and merge* only. | §6.2, §8 | Decided |
+| P2 | Conventional Commits, in English. | §6.2 | Decided |
+| P3 | Every pull request with AI-assisted logic, architecture, structure or tests adds its entry to `AI_USAGE.md`. The prompt is a faithful paraphrase; "Modifications" and "Lessons" are written by the team. | §7.2 | Decided |
+| P4 | Tests focus on the backend, as the professor asked, with as much coverage as possible there. In the client, CI runs `dart test` for any package that has a `test/` folder. | §3.6 | Decided |
+| P5 | The game is offered both as an APK in GitHub Releases and as a PWA. The professor can play it on another device. | §8 | Decided |
+| P6 | Project license: MIT. | §6.1 | Proposed |

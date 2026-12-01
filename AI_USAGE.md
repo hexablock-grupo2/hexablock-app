@@ -85,6 +85,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from the review, and which findings did you reject and why?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
+### 2026-12-01 — `hexa_common`: a package for the helpers every layer uses (client)
+
+- **Task / problem:** `Optional` and `Result` lived in the domain package, `hexa_engine`, but they are not game concepts and every layer needs them. The Flutter app had to import the domain only to use them, and it had already written its own copy of `Result`.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "I am thinking of moving the generic helpers that many parts of the code use, such as `Optional` and `Result`, out of the domain into their own package, so it is clear that they are tools to meet the project's rules and not business concepts. Is this a sound way to solve the problem, what are its costs, and what should and should not go there?" Follow-up: "Yes, do it in the engine foundations pull request."
+- **Result obtained:**
+  - Analysis: only language-level helpers go in the new package. The engine's own generics (`HexBoard<TCell>`, `IGameRules`…) are game concepts and stay in the domain, and `AppError` stays in layer 2. A package with no dependencies that every layer uses works like the standard library, so it does not break the dependency rule.
+  - `packages/hexa_common`: a pure Dart package with no dependencies, holding `Optional` and `Result` (moved from `hexa_engine` with their history), plus a README with the rule for what may go in it.
+  - `hexa_engine` no longer exports the two types. Class diagram: `Optional` and `Result` move from layer 1 to a new bottom band, "Common helpers · used by every layer".
+- **Modifications made by the team:** The idea of a separate package came from the team; Claude assessed it, proposed the name and limited its contents to helpers with no game concepts.
+- **Lessons learned / limitations found:** TODO(team): what did you learn from this change?
+- **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

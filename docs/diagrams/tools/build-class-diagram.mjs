@@ -19,7 +19,7 @@ const patterns = model.patterns || [];
 const notes = model.notes || [];
 const portColor = model.portColor || { head: '#CFEBC8', label: 'Port' };
 const TX = {
-  subtitle: 'Clean Architecture layers (§3.4, §4.1): layer 4 at the top → layer 1 at the bottom. Every dependency points to an inner layer or stays in the same layer.',
+  subtitle: 'Clean Architecture layers (§3.4, §4.1): layer 4 at the top → layer 1, then the common helpers every layer may use. Every dependency points to an inner layer, stays in the same layer or goes to the common helpers.',
   impl: 'implements', ext: 'inherits', uses: 'uses', aggr: 'aggregation', comp: 'composition',
   usesLegend: 'uses (the label «creates» marks creation)',
   bind: '«bind» <…> = types a variant binds the generic to · 1, 0..1, 0..*, 1..* = multiplicity at the target end',
@@ -203,7 +203,7 @@ svg.push(`<style>
   .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
 </style>`);
 // markers: one set per stroke colour so arrowheads match their line
-const edgeColor = { C4: '#4a5568', C3: '#2d5f9e', C2: '#6a4a9c', C1: '#8a6a00' };
+const edgeColor = { C4: '#4a5568', C3: '#2d5f9e', C2: '#6a4a9c', C1: '#8a6a00', C0: '#3d7f7a' };
 svg.push('<defs>');
 for (const [band, col] of Object.entries(edgeColor)) {
   svg.push(`<marker id="tri-${band}" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="${col}" stroke-width="1.2"/></marker>`);

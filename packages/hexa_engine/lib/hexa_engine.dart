@@ -6,5 +6,11 @@
 /// `hexa_common`.
 library;
 
+export 'src/geometry/board_shape.dart';
+export 'src/geometry/figure_shape.dart';
+export 'src/geometry/hex_axis.dart';
 export 'src/geometry/hex_coord.dart';
 export 'src/geometry/hex_direction.dart';
+export 'src/geometry/hex_line.dart';
+export 'src/geometry/hexagon_shape.dart';
+export 'src/geometry/piece.dart';

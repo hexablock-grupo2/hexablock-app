@@ -47,7 +47,7 @@ Copy this block for each significant use. Keep entries in chronological order.
   - Before the code: the team chose to split layer 1 into two packages on top of ADR-0002, and to use `Optional<T>` instead of nullable types. The code uses Dart's `Future`, while the diagram keeps the course's `Promise`. `Optional` and `Result` stay inside the domain for now.
   - After reviewing the first version, the team rejected two things. First, the tests: the team is just starting to study testing and could not review them responsibly, so they will come later. Second, the Dart SDK pinned to an older version, replaced by the SDK of the team's Flutter version (Flutter 3.50.1, Dart 3.14).
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
-- **Related commits / PR:** TODO: add the commits and the PR link once it is opened.
+- **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ### 2026-11-29 — Client class diagram v2 published in `docs/diagrams` (client)
 
@@ -68,7 +68,22 @@ Copy this block for each significant use. Keep entries in chronological order.
   - Reductions: a DTO only when there is something to convert, no animations in the diagram, and one `SetPaused` use case instead of separate pause and resume.
   - An explicit Iterator (`IHexIterator`, with three traversals created by `HexBoard`), so the pattern is visible instead of relying on the language's `Iterable`.
 - **Lessons learned / limitations found:** TODO(team): what did you learn while building and reviewing the diagram?
-- **Related commits / PR:** TODO: add the commits and the PR link once it is opened.
+- **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
+
+### 2026-12-01 — Class diagram source, generator and viewer in the repository; class diagram v3 (client)
+
+- **Task / problem:** Act on a teammate's review of the class diagram. The repository had the diagram's image and a PlantUML copy, but not the model and generator they come from, so nobody else could rebuild them. The review also found that the statement's `IGameRules` was missing, and that `HighScoreProgressModel` would have to implement a level-unlocking method it does not need.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Review the teammate's findings report with me and separate what we already knew from what is new. Then make the English class model in the repository the single source of the diagram and archive my draft. Add the generator and the interactive viewer, where clicking a class highlights its relations, so every teammate can use it in the defense with nothing but Node. Add an `IGameRules` interface implemented by `GameRulesTemplate`, and split level unlocking out of `IProgressModel` so we get a second Interface Segregation example."
+- **Result obtained:**
+  - `docs/diagrams/src/class-model.mjs` (the source), `docs/diagrams/tools/` (generator with the ELK layout library, build script, viewer template, `elkjs` pinned), `docs/diagrams/viewer.html` and `docs/diagrams/README.md`. Run on the model as first published in this pull request, the generator reproduces the published SVG byte for byte, so source and image match.
+  - Class diagram v3:
+    - `IGameRules` added. `GameRulesTemplate` implements it, and `GameEngine` and `GameVariantFactory` depend on the interface.
+    - `ILevelUnlockPolicy` split from `IProgressModel`. Only `LevelsProgressModel` implements it and only `GetLevelSelectionUseCase` uses it, so `HighScoreProgressModel` no longer carries a method it does not need.
+    - Hexa Merge has no target tile.
+- **Modifications made by the team:** The team chose to make the English model in the repository the only source and to archive the Spanish draft. Between two options for the progress model, it picked the interface split over giving `HighScoreProgressModel` an `isUnlocked` that always returns `true`, to have a second ISP example. Hexa Merge stays endless until the professor answers. Whether repositories may use storage libraries directly (the professor's whiteboard) or only through extra driver ports is still open, pending a question to the professor.
+- **Lessons learned / limitations found:** TODO(team): what did you learn from the review, and which findings did you reject and why?
+- **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ## 3. Critical evaluation
 

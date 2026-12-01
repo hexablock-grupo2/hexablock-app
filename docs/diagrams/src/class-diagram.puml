@@ -1,6 +1,7 @@
 @startuml class-diagram
-' GENERATED from class-model.mjs by tools/build-class-diagram.mjs - do not edit by hand.
-' The official picture is img/class-diagram.svg (ELK tower layout); this file keeps a PlantUML-editable copy.
+' GENERATED from docs/diagrams/src/class-model.mjs by docs/diagrams/tools/build.mjs.
+' To change the diagram, edit the model and rebuild; changes made here are overwritten.
+' The official picture is docs/diagrams/img/class-diagram.svg (ELK layout); this file is a PlantUML copy of the same model.
 set separator none
 skinparam classAttributeIconSize 0
 hide empty members

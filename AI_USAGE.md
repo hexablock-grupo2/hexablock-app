@@ -140,7 +140,8 @@ Copy this block for each significant use. Keep entries in chronological order.
   - replaced two open questions with the professor's answers: the game is offered both as an APK and as a PWA, since he can play on another device, and the tests are asked for on the backend;
   - decided the Hexa Sort rule: when a stack reaches 10 tiles of the same colour, those 10 tiles are removed;
   - lowered the layers and extensibility diagrams to medium severity, because they are quick to do and will be drawn once the class diagram is final;
-  - removed the client tests from the missing work.
+  - removed the client tests from the missing work;
+  - after deciding to create `packages/hexa_common`, updated S1, D14, K-03 and K-04 to say that `Optional` and `Result` live there.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from putting the decisions in one place?
 - **Related commits / PR:** [#8](https://github.com/hexablock-grupo2/hexablock-app/pull/8)
 

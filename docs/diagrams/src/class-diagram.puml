@@ -5,7 +5,7 @@
 set separator none
 skinparam classAttributeIconSize 0
 hide empty members
-title HexaBlock Suite (client) · Class diagram v2
+title HexaBlock Suite (client) · Class diagram v3
 package "Layer 4 · Frameworks & Drivers / Screens and board painter" #D5DAE1 {
   class "HomeScreen" as HomeScreen {
     - viewModel: HomeViewModel
@@ -471,7 +471,7 @@ package "Layer 2 · Use Cases (Application) / Use cases · progress, leaderboard
   class "GetLevelSelectionUseCase" as LevelsUC {
     - levels: ILevelRepository
     - progress: IProgressRepository
-    - model: IProgressModel
+    - unlockPolicy: ILevelUnlockPolicy
     + execute(query: GetLevelSelection): Promise<Result<List<LevelSlot>, AppError>>
   }
 }
@@ -549,7 +549,6 @@ package "Layer 1 · Entities (Domain) / Variants · factories" #F6E2A0 {
   }
   class "HexaMergeFactory" as MergeFactory {
     - radius: int
-    - target: int
     - scoring: IScoringPolicy<MergeState>
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): RandomPieceSource<NumberTile>
@@ -591,8 +590,6 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
     - slider: MergeSlider<NumberTile>
     - spawns: IPieceSource<NumberTile>
     - random: IRandomSource
-    - target: int
-    - keepPlayingAfterTarget: bool
     + initialState(): MergeState
     # validate(state: MergeState, move: Slide): Result<void, RejectionReason>
     # apply(state: MergeState, move: Slide, elapsed: Duration): StateChange<MergeState>
@@ -685,7 +682,6 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
   }
   class "MergeState" as MergeState {
     + board: HexBoard<NumberTile>
-    + targetReached: bool
   }
   class "Slide" as Slide {
     + direction: HexDirection
@@ -776,9 +772,6 @@ package "Layer 1 · Entities (Domain) / Events" #F6E2A0 {
     + at: HexCoord
     + value: int
   }
-  class "TargetReached" as TargetReached {
-    + value: int
-  }
 }
 package "Layer 1 · Entities (Domain) / Generic engine · contracts that each variant implements or extends" #F6E2A0 {
   abstract class "GameVariantFactory<TCell, TMove, TState, TPiece>" as GameVariantFactory {
@@ -790,9 +783,13 @@ package "Layer 1 · Entities (Domain) / Generic engine · contracts that each va
     # createShape(): BoardShape {abstract}
     # createRandom(seed: int): IRandomSource
     # createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}
-    # createRules(shape: BoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): GameRulesTemplate<TCell, TMove, TState> {abstract}
+    # createRules(shape: BoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<TCell, TMove, TState> {abstract}
     # createScoring(): IScoringPolicy<TState> {abstract}
     # createStarRating(): Optional<IStarRating<TState>>
+  }
+  interface "IGameRules<TCell, TMove, TState extends IGameState<TCell>>" as IGameRules {
+    + initialState(): TState
+    + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
   }
   abstract class "GameRulesTemplate<TCell, TMove, TState extends IGameState<TCell>>" as RulesTemplate {
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
@@ -840,6 +837,8 @@ package "Layer 1 · Entities (Domain) / Generic engine · capabilities, progress
   }
   interface "IProgressModel" as IProgressModel {
     + record(progress: PlayerProgress, result: GameResult): PlayerProgress
+  }
+  interface "ILevelUnlockPolicy" as ILevelUnlockPolicy {
     + isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool
   }
   interface "IGameEventListener" as IEventListener {
@@ -897,7 +896,7 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + result(): GameResult
   }
   class "GameEngine<TCell, TMove, TState>" as GameEngine {
-    - rules: GameRulesTemplate<TCell, TMove, TState>
+    - rules: IGameRules<TCell, TMove, TState>
     - scoring: IScoringPolicy<TState>
     - listeners: List<IGameEventListener>
     + start(): GameSnapshot<TState>
@@ -1269,7 +1268,7 @@ SyncLbUC --> ILeaderboardGw
 LeaderboardUC --> ILeaderboardGw
 LevelsUC --> ILevelRepository
 LevelsUC --> IProgressRepository
-LevelsUC --> IProgressModel
+LevelsUC --> ILevelUnlockPolicy
 LevelsUC --> LevelSlot : creates
 LoginUC --> IAuthGateway
 LoginUC --> IAuthTokenRepo
@@ -1332,9 +1331,9 @@ StackMerged --|> GameEvent
 StackCompleted --|> GameEvent
 TileMerged --|> GameEvent
 TileSpawned --|> GameEvent
-TargetReached --|> GameEvent
 IEventListener --> GameEvent
 GameVariantFactory --> GameSession : creates
+RulesTemplate ..|> IGameRules
 RulesTemplate --> IGameState
 RulesTemplate --> StateChange
 RulesTemplate --> ResolvedTurn : creates
@@ -1347,6 +1346,7 @@ SeededRandom ..|> IRandomSource
 SeededRandom ..|> IRandomSeeded
 HighScoreModel ..|> IProgressModel
 LevelsModel ..|> IProgressModel
+LevelsModel ..|> ILevelUnlockPolicy
 MergeSlider --> IMergeable
 MergeSlider --> HexBoard
 GameSession *-- GameEngine
@@ -1356,7 +1356,7 @@ GameSession --> IUndoable
 GameSession --> IRedoable
 GameSession --> ITimed
 GameSession --> Optional
-GameEngine o-- RulesTemplate
+GameEngine o-- IGameRules
 GameEngine o-- IScoringPolicy
 GameEngine o-- IEventListener
 GameEngine --> Result

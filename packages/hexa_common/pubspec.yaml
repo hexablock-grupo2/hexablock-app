@@ -1,0 +1,14 @@
+name: hexa_common
+description: >-
+  Language-level helpers of HexaBlock Suite that every layer may use:
+  Optional and Result. Pure Dart, no Flutter, no project concepts.
+publish_to: none
+
+environment:
+  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  sdk: ^3.14.0
+
+# No runtime dependencies: every layer depends on this package, so it
+# depends on nothing.
+dev_dependencies:
+  lints: ^6.1.0

@@ -126,6 +126,24 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#10](https://github.com/hexablock-grupo2/hexablock-app/pull/10)
 
+### 2026-12-01 — Client design decisions and known issues documents (client)
+
+- **Task / problem:** Give the whole team the same information before the code goes further. Until now, the client's design decisions and its known problems were spread over the design owner's private notes, the class diagram review rounds and a teammate's review report. The goal is two documents in the repository: the design decisions with their status, and the known issues with the open questions for the professor.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Before we continue with the code, put the decisions we have taken and the errors we know about into the repository, so everyone has the same information. First update, order and improve them into one coherent version written for my teammates. I will validate it before anything is pushed."
+- **Result obtained:**
+  - `docs/DESIGN_DECISIONS.md`: priorities, code structure, domain, application, cross-cutting concerns, adapters, the game rules the statement leaves open, design patterns, naming and process. Each decision has its reason, its statement section and its status. Earlier recommendations the team never confirmed are marked *Proposed*, not *Decided*.
+  - `docs/KNOWN_ISSUES.md`: questions for the professor, disagreements between `feat/frontend` and the current design, gaps in class diagram v3, missing deliverables, and recently resolved issues, each with its severity, location and proposed fix.
+  - `docs/README.md`: both documents added to the index.
+- **Modifications made by the team:** After reviewing the drafts, the team:
+  - rewrote the reason for D14: the team considers `Optional` and `Result` a better alternative to nullable types;
+  - replaced two open questions with the professor's answers: the game is offered both as an APK and as a PWA, since he can play on another device, and the tests are asked for on the backend;
+  - decided the Hexa Sort rule: when a stack reaches 10 tiles of the same colour, those 10 tiles are removed;
+  - lowered the layers and extensibility diagrams to medium severity, because they are quick to do and will be drawn once the class diagram is final;
+  - removed the client tests from the missing work.
+- **Lessons learned / limitations found:** TODO(team): what did you learn from putting the decisions in one place?
+- **Related commits / PR:** [#8](https://github.com/hexablock-grupo2/hexablock-app/pull/8)
+
 ### 2026-12-02 — Generic engine and game session (client)
 
 - **Task / problem:** Implement the heart of the single generic engine: the engine that plays one turn of any variant, and the game session that keeps a game over time (pause, time played, undo and redo, result), plus the abstract factory that builds each variant's family. It must follow class diagram v3 and the team's rule that failures a player can cause are part of the type.

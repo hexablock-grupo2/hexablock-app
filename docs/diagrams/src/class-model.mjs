@@ -12,14 +12,14 @@
 // layout : optional ELK options; run `ELK_SEARCH=1 node build-class-diagram.mjs ...`
 //          to compare seeds after a change.
 
-export const title = 'HexaBlock Suite (client) · Class diagram v2';
+export const title = 'HexaBlock Suite (client) · Class diagram v3';
 export const bands = {
   C4: { title: 'Layer 4 · Frameworks & Drivers', pkg: 'lib/frameworks/ (Flutter)', fill: '#F4F5F7', stroke: '#8A93A2', head: '#D5DAE1' },
   C3: { title: 'Layer 3 · Interface Adapters', pkg: 'lib/adapters/', fill: '#ECF3FC', stroke: '#6E9BD3', head: '#C4DAF5' },
   C2: { title: 'Layer 2 · Use Cases (Application)', pkg: 'packages/hexa_application', fill: '#F3EEFA', stroke: '#9A7CC4', head: '#D9C9EF' },
   C1: { title: 'Layer 1 · Entities (Domain)', pkg: 'packages/hexa_engine · packages/hexa_variants', fill: '#FDF7E3', stroke: '#C9A227', head: '#F6E2A0' },
 };
-export const layout = { 'elk.randomSeed': '52' };
+export const layout = { 'elk.randomSeed': '31' }; // fewest crossings in the last ELK_SEARCH (~390)
 export const portColor = { head: '#CFEBC8', label: 'Port (interface between layers)' };
 export const notes = [
   "Only inheritance, implementation, aggregation/composition (with multiplicity) and «uses» between collaborating classes are drawn. A data type that already appears in an attribute or parameter gets no arrow, except short links so that no class is left unconnected.",
@@ -206,7 +206,7 @@ export const classes = [
   K('SyncUC', 'c2c', 'SyncProgressUseCase', '', ['- local: IProgressRepository', '- remote: IRemoteProgressGateway'], ['+ execute(command: SyncProgress): ' + R('void')]),
   K('SyncLbUC', 'c2c', 'SyncLeaderboardUseCase', '', ['- progress: IProgressRepository', '- leaderboard: ILeaderboardGateway'], ['+ execute(command: SyncLeaderboard): ' + R('void')]),
   K('LeaderboardUC', 'c2c', 'GetLeaderboardUseCase', '', ['- leaderboard: ILeaderboardGateway'], ['+ execute(query: GetLeaderboard): ' + R('List<LeaderboardEntry>')]),
-  K('LevelsUC', 'c2c', 'GetLevelSelectionUseCase', '', ['- levels: ILevelRepository', '- progress: IProgressRepository', '- model: IProgressModel'], ['+ execute(query: GetLevelSelection): ' + R('List<LevelSlot>')]),
+  K('LevelsUC', 'c2c', 'GetLevelSelectionUseCase', '', ['- levels: ILevelRepository', '- progress: IProgressRepository', '- unlockPolicy: ILevelUnlockPolicy'], ['+ execute(query: GetLevelSelection): ' + R('List<LevelSlot>')]),
   K('LoginUC', 'c2d', 'LoginUseCase', '', ['- auth: IAuthGateway', '- tokens: IAuthTokenRepository'], ['+ execute(command: Login): ' + R('void')]),
   K('RegisterUC', 'c2d', 'RegisterUserUseCase', '', ['- auth: IAuthGateway'], ['+ execute(command: RegisterUser): ' + R('void')]),
   K('LanguageUC', 'c2d', 'ChangeLanguageUseCase', '', ['- settings: ISettingsRepository'], ['+ execute(command: ChangeLanguage): ' + R('void')]),
@@ -222,13 +222,13 @@ export const classes = [
   K('LinesFactory', 'c1a', 'HexaLinesFactory', '', ['- radius: int', '- catalog: List<Piece>', '- scoring: IScoringPolicy<LinesState>'], ['# createShape(): HexagonShape', '# createPieceSource(random: IRandomSource): RandomPieceSource<ColoredPiece>', '# createRules(shape: BoardShape, pieces: IPieceSource<ColoredPiece>, random: IRandomSource): LinesRules', '# createScoring(): IScoringPolicy<LinesState>']),
   K('FitFactory', 'c1a', 'HexaFitFactory', '', ['- level: FitLevel', '- scoring: IScoringPolicy<FitState>'], ['# createShape(): FigureShape', '# createPieceSource(random: IRandomSource): FixedPieceSource<FitPiece>', '# createRules(shape: BoardShape, pieces: IPieceSource<FitPiece>, random: IRandomSource): FitRules', '# createScoring(): IScoringPolicy<FitState>', '# createStarRating(): Optional<IStarRating<FitState>>']),
   K('SortFactory', 'c1a', 'HexaSortFactory', '', ['- level: SortLevel', '- scoring: IScoringPolicy<SortState>'], ['# createShape(): HexagonShape', '# createPieceSource(random: IRandomSource): SortStackSource', '# createRules(shape: BoardShape, pieces: IPieceSource<ColorStack>, random: IRandomSource): SortRules', '# createScoring(): IScoringPolicy<SortState>']),
-  K('MergeFactory', 'c1a', 'HexaMergeFactory', '', ['- radius: int', '- target: int', '- scoring: IScoringPolicy<MergeState>'], ['# createShape(): HexagonShape', '# createPieceSource(random: IRandomSource): RandomPieceSource<NumberTile>', '# createRules(shape: BoardShape, pieces: IPieceSource<NumberTile>, random: IRandomSource): MergeRules', '# createScoring(): IScoringPolicy<MergeState>']),
+  K('MergeFactory', 'c1a', 'HexaMergeFactory', '', ['- radius: int', '- scoring: IScoringPolicy<MergeState>'], ['# createShape(): HexagonShape', '# createPieceSource(random: IRandomSource): RandomPieceSource<NumberTile>', '# createRules(shape: BoardShape, pieces: IPieceSource<NumberTile>, random: IRandomSource): MergeRules', '# createScoring(): IScoringPolicy<MergeState>']),
 
   // ================================================================== C1 variants: rules (steps of GameRulesTemplate)
   K('LinesRules', 'c1v', 'LinesRules', '', ['- shape: BoardShape', '- pieces: IPieceSource<ColoredPiece>', '- traySize: int'], ['+ initialState(): LinesState', '# validate(state: LinesState, move: PlacePiece): Result<void, RejectionReason>', '# apply(state: LinesState, move: PlacePiece, elapsed: Duration): StateChange<LinesState>', '# resolve(state: LinesState): StateChange<LinesState>', '# evaluate(state: LinesState): GameOutcome']),
   K('FitRules', 'c1v', 'FitRules', '', ['- level: FitLevel', '- pieces: IPieceSource<FitPiece>'], ['+ initialState(): FitState', '# validate(state: FitState, move: FitMove): Result<void, RejectionReason>', '# apply(state: FitState, move: FitMove, elapsed: Duration): StateChange<FitState>', '# evaluate(state: FitState): GameOutcome']),
   K('SortRules', 'c1v', 'SortRules', '', ['- shape: BoardShape', '- goals: int', '- stacks: IPieceSource<ColorStack>', '- chipsToComplete: int'], ['+ initialState(): SortState', '# validate(state: SortState, move: PlaceStack): Result<void, RejectionReason>', '# apply(state: SortState, move: PlaceStack, elapsed: Duration): StateChange<SortState>', '# resolve(state: SortState): StateChange<SortState>', '# evaluate(state: SortState): GameOutcome']),
-  K('MergeRules', 'c1v', 'MergeRules', '', ['- slider: MergeSlider<NumberTile>', '- spawns: IPieceSource<NumberTile>', '- random: IRandomSource', '- target: int', '- keepPlayingAfterTarget: bool'], ['+ initialState(): MergeState', '# validate(state: MergeState, move: Slide): Result<void, RejectionReason>', '# apply(state: MergeState, move: Slide, elapsed: Duration): StateChange<MergeState>', '# resolve(state: MergeState): StateChange<MergeState>', '# evaluate(state: MergeState): GameOutcome']),
+  K('MergeRules', 'c1v', 'MergeRules', '', ['- slider: MergeSlider<NumberTile>', '- spawns: IPieceSource<NumberTile>', '- random: IRandomSource'], ['+ initialState(): MergeState', '# validate(state: MergeState, move: Slide): Result<void, RejectionReason>', '# apply(state: MergeState, move: Slide, elapsed: Duration): StateChange<MergeState>', '# resolve(state: MergeState): StateChange<MergeState>', '# evaluate(state: MergeState): GameOutcome']),
 
   // ================================================================== C1 variants: scoring, stars, piece sources, level builders
   K('LinesScoring', 'c1w', 'LinesScoring', '', ['- clearedCellBonus: int', '- maxStreakBonus: int'], ['+ score(before: LinesState, after: LinesState, events: List<GameEvent>, elapsed: Duration): Score']),
@@ -250,7 +250,7 @@ export const classes = [
   K('RotateFit', 'c1t', 'RotateFitPiece', ''),
   K('SortState', 'c1t', 'SortState', '', ['+ board: HexBoard<ColorStack>', '+ next: ColorStack', '+ goalsDone: int', '+ goalsTarget: int']),
   K('PlaceStack', 'c1t', 'PlaceStack', '', ['+ at: HexCoord']),
-  K('MergeState', 'c1t', 'MergeState', '', ['+ board: HexBoard<NumberTile>', '+ targetReached: bool']),
+  K('MergeState', 'c1t', 'MergeState', '', ['+ board: HexBoard<NumberTile>']),
   K('Slide', 'c1t', 'Slide', '', ['+ direction: HexDirection']),
 
   // ================================================================== C1 variants: cells and levels
@@ -276,10 +276,10 @@ export const classes = [
   K('StackCompleted', 'c1e', 'StackCompleted', '', ['+ at: HexCoord', '+ color: TileColor']),
   K('TileMerged', 'c1e', 'TileMerged', '', ['+ at: HexCoord', '+ value: int']),
   K('TileSpawned', 'c1e', 'TileSpawned', '', ['+ at: HexCoord', '+ value: int']),
-  K('TargetReached', 'c1e', 'TargetReached', '', ['+ value: int']),
 
   // ================================================================== C1 engine contracts implemented or extended by each variant
-  K('GameVariantFactory', 'c1x', `GameVariantFactory<${G4}>`, AB, [], [`+ createSession(seed: int, startedAt: DateTime): GameSession<${G3}>`, `+ restoreSession(seed: int, snapshot: GameSnapshot<TState>, played: Duration): GameSession<${G3}>`, '+ gameId(): GameId {abstract}', '+ levelId(): Optional<LevelId> {abstract}', '+ capabilities(): VariantCapabilities {abstract}', '# createShape(): BoardShape {abstract}', '# createRandom(seed: int): IRandomSource', '# createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}', `# createRules(shape: BoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): GameRulesTemplate<${G3}> {abstract}`, '# createScoring(): IScoringPolicy<TState> {abstract}', '# createStarRating(): Optional<IStarRating<TState>>']),
+  K('GameVariantFactory', 'c1x', `GameVariantFactory<${G4}>`, AB, [], [`+ createSession(seed: int, startedAt: DateTime): GameSession<${G3}>`, `+ restoreSession(seed: int, snapshot: GameSnapshot<TState>, played: Duration): GameSession<${G3}>`, '+ gameId(): GameId {abstract}', '+ levelId(): Optional<LevelId> {abstract}', '+ capabilities(): VariantCapabilities {abstract}', '# createShape(): BoardShape {abstract}', '# createRandom(seed: int): IRandomSource', '# createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}', `# createRules(shape: BoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<${G3}> {abstract}`, '# createScoring(): IScoringPolicy<TState> {abstract}', '# createStarRating(): Optional<IStarRating<TState>>']),
+  K('IGameRules', 'c1x', 'IGameRules<TCell, TMove, TState extends IGameState<TCell>>', I, [], ['+ initialState(): TState', '+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>']),
   K('RulesTemplate', 'c1x', 'GameRulesTemplate<TCell, TMove, TState extends IGameState<TCell>>', AB, [], ['+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>', '+ initialState(): TState {abstract}', '# validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}', '# apply(state: TState, move: TMove, elapsed: Duration): StateChange<TState> {abstract}', '# resolve(state: TState): StateChange<TState>', '# evaluate(state: TState): GameOutcome {abstract}']),
   K('IScoringPolicy', 'c1x', 'IScoringPolicy<TState>', I, [], ['+ score(before: TState, after: TState, events: List<GameEvent>, elapsed: Duration): Score']),
   K('IStarRating', 'c1x', 'IStarRating<TState>', I, [], ['+ rate(finalState: TState, stats: PlayStats): int']),
@@ -293,7 +293,8 @@ export const classes = [
   K('ITimed', 'c1y', 'ITimed', I, [], ['+ elapsed(at: DateTime): Duration']),
   K('IRandomSeeded', 'c1y', 'IRandomSeeded', I, [], ['+ seed(): int']),
   K('IRandomSource', 'c1y', 'IRandomSource', I, [], ['+ nextInt(maxExclusive: int): int']),
-  K('IProgressModel', 'c1y', 'IProgressModel', I, [], ['+ record(progress: PlayerProgress, result: GameResult): PlayerProgress', '+ isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool']),
+  K('IProgressModel', 'c1y', 'IProgressModel', I, [], ['+ record(progress: PlayerProgress, result: GameResult): PlayerProgress']),
+  K('ILevelUnlockPolicy', 'c1y', 'ILevelUnlockPolicy', I, [], ['+ isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool']),
   K('IEventListener', 'c1y', 'IGameEventListener', I, [], ['+ onEvent(event: GameEvent): void']),
 
   // ================================================================== C1 reusable implementations
@@ -308,7 +309,7 @@ export const classes = [
   // ================================================================== C1 the game being played
   K('GameSession', 'c1b', `GameSession<${G3}>`, '', ['- gameId: GameId', '- levelId: Optional<LevelId>', `- engine: GameEngine<${G3}>`, '- history: Optional<MoveHistory<TMove, TState>>', '- phase: ISessionPhase', '- current: GameSnapshot<TState>'],
     ['+ current(): GameSnapshot<TState>', '+ play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>', '+ pause(at: DateTime): void', '+ resume(at: DateTime): void', '+ isPaused(): bool', '+ undoable(): Optional<IUndoable>', '+ redoable(): Optional<IRedoable>', '+ timed(): Optional<ITimed>', '+ result(): GameResult']),
-  K('GameEngine', 'c1b', `GameEngine<${G3}>`, '', [`- rules: GameRulesTemplate<${G3}>`, '- scoring: IScoringPolicy<TState>', '- listeners: List<IGameEventListener>'], ['+ start(): GameSnapshot<TState>', '+ play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>', '+ addListener(listener: IGameEventListener): void']),
+  K('GameEngine', 'c1b', `GameEngine<${G3}>`, '', [`- rules: IGameRules<${G3}>`, '- scoring: IScoringPolicy<TState>', '- listeners: List<IGameEventListener>'], ['+ start(): GameSnapshot<TState>', '+ play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>', '+ addListener(listener: IGameEventListener): void']),
   K('MoveHistory', 'c1b', 'MoveHistory<TMove, TState>', '', ['- policy: UndoPolicy', '- done: List<MoveRecord<TMove, TState>>', '- undone: List<MoveRecord<TMove, TState>>'], ['+ record(record: MoveRecord<TMove, TState>): void', '+ undo(): GameSnapshot<TState>', '+ redo(): GameSnapshot<TState>']),
   K('MoveRecord', 'c1b', 'MoveRecord<TMove, TState>', '', ['+ move: TMove', '+ before: GameSnapshot<TState>', '+ after: GameSnapshot<TState>']),
   K('VariantCapabilities', 'c1b', 'VariantCapabilities', '', ['+ undo: Optional<UndoPolicy>', '+ redo: bool', '+ timed: bool']),
@@ -422,7 +423,7 @@ export const rels = [
   ['SyncUC', 'uses', 'IProgressRepository'], ['SyncUC', 'uses', 'IRemoteProgressGw'],
   ['SyncLbUC', 'uses', 'IProgressRepository'], ['SyncLbUC', 'uses', 'ILeaderboardGw'],
   ['LeaderboardUC', 'uses', 'ILeaderboardGw'],
-  ['LevelsUC', 'uses', 'ILevelRepository'], ['LevelsUC', 'uses', 'IProgressRepository'], ['LevelsUC', 'uses', 'IProgressModel'], ['LevelsUC', 'uses', 'LevelSlot', 'creates'],
+  ['LevelsUC', 'uses', 'ILevelRepository'], ['LevelsUC', 'uses', 'IProgressRepository'], ['LevelsUC', 'uses', 'ILevelUnlockPolicy'], ['LevelsUC', 'uses', 'LevelSlot', 'creates'],
   ['LoginUC', 'uses', 'IAuthGateway'], ['LoginUC', 'uses', 'IAuthTokenRepo'], ['RegisterUC', 'uses', 'IAuthGateway'],
   ['LanguageUC', 'uses', 'ISettingsRepository'], ['MuteUC', 'uses', 'ISettingsRepository'], ['MuteUC', 'uses', 'IAudioControl'],
   ['ILeaderboardGw', 'uses', 'LeaderboardEntry'], ['IAuthGateway', 'uses', 'AuthTokens'],
@@ -458,22 +459,22 @@ export const rels = [
   // ---------------- C1 events
   ['MoveWasRejected', 'ext', 'GameEvent'], ['GameOver', 'ext', 'GameEvent'],
   ['PiecePlaced', 'ext', 'GameEvent'], ['LineCleared', 'ext', 'GameEvent'], ['FitPiecePlaced', 'ext', 'GameEvent'], ['FitPieceRemoved', 'ext', 'GameEvent'],
-  ['StackMerged', 'ext', 'GameEvent'], ['StackCompleted', 'ext', 'GameEvent'], ['TileMerged', 'ext', 'GameEvent'], ['TileSpawned', 'ext', 'GameEvent'], ['TargetReached', 'ext', 'GameEvent'],
+  ['StackMerged', 'ext', 'GameEvent'], ['StackCompleted', 'ext', 'GameEvent'], ['TileMerged', 'ext', 'GameEvent'], ['TileSpawned', 'ext', 'GameEvent'],
   ['IEventListener', 'uses', 'GameEvent'],
 
   // ---------------- C1 engine contracts and reusable implementations
   ['GameVariantFactory', 'uses', 'GameSession', 'creates'],
-  ['RulesTemplate', 'uses', 'IGameState'], ['RulesTemplate', 'uses', 'StateChange'], ['RulesTemplate', 'uses', 'ResolvedTurn', 'creates'],
+  ['RulesTemplate', 'impl', 'IGameRules'], ['RulesTemplate', 'uses', 'IGameState'], ['RulesTemplate', 'uses', 'StateChange'], ['RulesTemplate', 'uses', 'ResolvedTurn', 'creates'],
   ['BonusScoring', 'impl', 'IScoringPolicy'], ['BonusScoring', 'aggr', 'IScoringPolicy', '', '1'],
   ['RandomPieceSource', 'impl', 'IPieceSource'], ['RandomPieceSource', 'uses', 'IRandomSource'], ['FixedPieceSource', 'impl', 'IPieceSource'],
   ['SeededRandom', 'impl', 'IRandomSource'], ['SeededRandom', 'impl', 'IRandomSeeded'],
-  ['HighScoreModel', 'impl', 'IProgressModel'], ['LevelsModel', 'impl', 'IProgressModel'],
+  ['HighScoreModel', 'impl', 'IProgressModel'], ['LevelsModel', 'impl', 'IProgressModel'], ['LevelsModel', 'impl', 'ILevelUnlockPolicy'],
   ['MergeSlider', 'uses', 'IMergeable'], ['MergeSlider', 'uses', 'HexBoard'],
 
   // ---------------- C1 the game being played and its phases
   ['GameSession', 'comp', 'GameEngine', '', '1'], ['GameSession', 'comp', 'MoveHistory', '', '0..1'], ['GameSession', 'comp', 'ISessionPhase', '', '1'],
   ['GameSession', 'uses', 'IUndoable'], ['GameSession', 'uses', 'IRedoable'], ['GameSession', 'uses', 'ITimed'], ['GameSession', 'uses', 'Optional'],
-  ['GameEngine', 'aggr', 'RulesTemplate', '', '1'], ['GameEngine', 'aggr', 'IScoringPolicy', '', '1'], ['GameEngine', 'aggr', 'IEventListener', '', '0..*'],
+  ['GameEngine', 'aggr', 'IGameRules', '', '1'], ['GameEngine', 'aggr', 'IScoringPolicy', '', '1'], ['GameEngine', 'aggr', 'IEventListener', '', '0..*'],
   ['GameEngine', 'uses', 'Result'],
   ['PlayingPhase', 'impl', 'ISessionPhase'], ['PausedPhase', 'impl', 'ISessionPhase'], ['FinishedPhase', 'impl', 'ISessionPhase'],
   ['PlayingPhase', 'uses', 'PausedPhase', 'creates'], ['PausedPhase', 'uses', 'PlayingPhase', 'creates'], ['PlayingPhase', 'uses', 'FinishedPhase', 'creates'],

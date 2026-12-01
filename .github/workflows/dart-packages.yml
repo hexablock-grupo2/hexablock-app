@@ -1,0 +1,50 @@
+# Format, static analysis and tests for every pure Dart package under
+# packages/ (layers 1 and 2, ADR-0002). The Flutter app gets its own workflow.
+name: dart-packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dart-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          # Latest stable Dart. Each package's pubspec.yaml states the minimum
+          # it needs (^3.14.0, the same as the Flutter app).
+          sdk: stable
+
+      - name: Format, analyze and test each package (tests only if present)
+        run: |
+          shopt -s nullglob
+          packages=(packages/*/)
+          if [ ${#packages[@]} -eq 0 ]; then
+            echo "No Dart packages yet."
+            exit 0
+          fi
+          for package in "${packages[@]}"; do
+            echo "::group::$package"
+            (
+              cd "$package"
+              dart pub get --enforce-lockfile
+              dart format --output=none --set-exit-if-changed .
+              dart analyze --fatal-infos
+              # Tests run as soon as a package has a test/ folder.
+              if [ -d test ]; then
+                dart test
+              else
+                echo "No tests in $package yet."
+              fi
+            )
+            echo "::endgroup::"
+          done

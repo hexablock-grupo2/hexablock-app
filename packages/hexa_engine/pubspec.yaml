@@ -1,0 +1,13 @@
+name: hexa_engine
+description: >-
+  Layer 1 (Entities) of HexaBlock Suite: hex geometry and the single generic
+  game engine. Pure Dart, no Flutter.
+publish_to: none
+
+environment:
+  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  sdk: ^3.14.0
+
+# No runtime dependencies: layer 1 imports nothing outside itself.
+dev_dependencies:
+  lints: ^6.1.0

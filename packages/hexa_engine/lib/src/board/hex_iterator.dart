@@ -1,4 +1,5 @@
 import 'package:hexa_common/hexa_common.dart';
+import 'package:meta/meta.dart';
 
 /// Walks part of a board one element at a time (Iterator pattern).
 ///
@@ -12,5 +13,6 @@ abstract interface class IHexIterator<T extends Object> {
   bool hasNext();
 
   /// Takes the next element, or empty when the walk is over.
+  @useResult
   Optional<T> next();
 }

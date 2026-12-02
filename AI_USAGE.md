@@ -126,6 +126,24 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** The v0 is followed as it is, and any deviation from it is consulted with the team first.
 - **Related commits / PR:** `56fd63c`, `1439ca3`, `f6be0e3`, `e00917c`, `94442ce`, `6ee2df3`, `c3afc56`, `6edad2f`, `5c8849a` (branch `feat/frontend`, pushed; PR pending).
 
+### 2026-12-02 — Review fixes: Hexa Merge tray and one-hop repositories (client)
+
+- **Task / problem:** Apply two changes requested in a team review: remove the "next tile" tray from Hexa Merge, and make layer 3 repositories use their library directly as the v0 class diagram says, dropping the IKeyValueStore port. Also fix in CLAUDE.md the rules to follow the statement and the v0 exactly.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Read the statement, the v0 diagram, the ADRs and CLAUDE.md and show me a short plan in simple Spanish: which files change and which part of the diagram or the statement supports each change; wait for approval. 1) Hexa Merge: remove the next tile tray, with data and no switch per variant. 2) One-hop repositories as the v0 says ('Repositorios (usan las librerías directamente)'): remove IKeyValueStore and its layer 4 wrapper; only the layer 3 repositories folder may import the libraries the diagram names; add a dependency only if the diagram names it. New rules for CLAUDE.md: follow the statement and the v0 exactly, ask when something is undefined or does not fit, update the ADR when something changes. At the end: analyze clean, all tests green, emulator screenshot of Hexa Merge, one commit per change, push only feat/frontend, and an AI usage draft." Follow-up answers: remove the tray even though the statement mockup shows it; only the rule and the ADRs for repositories, no real repository yet; keep gateways, tokens, level sources and audio forbidden; leave the additions documented in ADR-0004 as they are.
+- **Result obtained:**
+  - Before planning, the AI pointed out three conflicts:
+    - the Merge mockup in the statement shows the tray, while the §1.4 text does not;
+    - IKeyValueStore existed only in ADR-0002 and ADR-0003, never in code;
+    - the v0 layers diagram still draws IKeyValueStore/IHttpClient/ISoundDriver ports, which disagrees with the v0 class diagram.
+  - `91aacac`: Merge has no tray in its fake setup; the generic game screen hides the tray panel when there is nothing to place; taps on empty cells are rejected without a tray; the unused `nextTiles` tray kind and its text were removed; ADR-0004 updated.
+  - `71902c4`: the architecture test allows `package:shared_preferences/` only under `lib/adapters/repositories/` (3 new tests); ADR-0002 rule rewritten, ADR-0003 deviation D6 withdrawn, CLAUDE.md rule 1 adjusted. No dependency was added.
+  - `050b3e9`: three new working rules in CLAUDE.md.
+  - Verified with `flutter analyze` (no issues), `flutter test` (135 passing), and on the Android emulator (Hexa Merge without the tray, new tile appearing by itself after a swipe).
+- **Modifications made by the team:** Changes were made to Hexa Merge; it was decided not to implement a real repository yet, and to leave the HTTP gateways, token storage, level sources and audio until they are implemented.
+- **Lessons learned / limitations found:** The v0 class diagram was followed.
+- **Related commits / PR:** `91aacac`, `71902c4`, `050b3e9` (branch `feat/frontend`, pushed; PR pending).
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

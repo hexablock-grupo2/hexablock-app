@@ -1,0 +1,12 @@
+/// Layer 1 (Entities) of HexaBlock Suite: the four variants, each one an
+/// instance of the single generic engine in `hexa_engine`.
+///
+/// Pure Dart. Each variant lives in its own folder under `lib/src/`, so a
+/// fifth variant adds a folder and edits none of the others.
+library;
+
+export 'src/hexa_merge/merge_state.dart';
+export 'src/hexa_merge/number_tile.dart';
+export 'src/hexa_merge/slide.dart';
+export 'src/hexa_merge/tile_merged.dart';
+export 'src/hexa_merge/tile_spawned.dart';

@@ -24,7 +24,7 @@ Instructions for Claude Code. Loaded at the start of every session. Keep it shor
 
 ## Non-negotiable architecture rules
 
-1. **Clean Architecture, 4 layers**, dependencies point inwards only. The domain layer imports nothing from frameworks, UI, DB or network. Folder ↔ layer mapping: ADR-0002 (Proposed) — `lib/adapters` is layer 3 and must stay pure Dart (guarded by `test/architecture`), `lib/frameworks` is layer 4, `lib/main.dart` is the composition root.
+1. **Clean Architecture, 4 layers**, dependencies point inwards only. The domain layer imports nothing from frameworks, UI, DB or network. Folder ↔ layer mapping: ADR-0002 (Proposed) — `lib/adapters` is layer 3 and must stay pure Dart except `lib/adapters/repositories/`, which uses its library directly as in the v0 (only `shared_preferences`; guarded by `test/architecture`), `lib/frameworks` is layer 4, `lib/main.dart` is the composition root.
 2. **One generic engine** (client): `HexBoard<TCell>`, `IGameRules<TCell, TMove, TState>`, `GameEngine<...>`, `IPieceSource<TPiece>`, `IScoringPolicy<TState>`, `IProgressModel`. Never duplicate board, rendering, persistence, game flow or use cases per variant. **No conditionals on the variant type** (no `switch`/`if` on game id or concrete rules class) inside the engine or the generic use cases.
 3. New variant or rule change = **new classes or configuration**, never edits to the engine (Open/Closed). Keep `docs/EXTENSIBILITY.md` true.
 4. **Strategy** and **Abstract Factory** are mandatory; other GoF patterns must be justified, not decorative.

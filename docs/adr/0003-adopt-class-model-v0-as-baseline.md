@@ -27,7 +27,7 @@ Option 1. The v0 model is the baseline. Its notation is translated to Dart and t
 | D3 | `Result<T, E>` abstract class with `Success`/`Failure` | `sealed class Result<T, E>` with `Success`/`Failure` | Exhaustive `switch` checked by the compiler. |
 | D4 | `«interface»` | `abstract interface class` | Dart 3 class modifiers express "contract only". |
 | D5 | `CellView { q, r, color, label }` | Add `layers: List<String>` (bottom→top colour tokens, empty by default) | Hexa Sort draws stacks. The generic painter needs the data without a conditional on the variant. |
-| D6 | `PrefsProgressRepo` holds `SharedPreferences` | Repository depends on a port (`IKeyValueStore`) and the plugin wrapper lives in layer 4 | Dependency rule (ADR-0002). |
+| D6 | ~~`PrefsProgressRepo` holds `SharedPreferences`~~ | **Withdrawn 2026-12-02.** Repositories use `SharedPreferences` directly, as in the v0 (see ADR-0002). | The team chose to follow the v0 class diagram. |
 | D7 | View models are plain classes returning `Future<Result<GameScreenState, AppError>>` | Same, plus the observable port of ADR-0004 | Timer ticks and engine events also change the screen without a user call. |
 
 ## Consequences

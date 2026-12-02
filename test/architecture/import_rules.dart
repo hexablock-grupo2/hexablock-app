@@ -1,6 +1,9 @@
 // Dependency rule for the interface adapters layer (ADR-0002, ADR-0004).
 // Allowlist: a file under lib/adapters may only depend on pure Dart libraries
-// and on its own layer. Text-based check of import/export lines, not a full parse.
+// and on its own layer. Only the repositories (lib/adapters/repositories/)
+// may also use the libraries the v0 class diagram gives them ("Repositorios
+// (usan las librerías directamente)"). Text-based check of import/export
+// lines, not a full parse.
 
 /// One import or export in [filePath] that the adapters layer may not use.
 class ImportViolation {
@@ -33,7 +36,13 @@ const Set<String> allowedDartLibraries = {
 /// (`package:hexa_engine/`, `package:hexa_application/`) when they exist.
 const List<String> allowedPackagePrefixes = ['package:hexablock_app/adapters/'];
 
+/// Libraries the v0 diagram lets layer 3 repositories use directly
+/// (`PrefsProgressRepo`, `PrefsSettingsRepo` and `PrefsSessionRepo` hold
+/// `SharedPreferences`). Nothing else in layer 3 may import them.
+const List<String> repositoryPackagePrefixes = ['package:shared_preferences/'];
+
 const String _adaptersRoot = 'lib/adapters/';
+const String _repositoriesRoot = 'lib/adapters/repositories/';
 
 final RegExp _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
@@ -66,7 +75,9 @@ List<ImportViolation> findLayerViolations({
 bool _isAllowed(String uri, String filePath) {
   if (uri.startsWith('dart:')) return allowedDartLibraries.contains(uri);
   if (uri.startsWith('package:')) {
-    return allowedPackagePrefixes.any(uri.startsWith);
+    if (allowedPackagePrefixes.any(uri.startsWith)) return true;
+    return filePath.startsWith(_repositoriesRoot) &&
+        repositoryPackagePrefixes.any(uri.startsWith);
   }
   if (Uri.parse(uri).hasScheme) return false;
   final resolved = Uri.parse(filePath).resolve(uri).path;

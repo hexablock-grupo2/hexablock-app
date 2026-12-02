@@ -116,4 +116,53 @@ void main() {
     // Assert
     expect(violations.map((v) => v.uri), ['package:flutter/widgets.dart']);
   });
+
+  test('should_allow_shared_preferences_when_file_is_a_repository', () {
+    // Arrange
+    const source =
+        "import 'package:shared_preferences/shared_preferences.dart';\n";
+
+    // Act
+    final violations = findLayerViolations(
+      filePath: 'lib/adapters/repositories/prefs_settings_repo.dart',
+      source: source,
+    );
+
+    // Assert
+    expect(violations, isEmpty);
+  });
+
+  test('should_report_violation_when_repository_imports_flutter', () {
+    // Arrange
+    const source = "import 'package:flutter/foundation.dart';\n";
+
+    // Act
+    final violations = findLayerViolations(
+      filePath: 'lib/adapters/repositories/prefs_settings_repo.dart',
+      source: source,
+    );
+
+    // Assert
+    expect(violations.map((v) => v.uri), ['package:flutter/foundation.dart']);
+  });
+
+  test(
+    'should_report_violation_when_view_model_imports_shared_preferences',
+    () {
+      // Arrange
+      const source =
+          "import 'package:shared_preferences/shared_preferences.dart';\n";
+
+      // Act
+      final violations = findLayerViolations(
+        filePath: adapterPath,
+        source: source,
+      );
+
+      // Assert
+      expect(violations.map((v) => v.uri), [
+        'package:shared_preferences/shared_preferences.dart',
+      ]);
+    },
+  );
 }

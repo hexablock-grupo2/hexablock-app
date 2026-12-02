@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 import '../geometry/board_shape.dart';
 import '../geometry/hex_coord.dart';
 import '../geometry/hex_direction.dart';
@@ -27,12 +29,8 @@ final class RingIterator implements IHexIterator<HexCoord> {
   bool hasNext() => _nextIndex < _cells.length;
 
   @override
-  HexCoord next() {
-    if (!hasNext()) {
-      throw StateError('No more cells in the ring: call hasNext() first.');
-    }
-    return _cells[_nextIndex++];
-  }
+  Optional<HexCoord> next() =>
+      hasNext() ? Optional.of(_cells[_nextIndex++]) : const Optional.empty();
 
   /// The ring has six sides. The side that starts at the corner in direction
   /// i runs in direction i + 2, so starting at the east corner and following

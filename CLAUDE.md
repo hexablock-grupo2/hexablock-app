@@ -33,6 +33,9 @@ Instructions for Claude Code. Loaded at the start of every session. Keep it shor
 
 ## How to work
 
+- **Follow the statement and the v0 class model (`diagrams-viewer.html`) exactly.** Do not invent classes, screens, methods or functions that are not in them or that the team did not ask for. The additions already recorded in ADR-0004 stay as they are.
+- **If something is not defined or does not fit, stop and ask** before deciding on your own.
+- **If a change departs from the v0 diagram or an ADR, update that ADR** in the same change.
 - **Plan first.** For anything non-trivial, propose the design (interfaces, responsibilities, layer, files) and wait for confirmation before writing code.
 - Small, reviewable diffs. Do not touch files unrelated to the task.
 - Do **not** add dependencies, change the folder structure or modify CI without asking.

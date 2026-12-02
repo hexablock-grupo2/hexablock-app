@@ -5,6 +5,9 @@
 /// fifth variant adds a folder and edits none of the others.
 library;
 
+export 'src/hexa_merge/hexa_merge_factory.dart';
+export 'src/hexa_merge/merge_rules.dart';
+export 'src/hexa_merge/merge_scoring.dart';
 export 'src/hexa_merge/merge_state.dart';
 export 'src/hexa_merge/number_tile.dart';
 export 'src/hexa_merge/slide.dart';

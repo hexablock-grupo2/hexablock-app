@@ -141,6 +141,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#11](https://github.com/hexablock-grupo2/hexablock-app/pull/11)
 
+### 2026-12-02 — Reusable piece sources, scoring bonus and progress models (client)
+
+- **Task / problem:** Finish the generic engine's reusable implementations, so the variants only write what is their own: where pieces come from, a scoring variation and how a finished game becomes the player's progress.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue with the next pull request: the reusable implementations of class diagram v3 that the variants share, namely the random and fixed piece sources, the bonus multiplier scoring and the two progress models. Before starting, tell me how much of the domain layer is left. Follow the diagram, keep failures in the type, check the behaviour with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
+- **Result obtained:**
+  - `RandomPieceSource` (draws forever; repeating a candidate makes it more likely) and `FixedPieceSource` (a level's pieces, in order, once each).
+  - `BonusMultiplierScoring`, a Decorator over any scoring policy.
+  - `HighScoreProgressModel` (best score) and `LevelsProgressModel` (completed levels with the best score and stars of each; opens a level when the previous one is completed).
+  - Format and analysis clean. Checked with 24 new tests kept outside the repository, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** After review, the team decided that Hexa Sort keeps no stars, as the statement says, and that Hexa Merge's new tiles will follow the usual 2048 proportion (one 4 for every nine 2s), set in its factory. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#12](https://github.com/hexablock-grupo2/hexablock-app/pull/12)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

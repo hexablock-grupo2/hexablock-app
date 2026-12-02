@@ -1,0 +1,55 @@
+import 'package:hexa_common/hexa_common.dart';
+
+import 'game_id.dart';
+import 'level_id.dart';
+import 'level_progress.dart';
+import 'score.dart';
+
+/// Everything the player achieved in one variant: the best score and the
+/// progress of each level. Immutable: every change returns a new object.
+final class PlayerProgress {
+  /// No progress yet in [gameId].
+  PlayerProgress.empty(GameId gameId)
+    : this._(gameId, Score.zero, const <LevelId, LevelProgress>{});
+
+  PlayerProgress._(
+    this._gameId,
+    this._bestScore,
+    Map<LevelId, LevelProgress> levels,
+  ) : _levels = Map.unmodifiable(levels);
+
+  final GameId _gameId;
+  final Score _bestScore;
+  final Map<LevelId, LevelProgress> _levels;
+
+  GameId get gameId => _gameId;
+
+  Score get bestScore => _bestScore;
+
+  /// The progress of [level], or empty when it has not been played.
+  Optional<LevelProgress> levelProgress(LevelId level) {
+    final progress = _levels[level];
+    return progress == null ? const Optional.empty() : Optional.of(progress);
+  }
+
+  /// This progress with [score] as the best score.
+  PlayerProgress withBestScore(Score score) =>
+      PlayerProgress._(_gameId, score, _levels);
+
+  /// This progress with [progress] recorded for [level].
+  PlayerProgress withLevel(LevelId level, LevelProgress progress) =>
+      PlayerProgress._(_gameId, _bestScore, {..._levels, level: progress});
+
+  /// The best of both: used when local and remote progress are synced.
+  PlayerProgress merge(PlayerProgress other) {
+    final levels = {..._levels};
+    other._levels.forEach((level, progress) {
+      final mine = levels[level];
+      levels[level] = mine == null ? progress : mine.merge(progress);
+    });
+    final best = other._bestScore.isHigherThan(_bestScore)
+        ? other._bestScore
+        : _bestScore;
+    return PlayerProgress._(_gameId, best, levels);
+  }
+}

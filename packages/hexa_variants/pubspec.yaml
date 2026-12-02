@@ -1,0 +1,22 @@
+name: hexa_variants
+description: >-
+  Layer 1 (Entities) of HexaBlock Suite: the four game variants, each one an
+  instance of the single generic engine in hexa_engine. Pure Dart, no Flutter.
+publish_to: none
+
+environment:
+  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  sdk: ^3.14.0
+
+# The variants depend on the engine, never the other way round (ADR-0002,
+# with layer 1 split into two packages). Like the engine, they depend on
+# hexa_common and on meta (analyzer annotations, no runtime code).
+dependencies:
+  hexa_common:
+    path: ../hexa_common
+  hexa_engine:
+    path: ../hexa_engine
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0

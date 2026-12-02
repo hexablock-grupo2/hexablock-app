@@ -10,7 +10,7 @@
 | Tool | Model / version | Role in our workflow | Used by |
 | --- | --- | --- | --- |
 | Claude (claude.ai Project chat) | TODO | Architecture tutoring, design review, step-by-step guides | TODO |
-| Claude Code (Code tab, Claude Desktop) | Claude Opus 5.5 (`claude-opus-5-5`) | Implementation assistance inside the repo, reviews, repository setup | TODO |
+| Claude Code (Code tab, Claude Desktop) | Claude Opus 5.5 (`claude-opus-5-5`) | Implementation assistance inside the repo, reviews, repository setup | MDiSc |
 | TODO | TODO | TODO | TODO |
 
 ## 2. Task log
@@ -111,6 +111,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Modifications made by the team:** After review, the team decided that failures belong in the type: an iterator's `next()` answers an `Optional`, empty after the last element, instead of throwing. TODO(team): what else did you change after reviewing the code?
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#9](https://github.com/hexablock-grupo2/hexablock-app/pull/9)
+
+### 2026-12-01 — Engine contracts: interfaces, the turn template and their value types (client)
+
+- **Task / problem:** Before writing the engine's concrete classes, put all of its contracts in code, so the team can check the skeleton of the domain against the class diagram while it is still cheap to change.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Next pull request: only the engine's interfaces and abstract classes from class diagram v3, plus the small types their signatures need, with no implementations of the engine, the session or the variants. Follow the diagram's signatures, group the files like the diagram's groups, and explain each one so I can review the design before approving."
+- **Result obtained:**
+  - 15 interfaces: `IGameRules`, `IGameState`, `IScoringPolicy`, `IStarRating`, `IPieceSource`, `IMergeable`, `IUndoable`, `IRedoable`, `ITimed`, `IRandomSource`, `IRandomSeeded`, `IProgressModel`, `ILevelUnlockPolicy`, `IGameEventListener` and `ISessionPhase`.
+  - The abstract class `GameRulesTemplate`, with the fixed turn order (validate → apply → resolve → evaluate) and `resolve` as a hook. The steps are `@protected` (package `meta`, the engine's only new dependency), like the `#` of the class diagram. A probe outside the repository showed the analyzer flags a call from outside the hierarchy, and that an override must repeat `@protected` to stay covered.
+  - The value types their signatures need: `Score`, `GameOutcome`, `GameId`, `LevelId`, `LevelProgress`, `PlayerProgress`, `RejectionReason`, `StateChange`, `ResolvedTurn`, `GameEvent` (with the shared events `MoveWasRejected` and `GameOver`), `PlayStats` and `GameResult`.
+  - The package README documents the new bounded generics. Format and analysis clean. The template was checked with a fake variant, in tests kept outside the repository.
+- **Modifications made by the team:** The team asked for this pull request to contain only interfaces and abstract classes, so the skeleton could be reviewed before the implementations. The AI first left the template's steps public and documented; the team chose `@protected` instead. The AI then proposed exceptions when `undo`, `redo` or a piece source's `next` are called without checking first; the team chose to keep failures in the type (`Result` and `Optional`, marked `@useResult`) and decided that a finished game cannot be paused or resumed. TODO(team): what did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#10](https://github.com/hexablock-grupo2/hexablock-app/pull/10)
 
 ## 3. Critical evaluation
 

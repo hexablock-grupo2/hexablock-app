@@ -44,6 +44,14 @@ The analyzer checks the annotation on the member that is actually called. A vari
 - **"Continue game" keeps the same random numbers.** The generator's whole state is one number, which `GameSession.seedToContinue()` gives; a session restored with it gets the numbers the first one would have got next, so closing and opening the app does not change the next piece.
 - The phases, the history and the random generator are not exported: other packages only see the session and the factory.
 
+## Reusable implementations
+
+Classes that several variants share, so no variant writes them again:
+
+- **Piece sources** (Strategy): `RandomPieceSource` draws forever from a list of candidates; a candidate listed several times comes out more often. `FixedPieceSource` gives a level's pieces in order, once each.
+- **`BonusMultiplierScoring`** (Decorator) multiplies the points of any scoring policy without touching it: the "different scoring policy" variation of §3.1.
+- **Progress models** (Strategy): `HighScoreProgressModel` keeps the best score (endless variants; a defeat still counts). `LevelsProgressModel` records completed levels, keeping the best score and stars of each, and opens a level when the one before it is completed; it is the only one that implements `ILevelUnlockPolicy` (ISP).
+
 ## Walking the board
 
 `HexBoard` hands out `IHexIterator` objects (Iterator pattern) for its lines along an axis, the neighbours of a cell and the ring around a centre. The concrete iterators depend on how the board is built, so they are not exported: code that walks the board only knows the interface.

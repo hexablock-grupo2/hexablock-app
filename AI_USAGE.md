@@ -155,6 +155,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#12](https://github.com/hexablock-grupo2/hexablock-app/pull/12)
 
+### 2026-12-02 — Hexa Merge, the first variant, and the generic slider (client)
+
+- **Task / problem:** Build the first variant as an instance of the generic engine, in the new `hexa_variants` package, and the generic slider it needs, so the team can check that a variant only writes what is its own.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Start Hexa Merge, the first variant, following class diagram v3 and the decisions already taken: an endless game with no victory, new tiles of 2 or 4 in the 2048 proportion, and one undo per game. Create the variants package next to the engine, put the generic slider in the engine, keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
+- **Result obtained:**
+  - `hexa_variants`, a pure Dart package that depends on the engine, never the other way round, with one folder per variant.
+  - In the engine: `MergeSlider<TCell extends IMergeable<TCell>>`, which slides and merges any mergeable cell (a cell merges at most once per slide, the pair closest to the edge first), with `SlideOutcome` and `CellMerge`.
+  - Hexa Merge: `NumberTile`, `Slide`, `MergeState`, `MergeRules` (a slide must change the board; then a new tile appears; the game is lost when nothing can move), `MergeScoring` (sum of merges), the events `TileMerged` and `TileSpawned`, and `HexaMergeFactory` (radius 2, a 4 one time in ten, one undo per game).
+  - Format and analysis clean. Checked with 24 new tests kept outside the repository (8 for the slider with a fake cell, 16 for Hexa Merge, including whole games played out with a seed), run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#13](https://github.com/hexablock-grupo2/hexablock-app/pull/13)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

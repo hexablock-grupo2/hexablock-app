@@ -1,4 +1,5 @@
 import 'package:hexa_common/hexa_common.dart';
+import 'package:meta/meta.dart';
 
 import '../geometry/board_shape.dart';
 import '../geometry/hex_coord.dart';
@@ -29,6 +30,7 @@ final class RingIterator implements IHexIterator<HexCoord> {
   bool hasNext() => _nextIndex < _cells.length;
 
   @override
+  @useResult
   Optional<HexCoord> next() =>
       hasNext() ? Optional.of(_cells[_nextIndex++]) : const Optional.empty();
 

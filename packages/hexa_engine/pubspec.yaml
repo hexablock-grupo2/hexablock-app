@@ -8,11 +8,14 @@ environment:
   # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
   sdk: ^3.14.0
 
-# Layer 1 imports nothing from the outer layers or Flutter. Its only
-# dependency is hexa_common, the helpers every layer may use.
+# Layer 1 imports nothing from the outer layers or Flutter. It depends on
+# hexa_common, the helpers every layer may use, and on meta, whose
+# annotations (@protected) carry no runtime code. Same constraint as the
+# Flutter SDK, so the app resolves one version.
 dependencies:
   hexa_common:
     path: ../hexa_common
+  meta: ^1.19.0
 
 dev_dependencies:
   lints: ^6.1.0

@@ -12,6 +12,7 @@ Layer 1 (Entities) of HexaBlock Suite: the hex geometry and the single generic g
 
 | Type | Constraint | Why |
 | --- | --- | --- |
+| `IHexIterator<T>` | `T extends Object` | `next` returns `Optional<T>`, so the end of the walk is `Optional.empty()` and never an element holding null. |
 | `HexBoard<TCell>` | `TCell extends Object` | `cellAt` returns `Optional<TCell>`, so an empty cell is `Optional.empty()` and never a cell holding null. |
 
 The bounds of `Optional` and `Result` are explained in `hexa_common`.
@@ -19,6 +20,8 @@ The bounds of `Optional` and `Result` are explained in `hexa_common`.
 ## Walking the board
 
 `HexBoard` hands out `IHexIterator` objects (Iterator pattern) for its lines along an axis, the neighbours of a cell and the ring around a centre. The concrete iterators depend on how the board is built, so they are not exported: code that walks the board only knows the interface.
+
+`next()` takes the next element and answers an `Optional`: empty when the walk is over, instead of throwing. `hasNext()` asks the same without taking an element.
 
 ## Commands
 

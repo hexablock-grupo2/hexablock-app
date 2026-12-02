@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 import '../geometry/board_shape.dart';
 import '../geometry/hex_coord.dart';
 import '../geometry/hex_direction.dart';
@@ -24,10 +26,7 @@ final class NeighborIterator implements IHexIterator<HexCoord> {
   }
 
   @override
-  HexCoord next() {
-    if (!hasNext()) {
-      throw StateError('No more neighbours: call hasNext() first.');
-    }
-    return _center.neighbor(HexDirection.values[_directionIndex++]);
-  }
+  Optional<HexCoord> next() => hasNext()
+      ? Optional.of(_center.neighbor(HexDirection.values[_directionIndex++]))
+      : const Optional.empty();
 }

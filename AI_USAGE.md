@@ -126,6 +126,21 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#10](https://github.com/hexablock-grupo2/hexablock-app/pull/10)
 
+### 2026-12-02 — Generic engine and game session (client)
+
+- **Task / problem:** Implement the heart of the single generic engine: the engine that plays one turn of any variant, and the game session that keeps a game over time (pause, time played, undo and redo, result), plus the abstract factory that builds each variant's family. It must follow class diagram v3 and the team's rule that failures a player can cause are part of the type.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue the domain layer with the engine and the game session, on top of the engine contracts: `GameEngine`, `GameSession` with its three phases, `MoveHistory` with the undo policy, `GameSnapshot`, `PlayedTurn`, `VariantCapabilities` and the abstract `GameVariantFactory`. Follow the signatures of class diagram v3 and keep failures a player can cause in `Result` or `Optional`. Check the behaviour with a fake variant in tests kept outside the repository, and write a report for me that explains the code simply and points out every place where it differs from the diagram, so I can correct it."
+- **Result obtained:**
+  - `GameEngine`: plays a turn with the rules, scores it, and notifies listeners of the turn's events, adding `GameOver` when the game ends and `MoveWasRejected` when the rules reject a move.
+  - `GameSession` with the State pattern (`PlayingPhase`, `PausedPhase`, `FinishedPhase`): paused time never counts, and a finished game cannot be played, paused or resumed. Undo, redo and the stopwatch are offered only when the variant has them; undo and redo use snapshots kept by `MoveHistory` (Memento), limited by `UndoPolicy` (`UnlimitedUndo`, `LimitedUndo`): how many moves back and how many times per game. When the game ends the session keeps its `GameResult`, with stars from the variant's `IStarRating`.
+  - `GameVariantFactory` (Abstract Factory): every session gets fresh rules, piece source and seeded randomness.
+  - `SeededRandomSource`: the project's own generator (xorshift32, Marsaglia 2003), so the same seed gives the same numbers on the phone, on the web and with any Dart version. Its seed continues the sequence: `GameSession.seedToContinue()` is what "continue game" saves, so a continued game gets the same random numbers.
+  - Format and analysis clean. Checked with 61 new tests on a fake variant, kept outside the repository, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** After review, the team decided that undoing and redoing count as moves (a question for the professor is pending), and asked for the project's own seeded generator instead of Dart's `Random`, whose sequence may change between Dart versions. The team also decided that "continue game" saves the generator's seed, so closing and opening the app does not change the next piece, and that Hexa Merge allows one undo per game, saved with the game, so undo cannot be used to fish for a better tile. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#11](https://github.com/hexablock-grupo2/hexablock-app/pull/11)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

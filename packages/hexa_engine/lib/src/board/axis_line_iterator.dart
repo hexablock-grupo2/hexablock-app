@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 import '../geometry/board_shape.dart';
 import '../geometry/hex_axis.dart';
 import '../geometry/hex_coord.dart';
@@ -21,12 +23,8 @@ final class AxisLineIterator implements IHexIterator<HexLine> {
   bool hasNext() => _nextIndex < _lines.length;
 
   @override
-  HexLine next() {
-    if (!hasNext()) {
-      throw StateError('No more lines: call hasNext() first.');
-    }
-    return _lines[_nextIndex++];
-  }
+  Optional<HexLine> next() =>
+      hasNext() ? Optional.of(_lines[_nextIndex++]) : const Optional.empty();
 
   List<HexLine> _linesOfShape() {
     final cellsByLine = <int, List<HexCoord>>{};

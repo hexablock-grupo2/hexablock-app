@@ -255,12 +255,6 @@ abstract class AppLocalizations {
   /// **'NEXT STACK'**
   String get gameTrayNextStack;
 
-  /// Title of the tray that shows the tiles that may appear (Hexa Merge style).
-  ///
-  /// In en, this message translates to:
-  /// **'NEW RANDOM TILE'**
-  String get gameTrayNextTiles;
-
   /// Yellow message above the board after scoring.
   ///
   /// In en, this message translates to:

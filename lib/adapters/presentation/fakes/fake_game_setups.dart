@@ -8,8 +8,8 @@ import 'fake_boards.dart';
 final class FakeGameSetup {
   const FakeGameSetup({
     required this.board,
-    required this.tray,
-    required this.trayKind,
+    this.tray = const [],
+    this.trayKind = TrayKind.pieces,
     required this.hud,
     this.undoLimit,
     this.redo = false,
@@ -18,6 +18,9 @@ final class FakeGameSetup {
   });
 
   final BoardView board;
+
+  /// Pieces or stacks offered to the player; empty when the variant places
+  /// nothing (Hexa Merge: the new tile appears by itself, statement §1.4).
   final List<BoardView> tray;
   final TrayKind trayKind;
   final List<HudStatKind> hud;
@@ -114,11 +117,6 @@ final Map<String, FakeGameSetup> fakeGameSetups = {
         (2, 0): 4,
       },
     ),
-    tray: [
-      const BoardView([CellView(q: 0, r: 0, color: 'yellow', label: '2')]),
-      const BoardView([CellView(q: 0, r: 0, color: 'yellow', label: '4')]),
-    ],
-    trayKind: TrayKind.nextTiles,
     hud: [HudStatKind.score, HudStatKind.best],
     undoLimit: 1,
     moveLimit: 40,

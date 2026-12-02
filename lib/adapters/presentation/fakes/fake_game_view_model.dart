@@ -138,6 +138,8 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
     if (cell == null) return false;
     final next = Map.of(_current.cells);
     if (_isEmpty(cell)) {
+      // Nothing to place when the variant has no tray (Hexa Merge).
+      if (setup.tray.isEmpty) return false;
       final piece = setup.tray[_selected].cells.first;
       next[(q, r)] = CellView(
         q: q,

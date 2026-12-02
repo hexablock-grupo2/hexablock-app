@@ -174,7 +174,9 @@ class _GameBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _Tray(state: state, onSelect: (i) => onGesture(SelectTrayItem(i))),
+          // No panel when the variant offers nothing to place (Hexa Merge).
+          if (state.tray.isNotEmpty)
+            _Tray(state: state, onSelect: (i) => onGesture(SelectTrayItem(i))),
           if (hint != null) ...[
             const SizedBox(height: 8),
             Text(

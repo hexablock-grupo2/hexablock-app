@@ -283,6 +283,20 @@ void main() {
     expect(notified, 0);
   });
 
+  test('should_reject_tap_on_empty_cell_when_variant_has_no_tray', () async {
+    // Arrange
+    final merge = FakeGameViewModel.forVariant('hexa-merge');
+    await merge.start(null);
+
+    // Act
+    final result = await merge.play(const TapCell(1, -2));
+
+    // Assert
+    expect(_errorCode(result), GameErrorCodes.moveRejected);
+    expect(merge.state.tray, isEmpty);
+    expect(_cell(merge.state, 1, -2).label, isNull);
+  });
+
   test('should_have_a_fake_setup_for_every_statement_variant', () {
     // Arrange
     const variants = ['hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge'];

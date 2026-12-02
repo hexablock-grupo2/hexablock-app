@@ -100,9 +100,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gameTrayNextStack => 'SIGUIENTE PILA';
 
   @override
-  String get gameTrayNextTiles => 'NUEVA FICHA ALEATORIA';
-
-  @override
   String gameMessagePoints(int points) {
     return '+$points PUNTOS';
   }

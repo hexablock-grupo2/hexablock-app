@@ -123,10 +123,6 @@
   "@gameTrayNextStack": {
     "description": "Title of the tray that shows the next stack (Hexa Sort style)."
   },
-  "gameTrayNextTiles": "NEW RANDOM TILE",
-  "@gameTrayNextTiles": {
-    "description": "Title of the tray that shows the tiles that may appear (Hexa Merge style)."
-  },
   "gameMessagePoints": "+{points} POINTS",
   "@gameMessagePoints": {
     "description": "Yellow message above the board after scoring.",

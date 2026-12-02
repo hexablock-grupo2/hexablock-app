@@ -26,7 +26,6 @@
   "hudMoves": "MOVIMIENTOS",
   "gameTrayPieces": "PIEZAS",
   "gameTrayNextStack": "SIGUIENTE PILA",
-  "gameTrayNextTiles": "NUEVA FICHA ALEATORIA",
   "gameMessagePoints": "+{points} PUNTOS",
   "gameMessageGoal": "PILA COMPLETA · +1 META",
   "gameUndo": "Deshacer",

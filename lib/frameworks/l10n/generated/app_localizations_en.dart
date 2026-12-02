@@ -100,9 +100,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameTrayNextStack => 'NEXT STACK';
 
   @override
-  String get gameTrayNextTiles => 'NEW RANDOM TILE';
-
-  @override
   String gameMessagePoints(int points) {
     return '+$points POINTS';
   }

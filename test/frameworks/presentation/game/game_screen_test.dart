@@ -9,6 +9,8 @@ import 'package:hexablock_app/adapters/presentation/result/game_result_view.dart
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
 
+import 'package:material_ui/material_ui.dart';
+
 import '../../board_tap.dart';
 import '../../pump_screen.dart';
 
@@ -62,6 +64,34 @@ void main() {
     expect(find.text('PUNTOS'), findsOneWidget);
     expect(find.text('Deshacer'), findsNothing);
     expect(find.text('Rehacer'), findsNothing);
+  });
+
+  testWidgets('should_hide_tray_panel_when_variant_has_no_tray', (
+    tester,
+  ) async {
+    // Arrange
+    final viewModel = FakeGameViewModel.forVariant('hexa-merge');
+
+    // Act
+    await _pumpGame(tester, viewModel);
+
+    // Assert
+    expect(find.byKey(const ValueKey('tray-0')), findsNothing);
+    expect(find.text('PIEZAS'), findsNothing);
+    expect(find.text('Deshacer'), findsOneWidget);
+  });
+
+  testWidgets('should_show_tray_panel_when_variant_offers_pieces', (
+    tester,
+  ) async {
+    // Arrange
+    final viewModel = FakeGameViewModel.forVariant('hexa-lines');
+
+    // Act
+    await _pumpGame(tester, viewModel);
+
+    // Assert
+    expect(find.byKey(const ValueKey('tray-0')), findsOneWidget);
   });
 
   testWidgets('should_play_the_tapped_cell_when_an_empty_cell_is_tapped', (

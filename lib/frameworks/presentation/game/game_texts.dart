@@ -17,7 +17,6 @@ String hudLabel(AppLocalizations l10n, HudStatKind kind) => switch (kind) {
 String trayTitle(AppLocalizations l10n, TrayKind kind) => switch (kind) {
   TrayKind.pieces => l10n.gameTrayPieces,
   TrayKind.nextStack => l10n.gameTrayNextStack,
-  TrayKind.nextTiles => l10n.gameTrayNextTiles,
 };
 
 String gameMessageText(AppLocalizations l10n, GameMessage message) =>

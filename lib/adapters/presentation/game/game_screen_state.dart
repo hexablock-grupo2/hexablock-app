@@ -23,7 +23,7 @@ final class HudStat {
 }
 
 /// What the tray at the bottom offers; only changes its title.
-enum TrayKind { pieces, nextStack, nextTiles }
+enum TrayKind { pieces, nextStack }
 
 /// One piece, stack or tile offered in the tray.
 final class TrayItemView {

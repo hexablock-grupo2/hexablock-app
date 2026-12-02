@@ -56,6 +56,8 @@ Where the v0 does not define something, the same style is used. Deviations from 
 | `LoginViewModel` adds `signedInUser`; validation errors travel in `InvalidFormError extends AppError` | Greeting after sign-in; a message under each invalid field |
 | No `restart()`; the pause menu restarts with `start(level)` | Same as the v0 |
 
+Update 2026-12-02: Hexa Merge has no tray. The new tile appears by itself in a random empty cell (statement §1.4), so its tray is empty and the game screen hides the tray panel when there is nothing to place. This follows the statement text over its Merge mockup, which still shows a "new random tile" panel.
+
 ## AI assistance
 
 Claude Code (Claude Opus 5.5) found the conflict and drafted the options. The team chose `ChangeNotifier` (2026-11-28) and decides how to reconcile it with the rule. AI_USAGE.md entry: pending.

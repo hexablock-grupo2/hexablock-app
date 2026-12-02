@@ -35,6 +35,7 @@ export 'src/geometry/hex_direction.dart';
 export 'src/geometry/hex_line.dart';
 export 'src/geometry/hexagon_shape.dart';
 export 'src/geometry/piece.dart';
+export 'src/reusable/bonus_multiplier_scoring.dart';
 export 'src/reusable/fixed_piece_source.dart';
 export 'src/reusable/random_piece_source.dart';
 export 'src/session/game_engine.dart';

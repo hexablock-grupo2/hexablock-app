@@ -108,7 +108,7 @@ Copy this block for each significant use. Keep entries in chronological order.
   - `HexBoard<TCell extends Object>`, which is immutable (`put` and `clear` return a new board) and takes `Optional` from `hexa_common` (the engine's only dependency), and the explicit Iterator: `IHexIterator<T>` with `AxisLineIterator`, `NeighborIterator` and `RingIterator`, in `lib/src/board/`. The concrete iterators are not exported.
   - The package README documents the new bounded generic and why the iterators stay private.
   - Format and analysis clean. The behaviour was checked with tests kept outside the repository, because the team decided to focus tests on the backend.
-- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
+- **Modifications made by the team:** After review, the team decided that failures belong in the type: an iterator's `next()` answers an `Optional`, empty after the last element, instead of throwing. TODO(team): what else did you change after reviewing the code?
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#9](https://github.com/hexablock-grupo2/hexablock-app/pull/9)
 

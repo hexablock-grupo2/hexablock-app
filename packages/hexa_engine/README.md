@@ -21,6 +21,7 @@ Layer 1 (Entities) of HexaBlock Suite: the hex geometry and the single generic g
 | `GameEngine<TCell, TMove, TState>` and `GameSession<…>` | `TState extends IGameState<TCell>` (and `TCell extends Object`) | They hold the rules, so they make the same promise: any state has a board. |
 | `GameVariantFactory<TCell, TMove, TState, TPiece>` | the bounds above, plus `TPiece extends Object` | It builds the rules and the piece source, so it repeats their bounds. |
 | `IMergeable<T>` | `T extends IMergeable<T>` | Merging two cells of a type gives a cell of that same type (two `NumberTile`s give a `NumberTile`), so the cell type is never lost. |
+| `MergeSlider<TCell>` | `TCell extends IMergeable<TCell>` | The slider asks two cells whether they merge and merges them, without knowing which variant's cell it is (the bound of §3.1's example). |
 
 ## Folders
 
@@ -49,6 +50,7 @@ The analyzer checks the annotation on the member that is actually called. A vari
 Classes that several variants share, so no variant writes them again:
 
 - **Piece sources** (Strategy): `RandomPieceSource` draws forever from a list of candidates; a candidate listed several times comes out more often. `FixedPieceSource` gives a level's pieces in order, once each.
+- **`MergeSlider`** slides every cell towards one of the six directions and merges equal neighbours; a cell merges at most once per slide, the pair closest to the edge first. It walks the board by its lines (Iterator). Hexa Merge uses it, and any variant whose cells can merge could.
 - **`BonusMultiplierScoring`** (Decorator) multiplies the points of any scoring policy without touching it: the "different scoring policy" variation of §3.1.
 - **Progress models** (Strategy): `HighScoreProgressModel` keeps the best score (endless variants; a defeat still counts). `LevelsProgressModel` records completed levels, keeping the best score and stars of each, and opens a level when the one before it is completed; it is the only one that implements `ILevelUnlockPolicy` (ISP).
 

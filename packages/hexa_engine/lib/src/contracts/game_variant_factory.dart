@@ -86,14 +86,14 @@ abstract class GameVariantFactory<
   VariantCapabilities capabilities();
 
   @protected
-  BoardShape createShape();
+  IBoardShape createShape();
 
   @protected
   IPieceSource<TPiece> createPieceSource(IRandomSource random);
 
   @protected
   IGameRules<TCell, TMove, TState> createRules(
-    BoardShape shape,
+    IBoardShape shape,
     IPieceSource<TPiece> pieces,
     IRandomSource random,
   );

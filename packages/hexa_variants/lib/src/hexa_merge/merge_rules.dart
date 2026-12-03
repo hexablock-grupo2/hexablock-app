@@ -32,7 +32,7 @@ final class MergeRules
 
   static const RandomEmptyCellPicker _picker = RandomEmptyCellPicker();
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final IPieceSource<NumberTile> _spawns;
   final IRandomSource _random;
   final MergeSlider<NumberTile> _slider;

@@ -169,6 +169,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#13](https://github.com/hexablock-grupo2/hexablock-app/pull/13)
 
+### 2026-12-03 — Hexa Lines (client)
+
+- **Task / problem:** Build the second variant, Hexa Lines, as another instance of the generic engine, and the colours shared by the variants.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue with Hexa Lines, following class diagram v3, the statement (§1.1) and the decisions already taken: a tray that shrinks as pieces are placed, all full lines on the three axes cleared at once, an endless game, and the team's scoring formula. Keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
+- **Result obtained:**
+  - `TileColor`, the project's colours, in the variants package (only Lines and Sort use colours).
+  - Hexa Lines: `ColoredPiece`, `PlacePiece`, `LinesState`, `LinesRules` (fits on free cells, removes every full line at once, new tray when empty, lost when nothing fits), `LinesScoring` (placed cells plus cleared cells × 10 × combo and streak multiplier), the events `PiecePlaced` and `LineCleared`, and `HexaLinesFactory` (radius 4 and a catalog of 16 shapes of 1 to 5 cells in every colour).
+  - Format and analysis clean. Checked with 22 new tests kept outside the repository, including whole games played out with a seed, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#14](https://github.com/hexablock-grupo2/hexablock-app/pull/14)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

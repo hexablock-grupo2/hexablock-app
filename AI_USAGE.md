@@ -182,6 +182,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#14](https://github.com/hexablock-grupo2/hexablock-app/pull/14)
 
+### 2026-12-03 — Hexa Sort (client)
+
+- **Task / problem:** Build the third variant, Hexa Sort, the first one with levels, as another instance of the generic engine.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue with Hexa Sort, following class diagram v3, the statement (§1.3) and the team's decisions: ten chips of one colour leave the board and count as a goal, and chips move towards the stack with the most of that colour. Build its levels with a builder that checks the data, keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
+- **Result obtained:**
+  - Hexa Sort: `ColorStack`, `PlaceStack`, `SortState`, `SortRules` (place on an empty cell; the cascade; ten chips complete a goal; won when the goals are met, lost when the board is full), `SortScoring` (a point per moved chip and 50 per completed stack), `SortStackSource`, the events `StackMerged` and `StackCompleted`, `SortLevel` with `SortLevelBuilder` (Builder, answers `Result<SortLevel, InvalidLevel>`), and `HexaSortFactory`.
+  - `InvalidLevel`, shared by the variants with levels.
+  - In the engine: `HexBoard.cells()`, a fourth traversal over every cell (Iterator), and `RandomEmptyCellPicker`, which picks a random empty cell for any variant that adds pieces by itself. Hexa Merge, Hexa Lines and Hexa Sort now walk the board with its iterators directly, stopping as soon as they know the answer.
+  - Format and analysis clean. Checked with 27 new tests (23 for Hexa Sort, 4 for the new traversal and the picker) kept outside the repository, including whole games played out with a seed, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** After review, the team noticed that a shared helper turned the board's iterators into lists, hiding the Iterator pattern, and asked to walk the board with the iterators directly; it also asked to move the choice of a random empty cell from Hexa Merge to the engine, so a future variant can reuse it. The team confirmed the cascade towards the stack with the most chips and the Sort scoring. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#15](https://github.com/hexablock-grupo2/hexablock-app/pull/15)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

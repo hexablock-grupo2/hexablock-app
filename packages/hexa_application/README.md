@@ -1,0 +1,70 @@
+# hexa_application
+
+Layer 2 (Use Cases) of HexaBlock Suite: the generic use cases and the **ports** (interfaces) that layers 3 and 4 implement. One set of use cases serves the four variants.
+
+## Rules
+
+- **Pure Dart, and only the engine.** It depends on `hexa_engine`, `hexa_common` and `meta`. Never on `hexa_variants`, Flutter, `dart:io`, `http`, `shared_preferences` or anything in `lib/`. The libraries it imports are `package:hexa_engine`, `package:hexa_common`, `package:meta` and `dart:async`.
+- **It knows nothing of layers 3 and 4.** Storage, network, sound, time and logs are ports declared here and implemented outside (Dependency Inversion).
+- **One engine, generic use cases.** A use case never names a variant and never asks which variant it is playing. Each variant gets its own instances of the same classes in the composition root, with its own factory provider and progress model.
+- **Failures in the type.** Every use case answers `Future<Result<T, AppError>>`. A normal absence is an `Optional` (no saved game, no language chosen). Exceptions are kept for programming errors. No `?` in a public signature.
+- **Values out, never the game.** Use cases do not return `GameSession` or `PlayerProgress`: their answers are immutable values (`ActiveGameResponse`, `LevelSlot`, …), so a screen cannot change the game behind the use cases' back.
+- **The time comes from `IClock`.** The use cases ask it and pass the time to the domain as data, so a test can fix it.
+
+## Folders
+
+| Folder | What it holds |
+| --- | --- |
+| `lib/src/shared/` | `AppError`, the two input ports and the ports every feature uses (`IClock`, `ILogger`) |
+| `lib/src/game/` | Playing a game: start, move, undo, redo, pause and the active game |
+| `lib/src/progress/` | Progress, levels and leaderboards |
+| `lib/src/account/` | Login, registration and settings |
+
+## Input ports
+
+| Port | For | Answer |
+| --- | --- | --- |
+| `ICommandService<TCommand, TResponse>` | Use cases that change something | `Result<TResponse, AppError>` |
+| `IQueryService<TQuery, TResult>` | Use cases that only read | `Result<TResult, AppError>` |
+
+Every use case implements one of the two, so one decorator per cross-cutting concern (logging, errors, authentication, cache) wraps all of them: AOP without libraries. The game commands answer with the game as it is afterwards (`ActiveGameResponse`), because the move that ends a game also deletes the saved game, and the screen could not ask for it later. The other commands answer `void`. The active game is never cached: it changes with every move.
+
+## Output ports
+
+| Port | Kind | Implemented in |
+| --- | --- | --- |
+| `IGameSessionRepository<TCell, TMove, TState>` | Repository | Layer 3 |
+| `IGameFactoryProvider<TCell, TMove, TState, TPiece>` | Abstract Factory provider | Layer 3 |
+| `IProgressRepository` | Repository | Layer 3 |
+| `ILevelRepository` | Repository | Layer 3 |
+| `ISettingsRepository` | Repository | Layer 3 |
+| `IAuthTokenRepository` | Repository | Layer 3 |
+| `IRemoteProgressGateway` | Gateway | Layer 3 |
+| `ILeaderboardGateway` | Gateway | Layer 3 |
+| `IAuthGateway` | Gateway | Layer 3 |
+| `IAudioControl` | Facade over the sound effects and the music, each muted on its own | Layer 3 or 4 |
+| `IClock` | System clock | Layer 4 |
+| `ILogger` | Log | Layer 4 |
+
+The saved game keeps what restoring needs: the snapshot with its `undos`, the played time and `seedToContinue()`. A restored game starts paused. Only games in progress are saved.
+
+## Commands, queries and responses
+
+| Feature | Commands | Queries | Responses and data |
+| --- | --- | --- | --- |
+| Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame` | `ActiveGameResponse<TState>` |
+| Progress | `SyncProgress`, `SyncLeaderboard` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
+| Account | `Login`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | | `AuthTokens`, `UserSettings` |
+
+`Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
+
+## Bounded type parameters
+
+The game ports repeat the engine's bounds, because they pass the engine's own types:
+
+| Parameter | Bound | Why |
+| --- | --- | --- |
+| `TCell` | `extends Object` | A board cell is a value or nothing (`Optional<TCell>`), never `null` |
+| `TState` | `extends IGameState<TCell>` | The engine reads the board from every state |
+| `TPiece` | `extends Object` | A piece source answers `Optional<TPiece>` |
+| `TMove`, `TState` of `ActiveGameResponse`, `TCommand`, `TResponse`, `TQuery`, `TResult` | none | The use cases only pass them along |

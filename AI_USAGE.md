@@ -209,6 +209,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#16](https://github.com/hexablock-grupo2/hexablock-app/pull/16)
 
+### 2026-12-03 — Class diagram v4 and the `IBoardShape` interface (client)
+
+- **Task / problem:** With the whole domain layer coded, bring the class diagram back in line with the code: apply the observations collected while coding pull requests #7 to #16, and show only the four Clean Architecture layers.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "The domain layer is done: update the class diagram with every observation we collected while coding it. Remove the extra band for the common helpers, because a Clean Architecture diagram must show only its four layers; the professor said in class that utility generics such as `Optional` and `Result` need not be drawn. Check that the diagram and the code match in both directions, and tell me which choices you made while drawing it."
+- **Result obtained:**
+  - Class diagram v4, with the observations applied: traversals and undo that answer `Optional` and `Result` instead of throwing; the seed saved to continue a game; one undo per game in Hexa Merge; optional points, like stars; Hexa Fit with turning as a move; and the new classes `CellIterator`, `RandomEmptyCellPicker`, `SlideOutcome`, `CellMerge` and `RotationDirection`. The layer 3 data that saves and shows a game follows (seed, undos, optional score).
+  - Only the four layers: the "Common helpers" band is gone, and `Optional` and `Result` appear only in signatures.
+  - The diagram and the code match in both directions: the 113 domain classes of the diagram exist in the code, and no public class of the code is missing from the diagram. A layout with fewer crossings (about 424 instead of 458) and a narrower picture.
+  - `BoardShape` renamed to `IBoardShape`, following the project's convention for interfaces. No behaviour changes.
+- **Modifications made by the team:** The team decided not to draw utility generics, following the professor, and to rename `BoardShape` to `IBoardShape` in this pull request instead of a separate one. TODO(team): what else did you change after reviewing the diagram?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#17](https://github.com/hexablock-grupo2/hexablock-app/pull/17)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

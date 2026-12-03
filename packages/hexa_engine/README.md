@@ -51,12 +51,13 @@ Classes that several variants share, so no variant writes them again:
 
 - **Piece sources** (Strategy): `RandomPieceSource` draws forever from a list of candidates; a candidate listed several times comes out more often. `FixedPieceSource` gives a level's pieces in order, once each.
 - **`MergeSlider`** slides every cell towards one of the six directions and merges equal neighbours; a cell merges at most once per slide, the pair closest to the edge first. It walks the board by its lines (Iterator). Hexa Merge uses it, and any variant whose cells can merge could.
+- **`RandomEmptyCellPicker`** picks one of a board's empty cells at random, always walking the cells in the same order, so the same seed picks the same cell. Hexa Merge uses it for its new tiles, and any variant that adds pieces by itself could.
 - **`BonusMultiplierScoring`** (Decorator) multiplies the points of any scoring policy without touching it: the "different scoring policy" variation of §3.1.
 - **Progress models** (Strategy): `HighScoreProgressModel` keeps the best score (endless variants; a defeat still counts). `LevelsProgressModel` records completed levels, keeping the best score and stars of each, and opens a level when the one before it is completed; it is the only one that implements `ILevelUnlockPolicy` (ISP).
 
 ## Walking the board
 
-`HexBoard` hands out `IHexIterator` objects (Iterator pattern) for its lines along an axis, the neighbours of a cell and the ring around a centre. The concrete iterators depend on how the board is built, so they are not exported: code that walks the board only knows the interface.
+`HexBoard` hands out `IHexIterator` objects (Iterator pattern) for every cell, its lines along an axis, the neighbours of a cell and the ring around a centre. The concrete iterators depend on how the board is built, so they are not exported: code that walks the board only knows the interface.
 
 `next()` takes the next element and answers an `Optional`: empty when the walk is over, instead of throwing. `hasNext()` asks the same without taking an element.
 

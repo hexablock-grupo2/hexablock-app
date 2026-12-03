@@ -223,6 +223,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#17](https://github.com/hexablock-grupo2/hexablock-app/pull/17)
 
+### 2026-12-03 — Layer 2 contracts: ports, commands and responses (client)
+
+- **Task / problem:** Start layer 2 (Use Cases) in a new pure Dart package, with everything the use cases need before any of them is written: the error type, the input and output ports, the commands and queries, and the responses.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Build layer 2 of the client as a new pure Dart package that depends only on the engine: generic use cases that never name a variant, ports for everything outside (storage, network, sound, time, logs), and failures in the type (`Result` for errors, `Optional` for a normal absence, no nullable types). Use cases must return immutable values, never the game session or the progress. Before writing code, propose who records the result when a game ends, since today the game screen decides it. Split the work into three pull requests, starting with the contracts, and log every difference with the class diagram instead of changing it."
+- **Result obtained:**
+  - New package `hexa_application`: `AppError`; the two input ports, `ICommandService<TCommand, TResponse>` and `IQueryService<TQuery, TResult>`; twelve output ports (game session, factory provider, progress, levels, settings, auth tokens, remote progress, leaderboards, auth, audio, clock and logger); fifteen commands and queries; and the responses `ActiveGameResponse`, `LevelSlot`, `LeaderboardEntry` and `AuthTokens`, plus `LevelRef` and `UserSettings`.
+  - The game commands answer with the game as it is after the command, including its result when that command ended it. Having no saved game is an empty `Optional`, not an error.
+  - Format and analysis clean, and an import check that allows only the engine, the common helpers and `meta`. Checked with 8 tests kept outside the repository, together with in-memory fakes of the twelve output ports that the next pull requests reuse, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** The team decided that the move that ends a game records the result itself, through a step shared by playing and redoing, instead of the game screen calling a separate use case; that step will also delete the saved game, after recording. Because the finished game is then gone, the team decided that the game commands answer with the game, so the screen still gets the final board and the result. It also asked for the sound effects and the music to be muted separately, as the settings screen already offers. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO (PR number once opened)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

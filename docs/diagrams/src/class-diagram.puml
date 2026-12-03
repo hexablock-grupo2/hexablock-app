@@ -5,7 +5,7 @@
 set separator none
 skinparam classAttributeIconSize 0
 hide empty members
-title HexaBlock Suite (client) · Class diagram v3
+title HexaBlock Suite (client) · Class diagram v4
 package "Layer 4 · Frameworks & Drivers / Screens and board painter" #D5DAE1 {
   class "HomeScreen" as HomeScreen {
     - viewModel: HomeViewModel
@@ -80,7 +80,7 @@ package "Layer 3 · Interface Adapters / Presentation, level reading and seriali
   }
   class "ProgressDto" as ProgressDto {
     + gameId: String
-    + bestScore: int
+    + bestScore: Optional<int>
     + levels: List<JsonMap>
     + fromPlayerProgress(progress: PlayerProgress): ProgressDto
     + toPlayerProgress(): PlayerProgress
@@ -95,8 +95,10 @@ package "Layer 3 · Interface Adapters / Presentation, level reading and seriali
   class "SavedGameDto" as SavedGameDto {
     + gameId: String
     + levelId: Optional<String>
-    + score: int
+    + seed: int
+    + score: Optional<int>
     + moves: int
+    + undos: int
     + playedMillis: int
     + state: JsonMap
   }
@@ -163,7 +165,7 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
 package "Layer 3 · Interface Adapters / View DTOs (what the screens receive and send)" #C4DAF5 {
   class "GameScreenState" as GameScreenState {
     + board: BoardView
-    + score: int
+    + score: Optional<int>
     + moves: int
     + playedTime: Optional<Duration>
     + timerRunning: bool
@@ -190,7 +192,7 @@ package "Layer 3 · Interface Adapters / View DTOs (what the screens receive and
   }
   class "ResultView" as ResultView {
     + victory: bool
-    + score: int
+    + score: Optional<int>
     + stars: Optional<int>
     + hasNextLevel: bool
   }
@@ -525,18 +527,18 @@ package "Layer 1 · Entities (Domain) / Variants · factories" #F6E2A0 {
     - radius: int
     - catalog: List<Piece>
     - scoring: IScoringPolicy<LinesState>
+    + standardCatalog(): List<Piece> {static}
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): RandomPieceSource<ColoredPiece>
-    # createRules(shape: BoardShape, pieces: IPieceSource<ColoredPiece>, random: IRandomSource): LinesRules
-    # createScoring(): IScoringPolicy<LinesState>
+    # createRules(shape: IBoardShape, pieces: IPieceSource<ColoredPiece>, random: IRandomSource): LinesRules
+    # createScoring(): Optional<IScoringPolicy<LinesState>>
   }
   class "HexaFitFactory" as FitFactory {
     - level: FitLevel
-    - scoring: IScoringPolicy<FitState>
     # createShape(): FigureShape
     # createPieceSource(random: IRandomSource): FixedPieceSource<FitPiece>
-    # createRules(shape: BoardShape, pieces: IPieceSource<FitPiece>, random: IRandomSource): FitRules
-    # createScoring(): IScoringPolicy<FitState>
+    # createRules(shape: IBoardShape, pieces: IPieceSource<FitPiece>, random: IRandomSource): FitRules
+    # createScoring(): Optional<IScoringPolicy<FitState>>
     # createStarRating(): Optional<IStarRating<FitState>>
   }
   class "HexaSortFactory" as SortFactory {
@@ -544,23 +546,24 @@ package "Layer 1 · Entities (Domain) / Variants · factories" #F6E2A0 {
     - scoring: IScoringPolicy<SortState>
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): SortStackSource
-    # createRules(shape: BoardShape, pieces: IPieceSource<ColorStack>, random: IRandomSource): SortRules
-    # createScoring(): IScoringPolicy<SortState>
+    # createRules(shape: IBoardShape, pieces: IPieceSource<ColorStack>, random: IRandomSource): SortRules
+    # createScoring(): Optional<IScoringPolicy<SortState>>
   }
   class "HexaMergeFactory" as MergeFactory {
     - radius: int
     - scoring: IScoringPolicy<MergeState>
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): RandomPieceSource<NumberTile>
-    # createRules(shape: BoardShape, pieces: IPieceSource<NumberTile>, random: IRandomSource): MergeRules
-    # createScoring(): IScoringPolicy<MergeState>
+    # createRules(shape: IBoardShape, pieces: IPieceSource<NumberTile>, random: IRandomSource): MergeRules
+    # createScoring(): Optional<IScoringPolicy<MergeState>>
   }
 }
 package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
   class "LinesRules" as LinesRules {
-    - shape: BoardShape
+    - shape: IBoardShape
     - pieces: IPieceSource<ColoredPiece>
-    - traySize: int
+    + noSuchPiece: RejectionReason {static}
+    + pieceDoesNotFit: RejectionReason {static}
     + initialState(): LinesState
     # validate(state: LinesState, move: PlacePiece): Result<void, RejectionReason>
     # apply(state: LinesState, move: PlacePiece, elapsed: Duration): StateChange<LinesState>
@@ -570,16 +573,21 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
   class "FitRules" as FitRules {
     - level: FitLevel
     - pieces: IPieceSource<FitPiece>
+    + unknownPiece: RejectionReason {static}
+    + pieceAlreadyPlaced: RejectionReason {static}
+    + pieceNotPlaced: RejectionReason {static}
+    + pieceDoesNotFit: RejectionReason {static}
     + initialState(): FitState
     # validate(state: FitState, move: FitMove): Result<void, RejectionReason>
     # apply(state: FitState, move: FitMove, elapsed: Duration): StateChange<FitState>
     # evaluate(state: FitState): GameOutcome
   }
   class "SortRules" as SortRules {
-    - shape: BoardShape
+    - shape: IBoardShape
     - goals: int
     - stacks: IPieceSource<ColorStack>
-    - chipsToComplete: int
+    + cellOutsideBoard: RejectionReason {static}
+    + cellNotEmpty: RejectionReason {static}
     + initialState(): SortState
     # validate(state: SortState, move: PlaceStack): Result<void, RejectionReason>
     # apply(state: SortState, move: PlaceStack, elapsed: Duration): StateChange<SortState>
@@ -587,9 +595,12 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
     # evaluate(state: SortState): GameOutcome
   }
   class "MergeRules" as MergeRules {
+    - shape: IBoardShape
     - slider: MergeSlider<NumberTile>
     - spawns: IPieceSource<NumberTile>
     - random: IRandomSource
+    - picker: RandomEmptyCellPicker {static}
+    + nothingMoves: RejectionReason {static}
     + initialState(): MergeState
     # validate(state: MergeState, move: Slide): Result<void, RejectionReason>
     # apply(state: MergeState, move: Slide, elapsed: Duration): StateChange<MergeState>
@@ -602,11 +613,6 @@ package "Layer 1 · Entities (Domain) / Variants · scoring and stars" #F6E2A0 {
     - clearedCellBonus: int
     - maxStreakBonus: int
     + score(before: LinesState, after: LinesState, events: List<GameEvent>, elapsed: Duration): Score
-  }
-  class "FitScoring" as FitScoring {
-    - rating: IStarRating<FitState>
-    - pointsPerStar: int
-    + score(before: FitState, after: FitState, events: List<GameEvent>, elapsed: Duration): Score
   }
   class "FitStarRating" as FitStars {
     - thresholds: StarThresholds
@@ -625,9 +631,8 @@ package "Layer 1 · Entities (Domain) / Variants · stack source and level build
   class "SortStackSource" as SortStackSource {
     - colors: List<TileColor>
     - random: IRandomSource
-    - minChips: int
-    - maxChips: int
-    + next(): ColorStack
+    + isExhausted(): bool
+    + next(): Optional<ColorStack>
   }
   class "FitLevelBuilder" as FitBuilder {
     - id: LevelId
@@ -646,20 +651,20 @@ package "Layer 1 · Entities (Domain) / Variants · stack source and level build
 }
 package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
   class "LinesState" as LinesState {
-    + board: HexBoard<TileColor>
+    - board: HexBoard<TileColor>
     + tray: List<ColoredPiece>
     + streak: int
+    + board(): HexBoard<TileColor>
   }
   class "PlacePiece" as PlacePiece {
     + trayIndex: int
     + anchor: HexCoord
   }
   class "FitState" as FitState {
-    + board: HexBoard<PieceId>
+    - board: HexBoard<PieceId>
     + pieces: List<FitPiece>
-    + rotations: Map<PieceId, int>
-    + placed: Map<PieceId, HexCoord>
-    + countedMoves: int
+    + board(): HexBoard<PieceId>
+    + isPlaced(piece: PieceId): bool
   }
   abstract class "FitMove" as FitMove {
     + piece: PieceId
@@ -670,24 +675,31 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
   class "RemoveFitPiece" as RemoveFit {
   }
   class "RotateFitPiece" as RotateFit {
+    + direction: RotationDirection
+  }
+  enum "RotationDirection" as RotationDirection {
+    clockwise
+    counterclockwise
   }
   class "SortState" as SortState {
-    + board: HexBoard<ColorStack>
+    - board: HexBoard<ColorStack>
     + next: ColorStack
     + goalsDone: int
     + goalsTarget: int
+    + board(): HexBoard<ColorStack>
   }
   class "PlaceStack" as PlaceStack {
     + at: HexCoord
   }
   class "MergeState" as MergeState {
-    + board: HexBoard<NumberTile>
+    - board: HexBoard<NumberTile>
+    + board(): HexBoard<NumberTile>
   }
   class "Slide" as Slide {
     + direction: HexDirection
   }
 }
-package "Layer 1 · Entities (Domain) / Variants · cells and levels" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Variants · cells, levels and shared colours" #F6E2A0 {
   class "ColoredPiece" as ColoredPiece {
     + shape: Piece
     + color: TileColor
@@ -698,6 +710,8 @@ package "Layer 1 · Entities (Domain) / Variants · cells and levels" #F6E2A0 {
   class "FitPiece" as FitPiece {
     + id: PieceId
     + shape: Piece
+    + area(): int
+    + rotated(direction: RotationDirection): FitPiece
   }
   class "ColorStack" as ColorStack {
     - chips: List<TileColor>
@@ -712,23 +726,31 @@ package "Layer 1 · Entities (Domain) / Variants · cells and levels" #F6E2A0 {
     + mergeWith(other: NumberTile): NumberTile
   }
   class "FitLevel" as FitLevel {
-    - id: LevelId
-    - figure: FigureShape
-    - pieces: List<FitPiece>
-    - thresholds: StarThresholds
+    + id: LevelId
+    + figure: FigureShape
+    + pieces: List<FitPiece>
+    + thresholds: StarThresholds
   }
   class "StarThresholds" as StarThresholds {
     + maxMoves: int
     + maxTime: Duration
   }
   class "SortLevel" as SortLevel {
-    - id: LevelId
-    - radius: int
-    - goals: int
-    - colors: List<TileColor>
+    + id: LevelId
+    + radius: int
+    + goals: int
+    + colors: List<TileColor>
   }
   class "InvalidLevel" as InvalidLevel {
     + message: String
+  }
+  enum "TileColor" as TileColor {
+    red
+    orange
+    yellow
+    green
+    blue
+    purple
   }
 }
 package "Layer 1 · Entities (Domain) / Events" #F6E2A0 {
@@ -774,24 +796,23 @@ package "Layer 1 · Entities (Domain) / Events" #F6E2A0 {
   }
 }
 package "Layer 1 · Entities (Domain) / Generic engine · contracts that each variant implements or extends" #F6E2A0 {
-  abstract class "GameVariantFactory<TCell, TMove, TState, TPiece>" as GameVariantFactory {
+  abstract class "GameVariantFactory<TCell extends Object, TMove, TState extends IGameState<TCell>, TPiece extends Object>" as GameVariantFactory {
     + createSession(seed: int, startedAt: DateTime): GameSession<TCell, TMove, TState>
     + restoreSession(seed: int, snapshot: GameSnapshot<TState>, played: Duration): GameSession<TCell, TMove, TState>
     + gameId(): GameId {abstract}
     + levelId(): Optional<LevelId> {abstract}
     + capabilities(): VariantCapabilities {abstract}
-    # createShape(): BoardShape {abstract}
-    # createRandom(seed: int): IRandomSource
+    # createShape(): IBoardShape {abstract}
     # createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}
-    # createRules(shape: BoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<TCell, TMove, TState> {abstract}
-    # createScoring(): IScoringPolicy<TState> {abstract}
+    # createRules(shape: IBoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<TCell, TMove, TState> {abstract}
+    # createScoring(): Optional<IScoringPolicy<TState>> {abstract}
     # createStarRating(): Optional<IStarRating<TState>>
   }
-  interface "IGameRules<TCell, TMove, TState extends IGameState<TCell>>" as IGameRules {
+  interface "IGameRules<TCell extends Object, TMove, TState extends IGameState<TCell>>" as IGameRules {
     + initialState(): TState
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
   }
-  abstract class "GameRulesTemplate<TCell, TMove, TState extends IGameState<TCell>>" as RulesTemplate {
+  abstract class "GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>" as RulesTemplate {
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
     + initialState(): TState {abstract}
     # validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}
@@ -805,11 +826,11 @@ package "Layer 1 · Entities (Domain) / Generic engine · contracts that each va
   interface "IStarRating<TState>" as IStarRating {
     + rate(finalState: TState, stats: PlayStats): int
   }
-  interface "IPieceSource<TPiece>" as IPieceSource {
+  interface "IPieceSource<TPiece extends Object>" as IPieceSource {
     + isExhausted(): bool
-    + next(): TPiece
+    + next(): Optional<TPiece>
   }
-  interface "IGameState<TCell>" as IGameState {
+  interface "IGameState<TCell extends Object>" as IGameState {
     + board(): HexBoard<TCell>
   }
   interface "IMergeable<T extends IMergeable<T>>" as IMergeable {
@@ -820,11 +841,11 @@ package "Layer 1 · Entities (Domain) / Generic engine · contracts that each va
 package "Layer 1 · Entities (Domain) / Generic engine · capabilities, progress, randomness and listeners" #F6E2A0 {
   interface "IUndoable" as IUndoable {
     + canUndo(): bool
-    + undo(): void
+    + undo(): Result<void, RejectionReason>
   }
   interface "IRedoable" as IRedoable {
     + canRedo(): bool
-    + redo(): void
+    + redo(): Result<void, RejectionReason>
   }
   interface "ITimed" as ITimed {
     + elapsed(at: DateTime): Duration
@@ -851,17 +872,19 @@ package "Layer 1 · Entities (Domain) / Generic engine · reusable implementatio
     - multiplier: int
     + score(before: TState, after: TState, events: List<GameEvent>, elapsed: Duration): Score
   }
-  class "RandomPieceSource<TPiece>" as RandomPieceSource {
+  class "RandomPieceSource<TPiece extends Object>" as RandomPieceSource {
     - candidates: List<TPiece>
     - random: IRandomSource
-    + next(): TPiece
+    + isExhausted(): bool
+    + next(): Optional<TPiece>
   }
-  class "FixedPieceSource<TPiece>" as FixedPieceSource {
+  class "FixedPieceSource<TPiece extends Object>" as FixedPieceSource {
     - pieces: List<TPiece>
-    + next(): TPiece
+    + isExhausted(): bool
+    + next(): Optional<TPiece>
   }
   class "SeededRandomSource" as SeededRandom {
-    - seed: int
+    - state: int
     + nextInt(maxExclusive: int): int
     + seed(): int
   }
@@ -876,28 +899,49 @@ package "Layer 1 · Entities (Domain) / Generic engine · reusable implementatio
   class "MergeSlider<TCell extends IMergeable<TCell>>" as MergeSlider {
     + slide(board: HexBoard<TCell>, direction: HexDirection): SlideOutcome<TCell>
   }
+  class "SlideOutcome<TCell extends Object>" as SlideOutcome {
+    + board: HexBoard<TCell>
+    + merges: List<CellMerge<TCell>>
+    + changed: bool
+  }
+  class "CellMerge<TCell extends Object>" as CellMerge {
+    + at: HexCoord
+    + cell: TCell
+  }
+  class "RandomEmptyCellPicker" as EmptyCellPicker {
+    + pick<TCell>(board: HexBoard<TCell>, random: IRandomSource): Optional<HexCoord>
+  }
 }
 package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 {
   class "GameSession<TCell, TMove, TState>" as GameSession {
     - gameId: GameId
     - levelId: Optional<LevelId>
     - engine: GameEngine<TCell, TMove, TState>
+    - random: IRandomSeeded
+    - starRating: Optional<IStarRating<TState>>
     - history: Optional<MoveHistory<TMove, TState>>
     - phase: ISessionPhase
     - current: GameSnapshot<TState>
+    + nothingToUndo: RejectionReason {static}
+    + nothingToRedo: RejectionReason {static}
+    + noUndosLeft: RejectionReason {static}
+    + start(…, startedAt: DateTime): GameSession<…>
+    + restore(…, snapshot: GameSnapshot<TState>, played: Duration): GameSession<…>
     + current(): GameSnapshot<TState>
     + play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>
-    + pause(at: DateTime): void
-    + resume(at: DateTime): void
+    + pause(at: DateTime): Result<void, RejectionReason>
+    + resume(at: DateTime): Result<void, RejectionReason>
     + isPaused(): bool
     + undoable(): Optional<IUndoable>
     + redoable(): Optional<IRedoable>
     + timed(): Optional<ITimed>
-    + result(): GameResult
+    + result(): Optional<GameResult>
+    + seedToContinue(): int
+    + addListener(listener: IGameEventListener): void
   }
   class "GameEngine<TCell, TMove, TState>" as GameEngine {
     - rules: IGameRules<TCell, TMove, TState>
-    - scoring: IScoringPolicy<TState>
+    - scoring: Optional<IScoringPolicy<TState>>
     - listeners: List<IGameEventListener>
     + start(): GameSnapshot<TState>
     + play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>
@@ -908,8 +952,10 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     - done: List<MoveRecord<TMove, TState>>
     - undone: List<MoveRecord<TMove, TState>>
     + record(record: MoveRecord<TMove, TState>): void
-    + undo(): GameSnapshot<TState>
-    + redo(): GameSnapshot<TState>
+    + canUndo(): bool
+    + canRedo(): bool
+    + undo(): Optional<GameSnapshot<TState>>
+    + redo(): Optional<GameSnapshot<TState>>
   }
   class "MoveRecord<TMove, TState>" as MoveRecord {
     + move: TMove
@@ -922,17 +968,24 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + timed: bool
   }
   abstract class "UndoPolicy" as UndoPolicy {
+    + canKeep(moves: int): bool {abstract}
+    + canUndoAgain(undosUsed: int): bool {abstract}
   }
   class "UnlimitedUndo" as UnlimitedUndo {
+    + canKeep(moves: int): bool
+    + canUndoAgain(undosUsed: int): bool
   }
   class "LimitedUndo" as LimitedUndo {
-    + limit: int
+    + moves: int
+    + uses: int
+    + canKeep(moves: int): bool
+    + canUndoAgain(undosUsed: int): bool
   }
   class "GameResult" as GameResult {
     + gameId: GameId
     + levelId: Optional<LevelId>
     + outcome: GameOutcome
-    + score: Score
+    + score: Optional<Score>
     + stars: Optional<int>
   }
   class "PlayStats" as PlayStats {
@@ -944,8 +997,8 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
   interface "ISessionPhase" as ISessionPhase {
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
-    + pause(at: DateTime): ISessionPhase
-    + resume(at: DateTime): ISessionPhase
+    + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
+    + resume(at: DateTime): Result<ISessionPhase, RejectionReason>
     + isPaused(): bool
     + playedTime(at: DateTime): Duration
   }
@@ -954,27 +1007,29 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
     - since: DateTime
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
-    + pause(at: DateTime): ISessionPhase
-    + resume(at: DateTime): ISessionPhase
+    + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
+    + resume(at: DateTime): Result<ISessionPhase, RejectionReason>
     + isPaused(): bool
     + playedTime(at: DateTime): Duration
   }
   class "PausedPhase" as PausedPhase {
     - played: Duration
+    + gamePaused: RejectionReason {static}
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
-    + pause(at: DateTime): ISessionPhase
-    + resume(at: DateTime): ISessionPhase
+    + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
+    + resume(at: DateTime): Result<ISessionPhase, RejectionReason>
     + isPaused(): bool
     + playedTime(at: DateTime): Duration
   }
   class "FinishedPhase" as FinishedPhase {
     - played: Duration
-    - outcome: GameOutcome
+    + outcome: GameOutcome
+    + gameFinished: RejectionReason {static}
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
-    + pause(at: DateTime): ISessionPhase
-    + resume(at: DateTime): ISessionPhase
+    + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
+    + resume(at: DateTime): Result<ISessionPhase, RejectionReason>
     + isPaused(): bool
     + playedTime(at: DateTime): Duration
   }
@@ -998,24 +1053,26 @@ package "Layer 1 · Entities (Domain) / Turn results and values" #F6E2A0 {
   }
   class "GameSnapshot<TState>" as GameSnapshot {
     + state: TState
-    + score: Score
+    + score: Optional<Score>
     + outcome: GameOutcome
     + moves: int
+    + undos: int
   }
 }
 package "Layer 1 · Entities (Domain) / Board geometry and traversals" #F6E2A0 {
-  class "HexBoard<TCell>" as HexBoard {
-    - shape: BoardShape
+  class "HexBoard<TCell extends Object>" as HexBoard {
+    - shape: IBoardShape
     - cells: Map<HexCoord, TCell>
     + cellAt(coord: HexCoord): Optional<TCell>
     + isEmptyAt(coord: HexCoord): bool
+    + cells(): IHexIterator<HexCoord>
     + neighborsOf(coord: HexCoord): IHexIterator<HexCoord>
     + linesAlong(axis: HexAxis): IHexIterator<HexLine>
     + ring(center: HexCoord, radius: int): IHexIterator<HexCoord>
     + put(coord: HexCoord, cell: TCell): HexBoard<TCell>
     + clear(coord: HexCoord): HexBoard<TCell>
   }
-  interface "BoardShape" as BoardShape {
+  interface "IBoardShape" as IBoardShape {
     + cells(): Set<HexCoord>
     + contains(coord: HexCoord): bool
   }
@@ -1032,6 +1089,8 @@ package "Layer 1 · Entities (Domain) / Board geometry and traversals" #F6E2A0 {
   class "HexCoord" as HexCoord {
     + q: int
     + r: int
+    + origin: HexCoord {static}
+    + s(): int
     + neighbor(direction: HexDirection): HexCoord
     + distanceTo(other: HexCoord): int
     + rotated60(center: HexCoord, steps: int): HexCoord
@@ -1040,28 +1099,33 @@ package "Layer 1 · Entities (Domain) / Board geometry and traversals" #F6E2A0 {
     + axis: HexAxis
     + cells: List<HexCoord>
   }
-  interface "IHexIterator<T>" as IHexIterator {
+  interface "IHexIterator<T extends Object>" as IHexIterator {
     + hasNext(): bool
-    + next(): T
+    + next(): Optional<T>
+  }
+  class "CellIterator" as CellIterator {
+    - shape: IBoardShape
+    + hasNext(): bool
+    + next(): Optional<HexCoord>
   }
   class "AxisLineIterator" as AxisLineIterator {
-    - shape: BoardShape
+    - shape: IBoardShape
     - axis: HexAxis
     + hasNext(): bool
-    + next(): HexLine
+    + next(): Optional<HexLine>
   }
   class "NeighborIterator" as NeighborIterator {
-    - shape: BoardShape
+    - shape: IBoardShape
     - center: HexCoord
     + hasNext(): bool
-    + next(): HexCoord
+    + next(): Optional<HexCoord>
   }
   class "RingIterator" as RingIterator {
-    - shape: BoardShape
+    - shape: IBoardShape
     - center: HexCoord
     - radius: int
     + hasNext(): bool
-    + next(): HexCoord
+    + next(): Optional<HexCoord>
   }
   enum "HexDirection" as HexDirection {
     east
@@ -1090,18 +1154,12 @@ package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
     victory
     defeat
   }
-  enum "TileColor" as TileColor {
-    red
-    orange
-    yellow
-    green
-    blue
-    purple
-  }
   class "Score" as Score {
     + points: int
+    + zero: Score {static}
     + plus(other: Score): Score
     + isHigherThan(other: Score): bool
+    + higherOf(a: Optional<Score>, b: Optional<Score>): Optional<Score> {static}
   }
   class "GameId" as GameId {
     + value: String
@@ -1110,39 +1168,20 @@ package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
     + value: String
   }
   class "PlayerProgress" as PlayerProgress {
-    - gameId: GameId
-    - bestScore: Score
+    + gameId: GameId
+    + bestScore: Optional<Score>
     - levels: Map<LevelId, LevelProgress>
+    + empty(gameId: GameId): PlayerProgress
+    + levelProgress(level: LevelId): Optional<LevelProgress>
     + withBestScore(score: Score): PlayerProgress
     + withLevel(level: LevelId, progress: LevelProgress): PlayerProgress
     + merge(other: PlayerProgress): PlayerProgress
   }
   class "LevelProgress" as LevelProgress {
     + completed: bool
-    + best: Score
+    + best: Optional<Score>
     + stars: int
     + merge(other: LevelProgress): LevelProgress
-  }
-}
-package "Common helpers · used by every layer / Optional and Result (no game concepts, no dependencies)" #CBE6E3 {
-  abstract class "Result<T, E>" as Result {
-    + isSuccess(): bool
-  }
-  class "Success<T, E>" as Success {
-    + value: T
-  }
-  class "Failure<T, E>" as Failure {
-    + error: E
-  }
-  abstract class "Optional<T>" as Optional {
-    + of(value: T): Optional<T>
-    + empty(): Optional<T>
-    + isPresent(): bool
-  }
-  class "Present<T>" as Present {
-    + value: T
-  }
-  class "Empty<T>" as Empty {
   }
 }
 HomeScreen --> HomeVM
@@ -1289,7 +1328,6 @@ FitFactory --> FitRules : creates
 SortFactory --> SortRules : creates
 MergeFactory --> MergeRules : creates
 LinesFactory o-- IScoringPolicy
-FitFactory o-- IScoringPolicy
 SortFactory o-- IScoringPolicy
 MergeFactory o-- IScoringPolicy
 FitFactory --> FitStars : creates
@@ -1305,8 +1343,6 @@ MergeRules --|> RulesTemplate : «bind» <NumberTile, Slide, MergeState>
 MergeRules o-- IPieceSource
 MergeRules o-- MergeSlider
 LinesScoring ..|> IScoringPolicy : «bind» <LinesState>
-FitScoring ..|> IScoringPolicy : «bind» <FitState>
-FitScoring o-- IStarRating
 SortScoring ..|> IScoringPolicy : «bind» <SortState>
 MergeScoring ..|> IScoringPolicy : «bind» <MergeState>
 FitStars ..|> IStarRating : «bind» <FitState>
@@ -1320,6 +1356,7 @@ FitState ..|> IGameState : «bind» <PieceId>
 PlaceFit --|> FitMove
 RemoveFit --|> FitMove
 RotateFit --|> FitMove
+RotateFit --> RotationDirection
 SortState ..|> IGameState : «bind» <ColorStack>
 MergeState ..|> IGameState : «bind» <NumberTile>
 NumberTile ..|> IMergeable : «bind» <NumberTile>
@@ -1335,6 +1372,7 @@ TileMerged --|> GameEvent
 TileSpawned --|> GameEvent
 IEventListener --> GameEvent
 GameVariantFactory --> GameSession : creates
+GameVariantFactory --> SeededRandom : creates
 RulesTemplate ..|> IGameRules
 RulesTemplate --> IGameState
 RulesTemplate --> StateChange
@@ -1351,17 +1389,22 @@ LevelsModel ..|> IProgressModel
 LevelsModel ..|> ILevelUnlockPolicy
 MergeSlider --> IMergeable
 MergeSlider --> HexBoard
+MergeSlider --> SlideOutcome : creates
+SlideOutcome *-- CellMerge
+EmptyCellPicker --> IHexIterator
+EmptyCellPicker --> IRandomSource
+MergeRules --> EmptyCellPicker
 GameSession *-- GameEngine
 GameSession *-- MoveHistory
 GameSession *-- ISessionPhase
 GameSession --> IUndoable
 GameSession --> IRedoable
 GameSession --> ITimed
-GameSession --> Optional
+GameSession o-- IRandomSeeded
+GameSession o-- IStarRating
 GameEngine o-- IGameRules
 GameEngine o-- IScoringPolicy
 GameEngine o-- IEventListener
-GameEngine --> Result
 PlayingPhase ..|> ISessionPhase
 PausedPhase ..|> ISessionPhase
 FinishedPhase ..|> ISessionPhase
@@ -1372,23 +1415,22 @@ MoveHistory *-- MoveRecord
 MoveHistory o-- UndoPolicy
 UnlimitedUndo --|> UndoPolicy
 LimitedUndo --|> UndoPolicy
-Success --|> Result
-Failure --|> Result
-Present --|> Optional
-Empty --|> Optional
-HexBoard o-- BoardShape
+HexBoard o-- IBoardShape
 HexBoard --> HexCoord
-HexagonShape ..|> BoardShape
-FigureShape ..|> BoardShape
+HexagonShape ..|> IBoardShape
+FigureShape ..|> IBoardShape
+CellIterator ..|> IHexIterator : «bind» <HexCoord>
 AxisLineIterator ..|> IHexIterator : «bind» <HexLine>
 NeighborIterator ..|> IHexIterator : «bind» <HexCoord>
 RingIterator ..|> IHexIterator : «bind» <HexCoord>
+HexBoard --> CellIterator : creates
 HexBoard --> AxisLineIterator : creates
 HexBoard --> NeighborIterator : creates
 HexBoard --> RingIterator : creates
 LinesRules --> IHexIterator
 MergeSlider --> IHexIterator
 SortRules --> IHexIterator
+FitRules --> IHexIterator
 HexCoord --> HexDirection
 Piece --> HexCoord
 PlayerProgress *-- LevelProgress

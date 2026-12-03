@@ -95,5 +95,5 @@ final class HexaLinesFactory
 
   @override
   @protected
-  IScoringPolicy<LinesState> createScoring() => _scoring;
+  Optional<IScoringPolicy<LinesState>> createScoring() => Optional.of(_scoring);
 }

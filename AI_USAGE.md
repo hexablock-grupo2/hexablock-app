@@ -196,6 +196,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#15](https://github.com/hexablock-grupo2/hexablock-app/pull/15)
 
+### 2026-12-03 — Hexa Fit, the last variant (client)
+
+- **Task / problem:** Build the fourth and last variant, Hexa Fit, as another instance of the generic engine, which completes the domain layer.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Continue with Hexa Fit, following class diagram v3 and the statement (§1.2): levels with a figure and a fixed set of pieces, placing, removing and turning pieces, victory when the figure is covered, no defeat, unlimited undo and redo, and stars for few moves and little time. Ask me before deciding anything the diagram and the statement leave open. Keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
+- **Result obtained:**
+  - Hexa Fit: `PieceId`, `FitPiece` (turning it answers the same piece with its shape turned), `RotationDirection`, `FitMove` with `PlaceFitPiece`, `RemoveFitPiece` and `RotateFitPiece`, `FitState` (the figure and the pieces as they are turned now), `FitRules` (a piece fits only inside the figure on free cells; it is turned only while off the figure; won when the figure is covered; no defeat), `FitStarRating` (one star for finishing, one for few moves, one for little time), the events `FitPiecePlaced` and `FitPieceRemoved`, `FitLevel` with `FitLevelBuilder` (Builder, answers `Result<FitLevel, InvalidLevel>`), `StarThresholds` and `HexaFitFactory` (unlimited undo, redo, a stopwatch and no scoring policy).
+  - In the engine: points became optional, like stars. A factory gives a scoring policy only if its variant gives points, and the score of a game, of a level and the best score are an `Optional<Score>`, so "no points" is never written as zero.
+  - Format and analysis clean. Checked with 30 new tests kept outside the repository (25 for Hexa Fit, 5 for optional points), including whole games with turns, undo, redo and a pause, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** The team decided that Hexa Fit gives no points, only stars. A first version had a `FitScoring` that always answered zero; the team saw that zero then meant two things ("no points" and "scored nothing"), which the screens and the progress could not tell apart, so points became optional in the engine and `FitScoring` was removed. It first decided that turning a piece would not be a move; after reviewing the code it changed this, because the statement lists turning among the moves of Hexa Fit, and because it did not want the turn kept as a bare number: a turned piece is now kept in the game state like any other piece. It also dropped the record of where each piece was placed, since the board already knows which piece covers each cell. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** [#16](https://github.com/hexablock-grupo2/hexablock-app/pull/16)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

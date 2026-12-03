@@ -98,8 +98,11 @@ abstract class GameVariantFactory<
     IRandomSource random,
   );
 
+  /// How the variant scores each turn, or empty when it gives no points.
+  /// Like the stars, points are optional: "no points" is not "zero
+  /// points".
   @protected
-  IScoringPolicy<TState> createScoring();
+  Optional<IScoringPolicy<TState>> createScoring();
 
   /// How the variant awards stars, or empty when it does not.
   @protected

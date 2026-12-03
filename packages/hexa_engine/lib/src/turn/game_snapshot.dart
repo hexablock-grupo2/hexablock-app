@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 import '../shared/game_outcome.dart';
 import '../shared/score.dart';
 
@@ -16,7 +18,10 @@ final class GameSnapshot<TState> {
   });
 
   final TState state;
-  final Score score;
+
+  /// The points so far, or empty when the variant gives no points.
+  final Optional<Score> score;
+
   final GameOutcome outcome;
 
   /// Every move, undo and redo: undoing is not free.

@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 import 'score.dart';
 
 /// What the player achieved in one level. Immutable.
@@ -9,13 +11,16 @@ final class LevelProgress {
   });
 
   final bool completed;
-  final Score best;
+
+  /// The best score, or empty when the variant gives no points.
+  final Optional<Score> best;
+
   final int stars;
 
   /// The best of both: used when local and remote progress are synced.
   LevelProgress merge(LevelProgress other) => LevelProgress(
     completed: completed || other.completed,
-    best: other.best.isHigherThan(best) ? other.best : best,
+    best: Score.higherOf(best, other.best),
     stars: other.stars > stars ? other.stars : stars,
   );
 

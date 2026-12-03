@@ -6,7 +6,8 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 
 - **Pure Dart.** It depends only on `hexa_engine`, `hexa_common` and `meta`; importing Flutter or an outer layer does not compile.
 - **The engine does not know the variants.** This package depends on `hexa_engine`, never the other way round (ADR-0002, with layer 1 split into two packages).
-- **One folder per variant** under `lib/src/`. A fifth variant adds a folder and edits none of the others. `lib/src/shared/` holds what more than one variant uses: `TileColor`, the project's own colours (Hexa Lines and Hexa Sort).
+- **One folder per variant** under `lib/src/`. A fifth variant adds a folder and edits none of the others. `lib/src/shared/` holds what more than one variant uses: `TileColor`, the project's own colours (Hexa Lines and Hexa Sort); and `InvalidLevel`, why a level file is not valid (Hexa Sort and Hexa Fit).
+- **The rules walk the board with its iterators** (`cells()`, `linesAlong`, `neighborsOf`), stopping as soon as they know the answer, and never see how the board stores its cells.
 - **A variant fills the engine's type parameters with its own classes** and writes only what is its own: cell, move, state, rules (extending `GameRulesTemplate`), scoring, events and factory (extending `GameVariantFactory`). Everything else (board, turn order, session, undo, progress, piece sources) comes from the engine.
 - **The rules repeat `@protected` on each step they override,** and the factories on each `create…` step (see the `hexa_engine` README).
 
@@ -47,6 +48,25 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **Pieces:** the standard catalog has poly-hexagons of 1 to 5 cells: a single cell, lines of 2 to 5 along each axis, two triangles and a rhombus, in every colour and all equally likely. Another piece shape is another catalog given to the factory; no rule changes.
 - **No undo,** no redo and no stopwatch.
 - **Factory** (`HexaLinesFactory`): a hexagon of radius 4 by default. The radius, the catalog and the scoring policy are configuration.
+
+## Hexa Sort (`lib/src/hexa_sort/`)
+
+| Engine type parameter | Hexa Sort class |
+| --- | --- |
+| `TCell` | `ColorStack`: a stack of coloured chips |
+| `TMove` | `PlaceStack`: the empty cell where the offered stack goes |
+| `TState` | `SortState`: the board, the offered stack and the goals |
+| `TPiece` | `ColorStack`: the tray offers stacks |
+
+- **Rules** (`SortRules`):
+  - the offered stack goes only on an empty cell;
+  - then the cascade: while two neighbouring stacks show the same colour on top, the top chips of one move onto the other. Each step goes towards the stack with the most chips of that colour on top; on a tie, towards the cell that comes first by (q, r) (R4);
+  - a stack that gathers ten chips of one colour on top loses those ten and meets one goal (R3);
+  - the level is won when its goals are met and lost when the board is full.
+- **Scoring** (`SortScoring`): 1 point for every chip that moves, plus 50 for every completed stack.
+- **Stacks offered** (`SortStackSource`): 2 to 4 chips, one colour on top and sometimes a second one under it, in the level's colours. It never runs out.
+- **Levels** (`SortLevel`, built only by `SortLevelBuilder`): board radius, goals and colours. The builder checks the data once and answers `Result<SortLevel, InvalidLevel>`. The level files themselves are read in layer 3.
+- **No undo,** no redo and no stopwatch. Progress counts completed levels, without stars (§1.5).
 
 ## Commands
 

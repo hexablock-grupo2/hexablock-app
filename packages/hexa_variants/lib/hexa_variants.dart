@@ -5,6 +5,18 @@
 /// fifth variant adds a folder and edits none of the others.
 library;
 
+export 'src/hexa_fit/fit_level.dart';
+export 'src/hexa_fit/fit_move.dart';
+export 'src/hexa_fit/fit_piece.dart';
+export 'src/hexa_fit/fit_piece_placed.dart';
+export 'src/hexa_fit/fit_piece_removed.dart';
+export 'src/hexa_fit/fit_rules.dart';
+export 'src/hexa_fit/fit_star_rating.dart';
+export 'src/hexa_fit/fit_state.dart';
+export 'src/hexa_fit/hexa_fit_factory.dart';
+export 'src/hexa_fit/piece_id.dart';
+export 'src/hexa_fit/rotation_direction.dart';
+export 'src/hexa_fit/star_thresholds.dart';
 export 'src/hexa_lines/colored_piece.dart';
 export 'src/hexa_lines/hexa_lines_factory.dart';
 export 'src/hexa_lines/line_cleared.dart';

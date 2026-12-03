@@ -6,7 +6,10 @@
 library;
 
 export 'src/hexa_lines/colored_piece.dart';
+export 'src/hexa_lines/hexa_lines_factory.dart';
 export 'src/hexa_lines/line_cleared.dart';
+export 'src/hexa_lines/lines_rules.dart';
+export 'src/hexa_lines/lines_scoring.dart';
 export 'src/hexa_lines/lines_state.dart';
 export 'src/hexa_lines/piece_placed.dart';
 export 'src/hexa_lines/place_piece.dart';

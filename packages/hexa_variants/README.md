@@ -8,7 +8,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **The engine does not know the variants.** This package depends on `hexa_engine`, never the other way round (ADR-0002, with layer 1 split into two packages).
 - **One folder per variant** under `lib/src/`. A fifth variant adds a folder and edits none of the others. `lib/src/shared/` holds what more than one variant uses: `TileColor`, the project's own colours (Hexa Lines and Hexa Sort); and `InvalidLevel`, why a level file is not valid (Hexa Sort and Hexa Fit).
 - **The rules walk the board with its iterators** (`cells()`, `linesAlong`, `neighborsOf`), stopping as soon as they know the answer, and never see how the board stores its cells.
-- **A variant fills the engine's type parameters with its own classes** and writes only what is its own: cell, move, state, rules (extending `GameRulesTemplate`), scoring, events and factory (extending `GameVariantFactory`). Everything else (board, turn order, session, undo, progress, piece sources) comes from the engine.
+- **A variant fills the engine's type parameters with its own classes** and writes only what is its own: cell, move, state, rules (extending `GameRulesTemplate`), scoring (if it gives points), events and factory (extending `GameVariantFactory`). Everything else (board, turn order, session, undo, progress, piece sources) comes from the engine.
 - **The rules repeat `@protected` on each step they override,** and the factories on each `create…` step (see the `hexa_engine` README).
 
 ## Hexa Merge (`lib/src/hexa_merge/`)
@@ -67,6 +67,27 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **Stacks offered** (`SortStackSource`): 2 to 4 chips, one colour on top and sometimes a second one under it, in the level's colours. It never runs out.
 - **Levels** (`SortLevel`, built only by `SortLevelBuilder`): board radius, goals and colours. The builder checks the data once and answers `Result<SortLevel, InvalidLevel>`. The level files themselves are read in layer 3.
 - **No undo,** no redo and no stopwatch. Progress counts completed levels, without stars (§1.5).
+
+## Hexa Fit (`lib/src/hexa_fit/`)
+
+| Engine type parameter | Hexa Fit class |
+| --- | --- |
+| `TCell` | `PieceId`: which piece covers the cell, so the whole piece can be taken off again |
+| `TMove` | `FitMove`: `PlaceFitPiece`, `RemoveFitPiece` or `RotateFitPiece` |
+| `TState` | `FitState`: the figure and the level's pieces, each turned as it is now |
+| `TPiece` | `FitPiece`: an id and a shape |
+
+- **Rules** (`FitRules`):
+  - a piece is placed only where it fits completely inside the figure, on free cells, and only if it is not already placed;
+  - a placed piece can be taken off again; it goes back to the tray turned as it was;
+  - a piece is turned one step of 60 degrees, either way, only while it is off the figure;
+  - the level is won when the figure is completely covered. There is no defeat.
+- **Turning is a move** (§1.5 lists "rotar pieza" among the moves of Hexa Fit). The turned piece is kept in the state as a piece like any other: `FitPiece.rotated(direction)` answers the same piece with its shape turned.
+- **The board is the only record of what is placed:** `FitState.isPlaced` asks the board instead of keeping a second list.
+- **Stars** (`FitStarRating`): one for finishing, one for few moves and one for little time, with the level's limits (`StarThresholds`). Placing, taking off, turning, undoing and redoing are moves; paused time does not count.
+- **No points** (team decision): Hexa Fit is measured in stars, so `HexaFitFactory` has no scoring policy and its games have no score at all.
+- **Levels** (`FitLevel`, built only by `FitLevelBuilder`): the figure, the pieces and the star limits. The builder checks that the pieces add up to the figure's size (§1.2), not that they can really be arranged: that is the level designer's job.
+- **Undo without limit, redo and a stopwatch.** The pieces come from a `FixedPieceSource`: no randomness.
 
 ## Commands
 

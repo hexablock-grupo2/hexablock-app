@@ -7,10 +7,17 @@ import 'score.dart';
 
 /// Everything the player achieved in one variant: the best score and the
 /// progress of each level. Immutable: every change returns a new object.
+///
+/// The best score is empty until a game with points is recorded, so a
+/// variant that keeps its progress by level never shows a best score of 0.
 final class PlayerProgress {
   /// No progress yet in [gameId].
   PlayerProgress.empty(GameId gameId)
-    : this._(gameId, Score.zero, const <LevelId, LevelProgress>{});
+    : this._(
+        gameId,
+        const Optional<Score>.empty(),
+        const <LevelId, LevelProgress>{},
+      );
 
   PlayerProgress._(
     this._gameId,
@@ -19,12 +26,12 @@ final class PlayerProgress {
   ) : _levels = Map.unmodifiable(levels);
 
   final GameId _gameId;
-  final Score _bestScore;
+  final Optional<Score> _bestScore;
   final Map<LevelId, LevelProgress> _levels;
 
   GameId get gameId => _gameId;
 
-  Score get bestScore => _bestScore;
+  Optional<Score> get bestScore => _bestScore;
 
   /// The progress of [level], or empty when it has not been played.
   Optional<LevelProgress> levelProgress(LevelId level) {
@@ -34,7 +41,7 @@ final class PlayerProgress {
 
   /// This progress with [score] as the best score.
   PlayerProgress withBestScore(Score score) =>
-      PlayerProgress._(_gameId, score, _levels);
+      PlayerProgress._(_gameId, Optional.of(score), _levels);
 
   /// This progress with [progress] recorded for [level].
   PlayerProgress withLevel(LevelId level, LevelProgress progress) =>
@@ -47,9 +54,10 @@ final class PlayerProgress {
       final mine = levels[level];
       levels[level] = mine == null ? progress : mine.merge(progress);
     });
-    final best = other._bestScore.isHigherThan(_bestScore)
-        ? other._bestScore
-        : _bestScore;
-    return PlayerProgress._(_gameId, best, levels);
+    return PlayerProgress._(
+      _gameId,
+      Score.higherOf(_bestScore, other._bestScore),
+      levels,
+    );
   }
 }

@@ -78,13 +78,19 @@ final class LinesRules
   @protected
   StateChange<LinesState> resolve(LinesState state) {
     final board = state.board();
-    final full = [
-      for (final axis in HexAxis.values)
-        ..._linesOf(
-          board,
-          axis,
-        ).where((line) => !line.cells.any(board.isEmptyAt)),
-    ];
+    final full = <HexLine>[];
+    for (final axis in HexAxis.values) {
+      final lines = board.linesAlong(axis);
+      for (
+        var next = lines.next();
+        next is Present<HexLine>;
+        next = lines.next()
+      ) {
+        if (!next.value.cells.any(board.isEmptyAt)) {
+          full.add(next.value);
+        }
+      }
+    }
     final cleared = {for (final line in full) ...line.cells};
     var next = board;
     for (final cell in cleared) {
@@ -117,12 +123,22 @@ final class LinesRules
   static bool _fits(HexBoard<TileColor> board, Piece piece, HexCoord anchor) =>
       piece.placedAt(anchor).every(board.isEmptyAt);
 
-  /// Tries every way of putting one of the piece's cells on each empty cell.
+  /// Tries every way of putting one of the piece's cells on each empty cell,
+  /// walking the board's cells and stopping at the first fit.
   static bool _fitsSomewhere(HexBoard<TileColor> board, Piece piece) {
     final offsets = piece.placedAt(HexCoord.origin);
-    for (final empty in _cellsOf(board).where(board.isEmptyAt)) {
+    final cells = board.cells();
+    for (
+      var next = cells.next();
+      next is Present<HexCoord>;
+      next = cells.next()
+    ) {
+      final cell = next.value;
+      if (!board.isEmptyAt(cell)) {
+        continue;
+      }
       for (final offset in offsets) {
-        final anchor = HexCoord(empty.q - offset.q, empty.r - offset.r);
+        final anchor = HexCoord(cell.q - offset.q, cell.r - offset.r);
         if (_fits(board, piece, anchor)) {
           return true;
         }
@@ -130,18 +146,4 @@ final class LinesRules
     }
     return false;
   }
-
-  static List<HexLine> _linesOf(HexBoard<TileColor> board, HexAxis axis) {
-    final lines = <HexLine>[];
-    final walk = board.linesAlong(axis);
-    for (var next = walk.next(); next is Present<HexLine>; next = walk.next()) {
-      lines.add(next.value);
-    }
-    return lines;
-  }
-
-  /// Every cell of the board: the lines along one axis cover all of them.
-  static List<HexCoord> _cellsOf(HexBoard<TileColor> board) => [
-    for (final line in _linesOf(board, HexAxis.q)) ...line.cells,
-  ];
 }

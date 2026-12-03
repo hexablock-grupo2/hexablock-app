@@ -14,7 +14,7 @@ export default {
         // shared
         'deps', 'ci', 'docs', 'readme', 'repo', 'release',
         // client (game)
-        'engine', 'hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge',
+        'engine', 'application', 'hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge',
         'ui', 'data', 'aop', 'i18n', 'audio', 'levels',
         // backend (api)
         'api', 'auth', 'progress', 'leaderboard', 'db',

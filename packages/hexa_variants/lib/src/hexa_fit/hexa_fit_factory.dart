@@ -49,7 +49,7 @@ final class HexaFitFactory
   @override
   @protected
   FitRules createRules(
-    BoardShape shape,
+    IBoardShape shape,
     IPieceSource<FitPiece> pieces,
     IRandomSource random,
   ) => FitRules(level: _level, pieces: pieces);

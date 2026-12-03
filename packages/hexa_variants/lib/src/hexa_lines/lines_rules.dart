@@ -34,7 +34,7 @@ final class LinesRules
   /// The statement's tray: three pieces.
   static const int _traySize = 3;
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final IPieceSource<ColoredPiece> _pieces;
 
   /// An empty board and a full tray.

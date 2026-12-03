@@ -11,7 +11,7 @@ import 'hex_iterator.dart';
 final class NeighborIterator implements IHexIterator<HexCoord> {
   NeighborIterator(this._shape, this._center);
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final HexCoord _center;
 
   var _directionIndex = 0;

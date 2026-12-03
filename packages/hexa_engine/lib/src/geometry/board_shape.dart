@@ -4,7 +4,7 @@ import 'hex_coord.dart';
 ///
 /// A new board shape is a new class that implements this interface; the
 /// board itself never changes (open/closed principle).
-abstract interface class BoardShape {
+abstract interface class IBoardShape {
   /// Every cell of the shape.
   Set<HexCoord> get cells;
 

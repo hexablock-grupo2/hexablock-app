@@ -42,7 +42,7 @@ final class SortRules
   /// Ten chips of one colour complete a stack (§1.3).
   static const int _chipsToComplete = 10;
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final int _goals;
   final IPieceSource<ColorStack> _stacks;
 

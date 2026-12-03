@@ -1,0 +1,22 @@
+name: hexa_application
+description: >-
+  Layer 2 (Use Cases) of HexaBlock Suite: the generic use cases and the ports
+  (interfaces) that the outer layers implement. Pure Dart, no Flutter.
+publish_to: none
+
+environment:
+  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  sdk: ^3.14.0
+
+# Layer 2 depends only on layer 1, and only on the engine: never on
+# hexa_variants, Flutter, I/O or an outer layer (statement l. 192). Like the
+# engine, it uses hexa_common and meta (analyzer annotations, no runtime code).
+dependencies:
+  hexa_common:
+    path: ../hexa_common
+  hexa_engine:
+    path: ../hexa_engine
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0

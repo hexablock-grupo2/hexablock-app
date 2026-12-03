@@ -44,7 +44,7 @@ final class HexaSortFactory
   @override
   @protected
   SortRules createRules(
-    BoardShape shape,
+    IBoardShape shape,
     IPieceSource<ColorStack> pieces,
     IRandomSource random,
   ) => SortRules(shape: shape, goals: _level.goals, stacks: pieces);

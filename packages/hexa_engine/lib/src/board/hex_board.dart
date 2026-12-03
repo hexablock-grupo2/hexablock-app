@@ -13,19 +13,19 @@ import 'ring_iterator.dart';
 /// The single generic board shared by the four variants.
 ///
 /// Immutable: [put] and [clear] return a new board. Only the cells of its
-/// [BoardShape] exist; each one is empty or holds a `TCell`.
+/// [IBoardShape] exist; each one is empty or holds a `TCell`.
 ///
 /// Bounded generic: `TCell extends Object`, because [cellAt] returns an
 /// `Optional<TCell>`, which only holds non-null values. An empty cell is
 /// `Optional.empty()`, never a cell holding null.
 final class HexBoard<TCell extends Object> {
   /// A board with the cells of [shape], all empty.
-  HexBoard.empty(BoardShape shape)
+  HexBoard.empty(IBoardShape shape)
     : this._(shape, Map<HexCoord, TCell>.unmodifiable({}));
 
   HexBoard._(this._shape, this._cells);
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final Map<HexCoord, TCell> _cells;
 
   /// What [coord] holds: empty when the cell is empty or outside the board.

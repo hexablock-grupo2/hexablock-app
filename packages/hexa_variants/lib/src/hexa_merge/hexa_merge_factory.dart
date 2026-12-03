@@ -53,7 +53,7 @@ final class HexaMergeFactory
   @override
   @protected
   MergeRules createRules(
-    BoardShape shape,
+    IBoardShape shape,
     IPieceSource<NumberTile> pieces,
     IRandomSource random,
   ) => MergeRules(shape: shape, spawns: pieces, random: random);

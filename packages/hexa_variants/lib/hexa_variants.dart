@@ -5,6 +5,14 @@
 /// fifth variant adds a folder and edits none of the others.
 library;
 
+export 'src/hexa_lines/colored_piece.dart';
+export 'src/hexa_lines/hexa_lines_factory.dart';
+export 'src/hexa_lines/line_cleared.dart';
+export 'src/hexa_lines/lines_rules.dart';
+export 'src/hexa_lines/lines_scoring.dart';
+export 'src/hexa_lines/lines_state.dart';
+export 'src/hexa_lines/piece_placed.dart';
+export 'src/hexa_lines/place_piece.dart';
 export 'src/hexa_merge/hexa_merge_factory.dart';
 export 'src/hexa_merge/merge_rules.dart';
 export 'src/hexa_merge/merge_scoring.dart';
@@ -13,3 +21,4 @@ export 'src/hexa_merge/number_tile.dart';
 export 'src/hexa_merge/slide.dart';
 export 'src/hexa_merge/tile_merged.dart';
 export 'src/hexa_merge/tile_spawned.dart';
+export 'src/shared/tile_color.dart';

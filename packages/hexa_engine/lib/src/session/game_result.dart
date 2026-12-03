@@ -20,7 +20,9 @@ final class GameResult {
   /// Empty for the endless variants.
   final Optional<LevelId> levelId;
   final GameOutcome outcome;
-  final Score score;
+
+  /// Empty when the variant gives no points.
+  final Optional<Score> score;
 
   /// Empty when the variant does not award stars.
   final Optional<int> stars;

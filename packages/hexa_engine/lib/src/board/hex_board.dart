@@ -5,6 +5,7 @@ import '../geometry/hex_axis.dart';
 import '../geometry/hex_coord.dart';
 import '../geometry/hex_line.dart';
 import 'axis_line_iterator.dart';
+import 'cell_iterator.dart';
 import 'hex_iterator.dart';
 import 'neighbor_iterator.dart';
 import 'ring_iterator.dart';
@@ -37,6 +38,9 @@ final class HexBoard<TCell extends Object> {
   /// outside the board is not empty: it does not exist.
   bool isEmptyAt(HexCoord coord) =>
       _shape.contains(coord) && !_cells.containsKey(coord);
+
+  /// Every cell of the board, by `q` and then by `r`.
+  IHexIterator<HexCoord> cells() => CellIterator(_shape);
 
   /// The neighbours of [coord] that are on the board.
   IHexIterator<HexCoord> neighborsOf(HexCoord coord) =>

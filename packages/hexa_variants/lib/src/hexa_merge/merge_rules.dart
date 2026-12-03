@@ -30,6 +30,8 @@ final class MergeRules
   /// As in 2048, a game starts with two tiles.
   static const int _initialTiles = 2;
 
+  static const RandomEmptyCellPicker _picker = RandomEmptyCellPicker();
+
   final BoardShape _shape;
   final IPieceSource<NumberTile> _spawns;
   final IRandomSource _random;
@@ -82,38 +84,20 @@ final class MergeRules
       ? GameOutcome.inProgress
       : GameOutcome.defeat;
 
-  /// Puts the next tile on a random empty cell. The empty cells are always
-  /// taken in the same order (the board's lines along `q`), so the same
-  /// random numbers always give the same board.
+  /// Puts the next tile on a random empty cell, chosen by the engine's
+  /// picker (the same order every time, so the same random numbers always
+  /// give the same board).
   ({HexBoard<NumberTile> board, List<GameEvent> events}) _spawn(
     HexBoard<NumberTile> board,
   ) {
-    final empty = _emptyCells(board);
-    if (empty.isEmpty) {
-      return (board: board, events: const []);
-    }
-    switch (_spawns.next()) {
-      case Empty():
-        return (board: board, events: const []);
-      case Present(value: final tile):
-        final at = empty[_random.nextInt(empty.length)];
+    if (_picker.pick(board, _random) case Present(value: final at)) {
+      if (_spawns.next() case Present(value: final tile)) {
         return (
           board: board.put(at, tile),
           events: [TileSpawned(at, tile.value)],
         );
+      }
     }
-  }
-
-  static List<HexCoord> _emptyCells(HexBoard<NumberTile> board) {
-    final empty = <HexCoord>[];
-    final lines = board.linesAlong(HexAxis.q);
-    for (
-      var next = lines.next();
-      next is Present<HexLine>;
-      next = lines.next()
-    ) {
-      empty.addAll(next.value.cells.where(board.isEmptyAt));
-    }
-    return empty;
+    return (board: board, events: const []);
   }
 }

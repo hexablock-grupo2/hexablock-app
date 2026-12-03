@@ -10,7 +10,7 @@ import 'hex_iterator.dart';
 final class CellIterator implements IHexIterator<HexCoord> {
   CellIterator(this._shape);
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
 
   late final List<HexCoord> _cells = _shape.cells.toList()
     ..sort((a, b) => a.q != b.q ? a.q.compareTo(b.q) : a.r.compareTo(b.r));

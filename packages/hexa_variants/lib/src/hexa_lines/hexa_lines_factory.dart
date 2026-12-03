@@ -88,7 +88,7 @@ final class HexaLinesFactory
   @override
   @protected
   LinesRules createRules(
-    BoardShape shape,
+    IBoardShape shape,
     IPieceSource<ColoredPiece> pieces,
     IRandomSource random,
   ) => LinesRules(shape: shape, pieces: pieces);

@@ -14,7 +14,7 @@ import 'hex_iterator.dart';
 final class AxisLineIterator implements IHexIterator<HexLine> {
   AxisLineIterator(this._shape, this._axis);
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final HexAxis _axis;
 
   late final List<HexLine> _lines = _linesOfShape();

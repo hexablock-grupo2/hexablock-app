@@ -16,7 +16,7 @@ final class RingIterator implements IHexIterator<HexCoord> {
     }
   }
 
-  final BoardShape _shape;
+  final IBoardShape _shape;
   final HexCoord _center;
   final int _radius;
 

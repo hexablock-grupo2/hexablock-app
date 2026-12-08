@@ -249,6 +249,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** TODO (PR number once opened)
 
+### 2026-12-08 — Layer 2 progress, account and settings use cases (client)
+
+- **Task / problem:** Write the remaining use cases of layer 2: syncing progress and leaderboards, reading the leaderboard and the level selection, logging in, registering, and the player's settings, which completes the layer.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Write the progress, leaderboard, level, account and settings use cases on top of the layer 2 contracts, following the class diagram. Keep them generic, put every failure in the type, and never lose progress: merge the device and the account keeping the best of both, and save on the device first. Sound effects and music are muted separately. Test them with in-memory fakes and report every difference with the class diagram."
+- **Result obtained:**
+  - `SyncProgressUseCase` (merges the device and the account, keeping the best of both, and saves on the device before sending), `SyncLeaderboardUseCase`, `GetLeaderboardUseCase` and `GetLevelSelectionUseCase` (downloads new levels when it can, then lists them in play order with the variant's unlock policy).
+  - `LoginUseCase`, `RegisterUserUseCase`, `ChangeLanguageUseCase`, `SetSoundMutedUseCase` and `SetMusicMutedUseCase` (save the setting first, then apply it), plus `GetUserSettingsUseCase`, so the settings screen can show the current values.
+  - Format and analysis clean, and the dependency checks pass. Checked with 17 new tests kept outside the repository (46 in total), run both on the Dart VM and compiled to JavaScript. A missing piece for the next layer was found and logged: the player's progress cannot list its levels, so it cannot be saved or sent whole yet.
+- **Modifications made by the team:** The team decided that sound effects and music are muted separately, as the settings screen already offers. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO (PR number once opened)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

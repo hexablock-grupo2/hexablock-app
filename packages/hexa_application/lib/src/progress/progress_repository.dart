@@ -12,7 +12,8 @@ abstract interface class IProgressRepository {
   @useResult
   Future<Result<PlayerProgress, AppError>> load(GameId gameId);
 
-  /// Saves [progress] in place of the previous progress of its game.
+  /// Saves [progress] in place of the previous progress of its game. It
+  /// fails with [AppError.storageUnavailable] when the device cannot write.
   @useResult
   Future<Result<void, AppError>> save(PlayerProgress progress);
 

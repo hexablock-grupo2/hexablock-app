@@ -54,7 +54,7 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 | --- | --- | --- | --- |
 | Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame` | `ActiveGameResponse<TState>` |
 | Progress | `SyncProgress`, `SyncLeaderboard` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
-| Account | `Login`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | | `AuthTokens`, `UserSettings` |
+| Account | `Login`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | `GetUserSettings` | `AuthTokens`, `UserSettings` |
 
 `Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
 
@@ -72,6 +72,20 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 **`FinishedGameRecorder`** is the step after a move, not a use case, so no screen can call it on its own. A game that goes on is saved. A finished game has its result recorded in the progress first (with the variant's `IProgressModel`), and only then is the saved game deleted, so a failure in between never loses the result. If recording fails (the device cannot write), the finished game stays active in memory and the same `ApplyMove` retries the recording; recording a result twice changes nothing, because the progress keeps the best. If the app is closed instead, the saved game is the one before the last move.
 
 A request the game refuses (a move against the rules, a paused or finished game, nothing to undo) changes nothing and fails with an `AppError` whose code is the engine's reason (`game-paused`, `nothing-to-undo`, …). Without a saved game, every game command fails with `no-active-game`. When the device cannot write (it may be full), every repository answers `AppError.storageUnavailable()` (`storage-unavailable`), so every screen can show the same warning and offer to retry.
+
+## Progress, account and settings use cases
+
+| Use case | Command or query | What it does |
+| --- | --- | --- |
+| `SyncProgressUseCase` | `SyncProgress` | Merges the progress on the device with the account's, keeping the best of both, saves it on the device first and then sends it. Safe to repeat |
+| `SyncLeaderboardUseCase` | `SyncLeaderboard` | Sends each game's progress to the leaderboards; the gateway leaves out what has no points. Stops at the first failure; sending again is safe |
+| `GetLeaderboardUseCase` | `GetLeaderboard` | The best entries of a game, or of one of its levels |
+| `GetLevelSelectionUseCase` | `GetLevelSelection` | Downloads new levels (best effort: offline, the saved ones are shown), then lists them in play order with the variant's unlock policy and what the player won in each |
+| `LoginUseCase` | `Login` | Logs in and keeps the tokens on the device; nothing is saved if the login fails |
+| `RegisterUserUseCase` | `RegisterUser` | Creates an account. Logging in is a separate step |
+| `GetUserSettingsUseCase` | `GetUserSettings` | The saved settings, or the defaults: for the settings screen and for applying them when the app opens |
+| `ChangeLanguageUseCase` | `ChangeLanguage` | Saves the language and keeps the other settings |
+| `SetSoundMutedUseCase`, `SetMusicMutedUseCase` | `SetSoundMuted`, `SetMusicMuted` | Save the setting, then apply it to the sound effects or the music. If saving fails, the sound is left as it was |
 
 ## Bounded type parameters
 

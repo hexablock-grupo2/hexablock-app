@@ -10,7 +10,8 @@ abstract interface class IAuthTokenRepository {
   /// Whether there are tokens saved. Not being logged in is not an error.
   Future<bool> isAuthenticated();
 
-  /// Saves [tokens] in place of the previous ones.
+  /// Saves [tokens] in place of the previous ones. It fails with
+  /// [AppError.storageUnavailable] when the device cannot write.
   @useResult
   Future<Result<void, AppError>> store(AuthTokens tokens);
 

@@ -58,6 +58,21 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 
 `Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
 
+## Game use cases
+
+| Use case | Command or query | What it does |
+| --- | --- | --- |
+| `StartGameUseCase` | `StartGame` | Asks the variant's factory provider for the level (or the endless game), starts a session seeded by the clock and saves it in place of the previous one |
+| `ApplyMoveUseCase` | `ApplyMove<TMove>` | Plays the move and hands the game to `FinishedGameRecorder`. Sent again after a failed recording, it retries the recording |
+| `UndoMoveUseCase` | `UndoMove` | Undoes the last move and saves the game. Undoing never ends a game |
+| `RedoMoveUseCase` | `RedoMove` | Plays the undone move again and saves the game. Redoing never ends a game: a finished game cannot be undone, so the winning move never reaches the redo list |
+| `SetPausedUseCase` | `SetPaused` | Pauses or resumes the game and saves it |
+| `GetActiveGameUseCase` | `GetActiveGame` | The saved game, or empty. Never cached |
+
+**`FinishedGameRecorder`** is the step after a move, not a use case, so no screen can call it on its own. A game that goes on is saved. A finished game has its result recorded in the progress first (with the variant's `IProgressModel`), and only then is the saved game deleted, so a failure in between never loses the result. If recording fails (the device cannot write), the finished game stays active in memory and the same `ApplyMove` retries the recording; recording a result twice changes nothing, because the progress keeps the best. If the app is closed instead, the saved game is the one before the last move.
+
+A request the game refuses (a move against the rules, a paused or finished game, nothing to undo) changes nothing and fails with an `AppError` whose code is the engine's reason (`game-paused`, `nothing-to-undo`, …). Without a saved game, every game command fails with `no-active-game`. When the device cannot write (it may be full), every repository answers `AppError.storageUnavailable()` (`storage-unavailable`), so every screen can show the same warning and offer to retry.
+
 ## Bounded type parameters
 
 The game ports repeat the engine's bounds, because they pass the engine's own types:

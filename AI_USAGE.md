@@ -236,6 +236,19 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** TODO (PR number once opened)
 
+### 2026-12-03 — Layer 2 game use cases (client)
+
+- **Task / problem:** Write the use cases that play a game (start, move, undo, redo, pause and the active game) once for the four variants, and record a finished game in the progress without leaving that decision to the game screen.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Write the six game use cases on top of the layer 2 contracts. They must be generic, never name a variant, take the time from the clock port and answer with the game as immutable values. When a move ends the game, record the result in the progress first and only then delete the saved game, through an internal step that no screen can call. A restored game starts paused. Test them with real games of a fake variant, a fixed clock and a fixed seed, and report every difference with the class diagram."
+- **Result obtained:**
+  - `FinishedGameRecorder`: saves a game that goes on; for a finished game, records the result with the variant's progress model and then deletes the saved game. If recording fails, nothing is deleted and sending the same move again retries it.
+  - `StartGameUseCase` (seed taken from the clock), `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SetPausedUseCase` and `GetActiveGameUseCase`. A request the game refuses fails with the engine's reason as the error code; without a saved game, every game command fails with `no-active-game`.
+  - Format and analysis clean, and the dependency checks pass. Checked with 18 new tests kept outside the repository (26 in total), with a fake repository that keeps the game in memory and can simulate reopening the app, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** The team chose an internal step over a use case calling another one, so the order "record, then delete" is written once and no screen can trigger it. On review, the team pointed out that redoing can never end a game (a finished game cannot be undone), so redo no longer goes through that step; and that a failed recording needed a way to recover, so the same move now retries it. It also asked for one error code meaning "the device could not save", so every screen can warn the player to free some space and retry. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO (PR number once opened)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

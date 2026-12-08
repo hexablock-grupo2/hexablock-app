@@ -17,7 +17,8 @@ abstract interface class IGameSessionRepository<
   TMove,
   TState extends IGameState<TCell>
 > {
-  /// Saves [session] in place of the previous saved game.
+  /// Saves [session] in place of the previous saved game. It fails with
+  /// [AppError.storageUnavailable] when the device cannot write.
   @useResult
   Future<Result<void, AppError>> save(
     GameSession<TCell, TMove, TState> session,
@@ -29,7 +30,8 @@ abstract interface class IGameSessionRepository<
   Future<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>
   findActive();
 
-  /// Deletes the saved game. Deleting when there is none is not an error.
+  /// Deletes the saved game. Deleting when there is none is not an error;
+  /// failing to write is [AppError.storageUnavailable].
   @useResult
   Future<Result<void, AppError>> delete();
 }

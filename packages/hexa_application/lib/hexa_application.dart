@@ -18,6 +18,7 @@ export 'src/account/settings_repository.dart';
 export 'src/account/user_settings.dart';
 export 'src/game/active_game_response.dart';
 export 'src/game/apply_move.dart';
+export 'src/game/finished_game_recorder.dart';
 export 'src/game/game_factory_provider.dart';
 export 'src/game/game_session_repository.dart';
 export 'src/game/get_active_game.dart';

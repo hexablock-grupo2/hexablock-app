@@ -11,7 +11,8 @@ abstract interface class ISettingsRepository {
   @useResult
   Future<Result<UserSettings, AppError>> load();
 
-  /// Saves [settings] in place of the previous ones.
+  /// Saves [settings] in place of the previous ones. It fails with
+  /// [AppError.storageUnavailable] when the device cannot write.
   @useResult
   Future<Result<void, AppError>> save(UserSettings settings);
 }

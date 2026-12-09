@@ -11,7 +11,7 @@ export 'src/hexa_fit/fit_piece.dart';
 export 'src/hexa_fit/fit_piece_placed.dart';
 export 'src/hexa_fit/fit_piece_removed.dart';
 export 'src/hexa_fit/fit_rules.dart';
-export 'src/hexa_fit/fit_star_rating.dart';
+export 'src/hexa_fit/fit_scoring.dart';
 export 'src/hexa_fit/fit_state.dart';
 export 'src/hexa_fit/hexa_fit_factory.dart';
 export 'src/hexa_fit/piece_id.dart';

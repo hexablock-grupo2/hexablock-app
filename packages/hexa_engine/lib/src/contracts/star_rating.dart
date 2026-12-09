@@ -1,6 +1,7 @@
-import '../session/play_stats.dart';
+import '../shared/score.dart';
 
-/// How many stars a finished game earns (Strategy; only Hexa Fit uses it).
-abstract interface class IStarRating<TState> {
-  int rate(TState finalState, PlayStats stats);
+/// How many stars the points of a finished game are worth (Strategy; only
+/// Hexa Fit uses it).
+abstract interface class IStarRating {
+  int rate(Score score);
 }

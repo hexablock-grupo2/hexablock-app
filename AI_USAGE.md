@@ -272,9 +272,9 @@ Copy this block for each significant use. Keep entries in chronological order.
   - `LoggingDecorator` (input, output and duration of any use case; with `ActiveGameLogFormatter`, the board after each move, for any variant) and `ErrorHandlingDecorator` (an unexpected exception becomes an `AppError` and is logged; a network failure is retried only where repeating is safe). Each one implements both input ports.
   - `AdapterErrors`: the `network-unavailable` and `unexpected` failures.
   - Format and analysis clean, and the dependency checks pass. Checked with 14 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** The team first chose the same five aspects as the backend, then, after reviewing the sources with the AI, kept two in the client: the duration in the log covers metrics, a gateway without a token already refuses to send, and the leaderboard cache pays off on the server. The team also decided that the whole of layer 3 lives in its own package. TODO(team): what else did you change after reviewing the code?
+- **Modifications made by the team:** The team first chose the same five aspects as the backend, then, after reviewing the sources with the AI, kept two in the client: the duration in the log covers metrics, a gateway without a token already refuses to send, and the leaderboard cache pays off on the server. The team also decided that the whole of layer 3 lives in its own package. Reviewing the code, the team rejected a private `Object?` in the logging decorator, replaced with `Optional` as in the rest of the project, and found the half-second wait between retries too short for a phone to recover its connection, so it is now two seconds.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
-- **Related commits / PR:** TODO (PR number once opened)
+- **Related commits / PR:** #21
 
 ## 3. Critical evaluation
 

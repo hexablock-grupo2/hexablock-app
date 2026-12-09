@@ -1,5 +1,6 @@
 import '../contracts/scoring_policy.dart';
 import '../events/game_event.dart';
+import '../session/play_stats.dart';
 import '../shared/score.dart';
 
 /// Multiplies the points of any scoring policy (Decorator), without touching
@@ -27,6 +28,6 @@ final class BonusMultiplierScoring<TState> implements IScoringPolicy<TState> {
     TState before,
     TState after,
     List<GameEvent> events,
-    Duration elapsed,
-  ) => Score(_inner.score(before, after, events, elapsed).points * _multiplier);
+    PlayStats stats,
+  ) => Score(_inner.score(before, after, events, stats).points * _multiplier);
 }

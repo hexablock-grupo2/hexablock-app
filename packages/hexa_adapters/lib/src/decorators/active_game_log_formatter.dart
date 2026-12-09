@@ -18,11 +18,7 @@ final class ActiveGameLogFormatter<
   /// For example: `moves 3, score 12, inProgress, board (0, 0)=2 (1, -1)=4`.
   String format(ActiveGameResponse<TState> response) {
     final snapshot = response.snapshot;
-    final score = switch (snapshot.score) {
-      Present(:final value) => '${value.points}',
-      Empty() => 'none',
-    };
-    return 'moves ${snapshot.moves}, score $score, '
+    return 'moves ${snapshot.moves}, score ${snapshot.score.points}, '
         '${snapshot.outcome.name}, board ${_board(snapshot.state.board())}';
   }
 

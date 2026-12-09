@@ -8,8 +8,8 @@ import 'score.dart';
 /// Everything the player achieved in one variant: the best score and the
 /// progress of each level. Immutable: every change returns a new object.
 ///
-/// The best score is empty until a game with points is recorded, so a
-/// variant that keeps its progress by level never shows a best score of 0.
+/// The best score is empty until an endless game is recorded: a variant with
+/// levels keeps the best score of each level instead.
 final class PlayerProgress {
   /// No progress yet in [gameId].
   PlayerProgress.empty(GameId gameId)

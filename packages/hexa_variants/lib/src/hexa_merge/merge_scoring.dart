@@ -13,7 +13,7 @@ final class MergeScoring implements IScoringPolicy<MergeState> {
     MergeState before,
     MergeState after,
     List<GameEvent> events,
-    Duration elapsed,
+    PlayStats stats,
   ) => Score(
     events.whereType<TileMerged>().fold(0, (sum, merge) => sum + merge.value),
   );

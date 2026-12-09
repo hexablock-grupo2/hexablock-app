@@ -51,5 +51,5 @@ final class HexaSortFactory
 
   @override
   @protected
-  Optional<IScoringPolicy<SortState>> createScoring() => Optional.of(_scoring);
+  IScoringPolicy<SortState> createScoring() => _scoring;
 }

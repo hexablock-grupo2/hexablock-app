@@ -276,6 +276,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** #21
 
+### 2026-12-09 — Layer 3 storage: saving progress, settings, games and tokens (client)
+
+- **Task / problem:** Keep the player's progress, the settings, the game in progress and the login tokens on the device, with one implementation for the four variants.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Implement the storage adapters of layer 3 following the class diagram: keep the repositories in this layer but free of Flutter, behind a small storage interface that layer 4 implements, answer every failure in the type, and make sure that a game continued after closing the app goes on exactly as if it had never been closed, for the four variants, with no condition on the variant. Test outside the repository and report every difference with the class diagram."
+- **Result obtained:**
+  - `LocalProgressRepository`, `LocalSettingsRepository`, `LocalGameSessionRepository` (generic) and `SecureAuthTokenRepository`, which save through `IKeyValueStore` (the tokens, only through `ISecureKeyValueStore`). The layer stays pure Dart and the CI does not change.
+  - `IStateSerializer` with one serializer per variant, `ProgressDto` (the same JSON as the backend) and `SavedGameDto`.
+  - In the engine, `PlayerProgress.levels()` and `GameSession.levelId()`, without which neither the progress nor a game played in levels could be saved.
+  - Format and analysis clean. Checked with 45 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript; for each variant, one plays a game, closes and reopens the app, and compares every following move with the game that was never closed. Deliberate faults put in the code (dropping the seed, the undos, the played time or the level) make the tests fail; one fault that they first missed, the streak of Hexa Lines, led to a new test.
+- **Modifications made by the team:** In the first version, as in the class diagram, the repositories used `shared_preferences` and `flutter_secure_storage` directly, which tied layer 3 to Flutter and made a new CI job necessary. The team rejected it, because the dependency of layer 3 pointed outwards, to a concrete class of layer 4 (Dependency Rule and Dependency Inversion), and the interface was added. Asking about the risk of saving the tokens unencrypted by mistake, the team also chose to have the compiler prevent it, with a separate type for the secure store. The team also decided that the progress lists its levels only to save or send it.
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO (PR number once opened)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

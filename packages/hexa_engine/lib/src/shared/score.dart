@@ -1,9 +1,6 @@
 import 'package:hexa_common/hexa_common.dart';
 
 /// A number of points. Immutable: adding returns a new score.
-///
-/// A variant without points has no score at all (`Optional.empty()`), never
-/// a score of zero: "no points" and "zero points" are not the same.
 final class Score {
   const Score(this.points);
 

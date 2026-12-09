@@ -1,0 +1,52 @@
+# hexa_adapters
+
+Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that wrap the generic use cases, and the adapters that implement the ports of layer 2 (repositories, gateways, serializers, level sources).
+
+## Rules
+
+- **Only the inner layers and the libraries it adapts.** `pubspec.yaml` is the dependency rule of the layer: a package it does not declare cannot be imported (`depend_on_referenced_packages` is an error). It never imports the app's `lib/` (screens, widgets, composition root).
+- **Repositories and gateways use their library directly**, one hop, as taught in class: no technical port in between.
+- **Failures in the type.** Every adapter answers `Result` or `Optional`. A library's exception is caught at the edge and becomes an `AppError`. No `?` in a public signature.
+- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, level readers) are separate classes, chosen in the composition root.
+
+## Folders
+
+| Folder | What it holds |
+| --- | --- |
+| `lib/src/decorators/` | The aspects (AOP) and the formatter of a game for the log |
+| `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart |
+
+## Aspects (AOP)
+
+AOP by design, as in chapter 10 of Seemann and van Deursen: every use case implements one of the two generic input ports of layer 2, `ICommandService<TCommand, TResponse>` or `IQueryService<TQuery, TResult>`, so each aspect is one Decorator that wraps any of them. No AOP library and no call to the logger inside a use case. Because the aspects wrap the generic use cases, they serve the four variants without touching any of them.
+
+The client has the two aspects that do a real job on the device, with the same name and shape as in the backend:
+
+| Aspect | What it does in the client | Use cases |
+| --- | --- | --- |
+| `LoggingDecorator<TIn, TOut>` | Logs what came in, what came out and how long it took. For the game commands, `ActiveGameLogFormatter` writes the board after the move, for any variant | All 16 |
+| `ErrorHandlingDecorator<TIn, TOut>` | An unexpected exception of an adapter becomes `AdapterErrors.unexpected` and is logged, so the app shows a message instead of stopping. A failure to reach the server is retried after two seconds, only where repeating is safe | All 16; retries in `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard` and `Login`, never in `RegisterUser` |
+
+Both ports have the same `execute`, so one class implements the two. The wrapped use case comes in through `.command(inner)` or `.query(inner)`.
+
+They are wired in the composition root, from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry.
+
+Metrics, authentication and the leaderboard cache are aspects of the backend only:
+- the duration that the logging aspect writes already covers the performance of the engine;
+- a gateway without a token does not send anything, so a session check in the client would repeat that, and the real check is on the server;
+- the leaderboard is expensive for the server, which caches it for every player.
+
+## Failures added by this layer
+
+| `AdapterErrors` | Code | When |
+| --- | --- | --- |
+| `networkUnavailable` | `network-unavailable` | The server could not be reached. `ErrorHandlingDecorator` retries it where configured |
+| `unexpected` | `unexpected` | An adapter threw an `Exception`. An `Error` is a programming error and is not caught |
+
+## Bounded type parameters
+
+| Parameter | Bound | Why |
+| --- | --- | --- |
+| `TCell` of `ActiveGameLogFormatter` | `extends Object` | The engine's bound: a cell is a value or nothing (`Optional<TCell>`) |
+| `TState` of `ActiveGameLogFormatter` | `extends IGameState<TCell>` | The formatter reads the board from the state |
+| `TIn`, `TOut` of the decorators | none | They only pass them along. `TOut` may be `void` |

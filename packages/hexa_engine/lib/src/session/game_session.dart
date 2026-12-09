@@ -150,6 +150,10 @@ final class GameSession<
   Optional<ITimed> _timed = const Optional.empty();
   Optional<GameResult> _result = const Optional.empty();
 
+  /// The level being played, or empty for the endless variants: what
+  /// "continue game" needs to find the same level again.
+  Optional<LevelId> levelId() => _levelId;
+
   /// The game as it is now.
   GameSnapshot<TState> current() => _current;
 

@@ -43,7 +43,7 @@ The analyzer checks the annotation on the member that is actually called. A vari
 - **Points and stars are optional too.** A variant gives points if its factory has a scoring policy, and stars if it has a star rating; `GameSnapshot.score`, `GameResult.score`, `LevelProgress.best` and `PlayerProgress.bestScore` are an `Optional<Score>`. "No points" is never written as a score of zero, so the screens and the progress can tell "this game has no points" from "the player scored nothing" without asking which variant it is.
 - **`GameVariantFactory` builds one variant's family** (Abstract Factory) and puts it together in a fixed order. Every session gets fresh rules, piece source and randomness, so no two games share hidden state.
 - **Randomness is the project's own generator** (`SeededRandomSource`, xorshift32): the same seed gives the same numbers on the phone, on the web and with any Dart version. It only uses bit operations, which give the same 32-bit results in Dart and in JavaScript.
-- **"Continue game" keeps the same random numbers.** The generator's whole state is one number, which `GameSession.seedToContinue()` gives; a session restored with it gets the numbers the first one would have got next, so closing and opening the app does not change the next piece.
+- **"Continue game" keeps the same random numbers.** The generator's whole state is one number, which `GameSession.seedToContinue()` gives; a session restored with it gets the numbers the first one would have got next, so closing and opening the app does not change the next piece. `GameSession.levelId()` says which level to build again.
 - The phases, the history and the random generator are not exported: other packages only see the session and the factory.
 
 ## Reusable implementations

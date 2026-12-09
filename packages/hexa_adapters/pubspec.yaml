@@ -1,0 +1,25 @@
+name: hexa_adapters
+description: >-
+  Layer 3 (Interface Adapters) of HexaBlock Suite: the use case decorators
+  (AOP), and the repositories, gateways and serializers that implement the
+  ports of layer 2.
+publish_to: none
+
+environment:
+  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  sdk: ^3.14.0
+
+# Layer 3 depends only on the inner layers and on the libraries it adapts.
+# This list is the dependency rule of the layer: importing anything else is an
+# error (depend_on_referenced_packages in analysis_options.yaml).
+dependencies:
+  hexa_application:
+    path: ../hexa_application
+  hexa_common:
+    path: ../hexa_common
+  hexa_engine:
+    path: ../hexa_engine
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0

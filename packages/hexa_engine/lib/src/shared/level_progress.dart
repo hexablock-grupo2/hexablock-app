@@ -12,7 +12,7 @@ final class LevelProgress {
 
   final bool completed;
 
-  /// The best score, or empty when the variant gives no points.
+  /// The best score, or empty when none has been recorded yet.
   final Optional<Score> best;
 
   final int stars;

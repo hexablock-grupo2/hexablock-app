@@ -99,10 +99,7 @@ final class LocalGameSessionRepository<
         Empty() => const Optional.empty(),
       },
       seed: session.seedToContinue(),
-      score: switch (snapshot.score) {
-        Present(value: final score) => Optional.of(score.points),
-        Empty() => const Optional.empty(),
-      },
+      score: snapshot.score.points,
       moves: snapshot.moves,
       undos: snapshot.undos,
       playedMillis: switch (session.timed()) {
@@ -145,10 +142,7 @@ final class LocalGameSessionRepository<
           game.seed,
           GameSnapshot(
             state: state,
-            score: switch (game.score) {
-              Present(value: final points) => Optional.of(Score(points)),
-              Empty() => const Optional.empty(),
-            },
+            score: Score(game.score),
             outcome: GameOutcome.inProgress,
             moves: game.moves,
             undos: game.undos,

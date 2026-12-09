@@ -21,4 +21,12 @@ abstract final class AdapterErrors {
     'unexpected',
     'Something went wrong. Try again.',
   );
+
+  /// What was saved on the device cannot be read: the device failed, or the
+  /// data is not what this version of the app writes. It is never replaced
+  /// in silence, so the player does not lose anything without knowing.
+  static const AppError unreadableData = AppError(
+    'unreadable-data',
+    'The saved data could not be read.',
+  );
 }

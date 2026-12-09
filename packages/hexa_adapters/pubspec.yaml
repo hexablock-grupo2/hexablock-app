@@ -11,7 +11,9 @@ environment:
 
 # Layer 3 depends only on the inner layers and on the libraries it adapts.
 # This list is the dependency rule of the layer: importing anything else is an
-# error (depend_on_referenced_packages in analysis_options.yaml).
+# error (depend_on_referenced_packages in analysis_options.yaml). Pure
+# Dart, like layers 1 and 2: what needs Flutter or the device is in layer 4,
+# behind an interface of this layer (IKeyValueStore).
 dependencies:
   hexa_application:
     path: ../hexa_application
@@ -19,6 +21,8 @@ dependencies:
     path: ../hexa_common
   hexa_engine:
     path: ../hexa_engine
+  hexa_variants:
+    path: ../hexa_variants
   meta: ^1.19.0
 
 dev_dependencies:

@@ -39,6 +39,12 @@ final class PlayerProgress {
     return progress == null ? const Optional.empty() : Optional.of(progress);
   }
 
+  /// Every level with progress, without any order. It cannot be changed.
+  ///
+  /// It is for saving or sending the whole progress. The play order and
+  /// which levels are open come from elsewhere.
+  Map<LevelId, LevelProgress> levels() => _levels;
+
   /// This progress with [score] as the best score.
   PlayerProgress withBestScore(Score score) =>
       PlayerProgress._(_gameId, Optional.of(score), _levels);

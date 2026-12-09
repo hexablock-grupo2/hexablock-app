@@ -19,7 +19,6 @@ import 'game_result.dart';
 import 'move_history.dart';
 import 'move_record.dart';
 import 'paused_phase.dart';
-import 'play_stats.dart';
 import 'playing_phase.dart';
 import 'session_phase.dart';
 import 'undo_policy.dart';
@@ -46,7 +45,7 @@ final class GameSession<
     required GameEngine<TCell, TMove, TState> engine,
     required IRandomSeeded random,
     required VariantCapabilities capabilities,
-    required Optional<IStarRating<TState>> starRating,
+    required Optional<IStarRating> starRating,
     required DateTime startedAt,
   }) : this._(
          gameId,
@@ -71,7 +70,7 @@ final class GameSession<
     required GameEngine<TCell, TMove, TState> engine,
     required IRandomSeeded random,
     required VariantCapabilities capabilities,
-    required Optional<IStarRating<TState>> starRating,
+    required Optional<IStarRating> starRating,
     required GameSnapshot<TState> snapshot,
     required Duration played,
   }) : this._(
@@ -140,7 +139,7 @@ final class GameSession<
   /// The generator the rules and the piece source use. The session only
   /// reads its seed, to save it with the game.
   final IRandomSeeded _random;
-  final Optional<IStarRating<TState>> _starRating;
+  final Optional<IStarRating> _starRating;
 
   GameSnapshot<TState> _current;
   ISessionPhase _phase;
@@ -173,7 +172,7 @@ final class GameSession<
       }
       _phase = _phase.afterTurn(turn.snapshot.outcome, at);
       if (turn.snapshot.outcome != GameOutcome.inProgress) {
-        _result = Optional.of(_resultAfter(_phase.playedTime(at)));
+        _result = Optional.of(_finalResult());
       }
     }
     return played;
@@ -254,18 +253,13 @@ final class GameSession<
     }
   }
 
-  GameResult _resultAfter(Duration played) => GameResult(
+  GameResult _finalResult() => GameResult(
     gameId: _gameId,
     levelId: _levelId,
     outcome: _current.outcome,
     score: _current.score,
     stars: switch (_starRating) {
-      Present(value: final rating) => Optional.of(
-        rating.rate(
-          _current.state,
-          PlayStats(moves: _current.moves, elapsed: played),
-        ),
-      ),
+      Present(value: final rating) => Optional.of(rating.rate(_current.score)),
       Empty() => const Optional.empty(),
     },
   );

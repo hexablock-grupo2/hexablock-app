@@ -288,7 +288,21 @@ Copy this block for each significant use. Keep entries in chronological order.
   - Format and analysis clean. Checked with 45 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript; for each variant, one plays a game, closes and reopens the app, and compares every following move with the game that was never closed. Deliberate faults put in the code (dropping the seed, the undos, the played time or the level) make the tests fail; one fault that they first missed, the streak of Hexa Lines, led to a new test.
 - **Modifications made by the team:** In the first version, as in the class diagram, the repositories used `shared_preferences` and `flutter_secure_storage` directly, which tied layer 3 to Flutter and made a new CI job necessary. The team rejected it, because the dependency of layer 3 pointed outwards, to a concrete class of layer 4 (Dependency Rule and Dependency Inversion), and the interface was added. Asking about the risk of saving the tokens unencrypted by mistake, the team also chose to have the compiler prevent it, with a separate type for the secure store. The team also decided that the progress lists its levels only to save or send it.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
-- **Related commits / PR:** TODO (PR number once opened)
+- **Related commits / PR:** #22
+
+### 2026-12-09 — Points for every game, and stars from the points (engine and Hexa Fit)
+
+- **Task / problem:** Hexa Fit gave stars but no points, so its leaderboard could only rank by stars, at most three per level, and almost every player would tie. Points were also optional in the whole engine only because of it.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Instead of telling games with points from games with stars, give every game points and let the games with stars turn their points into stars. Tell me first how much would change in each layer, keeping SOLID and using the design patterns that really apply. Do not change the level files or when each star is earned, and test it outside the repository."
+- **Result obtained:**
+  - `FitScoring`, the points of a finished level (Strategy), and `ScoreStarRating` in the engine, which turns points into stars for any variant (Strategy). `HexaFitFactory` picks both (Abstract Factory). `FitStarRating` is gone.
+  - In the engine, the scoring policy is no longer optional and neither are the points of a game. A policy now receives how the game was played (`PlayStats`) and the end of the game as an event, which Hexa Fit needs. Layer 2 does not change.
+  - The formula, with an example, in `docs/SCORING.md`.
+  - Format and analysis clean. Checked with 343 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript; one of them checks, for 2420 combinations of moves and time, that the stars are exactly the ones the old rule gave.
+- **Modifications made by the team:** The idea is the team's: the AI had proposed to keep the stars apart and make both values optional in the leaderboard. It reverses a decision of 3 December (Hexa Fit without points), taken because a constant zero was misleading; that reason is gone now that its points are real. The team also decided that a double-points event should give more stars too. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** #22
 
 ## 3. Critical evaluation
 

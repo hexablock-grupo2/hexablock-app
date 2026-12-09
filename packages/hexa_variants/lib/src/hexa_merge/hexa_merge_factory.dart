@@ -60,5 +60,5 @@ final class HexaMergeFactory
 
   @override
   @protected
-  Optional<IScoringPolicy<MergeState>> createScoring() => Optional.of(_scoring);
+  IScoringPolicy<MergeState> createScoring() => _scoring;
 }

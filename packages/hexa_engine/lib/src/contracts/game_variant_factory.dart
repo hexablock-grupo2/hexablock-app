@@ -98,15 +98,14 @@ abstract class GameVariantFactory<
     IRandomSource random,
   );
 
-  /// How the variant scores each turn, or empty when it gives no points.
-  /// Like the stars, points are optional: "no points" is not "zero
-  /// points".
+  /// How the variant scores each turn.
   @protected
-  Optional<IScoringPolicy<TState>> createScoring();
+  IScoringPolicy<TState> createScoring();
 
-  /// How the variant awards stars, or empty when it does not.
+  /// How many stars the points are worth, or empty when the variant does not
+  /// award stars.
   @protected
-  Optional<IStarRating<TState>> createStarRating() => const Optional.empty();
+  Optional<IStarRating> createStarRating() => const Optional.empty();
 
   /// Fresh rules and piece source for every session, so no game shares
   /// hidden state with another. Rules and piece source share [random], the

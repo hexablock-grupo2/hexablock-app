@@ -21,7 +21,7 @@ final class SortScoring implements IScoringPolicy<SortState> {
     SortState before,
     SortState after,
     List<GameEvent> events,
-    Duration elapsed,
+    PlayStats stats,
   ) {
     final chips = events.whereType<StackMerged>().fold(
       0,

@@ -30,8 +30,8 @@ final class SavedGameDto {
   /// The seed to go on with the same random numbers.
   final int seed;
 
-  /// The points so far, or empty when the variant gives none.
-  final Optional<int> score;
+  /// The points so far.
+  final int score;
 
   final int moves;
 
@@ -53,19 +53,19 @@ final class SavedGameDto {
         case {
           'gameId': final String gameId,
           'seed': final int seed,
+          'score': final int score,
           'moves': final int moves,
           'undos': final int undos,
           'playedMillis': final int playedMillis,
           'state': final JsonMap state,
         }
-        when isMissingOr<String>(json, 'levelId') &&
-            isMissingOr<int>(json, 'score')) {
+        when isMissingOr<String>(json, 'levelId')) {
       return Success(
         SavedGameDto(
           gameId: gameId,
           levelId: readOptionalField(json, 'levelId'),
           seed: seed,
-          score: readOptionalField(json, 'score'),
+          score: score,
           moves: moves,
           undos: undos,
           playedMillis: playedMillis,
@@ -80,7 +80,7 @@ final class SavedGameDto {
     'gameId': gameId,
     if (levelId case Present(value: final level)) 'levelId': level,
     'seed': seed,
-    if (score case Present(value: final points)) 'score': points,
+    'score': score,
     'moves': moves,
     'undos': undos,
     'playedMillis': playedMillis,

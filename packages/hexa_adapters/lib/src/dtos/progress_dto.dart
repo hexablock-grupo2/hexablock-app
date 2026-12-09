@@ -40,7 +40,7 @@ final class ProgressDto {
 
   final String gameId;
 
-  /// The best points, or empty when the variant gives none.
+  /// The best points, or empty when none have been recorded yet.
   final Optional<int> bestScore;
 
   /// Only the levels with progress.

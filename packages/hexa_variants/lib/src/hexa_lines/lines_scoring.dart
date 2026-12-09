@@ -27,7 +27,7 @@ final class LinesScoring implements IScoringPolicy<LinesState> {
     LinesState before,
     LinesState after,
     List<GameEvent> events,
-    Duration elapsed,
+    PlayStats stats,
   ) {
     final placed = events.whereType<PiecePlaced>().fold(
       0,

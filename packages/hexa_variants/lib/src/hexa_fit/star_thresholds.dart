@@ -1,6 +1,6 @@
-/// The limits of a Hexa Fit level's stars: finishing within [maxMoves]
-/// moves gives one star, and within [maxTime] another (R5). They come from
-/// each level's file.
+/// The two goals of a Hexa Fit level: finishing within [maxMoves] moves and
+/// within [maxTime]. Each one gives points, and with them a star (R5). They
+/// come from each level's file.
 final class StarThresholds {
   const StarThresholds({required this.maxMoves, required this.maxTime});
 

@@ -4,8 +4,8 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 
 ## Rules
 
-- **Only the inner layers and the libraries it adapts.** `pubspec.yaml` is the dependency rule of the layer: a package it does not declare cannot be imported (`depend_on_referenced_packages` is an error). It never imports the app's `lib/` (screens, widgets, composition root).
-- **Repositories and gateways use their library directly**, one hop, as taught in class: no technical port in between.
+- **Only the inner layers and the libraries it adapts.** `pubspec.yaml` is the dependency rule of the layer: a package it does not declare cannot be imported (`depend_on_referenced_packages` is an error). It never imports the app's `lib/` (screens, widgets, composition root). **Pure Dart**, like layers 1 and 2: no Flutter and no plugin.
+- **What needs Flutter or the device stays in layer 4.** The repositories are here, where the statement puts them, but they save through a small interface of this layer, `IKeyValueStore`; layer 4 implements it with `shared_preferences` or `flutter_secure_storage`. The source code dependency points inwards (Dependency Inversion), and the library can change without touching a repository. A pure Dart library needs no interface in between.
 - **Failures in the type.** Every adapter answers `Result` or `Optional`. A library's exception is caught at the edge and becomes an `AppError`. No `?` in a public signature.
 - **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, level readers) are separate classes, chosen in the composition root.
 
@@ -14,7 +14,11 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | Folder | What it holds |
 | --- | --- |
 | `lib/src/decorators/` | The aspects (AOP) and the formatter of a game for the log |
-| `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart |
+| `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens |
+| `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
+| `lib/src/dtos/` | Progress and saved game as simple values, ready to become JSON |
+| `lib/src/storage/` | `IKeyValueStore`: where the repositories save, whatever the library is. `ISecureKeyValueStore`: one that encrypts, for the tokens |
+| `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart. `JsonMap` |
 
 ## Aspects (AOP)
 
@@ -36,12 +40,26 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 - a gateway without a token does not send anything, so a session check in the client would repeat that, and the real check is on the server;
 - the leaderboard is expensive for the server, which caches it for every player.
 
+## Storage
+
+| Repository | Store it receives | Key | What cannot be read is… |
+| --- | --- | --- | --- |
+| `LocalProgressRepository` | Preferences | `progress.<game>` | a failure, so saving never replaces it with an empty progress |
+| `LocalGameSessionRepository` | Preferences | `saved-game.<game>` | a failure: there is a game, but it cannot be continued. Starting a new one replaces it |
+| `LocalSettingsRepository` | Preferences | `settings` | the default settings |
+| `SecureAuthTokenRepository` | Keychain or Keystore | `auth-tokens` | not logged in |
+
+- **The tokens can only go to the secure store.** `SecureAuthTokenRepository` asks for an `ISecureKeyValueStore`, which the preferences are not, so wiring it wrong in the composition root does not compile.
+- **Writing fails as a value.** When the device cannot write, the store answers `AppError.storageUnavailable`, and what was saved before stays.
+- **Continuing a game.** One generic `LocalGameSessionRepository` serves the four variants. It saves the snapshot (with the undos already used), the seed to go on, the played time and the level. To restore, it asks the variant's `IGameFactoryProvider` for the factory of that level, and the variant's `IStateSerializer` for the state. The same moves then give the same game as if the app had never been closed.
+
 ## Failures added by this layer
 
 | `AdapterErrors` | Code | When |
 | --- | --- | --- |
 | `networkUnavailable` | `network-unavailable` | The server could not be reached. `ErrorHandlingDecorator` retries it where configured |
 | `unexpected` | `unexpected` | An adapter threw an `Exception`. An `Error` is a programming error and is not caught |
+| `unreadableData` | `unreadable-data` | What is saved on the device cannot be read, or is not what this version writes |
 
 ## Bounded type parameters
 
@@ -49,4 +67,7 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | --- | --- | --- |
 | `TCell` of `ActiveGameLogFormatter` | `extends Object` | The engine's bound: a cell is a value or nothing (`Optional<TCell>`) |
 | `TState` of `ActiveGameLogFormatter` | `extends IGameState<TCell>` | The formatter reads the board from the state |
+| `TCell`, `TState` and `TPiece` of `LocalGameSessionRepository` | the same as `IGameSessionRepository` and `GameVariantFactory` | It only passes them along |
+| `TCell` of `BoardSerializer` | `extends Object` | The engine's bound |
+| `TState` of `IStateSerializer` | none | It is only written and read as a whole |
 | `TIn`, `TOut` of the decorators | none | They only pass them along. `TOut` may be `void` |

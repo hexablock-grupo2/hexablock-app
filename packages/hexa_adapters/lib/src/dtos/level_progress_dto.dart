@@ -19,7 +19,7 @@ final class LevelProgressDto {
   final String levelId;
   final bool completed;
 
-  /// The best points, or empty when the variant gives none.
+  /// The best points, or empty when none have been recorded yet.
   final Optional<int> best;
 
   final int stars;

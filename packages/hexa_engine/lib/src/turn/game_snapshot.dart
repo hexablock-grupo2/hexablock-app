@@ -1,5 +1,3 @@
-import 'package:hexa_common/hexa_common.dart';
-
 import '../shared/game_outcome.dart';
 import '../shared/score.dart';
 
@@ -19,8 +17,8 @@ final class GameSnapshot<TState> {
 
   final TState state;
 
-  /// The points so far, or empty when the variant gives no points.
-  final Optional<Score> score;
+  /// The points so far.
+  final Score score;
 
   final GameOutcome outcome;
 

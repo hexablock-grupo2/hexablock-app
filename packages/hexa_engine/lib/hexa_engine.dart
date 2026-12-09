@@ -43,6 +43,7 @@ export 'src/reusable/levels_progress_model.dart';
 export 'src/reusable/merge_slider.dart';
 export 'src/reusable/random_empty_cell_picker.dart';
 export 'src/reusable/random_piece_source.dart';
+export 'src/reusable/score_star_rating.dart';
 export 'src/reusable/slide_outcome.dart';
 export 'src/session/game_engine.dart';
 export 'src/session/game_result.dart';

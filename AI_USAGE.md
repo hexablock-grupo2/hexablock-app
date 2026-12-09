@@ -262,6 +262,20 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** TODO (PR number once opened)
 
+### 2026-12-08 — Layer 3 aspects: logging and error handling (client)
+
+- **Task / problem:** Start layer 3 (Interface Adapters) as its own package, and decide which cross-cutting concerns the client really needs as aspects over the generic use cases.
+- **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** "Before writing layer 3, re-read the statement's AOP section, chapters 9 and 10 of Seemann and van Deursen, and the class books, and check each of the five backend aspects against the client's 16 use cases: keep only those that do a real job on the device. Implement them as generic decorators over the two input ports, with the same names and shape as the backend, in a new layer 3 package whose pubspec is the dependency rule of the layer. Test them outside the repository and report every difference with the class diagram."
+- **Result obtained:**
+  - New package `packages/hexa_adapters` (pure Dart for now), with its README.
+  - `LoggingDecorator` (input, output and duration of any use case; with `ActiveGameLogFormatter`, the board after each move, for any variant) and `ErrorHandlingDecorator` (an unexpected exception becomes an `AppError` and is logged; a network failure is retried only where repeating is safe). Each one implements both input ports.
+  - `AdapterErrors`: the `network-unavailable` and `unexpected` failures.
+  - Format and analysis clean, and the dependency checks pass. Checked with 14 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript.
+- **Modifications made by the team:** The team first chose the same five aspects as the backend, then, after reviewing the sources with the AI, kept two in the client: the duration in the log covers metrics, a gateway without a token already refuses to send, and the leaderboard cache pays off on the server. The team also decided that the whole of layer 3 lives in its own package. TODO(team): what else did you change after reviewing the code?
+- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Related commits / PR:** TODO (PR number once opened)
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

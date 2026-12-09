@@ -9,8 +9,8 @@ import '../shared/level_progress.dart';
 import '../shared/player_progress.dart';
 
 /// Progress of the variants with levels (Hexa Fit with stars, Hexa Sort
-/// without): which levels are completed, the best score of each (for
-/// variants with points) and, for levels with stars, the most stars of each.
+/// without): which levels are completed, the best score of each and,
+/// for levels with stars, the most stars of each.
 ///
 /// It also decides which levels are open (ISP: the endless variants do not
 /// implement [ILevelUnlockPolicy]).
@@ -51,7 +51,7 @@ final class LevelsProgressModel implements IProgressModel, ILevelUnlockPolicy {
     }
     final achieved = LevelProgress(
       completed: true,
-      best: result.score,
+      best: Optional.of(result.score),
       stars: _starsOf(result),
     );
     return progress.withLevel(level, switch (progress.levelProgress(level)) {

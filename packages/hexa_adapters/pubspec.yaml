@@ -1,8 +1,9 @@
 name: hexa_adapters
 description: >-
   Layer 3 (Interface Adapters) of HexaBlock Suite: the use case decorators
-  (AOP), and the repositories, gateways and serializers that implement the
-  ports of layer 2.
+  (AOP), the repositories, gateways and serializers that implement the ports
+  of layer 2, and the presentation contracts (view values, view models,
+  variant mappers and the variant catalog of modules).
 publish_to: none
 
 environment:

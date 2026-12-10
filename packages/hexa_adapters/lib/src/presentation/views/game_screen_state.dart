@@ -78,7 +78,8 @@ final class GameScreenState {
 
   final int score;
 
-  /// Points won by the last move.
+  /// Points won by the last move, as raw data. The screen shows a `+N` only
+  /// through [message].
   final int scoreGained;
 
   final int moves;
@@ -108,6 +109,7 @@ final class GameScreenState {
   /// The message above the board, if any. Only the generic game view model
   /// fills it, from the difference between the previous state and this one
   /// (for example `message.pointsGained`); the variant's mappers never do.
+  /// It is the only thing the screen renders above the board.
   final Optional<GameMessageView> message;
 
   /// How the game ended, once it has.

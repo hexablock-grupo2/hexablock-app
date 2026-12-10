@@ -17,7 +17,8 @@ abstract interface class IGameViewModel implements IObservable {
   /// replaces the saved game.
   Future<Result<GameScreenState, AppError>> start(Optional<LevelId> level);
 
-  /// Loads the saved game. It fails with `no-active-game` when there is none.
+  /// Loads the saved game. It fails with `no-active-game` when there is none,
+  /// and with `unreadable-data` when it is saved but cannot be read.
   Future<Result<GameScreenState, AppError>> continueGame();
 
   /// Plays the move that [gesture] means. It fails with `gesture-ignored`

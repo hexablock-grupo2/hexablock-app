@@ -1,4 +1,5 @@
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:meta/meta.dart';
 
 /// One finished game or level sent to a leaderboard, with the fields of
@@ -18,8 +19,8 @@ final class ResultSubmissionDto {
   /// Empty for the endless games.
   final Optional<String> levelId;
 
-  /// `victory` or `defeat`.
-  final String outcome;
+  /// How the game ended: `victory` or `defeat`. The JSON field is its name.
+  final GameOutcome outcome;
 
   /// Empty for the games that rank by stars.
   final Optional<int> score;

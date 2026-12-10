@@ -37,6 +37,12 @@ abstract interface class IVariantModule<
   /// Which results go to this variant's leaderboard.
   ILeaderboardSubmission submission();
 
+  /// The sounds of this variant's events: event name (`GameEvent.name()`)
+  /// to sound id. The composition root merges the sounds of every module
+  /// into the table of the audio event listener, so a new variant brings its
+  /// sounds without any change to the audio code.
+  Map<String, String> sounds();
+
   /// The factory of each game, reading the levels from [levels] when the
   /// variant has them.
   IGameFactoryProvider<TCell, TMove, TState, TPiece> factories(

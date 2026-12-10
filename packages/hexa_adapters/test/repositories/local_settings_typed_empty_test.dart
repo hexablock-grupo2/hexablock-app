@@ -39,6 +39,7 @@ Future<UserSettings> _load(LocalSettingsRepository repository) async {
 
 void main() {
   group('LocalSettingsRepository', () {
+    // The only test that fails without the readOptionalField fix.
     test('should_read_empty_optional_with_the_field_type_when_field_is_'
         'missing', () async {
       // Arrange

@@ -32,6 +32,8 @@ final class Present<T extends Object> extends Optional<T> {
   /// type argument each one has. Checking `other is Present<T>` instead would
   /// depend on which side is `this`: an `Optional<String>` is a
   /// `Present<Object>`, but an `Optional<Object>` is not a `Present<String>`.
+  /// The values are compared with their own `==`, so a `NaN` is not equal to
+  /// itself.
   @override
   bool operator ==(Object other) => other is Present && other.value == value;
 

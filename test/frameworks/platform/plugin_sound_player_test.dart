@@ -3,12 +3,36 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 
-/// Records what it is asked and plays nothing.
+/// Records what it is asked and plays nothing. It keeps the state a real
+/// backend has for the loop: started, held by a pause, or stopped.
 class _FakeBackend implements AudioBackend {
   final List<String> played = [];
   final List<String> looped = [];
   int stops = 0;
+  int pauses = 0;
+  int resumes = 0;
   Object? failure;
+  bool _looping = false;
+  bool _held = false;
+
+  /// Whether the loop would be heard now.
+  bool get sounding => _looping && !_held;
+
+  @override
+  Future<void> pause() async {
+    _failIfBroken();
+    pauses++;
+    if (_looping) {
+      _held = true;
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    _failIfBroken();
+    resumes++;
+    _held = false;
+  }
 
   @override
   Future<void> playOnce(String file) async {
@@ -20,12 +44,16 @@ class _FakeBackend implements AudioBackend {
   Future<void> playLooped(String file) async {
     _failIfBroken();
     looped.add(file);
+    _looping = true;
+    _held = false;
   }
 
   @override
   Future<void> stop() async {
     _failIfBroken();
     stops++;
+    _looping = false;
+    _held = false;
   }
 
   void _failIfBroken() {
@@ -189,6 +217,162 @@ void main() {
 
       // Assert
       await expectLater(act(), completes);
+    });
+  });
+
+  group('PluginSoundPlayer while the app is hidden', () {
+    late AudioFacade audio;
+
+    setUp(() {
+      audio = AudioFacade(music: musicPlayer, effects: effectPlayer);
+    });
+
+    Future<void> hide() async {
+      await musicPlayer.pause();
+      await effectPlayer.pause();
+    }
+
+    Future<void> show() async {
+      await musicPlayer.resume();
+      await effectPlayer.resume();
+    }
+
+    test('should_hold_the_music_when_the_app_is_hidden', () async {
+      // Arrange
+      await audio.startMusic();
+
+      // Act
+      await hide();
+
+      // Assert
+      expect(music.sounding, isFalse);
+    });
+
+    test('should_play_the_music_again_when_the_app_is_shown', () async {
+      // Arrange
+      await audio.startMusic();
+      await hide();
+
+      // Act
+      await show();
+
+      // Assert
+      expect(music.sounding, isTrue);
+      expect(music.looped, hasLength(1));
+    });
+
+    test('should_stay_silent_when_the_music_never_started', () async {
+      // Arrange
+      await hide();
+
+      // Act
+      await show();
+
+      // Assert
+      expect(music.sounding, isFalse);
+      expect(music.looped, isEmpty);
+    });
+
+    test('should_stay_silent_when_the_music_was_muted_before_hiding', () async {
+      // Arrange
+      await audio.startMusic();
+      await audio.setMusicMuted(true);
+      await hide();
+
+      // Act
+      await show();
+
+      // Assert
+      expect(music.sounding, isFalse);
+    });
+
+    test('should_stay_silent_when_the_music_is_muted_while_hidden', () async {
+      // Arrange
+      await audio.startMusic();
+      await hide();
+      await audio.setMusicMuted(true);
+
+      // Act
+      await show();
+
+      // Assert
+      expect(music.sounding, isFalse);
+    });
+
+    test('should_play_when_the_music_is_unmuted_while_hidden', () async {
+      // Arrange
+      await audio.startMusic();
+      await audio.setMusicMuted(true);
+      await hide();
+      await audio.setMusicMuted(false);
+      expect(music.sounding, isFalse);
+
+      // Act
+      await show();
+
+      // Assert
+      expect(music.sounding, isTrue);
+    });
+
+    test(
+      'should_not_change_the_mute_when_the_app_is_hidden_and_shown',
+      () async {
+        // Arrange
+        await audio.startMusic();
+        await audio.setMusicMuted(true);
+
+        // Act
+        await hide();
+        await show();
+        await audio.setMusicMuted(false);
+
+        // Assert
+        expect(music.sounding, isTrue);
+      },
+    );
+
+    test('should_play_no_effect_when_one_is_asked_while_hidden', () async {
+      // Arrange
+      await hide();
+
+      // Act
+      await audio.playEffect('place');
+
+      // Assert
+      expect(effects.played, isEmpty);
+    });
+
+    test('should_play_effects_again_when_the_app_is_shown', () async {
+      // Arrange
+      await hide();
+      await show();
+
+      // Act
+      await audio.playEffect('place');
+
+      // Assert
+      expect(effects.played, ['assets/audio/sfx/place.wav']);
+    });
+
+    test('should_ask_the_backend_once_when_paused_twice', () async {
+      // Arrange
+      await musicPlayer.pause();
+
+      // Act
+      await musicPlayer.pause();
+
+      // Assert
+      expect(music.pauses, 1);
+    });
+
+    test('should_do_nothing_when_resumed_without_a_pause', () async {
+      // Arrange
+
+      // Act
+      await musicPlayer.resume();
+
+      // Assert
+      expect(music.resumes, 0);
     });
   });
 }

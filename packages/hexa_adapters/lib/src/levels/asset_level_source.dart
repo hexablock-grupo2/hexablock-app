@@ -38,6 +38,11 @@ final class AssetLevelSource implements ILevelSource {
         case Failure(:final error):
           return Failure(error);
         case Success(:final value):
+          if (levels.any((level) => level.id == value.id)) {
+            return Failure(
+              AdapterErrors.invalidLevel('$path: the id ${value.id} is taken'),
+            );
+          }
           levels.add(value);
       }
     }

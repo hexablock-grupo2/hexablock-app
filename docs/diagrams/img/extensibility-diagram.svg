@@ -165,40 +165,41 @@
 <text x="20" y="80" font-size="11.5" font-style="italic" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Four variants that ship</text>
 <rect x="1400" y="975" width="340" height="215" rx="12" fill="#FFFFFF" stroke="#B7791F" stroke-width="2" stroke-dasharray="6 4"/>
 <rect x="1400" y="975" width="340" height="28" rx="12" fill="#FFF4D6" stroke="#B7791F" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="1570" y="994" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Hexa Next · a fifth variant (not shipped)</text>
+<text x="1570" y="994" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Hexa Fill · a fifth, not shipped</text>
 <text x="1412" y="1021" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Factory</text>
-<text x="1500" y="1021" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">HexaNextFactory</text>
+<text x="1500" y="1021" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">HexaFillFactory</text>
 <text x="1412" y="1036" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Rules</text>
-<text x="1500" y="1036" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">NextRules</text>
+<text x="1500" y="1036" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">FillRules</text>
 <text x="1412" y="1051" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Scoring</text>
-<text x="1500" y="1051" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">NextScoring</text>
+<text x="1500" y="1051" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">FillScoring</text>
 <text x="1412" y="1066" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">State, moves</text>
-<text x="1500" y="1066" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">NextState, its moves</text>
+<text x="1500" y="1066" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">FillState, PaintCell</text>
 <text x="1412" y="1081" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Pieces</text>
 <text x="1500" y="1081" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">a piece source</text>
 <text x="1412" y="1096" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Progress</text>
 <text x="1500" y="1096" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">a progress model</text>
 <text x="1412" y="1111" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Serializer</text>
-<text x="1500" y="1111" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">NextStateSerializer</text>
+<text x="1500" y="1111" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">FillStateSerializer</text>
 <text x="1412" y="1126" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Mappers</text>
-<text x="1500" y="1126" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Next cell, gesture, panel</text>
+<text x="1500" y="1126" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Fill cell, gesture, panel</text>
 <text x="1412" y="1141" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Levels</text>
 <text x="1500" y="1141" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">a level reader, if levels</text>
 <text x="1412" y="1156" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Submission</text>
 <text x="1500" y="1156" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">a submission strategy</text>
 <text x="1412" y="1171" font-size="11" font-weight="700" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Module</text>
-<text x="1500" y="1171" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">HexaNextModule</text>
+<text x="1500" y="1171" font-size="11" text-anchor="start" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">HexaFillModule</text>
 <line x1="1430" y1="975" x2="1136" y2="708" stroke="#B7791F" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#openOrange)"/>
-<rect x="1400" y="90" width="340" height="200" rx="10" fill="#FFF4D6" stroke="#B7791F" stroke-width="2.4"/>
+<rect x="1400" y="90" width="340" height="210" rx="10" fill="#FFF4D6" stroke="#B7791F" stroke-width="2.4"/>
 <text x="1570" y="116" font-size="15" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Composition root</text>
 <text x="1570" y="133" font-size="11" text-anchor="middle" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">lib/frameworks/di/variants.dart</text>
-<text x="1416" y="162" font-size="11.5" text-anchor="start" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">The only existing file a new variant touches.</text>
+<text x="1416" y="162" font-size="11.5" text-anchor="start" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">The only file of layer 4 that names the module.</text>
 <text x="1416" y="178" font-size="11.5" text-anchor="start" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">It gets one line:</text>
 <rect x="1414" y="196" width="312" height="28" rx="5" fill="#FFFFFF" stroke="#B7791F" stroke-width="1.2"/>
-<text x="1570" y="215" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">wiring.register(const HexaNextModule());</text>
-<text x="1416" y="246" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Besides it, the new files are exported from the</text>
-<text x="1416" y="261" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">barrel of their package. Nothing is edited in the</text>
-<text x="1416" y="276" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">engine, the use cases or the screens.</text>
+<text x="1570" y="215" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">wiring.register(const HexaFillModule());</text>
+<text x="1416" y="246" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Also: its title and hint in both ARB files and in</text>
+<text x="1416" y="261" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">keyed_texts.dart, the barrel exports, an audio row if</text>
+<text x="1416" y="276" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">an event name is new, assets if it has levels.</text>
+<text x="1416" y="293" font-size="11" text-anchor="start" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">The engine, use cases and screens: no edit.</text>
 <polyline points="1400,270 1385,270 1385,640 1229,640" fill="none" stroke="#B7791F" stroke-width="1.5" marker-end="url(#openOrange)"/>
 <text x="1378" y="625" font-size="10.5" text-anchor="end" fill="#7a5416" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">registers the module</text>
 <rect x="1400" y="312" width="340" height="292" rx="10" fill="#FFFFFF" stroke="#8A93A2" stroke-width="1.4"/>

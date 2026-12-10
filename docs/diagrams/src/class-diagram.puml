@@ -204,7 +204,7 @@ package "Layer 4 · Frameworks & Drivers / Composition root" #D5DAE1 {
     AppLauncher: builds AppComposition, shows its error
     AppComposition: builds every object and connects them by hand
     AppDrivers: the device and the network (plugins, http.Client)
-    AppStorage: what the device keeps, per owner
+    AppStorage: what the device keeps (the progress is per owner)
     AppUseCases: the use cases of no game, wrapped by UseCaseAspects
     VariantWiring: register(module) makes a variant playable
     IServerGateways: HttpServerGateways or OfflineServerGateways

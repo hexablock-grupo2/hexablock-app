@@ -1,6 +1,7 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 import '../support/api_rig.dart';
@@ -171,6 +172,146 @@ void main() {
     );
   });
 
+  group('HttpProgressGateway push with something the server refuses', () {
+    /// A server that knows `hexa-lines`, and `hexa-fit` with its level 1.
+    Future<http.Response> picky(http.Request request) async {
+      for (final entry in bodyOf(request)! as List<dynamic>) {
+        final game = entry as JsonMap;
+        if (!{'hexa-lines', 'hexa-fit'}.contains(game['gameId'])) {
+          return errorResponse(404, 'unknown-game');
+        }
+        for (final level in game['levels'] as List<dynamic>) {
+          if ((level as JsonMap)['levelId'] != 'hexa-fit-01') {
+            return errorResponse(400, 'validation-failed');
+          }
+        }
+      }
+      return emptyResponse(204);
+    }
+
+    /// The bodies of the pushes that `picky` accepted.
+    Future<List<Object?>> acceptedBy(ApiRig rig) async => [
+      for (final request in rig.sent)
+        if ((await picky(request)).statusCode == 204) bodyOf(request),
+    ];
+
+    const fitLevel1 = {
+      'gameId': 'hexa-fit',
+      'levels': [
+        {'levelId': 'hexa-fit-01', 'completed': true, 'best': 1500, 'stars': 2},
+      ],
+    };
+    const lines120 = {
+      'gameId': 'hexa-lines',
+      'bestScore': 120,
+      'levels': <Object>[],
+    };
+
+    test(
+      'should_save_the_rest_when_the_server_does_not_know_a_level',
+      () async {
+        // Arrange
+        final rig = ApiRig(picky);
+        await rig.logIn();
+        final gateway = HttpProgressGateway(rig.api);
+
+        // Act
+        final result = await gateway.push([_fit(), _lines(120)]);
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(await acceptedBy(rig), [
+          [fitLevel1],
+          [lines120],
+        ]);
+      },
+    );
+
+    test('should_save_the_rest_when_the_server_does_not_know_a_game', () async {
+      // Arrange
+      final rig = ApiRig(picky);
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api);
+
+      // Act
+      final result = await gateway.push([_sort(), _lines(120)]);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(await acceptedBy(rig), [
+        [lines120],
+      ]);
+    });
+
+    test('should_save_the_best_score_when_every_level_is_refused', () async {
+      // Arrange
+      final rig = ApiRig(picky);
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api);
+      final progress = _lines(120).withLevel(
+        const LevelId('hexa-lines-01'),
+        const LevelProgress(completed: true, best: Optional.empty(), stars: 0),
+      );
+
+      // Act
+      final result = await gateway.push([progress]);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(await acceptedBy(rig), [
+        [lines120],
+      ]);
+    });
+
+    test('should_send_once_when_nothing_is_refused', () async {
+      // Arrange
+      final rig = ApiRig((_) async => emptyResponse(204));
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api);
+
+      // Act
+      final result = await gateway.push([_fit(), _lines(120)]);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.sent, hasLength(1));
+    });
+
+    test('should_not_send_in_parts_when_the_server_fails', () async {
+      // Arrange
+      final rig = ApiRig((_) async => errorResponse(500, 'internal'));
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api);
+
+      // Act
+      final result = await gateway.push([_fit(), _lines(120)]);
+
+      // Assert
+      expect(errorOf(result).code, 'internal');
+      expect(rig.sent, hasLength(1));
+    });
+
+    test('should_stop_when_the_connection_is_lost_between_parts', () async {
+      // Arrange
+      var answers = 0;
+      final rig = ApiRig((_) async {
+        answers++;
+        return answers == 1
+            ? errorResponse(400, 'validation-failed')
+            : throw const FormatException('connection lost');
+      });
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api);
+
+      // Act
+      final result = await gateway.push([_fit(), _lines(120)]);
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.networkUnavailable);
+      expect(rig.sent, hasLength(2));
+    });
+  });
+
   group('HttpProgressGateway push', () {
     test('should_succeed_when_server_answers_204_without_body', () async {
       // Arrange
@@ -277,7 +418,7 @@ void main() {
       await rig.logIn();
       final gateway = HttpProgressGateway(rig.api);
       final wild = PlayerProgress.empty(const GameId('hexa-sort'))
-          .withBestScore(const Score(HttpProgressGateway.maxPoints + 5))
+          .withBestScore(const Score(ApiLimits.maxPoints + 5))
           .withLevel(
             const LevelId('hexa-sort-01'),
             const LevelProgress(
@@ -295,7 +436,7 @@ void main() {
       expect(_pushedBody(rig), [
         {
           'gameId': 'hexa-sort',
-          'bestScore': HttpProgressGateway.maxPoints,
+          'bestScore': ApiLimits.maxPoints,
           'levels': [
             {
               'levelId': 'hexa-sort-01',

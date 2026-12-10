@@ -144,6 +144,7 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `CachedRemoteLevelSource` | Preferences | `levels.<game>` and `levels-etag.<game>` | no saved levels (an empty list, so the bundled ones still show). The `ETag` is sent only when the saved levels can be read, and the next refresh replaces the damaged copy |
 
 - **The tokens can only go to the secure store.** `SecureAuthTokenRepository` asks for an `ISecureKeyValueStore`, which the preferences are not, so wiring it wrong in the composition root does not compile.
+- **Changes to the tokens run one after another.** `SecureAuthTokenRepository` puts `store`, `clear`, `replaceIf` and `clearIf` in a queue. `HexaApiClient` renews or deletes tokens only with `replaceIf` and `clearIf`, which check that the saved tokens are still the ones it used. So a logout or a login that happens while a refresh is on its way is never undone by the old session's answer.
 - **Writing fails as a value.** When the device cannot write, the store answers `AppError.storageUnavailable`, and what was saved before stays.
 - **Continuing a game.** One generic `LocalGameSessionRepository` serves the four variants. It saves the snapshot (with the undos already used), the seed to go on, the played time and the level. To restore, it asks the variant's `IGameFactoryProvider` for the factory of that level, and the variant's `IStateSerializer` for the state. The same moves then give the same game as if the app had never been closed.
 

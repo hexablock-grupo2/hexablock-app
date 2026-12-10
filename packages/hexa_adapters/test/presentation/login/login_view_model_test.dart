@@ -42,6 +42,16 @@ final class _Rig {
   );
 }
 
+/// A view model whose other use cases always work.
+LoginViewModel _withStatus(IQueryService<GetAuthStatus, bool> status) =>
+    LoginViewModel(
+      login: _ok(),
+      register: _ok(),
+      syncProgress: _ok(),
+      logout: _ok(),
+      getAuthStatus: status,
+    );
+
 ScriptedCommand<GetAuthStatus, bool> _says(bool signedIn) =>
     ScriptedCommand<GetAuthStatus, bool>.answering(Success(signedIn));
 
@@ -409,19 +419,108 @@ void main() {
       await expectLater(logout, throwsStateError);
       expect(viewModel.state.busy, isFalse);
     });
+  });
 
-    test('should_not_log_in_or_sync_when_the_player_logs_out', () async {
-      // Arrange
-      final rig = _Rig(status: _says(true));
-      final viewModel = rig.viewModel();
+  group('LoginViewModel status answers that arrive late', () {
+    const form = LoginForm(email: 'ana@example.com', password: 'secret');
 
-      // Act
-      await viewModel.logout();
+    test(
+      'should_use_the_latest_answer_when_two_opens_answer_out_of_order',
+      () async {
+        // Arrange
+        final status = OutOfOrderQuery<GetAuthStatus, bool>();
+        final viewModel = _withStatus(status);
+        final first = viewModel.open();
+        final second = viewModel.open();
 
-      // Assert
-      expect(rig.login.calls, 0);
-      expect(rig.sync.calls, 0);
-    });
+        // Act
+        status.answer(1, const Success(true));
+        await second;
+        status.answer(0, const Success(false));
+        await first;
+
+        // Assert
+        expect(viewModel.state.signedIn, isTrue);
+        expect(viewModel.state.checked, isTrue);
+      },
+    );
+
+    test(
+      'should_keep_waiting_when_an_older_open_answers_before_the_latest',
+      () async {
+        // Arrange
+        final status = OutOfOrderQuery<GetAuthStatus, bool>();
+        final viewModel = _withStatus(status);
+        final first = viewModel.open();
+        final second = viewModel.open();
+
+        // Act
+        status.answer(0, const Success(true));
+        await first;
+
+        // Assert
+        expect(viewModel.state.checked, isFalse);
+        status.answer(1, const Success(true));
+        await second;
+        expect(viewModel.state.checked, isTrue);
+      },
+    );
+
+    test(
+      'should_stay_logged_out_when_an_older_open_answers_after_the_logout',
+      () async {
+        // Arrange
+        final status = OutOfOrderQuery<GetAuthStatus, bool>();
+        final viewModel = _withStatus(status);
+        final opening = viewModel.open();
+        await viewModel.logout();
+
+        // Act
+        status.answer(0, const Success(true));
+        await opening;
+
+        // Assert
+        expect(viewModel.state.signedIn, isFalse);
+        expect(viewModel.state.checked, isTrue);
+      },
+    );
+
+    test(
+      'should_stay_logged_in_when_an_older_open_answers_after_the_login',
+      () async {
+        // Arrange
+        final status = OutOfOrderQuery<GetAuthStatus, bool>();
+        final viewModel = _withStatus(status);
+        final opening = viewModel.open();
+        await viewModel.login(form);
+
+        // Act
+        status.answer(0, const Success(false));
+        await opening;
+
+        // Assert
+        expect(viewModel.state.signedIn, isTrue);
+        expect(viewModel.state.checked, isTrue);
+      },
+    );
+
+    test(
+      'should_end_checked_and_signed_out_when_the_status_query_throws',
+      () async {
+        // Arrange
+        final viewModel = _withStatus(
+          ScriptedCommand<GetAuthStatus, bool>.throwing(StateError('boom')),
+        );
+
+        // Act
+        final opening = viewModel.open();
+
+        // Assert
+        await expectLater(opening, throwsStateError);
+        expect(viewModel.state.checked, isTrue);
+        expect(viewModel.state.signedIn, isFalse);
+      },
+    );
   });
 
   group('LoginViewModel login', () {

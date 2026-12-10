@@ -5,6 +5,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:meta/meta.dart';
 
 import '../http/auth_token_source.dart';
+import '../shared/serial_queue.dart';
 import '../storage/json_reading.dart';
 import '../storage/secure_key_value_store.dart';
 
@@ -48,9 +49,47 @@ final class SecureAuthTokenRepository
         _ => const Success(Optional.empty()),
       };
 
+  /// Every change goes through this queue, so one never starts in the middle
+  /// of another: a check of [replaceIf] or [clearIf] and its write are not
+  /// split by a logout or a login.
+  final SerialQueue _changes = SerialQueue();
+
   @override
   @useResult
-  Future<Result<void, AppError>> store(AuthTokens tokens) => _store.write(
+  Future<Result<void, AppError>> store(AuthTokens tokens) =>
+      _changes.add(() => _save(tokens));
+
+  @override
+  @useResult
+  Future<Result<void, AppError>> clear() =>
+      _changes.add(() => _store.delete(_key));
+
+  @override
+  @useResult
+  Future<Result<bool, AppError>> replaceIf(
+    AuthTokens used,
+    AuthTokens renewed,
+  ) => _changes.add<Result<bool, AppError>>(() async {
+    if (!await _isSaved(used)) {
+      return const Success(false);
+    }
+    return switch (await _save(renewed)) {
+      Failure(:final error) => Failure(error),
+      Success() => const Success(true),
+    };
+  });
+
+  @override
+  @useResult
+  Future<Result<void, AppError>> clearIf(AuthTokens used) =>
+      _changes.add<Result<void, AppError>>(() async {
+        if (!await _isSaved(used)) {
+          return const Success(null);
+        }
+        return _store.delete(_key);
+      });
+
+  Future<Result<void, AppError>> _save(AuthTokens tokens) => _store.write(
     _key,
     jsonEncode({
       'accessToken': tokens.accessToken,
@@ -58,7 +97,11 @@ final class SecureAuthTokenRepository
     }),
   );
 
-  @override
-  @useResult
-  Future<Result<void, AppError>> clear() => _store.delete(_key);
+  /// Whether the saved tokens are [used]: the same session, by its refresh
+  /// token.
+  Future<bool> _isSaved(AuthTokens used) async => switch (await current()) {
+    Success(value: Present(:final value)) =>
+      value.refreshToken == used.refreshToken,
+    _ => false,
+  };
 }

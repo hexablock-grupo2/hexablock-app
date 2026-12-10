@@ -150,11 +150,10 @@ final class HexaApiClient {
       case Failure(:final error):
         return Failure(error);
       case Success(value: _Reply(status: 401)):
-        if (await _sameSession(current) case Failure(:final error)) {
-          return Failure(error);
-        }
-        // If clearing fails, the next request refreshes again and ends here.
-        final _ = await _tokens.clear();
+        // Only the session that was refused is deleted: if the player logged
+        // out or in again meanwhile, that session stays as it is. If clearing
+        // fails, the next request refreshes again and ends here.
+        final _ = await _tokens.clearIf(current);
         return const Failure(AdapterErrors.unauthenticated);
       case Success():
         return _saveRenewed(current, _answerOf(reply));
@@ -184,29 +183,13 @@ final class HexaApiClient {
       case _:
         return const Failure(AdapterErrors.invalidResponse);
     }
-    if (await _sameSession(used) case Failure(:final error)) {
-      return Failure(error);
-    }
-    return switch (await _tokens.store(renewed)) {
+    // If the player logged out or in again while the refresh was on its way,
+    // the answer belongs to a session that no longer exists: it is not saved.
+    return switch (await _tokens.replaceIf(used, renewed)) {
       Failure(:final error) => Failure(error),
-      Success() => Success(renewed),
+      Success(value: true) => Success(renewed),
+      Success() => const Failure(AdapterErrors.unauthenticated),
     };
-  }
-
-  /// Succeeds when the saved tokens are still the ones [used] for the refresh.
-  /// Otherwise the player logged out or in again meanwhile, and the answer of
-  /// the server belongs to a session that no longer exists: it must not
-  /// replace or delete the current one.
-  Future<Result<void, AppError>> _sameSession(AuthTokens used) async {
-    switch (await _tokens.current()) {
-      case Failure(:final error):
-        return Failure(error);
-      case Success(value: Present(:final value))
-          when value.refreshToken == used.refreshToken:
-        return const Success(null);
-      case Success():
-        return const Failure(AdapterErrors.unauthenticated);
-    }
   }
 
   Future<Result<_Reply, AppError>> _exchange(

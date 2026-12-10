@@ -1,6 +1,7 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
 
 import 'audio_backend.dart';
+import 'audio_lifecycle_observer.dart';
 
 /// Plays sounds by id: it finds the bundled file of each id and gives it to an
 /// [AudioBackend].
@@ -8,7 +9,12 @@ import 'audio_backend.dart';
 /// An id with no file throws [ArgumentError], and so does a failure of the
 /// device. `AudioFacade` is the one place that swallows them, so the game
 /// never stops for a sound.
-final class PluginSoundPlayer implements ISoundPlayer {
+///
+/// While it is paused (the app is hidden) it plays no effect and starts no
+/// loop, and remembers a loop that was asked for, so [resume] plays it. The
+/// mute of `AudioFacade` is never touched: a loop that was stopped while the
+/// app was hidden is not played by [resume].
+final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   PluginSoundPlayer(this._backend, this._fileOf);
 
   /// The player of the sound effects: the id `place` is the file
@@ -47,14 +53,54 @@ final class PluginSoundPlayer implements ISoundPlayer {
     return _musicFile;
   }
 
-  @override
-  Future<void> play(String sound) async =>
-      await _backend.playOnce(_fileOf(sound));
+  bool _paused = false;
+
+  /// The loop asked for while paused, to play when [resume] comes.
+  String? _pendingLoop;
 
   @override
-  Future<void> loop(String sound) async =>
-      await _backend.playLooped(_fileOf(sound));
+  Future<void> play(String sound) async {
+    final file = _fileOf(sound);
+    if (!_paused) {
+      await _backend.playOnce(file);
+    }
+  }
 
   @override
-  Future<void> stop() => _backend.stop();
+  Future<void> loop(String sound) async {
+    final file = _fileOf(sound);
+    if (_paused) {
+      _pendingLoop = file;
+    } else {
+      await _backend.playLooped(file);
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    _pendingLoop = null;
+    await _backend.stop();
+  }
+
+  @override
+  Future<void> pause() async {
+    if (!_paused) {
+      _paused = true;
+      await _backend.pause();
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    if (_paused) {
+      _paused = false;
+      final pending = _pendingLoop;
+      _pendingLoop = null;
+      if (pending == null) {
+        await _backend.resume();
+      } else {
+        await _backend.playLooped(pending);
+      }
+    }
+  }
 }

@@ -46,6 +46,12 @@ final class AudioplayersBackend implements AudioBackend {
   /// [stop] arrived sees that it changed and must not sound.
   int _generation = 0;
 
+  /// A loop was started and [stop] has not come since.
+  bool _loopRequested = false;
+
+  /// [pause] is holding the loop.
+  bool _suspended = false;
+
   @override
   Future<void> playOnce(String file) async {
     final generation = _generation;
@@ -65,6 +71,8 @@ final class AudioplayersBackend implements AudioBackend {
   @override
   Future<void> playLooped(String file) async {
     final generation = _generation;
+    _loopRequested = true;
+    _suspended = false;
     final player = _looping ??= AudioPlayer()..audioCache = cache;
     await player.setReleaseMode(ReleaseMode.loop);
     if (generation != _generation) {
@@ -73,12 +81,33 @@ final class AudioplayersBackend implements AudioBackend {
     await player.play(AssetSource(file), volume: volume, ctx: _context);
     if (generation != _generation) {
       await player.stop();
+    } else if (_suspended) {
+      // pause() arrived while the loop was preparing, and play() overrode it.
+      await player.pause();
+    }
+  }
+
+  @override
+  Future<void> pause() async {
+    if (_loopRequested && !_suspended) {
+      _suspended = true;
+      await _looping?.pause();
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    if (_suspended) {
+      _suspended = false;
+      await _looping?.resume();
     }
   }
 
   @override
   Future<void> stop() async {
     _generation++;
+    _loopRequested = false;
+    _suspended = false;
     final pools = _pools.values.toList();
     _pools.clear();
     try {

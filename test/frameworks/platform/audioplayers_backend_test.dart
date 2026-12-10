@@ -144,6 +144,111 @@ void main() {
     );
   });
 
+  group('AudioplayersBackend pause and resume', () {
+    test('should_pause_the_music_player_when_the_loop_is_paused', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      final player = platform.playerIds.single;
+
+      // Act
+      await backend.pause();
+
+      // Assert
+      expect(platform.callsOf('pause', playerId: player), hasLength(1));
+    });
+
+    test('should_resume_the_music_player_when_the_loop_was_paused', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      await backend.pause();
+
+      // Act
+      await backend.resume();
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(2));
+      expect(platform.playerIds, hasLength(1));
+    });
+
+    test('should_send_nothing_when_paused_before_any_loop_started', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+
+      // Act
+      await backend.pause();
+      await backend.resume();
+
+      // Assert
+      expect(platform.calls, isEmpty);
+    });
+
+    test('should_not_resume_when_the_loop_was_not_paused', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+
+      // Act
+      await backend.resume();
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(1));
+    });
+
+    test(
+      'should_not_resume_when_the_loop_was_stopped_after_the_pause',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend();
+        await backend.playLooped(music);
+        await backend.pause();
+        await backend.stop();
+
+        // Act
+        await backend.resume();
+
+        // Assert
+        expect(platform.callsOf('resume'), hasLength(1));
+      },
+    );
+
+    test('should_pause_once_when_paused_twice', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      await backend.pause();
+
+      // Act
+      await backend.pause();
+
+      // Assert
+      expect(platform.callsOf('pause'), hasLength(1));
+    });
+
+    test(
+      'should_end_paused_when_the_pause_arrives_while_the_music_prepares',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend();
+        final release = platform.hold('setReleaseMode');
+        final playing = backend.playLooped(music);
+        await platform.untilCalled('setReleaseMode');
+
+        // Act
+        await backend.pause();
+        release();
+        await playing;
+
+        // Assert
+        final last = platform.calls.lastWhere(
+          (call) => call.method == 'pause' || call.method == 'resume',
+        );
+        expect(last.method, 'pause');
+      },
+    );
+  });
+
   group('AudioplayersBackend effects', () {
     test(
       'should_take_no_audio_focus_when_an_effect_mixes_with_others',

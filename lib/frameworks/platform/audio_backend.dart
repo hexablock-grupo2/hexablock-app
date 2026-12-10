@@ -13,4 +13,12 @@ abstract interface class AudioBackend {
 
   /// Stops everything this backend is playing.
   Future<void> stop();
+
+  /// Holds the loop where it is, for an app that is hidden. Does nothing
+  /// when no loop is playing.
+  Future<void> pause();
+
+  /// Continues the loop that [pause] held. Does nothing when [pause] held
+  /// none, or when [stop] came after it.
+  Future<void> resume();
 }

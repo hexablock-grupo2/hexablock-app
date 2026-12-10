@@ -1,7 +1,9 @@
 # HexaBlock Suite — Game Client
 
 [![commitlint](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/commitlint.yml/badge.svg?event=pull_request)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/commitlint.yml)
-<!-- TODO: build/test badge, test types badges, license badge -->
+[![flutter-app](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/flutter-app.yml/badge.svg)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/flutter-app.yml)
+[![dart-packages](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/dart-packages.yml/badge.svg)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/dart-packages.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > Four hexagonal puzzle games — Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge — built on **one generic engine**.
 
@@ -22,77 +24,282 @@
 
 ## Description
 
-TODO: what it is, what it is for, technologies used.
+HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It is the game client of a university project; the REST API is in a separate repository (`hexablock-api`).
+
+| Game | What you do | Levels | Undo |
+| --- | --- | --- | --- |
+| Hexa Lines | Place pieces and complete lines on 3 axes | No (endless, best score) | No |
+| Hexa Fit | Fit every piece into a closed shape | 15 | Unlimited undo and redo |
+| Hexa Sort | Stack chips and merge stacks of the same colour | 10 | No |
+| Hexa Merge | Slide in 6 directions and merge equal numbers | No (endless, best score) | One |
+
+The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
+
+Features: offline play with progress saved on the device; sound effects and music with separate mute switches; Spanish and English; an optional account, progress sync and leaderboards when the app is built with an API address.
+
+Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
 ## Demo / Screenshots
 
-TODO: screenshots or GIF of the four variants.
+- **Android phone (main target):** install the APK from the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases). See [Install the APK](#install-the-apk-on-an-android-phone).
+- **Web (PWA):** the release workflow also publishes a web version to GitHub Pages (`https://hexablock-grupo2.github.io/hexablock-app/`) when Pages is enabled for the repository.
+- **Screenshots:** planned. There is no `docs/img/` folder yet.
 
 ## Architecture
 
-TODO: Clean Architecture explanation (4 layers, dependency rule, ports & adapters).
+Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. The compiler enforces most of it, because layers 1 to 3 are separate pure Dart packages whose `pubspec.yaml` does not list Flutter or any outer layer ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md)).
 
-![Clean Architecture layers](docs/diagrams/img/clean-architecture-layers.png)
+| Layer | Where | What it holds |
+| --- | --- | --- |
+| 1. Entities | [`packages/hexa_engine`](packages/hexa_engine), [`packages/hexa_variants`](packages/hexa_variants) | The generic engine, and the four variants (each in its own folder). The variants depend on the engine, never the reverse |
+| 2. Use cases | [`packages/hexa_application`](packages/hexa_application) | Generic use cases (`StartGame`, `ApplyMove`, `UndoMove`, …) and the **ports** (interfaces) they need |
+| 3. Interface adapters | [`packages/hexa_adapters`](packages/hexa_adapters) | View models, mappers, serializers, repositories, the HTTP client, level sources, the aspects (decorators) and one module per variant |
+| 4. Frameworks and UI | [`lib/`](lib) | Screens, board painter, plugins (storage, sound, secure storage), translations and the composition root |
+| Shared kernel | [`packages/hexa_common`](packages/hexa_common) | `Optional<T>` and `Result<T, E>`. Depends on nothing |
 
-Editable source: [`docs/diagrams/src/`](docs/diagrams/src/)
+How the rule is checked:
+
+- Each package may import only what its `pubspec.yaml` declares, and `depend_on_referenced_packages` is an analysis error.
+- Architecture tests read the source files: [`hexa_engine`](packages/hexa_engine/test/architecture), [`hexa_variants`](packages/hexa_variants/test/architecture), [`hexa_application`](packages/hexa_application/test/architecture), [`hexa_adapters`](packages/hexa_adapters/test/architecture) and [the app](test/architecture/app_dependency_rule_test.dart). The last one allows only `lib/main.dart` and `lib/frameworks/di/` to import `hexa_variants` or to name a game id.
+- Ports and adapters: layer 2 declares what it needs (`IGameSessionRepository`, `IClock`, `ILogger`, …). Layer 3 implements most of them. What needs Flutter or the device (preferences, secure storage, sound, asset bundle) is a layer 3 interface that layer 4 implements with the plugin.
+
+![Clean Architecture layers](docs/diagrams/img/clean-architecture-layers.svg)
+
+The diagrams are in `docs/diagrams/` (editable sources in `docs/diagrams/src/`). Open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) for an interactive viewer. The class diagram is split into sheets: [`class-session.svg`](docs/diagrams/img/class-session.svg), [`class-board.svg`](docs/diagrams/img/class-board.svg), [`class-variants.svg`](docs/diagrams/img/class-variants.svg), [`class-modules.svg`](docs/diagrams/img/class-modules.svg), [`class-usecases.svg`](docs/diagrams/img/class-usecases.svg) and more in the same folder. The design decisions and their reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md).
+
+### Composition root
+
+`lib/main.dart` only starts the app. [`AppComposition`](lib/frameworks/di/app_composition.dart) builds every object by hand (no DI container) and is the only place that knows the concrete classes. The four games are registered in [`variants.dart`](lib/frameworks/di/variants.dart):
+
+```dart
+wiring.register(const HexaLinesModule());
+wiring.register(const HexaFitModule());
+wiring.register(const HexaSortModule());
+wiring.register(const HexaMergeModule());
+```
+
+Without `API_BASE_URL`, `AppComposition` uses `OfflineServerGateways` (the app works offline); with it, `HttpServerGateways`.
 
 ## Generic Engine
 
-TODO: generic types, their parameters and **bounded constraints with the reason for each**, and how each variant instantiates them.
+The engine is generic over the cell, the move and the state of a game. Each variant is an instance of it, not a copy. [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md) shows, step by step, how a fifth game would be added.
 
-| Generic | Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
+| Generic type | What it is | Where |
+| --- | --- | --- |
+| `HexBoard<TCell>` | Hexagonal board in axial coordinates `(q, r)`; immutable | [`hex_board.dart`](packages/hexa_engine/lib/src/board/hex_board.dart) |
+| `IGameRules<TCell, TMove, TState>` | Valid moves, the turn, the end of the game | [`game_rules.dart`](packages/hexa_engine/lib/src/contracts/game_rules.dart) |
+| `GameEngine<TCell, TMove, TState>` | Plays one turn of any variant and notifies listeners | [`game_engine.dart`](packages/hexa_engine/lib/src/session/game_engine.dart) |
+| `IPieceSource<TPiece>` | Where pieces come from (seeded random, or a fixed list) | [`piece_source.dart`](packages/hexa_engine/lib/src/contracts/piece_source.dart) |
+| `IScoringPolicy<TState>` | Points of a turn | [`scoring_policy.dart`](packages/hexa_engine/lib/src/contracts/scoring_policy.dart) |
+| `IProgressModel` | What a finished game does to the progress (best score, or levels with stars) | [`progress_model.dart`](packages/hexa_engine/lib/src/capabilities/progress_model.dart) |
+| `GameVariantFactory<TCell, TMove, TState, TPiece>` | Builds the family of one variant | [`game_variant_factory.dart`](packages/hexa_engine/lib/src/contracts/game_variant_factory.dart) |
+
+How each variant fills the parameters:
+
+| Parameter | Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
 | --- | --- | --- | --- | --- |
-| `TCell` | TODO | TODO | TODO | TODO |
-| `TMove` | TODO | TODO | TODO | TODO |
-| `TState` | TODO | TODO | TODO | TODO |
+| `TCell` | `TileColor` | `PieceId` | `ColorStack` | `NumberTile` |
+| `TMove` | `PlacePiece` | `FitMove` (`PlaceFitPiece`, `RemoveFitPiece`, `RotateFitPiece`) | `PlaceStack` | `Slide` |
+| `TState` | `LinesState` | `FitState` | `SortState` | `MergeState` |
+| `TPiece` | `ColoredPiece` | `FitPiece` | `ColorStack` | `NumberTile` |
 
-![Class diagram](docs/diagrams/img/class-diagram.svg)
+The statement suggests `int` as the cell of Hexa Merge. We use `NumberTile` because a Dart `int` cannot implement `IMergeable`.
 
-The class diagram is a large vector image: open it on its own to zoom in. PlantUML source: [`docs/diagrams/src/class-diagram.puml`](docs/diagrams/src/class-diagram.puml).
+### Bounded generics and why
 
-How to add a fifth variant: see [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
+| Type | Bound | Why |
+| --- | --- | --- |
+| `HexBoard<TCell>` | `TCell extends Object` | `cellAt` answers an `Optional<TCell>`, so an empty cell is `Optional.empty()` and never a cell that holds `null` |
+| `IHexIterator<T>` | `T extends Object` | `next` answers `Optional<T>`: the end of a walk is empty, not `null` |
+| `IPieceSource<TPiece>` | `TPiece extends Object` | `next` answers `Optional<TPiece>`: an exhausted source is empty |
+| `IGameState<TCell>` | `TCell extends Object` | A state holds a `HexBoard<TCell>`, so it inherits the bound |
+| `IGameRules`, `GameRulesTemplate`, `GameEngine`, `GameSession` | `TState extends IGameState<TCell>` (and `TCell extends Object`) | The engine can ask any state for its board without knowing the variant. Without the bound it would need an `if` per variant |
+| `GameVariantFactory` | the same bounds, and `TPiece extends Object` | It builds the rules and the piece source, so it repeats their bounds |
+| `IMergeable<T>` | `T extends IMergeable<T>` | Merging two cells of a type gives a cell of the same type (two `NumberTile`s give a `NumberTile`) |
+| `MergeSlider<TCell>` | `TCell extends IMergeable<TCell>` | The slider asks two cells whether they merge, and merges them, without knowing the variant (the example of the statement) |
+| `Optional<T>` | `T extends Object` | Forbids `Optional<int?>`, so absence has one single form |
+| `Result<T, E>` | `E extends Object` | A failure always carries a reason. `T` stays open, so `Result<void, E>` works |
+| `IVariantModule` and `VariantWiring.register` | the engine's bounds | The compiler checks that the parts of one variant (rules, serializer, mappers) fit together |
+
+`TMove` has no bound in the engine: it only passes the move to the rules. Layers 2 and 3 repeat the engine's bounds where they pass these types along; their tables are in [`hexa_application`](packages/hexa_application/README.md#bounded-type-parameters) and [`hexa_adapters`](packages/hexa_adapters/README.md#bounded-type-parameters).
 
 ## Design Patterns
 
-| Category | Pattern | Where (link to code) | Why |
+Only patterns that exist in the code are listed.
+
+| Category | Pattern | Where | Why |
 | --- | --- | --- | --- |
-| Creational | Abstract Factory | TODO | TODO |
-| Behavioural | Strategy | TODO | TODO |
-| Structural | TODO | TODO | TODO |
+| Creational | **Abstract Factory** (mandatory) | [`GameVariantFactory`](packages/hexa_engine/lib/src/contracts/game_variant_factory.dart), e.g. [`HexaMergeFactory`](packages/hexa_variants/lib/src/hexa_merge/hexa_merge_factory.dart) | A variant needs a matching family (shape, pieces, rules, scoring). Rules of one game are never mixed with the scoring of another |
+| Creational | Builder | [`SortLevelBuilder`](packages/hexa_variants/lib/src/hexa_sort/sort_level.dart), [`FitLevelBuilder`](packages/hexa_variants/lib/src/hexa_fit/fit_level.dart) | Build a level step by step from a JSON file and check it once, at the end |
+| Creational | Singleton by injection | [`AppComposition`](lib/frameworks/di/app_composition.dart) | One audio facade, one variant catalog, one clock; built once and passed in, with no `getInstance()` |
+| Structural | Decorator | [`LoggingDecorator`](packages/hexa_adapters/lib/src/decorators/logging_decorator.dart), [`ErrorHandlingDecorator`](packages/hexa_adapters/lib/src/decorators/error_handling_decorator.dart), [`BonusMultiplierScoring`](packages/hexa_engine/lib/src/reusable/bonus_multiplier_scoring.dart) | Add behaviour to a use case or a scoring policy without editing it |
+| Structural | Proxy | [`PerOwnerCommand`](packages/hexa_adapters/lib/src/decorators/per_owner_command.dart) | Runs a command with the use case of the account that owns the progress |
+| Structural | Adapter | [`ViewModelNotifier`](lib/frameworks/platform/view_model_notifier.dart) | Adapts our `IObservable` to Flutter's `ChangeNotifier` |
+| Structural | Composite | [`CompositeLevelSource`](packages/hexa_adapters/lib/src/levels/composite_level_source.dart) | The bundled levels and the server's levels are used as one source |
+| Structural | Facade | [`AudioFacade`](packages/hexa_adapters/lib/src/audio/audio_facade.dart) | One simple interface over music, effects and the two mute switches |
+| Behavioural | **Strategy** (mandatory) | [`IGameRules`](packages/hexa_engine/lib/src/contracts/game_rules.dart), [`IScoringPolicy`](packages/hexa_engine/lib/src/contracts/scoring_policy.dart), [`IPieceSource`](packages/hexa_engine/lib/src/contracts/piece_source.dart), [`IProgressModel`](packages/hexa_engine/lib/src/capabilities/progress_model.dart), [`IStateSerializer`](packages/hexa_adapters/lib/src/serializers/state_serializer.dart), [`ILeaderboardSubmission`](packages/hexa_adapters/lib/src/http/leaderboard_submission.dart) | Everything that changes between games is an interchangeable class, with no `if` on the variant |
+| Behavioural | Template Method | [`GameRulesTemplate.playTurn`](packages/hexa_engine/lib/src/contracts/game_rules_template.dart) | The order validate → apply → resolve → evaluate is written once |
+| Behavioural | State | [`ISessionPhase`](packages/hexa_engine/lib/src/session/session_phase.dart) (`PlayingPhase`, `PausedPhase`, `FinishedPhase`) | Pause and finish without an `if` per phase; paused time never counts |
+| Behavioural | Observer | [`GameEngine`](packages/hexa_engine/lib/src/session/game_engine.dart) with [`IGameEventListener`](packages/hexa_engine/lib/src/capabilities/game_event_listener.dart), [`AudioEventListener`](packages/hexa_adapters/lib/src/audio/audio_event_listener.dart) | Sound reacts to game events and the engine does not know about sound |
+| Behavioural | Memento | [`GameSnapshot`](packages/hexa_engine/lib/src/turn/game_snapshot.dart), [`MoveHistory`](packages/hexa_engine/lib/src/session/move_history.dart) | Undo, redo and continue a game from immutable snapshots |
+| Behavioural | Iterator | [`IHexIterator`](packages/hexa_engine/lib/src/board/hex_iterator.dart) | Walk the board by cells, axes, rings and neighbours without showing how it stores them |
+| Other | Null Object | [`OfflineServer`](packages/hexa_adapters/lib/src/offline/offline_server.dart) | An app without a server answers `offline` at once, and no use case notices |
+
+Not used: GoF Command (undo is solved with Memento), Prototype and Visitor. The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md#8-design-patterns).
 
 ## SOLID Principles
 
-TODO: one subsection per principle with a real code excerpt, the class/module and the justification.
+**S — Single Responsibility.** Each class has one reason to change. The rules decide what a move does, the scoring policy gives points, the engine runs the turn, the repository saves, the painter draws. [`GameEngine`](packages/hexa_engine/lib/src/session/game_engine.dart) only connects the first two:
+
+```dart
+GameEngine(this._rules, this._scoring);   // rules play the turn, scoring scores it
+```
+
+**O — Open/Closed.** A new game is new classes plus one line in [`variants.dart`](lib/frameworks/di/variants.dart); the engine, the use cases, the aspects and the screens do not change. A rule change is configuration, for example a bigger board: `HexaLinesFactory(radius: 5)`. The step-by-step example is [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
+
+**L — Liskov Substitution.** Any `GameVariantFactory` can stand in for another. One contract suite runs the same promises on every variant (same seed and moves give the same game; a restored game plays the same next turn). A fifth variant adds one call to it. See [`variant_factory_contract_test.dart`](packages/hexa_variants/test/shared/variant_factory_contract_test.dart):
+
+```dart
+runContract(
+  name: 'Hexa Merge',
+  gameId: const GameId('hexa-merge'),
+  factory: () => const HexaMergeFactory(),
+  nextMove: firstLegalSlide,
+);
+```
+
+The engine has no conditional on the variant type; a test ([`no_variant_conditionals_test.dart`](packages/hexa_engine/test/architecture/no_variant_conditionals_test.dart)) scans it.
+
+**I — Interface Segregation.** Undo, redo and the stopwatch are separate small interfaces, and a session offers them only if its variant has them. Hexa Lines has no undo, so it has no undo object at all. See [`IUndoable`](packages/hexa_engine/lib/src/capabilities/undoable.dart) and [`VariantCapabilities`](packages/hexa_engine/lib/src/session/variant_capabilities.dart):
+
+```dart
+VariantCapabilities({
+  this.undo = const Optional.empty(),   // the undo policy, empty when there is no undo
+  this.redo = false,
+  this.timed = false,
+});
+```
+
+Level unlocking is also a separate interface (`ILevelUnlockPolicy`), implemented only by the progress model of the variants with levels.
+
+**D — Dependency Inversion.** Use cases depend on ports of their own layer, never on a database or a plugin. [`ApplyMoveUseCase`](packages/hexa_application/lib/src/game/apply_move_use_case.dart) receives:
+
+```dart
+final IGameSessionRepository<TCell, TMove, TState> _sessions;
+final FinishedGameRecorder<TCell, TMove, TState> _recorder;
+final IClock _clock;
+```
+
+Layer 3 implements the repository over `IKeyValueStore`, and layer 4 implements that one with `shared_preferences`. The composition root chooses which one to use.
 
 ## AOP
 
-TODO: aspects implemented, decorator/proxy strategy over the generic use cases, why no library is used.
+Cross-cutting concerns are **decorators over the generic use cases**, written without any AOP library. Every use case implements one of two generic ports, `ICommandService<TCommand, TResponse>` or `IQueryService<TQuery, TResult>`. So one decorator wraps any use case, and an aspect added once serves the four variants.
+
+Two aspects exist:
+
+| Aspect | What it does |
+| --- | --- |
+| [`LoggingDecorator`](packages/hexa_adapters/lib/src/decorators/logging_decorator.dart) | Logs what came in, what came out and how long it took. For a game move, [`ActiveGameLogFormatter`](packages/hexa_adapters/lib/src/decorators/active_game_log_formatter.dart) writes the board after the move, for any variant |
+| [`ErrorHandlingDecorator`](packages/hexa_adapters/lib/src/decorators/error_handling_decorator.dart) | An unexpected exception becomes an error value, so the app shows a message and keeps running. A network failure is retried once, and only where repeating is safe (`Login`, `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard`; not `RegisterUser`) |
+
+[`UseCaseAspects`](packages/hexa_adapters/lib/src/decorators/use_case_aspects.dart) is the one place that wraps a use case, in a fixed order:
+
+```dart
+LoggingDecorator.command(
+  ErrorHandlingDecorator.command(inner, ...),
+  ...
+)
+```
+
+The chain that the composition root builds for a game move, the same for every variant ([`variant_wiring.dart`](lib/frameworks/di/variant_wiring.dart)):
+
+```text
+LoggingDecorator ─▶ ErrorHandlingDecorator ─▶ PerOwnerCommand ─▶ ApplyMoveUseCase
+                                                                       │
+                                    ListeningGameSessionRepository ◀───┘
+                                      (tells the sound listener)
+                                          └▶ LocalGameSessionRepository ─▶ IKeyValueStore
+```
+
+`PerOwnerCommand` builds the use case for the account that is the owner when the move starts, so the result of a game goes to the right progress.
+
+The use cases that belong to no game (login, sync, leaderboard, levels, settings) get the same two decorators in [`app_use_cases.dart`](lib/frameworks/di/app_use_cases.dart). No use case contains a call to the logger.
+
+There is no authorization or cache decorator, on purpose: the token and its refresh live in `HexaApiClient`, because refreshing needs the HTTP exchange, and the server caches the leaderboard (see [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md), X1).
 
 ## Getting Started
 
-### Prerequisites
+### Install the APK on an Android phone
 
-TODO
+This is the main way to try the app.
 
-### Installation
+1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a version with `-rc` in its name is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
+2. **If an older test version is installed, uninstall it first.** Each release is signed with a debug key made on the build machine, so a newer APK does not install over an older one. Uninstalling deletes the games saved on that phone.
+3. Open the file on the phone and allow "install unknown apps" for your browser or file manager when Android asks.
+4. Start **HexaBlock**.
+
+Offline or online: a release talks to the server only if it was built with an `API_BASE_URL`. A build without it is an offline build: all four games work, the progress stays on the phone, the account and the leaderboard are not opened (the home screen gets no action for them), and Settings says "This is an offline build".
+
+### Run from the source
+
+Prerequisites: Flutter 3.50.2 (stable, with Dart 3.14.2). To run on a phone or an emulator you also need the Android SDK. The team's machine keeps the SDK at `/root/HexaBlock/.tools/flutter` and calls it by its absolute path, without putting it on `PATH`; elsewhere, use `flutter` from your `PATH`.
 
 ```bash
-TODO
+git clone https://github.com/hexablock-grupo2/hexablock-app.git
+cd hexablock-app
+flutter pub get        # also generates the translations (l10n.yaml)
+flutter devices        # list the phones, emulators and browsers
+flutter run -d <device-id>
 ```
 
-### Run
+This starts the **offline** app: with no `API_BASE_URL` there is no server and nothing waits for one. Web: `flutter run -d chrome`.
+
+To use a server (the address must start with `https://`; an invalid address makes the app work offline and logs why):
 
 ```bash
-TODO
+flutter run -d <device-id> --dart-define=API_BASE_URL=https://your-api.example.org
+```
+
+To build a release APK yourself (needs the Android SDK; otherwise CI builds it when a `v*` tag is pushed, see [`release.yml`](.github/workflows/release.yml)):
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.org
+```
+
+Checks used before every pull request:
+
+```bash
+flutter analyze --fatal-infos
+dart format --output=none --set-exit-if-changed .
 ```
 
 ## Running Tests
 
 ```bash
-TODO
+flutter test                           # the app: widgets, navigation, the whole app with fake plugins
+cd packages/hexa_engine && dart test   # one pure Dart package (same for the other four)
 ```
 
-TODO: test types (unit, integration, widget/UI) and how CI runs them on every pull request.
+Test types:
+
+| Type | Where | What |
+| --- | --- | --- |
+| Unit | `packages/*/test` | Entities, rules and scoring of each variant, use cases with stub ports and a fixed clock, serializers, repositories over an in-memory store. The engine is tested with a **fake cell type**; randomness uses a **fixed seed** |
+| Integration | [`test/frameworks/di`](test/frameworks/di), `packages/hexa_adapters/test` | The real composition root with fake plugins and a fake server: play a game, hear its sound, close and reopen the app, log in, sync. The adapters run against a fake HTTP client |
+| Widget / UI | [`test/frameworks`](test/frameworks) | Screens, navigation, the board painter (including the biggest Hexa Fit figure) and the translations |
+| Architecture | `*/test/architecture` | The dependency rule, no variant conditionals in the engine, one contract suite entry per variant |
+| Contract between variants | [`variant_factory_contract_test.dart`](packages/hexa_variants/test/shared/variant_factory_contract_test.dart) | The same promises on every factory |
+
+Contract tests against the API (Pact) are planned; there are none in this repository yet.
+
+Tests follow AAA (Arrange, Act, Assert) and are named `should_<expected>_when_<condition>`.
+
+CI runs on every pull request: [`flutter-app.yml`](.github/workflows/flutter-app.yml) (format, analysis, tests, web build, debug APK), [`dart-packages.yml`](.github/workflows/dart-packages.yml) (format, analysis, tests and a coverage gate for each package; a package without tests fails) and [`commitlint.yml`](.github/workflows/commitlint.yml).
+
+Coverage gates per package (minimum today, goal): `hexa_common` 90 (95), `hexa_engine` 85 (90), `hexa_variants` 85 (90), `hexa_application` 80 (85), `hexa_adapters` 75 (80). The app is not gated.
+
+Current numbers: `<COUNTS>`
 
 ## AI Usage Documentation
 
@@ -100,8 +307,13 @@ See [`AI_USAGE.md`](AI_USAGE.md).
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) (Conventional Commits, branch workflow, pull request process).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
+
+- `main` is protected. Work on a short-lived branch named `<type>/<short-description>` and open a pull request.
+- Commits follow Conventional Commits in English (`feat(engine): add generic HexBoard`), checked by `commitlint` in CI.
+- A pull request needs one approval, resolved conversations and green CI, and is merged with **rebase and merge** only (linear history).
+- Every code change comes with its tests, and AI help is recorded in `AI_USAGE.md`.
 
 ## License
 
-TODO
+[MIT](LICENSE). The sounds and the levels were made by the team; see [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md).

@@ -86,6 +86,27 @@ void main() {
       expect(rig.musicCalls('pause'), 1);
     });
 
+    appTest('should_go_on_with_the_music_when_the_app_is_shown_again', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      rig.tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.hidden,
+      );
+      await rig.settle();
+      final before = rig.musicCalls('resume');
+
+      // Act
+      rig.tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await rig.settle();
+
+      // Assert
+      expect(rig.musicCalls('resume') - before, 1);
+    });
+
     appTest('should_stop_the_music_when_the_app_closes', (rig) async {
       // Arrange
       await rig.open();
@@ -127,6 +148,26 @@ void main() {
 
       // Assert
       expect(rig.effectCalls('dispose'), greaterThan(0));
+    });
+
+    appTest('should_play_the_next_effect_when_the_sound_is_unmuted', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await hexaLines.start(rig);
+      await hexaLines.firstMove(rig);
+      await hexaLines.leave(rig);
+      await rig.toggleSetting('Mute sound effects');
+      await rig.toggleSetting('Mute sound effects');
+      await hexaLines.goOn(rig);
+      final before = rig.heardEffects.length;
+
+      // Act
+      await hexaLines.secondMove(rig);
+
+      // Assert
+      expect(rig.heardEffects.skip(before), contains(hexaLines.secondSound));
     });
 
     appTest('should_play_its_effect_when_a_move_is_refused', (rig) async {

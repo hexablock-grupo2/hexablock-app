@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_rig.dart';
 
@@ -93,4 +94,19 @@ Future<void> _swipe(AppRig rig, Offset offset) async {
 Future<void> finishFirstFitLevel(AppRig rig) async {
   await rig.placeFirstPiece(0, 0);
   await rig.placeFirstPiece(2, 0);
+}
+
+/// Wins the first level of Hexa Fit and comes back to the home screen.
+Future<void> winFirstFitLevel(AppRig rig) async {
+  await hexaFit.start(rig);
+  await finishFirstFitLevel(rig);
+  await rig.tap(find.text('Back to home'));
+}
+
+/// How many levels of a game are locked, seen from the home screen.
+Future<int> lockedLevels(AppRig rig, String title) async {
+  await rig.tap(rig.cardButton(title, 'Play'));
+  final locked = find.byIcon(Icons.lock_rounded).evaluate().length;
+  await rig.goBack();
+  return locked;
 }

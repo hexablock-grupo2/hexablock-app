@@ -1,0 +1,33 @@
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+/// Everything the screens need, given once by the composition root.
+class AppDependencies {
+  const AppDependencies({
+    required this.catalog,
+    required this.home,
+    required this.settings,
+    required this.login,
+    required this.leaderboard,
+    required this.levels,
+    required this.createResult,
+    this.online = true,
+  });
+
+  /// The games of the suite.
+  final VariantCatalog catalog;
+
+  final HomeViewModel home;
+  final SettingsViewModel settings;
+  final LoginViewModel login;
+  final LeaderboardViewModel leaderboard;
+  final LevelSelectViewModel levels;
+
+  /// Makes the result view model of a game that just ended.
+  final ResultViewModel Function(IGameViewModel game, GameResult result)
+  createResult;
+
+  /// Whether this build talks to a server. When it does not, the
+  /// leaderboard and the account are not offered.
+  final bool online;
+}

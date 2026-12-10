@@ -50,8 +50,15 @@ final class LevelSelectViewModel extends ObservableViewModel {
 
   LevelSelectState get state => _state;
 
+  /// How many loads were started. An answer that arrives after a newer load
+  /// started is stale and does not touch the state.
+  int _requests = 0;
+
   /// Loads the levels of [gameId]. On a failure the state does not change.
+  /// When a newer call started meanwhile, the answer is returned but the
+  /// state keeps the result of the newer call.
   Future<Result<List<LevelSlotView>, AppError>> slots(GameId gameId) async {
+    final request = ++_requests;
     switch (await _levels.execute(GetLevelSelection(gameId))) {
       case Failure(:final error):
         return Failure(error);
@@ -59,6 +66,9 @@ final class LevelSelectViewModel extends ObservableViewModel {
         final views = List<LevelSlotView>.unmodifiable(
           loaded.map(LevelSlotView.of),
         );
+        if (request != _requests) {
+          return Success(views);
+        }
         _state = LevelSelectState(
           slots: views,
           completed: views.where((slot) => slot.completed).length,

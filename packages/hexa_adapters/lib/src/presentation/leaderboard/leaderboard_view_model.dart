@@ -7,6 +7,7 @@ import '../../catalog/variant_catalog.dart';
 import '../../catalog/variant_descriptor.dart';
 import '../levels/level_slot_view.dart';
 import '../observable_view_model.dart';
+import '../presentation_errors.dart';
 import '../views/value_equality.dart';
 
 /// One row of a leaderboard. [value] is in [unit]: points or stars.
@@ -80,32 +81,34 @@ final class LeaderboardViewModel extends ObservableViewModel {
   /// How many rows are asked for when the screen does not say.
   static const int defaultLimit = 20;
 
-  /// The error of a game that is not in the catalog.
-  static const AppError unknownGame = AppError(
-    'unknown-game',
-    'The game is not registered.',
-  );
-
   final IQueryService<GetLeaderboard, List<LeaderboardEntry>> _leaderboard;
   final IQueryService<GetLevelSelection, List<LevelSlot>> _levels;
   final VariantCatalog _catalog;
 
   LeaderboardState _state = LeaderboardState.empty;
 
+  /// How many loads were started. An answer that arrives after a newer load
+  /// started is stale and does not touch the state.
+  int _requests = 0;
+
   LeaderboardState get state => _state;
 
   /// Loads the best entries of [gameId], of [level] when it has levels. The
   /// unit of the values comes from the variant's data. [limit] is kept
   /// between 1 and [maxLimit], what the server accepts.
+  ///
+  /// When a newer call started meanwhile, the answer is returned but the
+  /// state keeps the result of the newer call.
   Future<Result<List<LeaderboardRowView>, AppError>> load(
     GameId gameId,
     Optional<LevelId> level, {
     int limit = defaultLimit,
   }) async {
+    final request = ++_requests;
     final LeaderboardUnit unit;
     switch (_catalog.byId(gameId)) {
       case Empty():
-        return const Failure(unknownGame);
+        return const Failure(PresentationErrors.unknownGame);
       case Present(value: final variant):
         unit = variant.descriptor().leaderboardUnit;
     }
@@ -128,8 +131,10 @@ final class LeaderboardViewModel extends ObservableViewModel {
               unit: unit,
             ),
         ]);
-        _state = LeaderboardState(rows: rows, unit: unit);
-        notifyListeners();
+        if (request == _requests) {
+          _state = LeaderboardState(rows: rows, unit: unit);
+          notifyListeners();
+        }
         return Success(rows);
     }
   }

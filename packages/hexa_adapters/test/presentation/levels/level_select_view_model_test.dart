@@ -4,6 +4,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
+import '../../support/fake_game.dart';
 import '../../support/fake_variant.dart';
 import '../../support/result_reading.dart';
 import '../../support/scripted_command.dart';
@@ -22,7 +23,7 @@ LevelSlot _slot(
 );
 
 LevelSelectViewModel _viewModel(
-  ScriptedCommand<GetLevelSelection, List<LevelSlot>> levels,
+  IQueryService<GetLevelSelection, List<LevelSlot>> levels,
   List<IPlayableVariant> variants,
 ) => LevelSelectViewModel(levels: levels, catalog: catalogOf(variants));
 
@@ -129,5 +130,28 @@ void main() {
         expect(viewModel.state.slots, hasLength(1));
       },
     );
+
+    test('should_keep_newest_levels_when_older_answer_arrives_last', () async {
+      // Arrange
+      final levels = OutOfOrderQuery<GetLevelSelection, List<LevelSlot>>();
+      final viewModel = _viewModel(levels, [
+        FakeVariant('a', hasLevels: true),
+        FakeVariant('b', hasLevels: true),
+      ]);
+      final older = viewModel.slots(const GameId('a'));
+      final newer = viewModel.slots(const GameId('b'));
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      // Act
+      levels.answer(1, Success([_slot(1), _slot(2)]));
+      await newer;
+      levels.answer(0, Success([_slot(1)]));
+      await older;
+
+      // Assert
+      expect(viewModel.state.slots, hasLength(2));
+      expect(notifications, 1);
+    });
   });
 }

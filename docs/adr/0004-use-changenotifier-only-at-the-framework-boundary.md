@@ -1,6 +1,6 @@
 # ADR-0004: Use ChangeNotifier for view-model state, only at the framework boundary
 
-- **Status:** Accepted
+- **Status:** Proposed
 - **Date:** 2026-11-28 (amended 2026-12-10)
 - **Deciders:** TODO(team)
 

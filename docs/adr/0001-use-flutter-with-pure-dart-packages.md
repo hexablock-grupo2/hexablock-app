@@ -1,6 +1,6 @@
 # ADR-0001: Use Flutter for the client, with everything below the UI in pure Dart packages
 
-- **Status:** Accepted
+- **Status:** Proposed
 - **Date:** 2026-11-28 (amended 2026-12-10)
 - **Deciders:** TODO(team)
 

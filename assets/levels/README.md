@@ -16,10 +16,11 @@ Coordinates are axial (`q`, `r`). `FitLevelBuilder` and `SortLevelBuilder` in th
 file into a level with them.
 
 There is no manifest: `AssetLevelSource` (in `hexa_adapters`) lists the files of a game's folder
-through `IAssetReader`, so a new level is just a new file in the right folder. Layer 4 will
-implement `IAssetReader` with Flutter's asset bundle, and each folder must then be declared in
-`pubspec.yaml`, because asset folders are not recursive. Neither is done yet: the `assets:`
-section of `pubspec.yaml` is still a comment.
+through `IAssetReader`, so a new level is just a new file in the right folder. Layer 4 implements
+`IAssetReader` with Flutter's asset bundle (`BundleAssetReader`), and each folder is declared in
+the `assets:` section of `pubspec.yaml` (`assets/levels/hexa-fit/` and `assets/levels/hexa-sort/`),
+because asset folders are not recursive. A game with levels needs its own folder line there; a new
+file in a folder that is already listed needs nothing else.
 
 The levels can also come from the API: `CachedRemoteLevelSource` saves them on the device, and
 `CompositeLevelSource` joins them with these files.

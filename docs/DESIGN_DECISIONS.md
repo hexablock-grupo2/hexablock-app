@@ -127,5 +127,5 @@ Other patterns that appear: Repository, DTO, command/query handlers (CQS) and Co
 | P2 | Conventional Commits, in English. | §6.2 | Decided |
 | P3 | Every pull request with AI-assisted logic, architecture, structure or tests adds its entry to `AI_USAGE.md`. The prompt is a faithful paraphrase; "Modifications" and "Lessons" are written by the team. | §7.2 | Decided |
 | P4 | The professor asked for tests above all on the backend, which keeps as much coverage as possible. The client has them too: every package has tests, CI fails a package without tests or below its coverage gate (`dart-packages.yml`), and every code change comes with its tests. This reverses the earlier "in the client, only packages that have a `test/` folder". | §3.6 | Decided |
-| P5 | The game is offered both as an APK in GitHub Releases and as a PWA. The professor can play it on another device. | §8 | Decided |
+| P5 | The game is offered as an APK in GitHub Releases, for an Android phone. A web (PWA) build is optional and is not published. | §8 | Decided |
 | P6 | Project license: MIT (the `LICENSE` file). | §6.1 | Decided |

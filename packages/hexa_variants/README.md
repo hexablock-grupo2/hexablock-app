@@ -44,7 +44,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
   - every full line on the three axes is removed, all at once, so a cell shared by two lines counts once;
   - when the three pieces are used, a new tray comes;
   - the game is lost when no tray piece fits anywhere. It is endless: there is no victory.
-- **Scoring** (`LinesScoring`, team formula R6): placed cells + cleared cells × 10 × multiplier. The multiplier is the lines of the turn (combo) plus one for each previous turn in a row that also cleared a line (streak), up to 4.
+- **Scoring** (`LinesScoring`, team formula R6): placed cells + cleared cells × 10 × multiplier. The multiplier is the lines of the turn (combo) plus a streak bonus: one for each previous turn in a row that also cleared a line, at most 4 (see [`docs/SCORING.md`](../../docs/SCORING.md)).
 - **Pieces:** the standard catalog has poly-hexagons of 1 to 5 cells: a single cell, lines of 2 to 5 along each axis, two triangles and a rhombus, in every colour and all equally likely. Another piece shape is another catalog given to the factory; no rule changes.
 - **No undo,** no redo and no stopwatch.
 - **Factory** (`HexaLinesFactory`): a hexagon of radius 4 by default. The radius, the catalog and the scoring policy are configuration.

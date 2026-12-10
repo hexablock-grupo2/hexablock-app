@@ -18,14 +18,14 @@ Axial coordinates `(q, r)` are the same for both orientations; only the conversi
 
 ## Decision
 
-Option 1. The domain (`hexa_engine`, `hexa_variants`) uses axial coordinates and directions, and never refers to pixels or orientation. Layer 4 converts axial coordinates to pixels and back with a pointy-top layout (`x = √3 · (q + r / 2)`, `y = 1.5 · r`, times the cell size), and uses it for the board painter and for hit-testing. The formulas cite redblobgames.com/grids/hexagons in a code comment (§7.3).
+Option 1. The domain (`hexa_engine`, `hexa_variants`) uses axial coordinates and directions, and never refers to pixels or orientation. Layer 4 will convert axial coordinates to pixels and back with a pointy-top layout (`x = √3 · (q + r / 2)`, `y = 1.5 · r`, times the cell size), and use it for the board painter and for hit-testing. This is planned: `lib/frameworks/` has no layout or painter yet. The formulas cite redblobgames.com/grids/hexagons in a code comment (§7.3).
 
 One piece of layer 3 also knows the orientation: the angle of a `Swipe` is given in screen coordinates on a pointy-top grid (south-east is 60 degrees). The gesture mapper of a variant (`IGestureToMoveMapper`) turns it into a move; the four mappers are in `packages/hexa_adapters/lib/src/variants/<variant>/`.
 
 ## Consequences
 
 - Easier: one renderer for the four variants, and screens that look like the statement's reference.
-- If the orientation ever changes, only the layer 4 layout and the angle table of the gesture mappers change. The engine and the rules stay untouched.
+- If the orientation ever changes, only the layer 4 layout (planned) and the angle rounding of the gesture mappers change. The engine and the rules stay untouched.
 - Planned: the layout and the board painter in `lib/frameworks/`, with tests that check known axial-to-pixel pairs and that the round trip is exact at the cell centres, plus a test that the largest Hexa Fit figure fits inside the board area.
 
 ## AI assistance

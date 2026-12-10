@@ -27,7 +27,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
   - the game is lost when no slide changes the board. It is endless: there is no victory.
 - **New tiles** as in 2048: a 4 one time in ten, otherwise a 2.
 - **Scoring** (`MergeScoring`): the sum of the values produced by the merges.
-- **Undo:** the last move, once per game. No redo and no stopwatch.
+- **Undo:** the last move, once per game. No redo and no stopwatch. Undo does not rewind the random generator, by team decision, so after an undo the next new tile can be different.
 - **Factory** (`HexaMergeFactory`): a hexagon of radius 2 by default. The radius and the scoring policy are configuration, so another board size or another scoring needs no new class.
 
 ## Hexa Lines (`lib/src/hexa_lines/`)

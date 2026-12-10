@@ -26,7 +26,7 @@ The team chose `ChangeNotifier` (built into Flutter, no extra dependency) to tel
 Option 4.
 
 - **Layer 3** (`packages/hexa_adapters`, `lib/src/presentation/observable_view_model.dart`): the interface `IObservable` (`addListener`, `removeListener`) and the pure Dart base class `ObservableViewModel`, which keeps the listeners, offers a protected `notifyListeners()` and a `dispose()`. `IGameViewModel` implements `IObservable`, because its state changes while an action runs (it is `busy` first, then shows the new board). It has no timer: the screen draws the stopwatch from `playedTime`, `capturedAt` and `timerRunning` of the state.
-- **Layer 4** (planned): `ViewModelNotifier extends ChangeNotifier`, which listens to an `IObservable`, calls `notifyListeners()` and stops listening in `dispose()`. Widgets only see the `ChangeNotifier`.
+- **Layer 4:** `ViewModelNotifier extends ChangeNotifier`, which listens to an `IObservable`, calls `notifyListeners()` and stops listening in `dispose()`. Widgets only see the `ChangeNotifier`.
 - This is the GoF **Adapter** pattern: an interface of ours adapted to the framework's interface.
 - **Every call answers a `Result`.** View model methods return `Future<Result<T, AppError>>`, and the screen shows what each call returns. `Result` is in `hexa_common` and `AppError` is in `hexa_application` (layer 2). They are not game concepts, so they did not move into `hexa_engine`, and there is no copy of them in the presentation code.
 
@@ -35,7 +35,7 @@ Option 4.
 - Easier: view models are tested with plain `dart test`, with no widgets. `ChangeNotifier` and `ListenableBuilder` are still used where they belong.
 - Easier: in the defense, this is a concrete example of Dependency Inversion (layer 3 owns the interface, layer 4 implements it).
 - Harder: a small amount of extra code (the base class and the bridge), each with its own tests. The bridge needs a widget test for `notifyListeners` and `dispose`.
-- The view models are in layer 3: `GameViewModel` (behind `IGameViewModel`) and the ones for the home, level selection, result, settings, login and leaderboard screens, all extending `ObservableViewModel`. Planned: `ViewModelNotifier` and the layer 4 screens that use it.
+- The view models are in layer 3: `GameViewModel` (behind `IGameViewModel`) and the ones for the home, level selection, result, settings, login and leaderboard screens, all extending `ObservableViewModel`. Layer 4 adapts them with `ViewModelNotifier` (`lib/frameworks/platform/view_model_notifier.dart`), and its screens watch that.
 
 ## AI assistance
 

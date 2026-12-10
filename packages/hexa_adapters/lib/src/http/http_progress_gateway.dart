@@ -7,14 +7,15 @@ import '../dtos/level_progress_dto.dart';
 import '../dtos/progress_dto.dart';
 import '../shared/adapter_errors.dart';
 import '../shared/json_map.dart';
+import 'api_limits.dart';
 import 'api_request.dart';
 import 'hexa_api_client.dart';
 
 /// Layer 2's [IRemoteProgressGateway] over the HexaBlock API (Gateway).
 ///
-/// The server checks the whole push as one: a single entry it does not
-/// accept saves nothing. So [push] only writes values inside the limits of
-/// the API contract.
+/// The server checks a push as one: a single entry it does not accept saves
+/// nothing. So [push] only writes values inside the limits of the API
+/// contract, and sends the progress in parts when the server refuses it.
 final class HttpProgressGateway implements IRemoteProgressGateway {
   HttpProgressGateway(this._api);
 
@@ -26,11 +27,9 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   /// The most levels one game may carry.
   static const int maxLevels = 100;
 
-  /// The most stars a level may carry.
-  static const int maxStars = 3;
-
-  /// The biggest score the server stores (a signed 32-bit integer).
-  static const int maxPoints = 2147483647;
+  /// The answers of the server that mean "this progress is not acceptable":
+  /// it would be refused again.
+  static const Set<String> _refusals = {'validation-failed', 'unknown-game'};
 
   /// `GET /progress`. It fails with [AdapterErrors.invalidResponse] when the
   /// answer is not a list of progress entries.
@@ -68,15 +67,71 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   }
 
   /// `PUT /progress`. The server answers 204 with no body.
+  ///
+  /// A game or a level that the server does not know makes it refuse
+  /// everything. Then the games are sent one by one, and the levels of a
+  /// refused game one by one, so only what is really refused is left out.
+  /// Sending in parts is safe, because the server keeps the best of what it
+  /// has and what it gets. It fails with the refusal when nothing was
+  /// accepted.
   @override
   @useResult
-  Future<Result<void, AppError>> push(List<PlayerProgress> progress) async {
+  Future<Result<void, AppError>> push(List<PlayerProgress> progress) =>
+      _send(_entriesOf(progress));
+
+  Future<Result<void, AppError>> _send(List<ProgressDto> entries) async {
+    var answer = await _put(entries);
+    if (!_isRefused(answer)) {
+      return answer;
+    }
+    for (final part in _partsOf(entries)) {
+      final partAnswer = await _send([part]);
+      if (partAnswer.isSuccess) {
+        answer = partAnswer;
+      } else if (!_isRefused(partAnswer)) {
+        return partAnswer;
+      }
+    }
+    return answer;
+  }
+
+  static bool _isRefused(Result<void, AppError> answer) => switch (answer) {
+    Failure(:final error) => _refusals.contains(error.code),
+    Success() => false,
+  };
+
+  /// The parts of [entries]: its games, or, of a single game, its best score
+  /// and each of its levels. Empty when it cannot be cut any more.
+  static List<ProgressDto> _partsOf(List<ProgressDto> entries) {
+    if (entries.length > 1) {
+      return entries;
+    }
+    final parts = [
+      for (final game in entries) ...[
+        if (game.bestScore.isPresent)
+          ProgressDto(
+            gameId: game.gameId,
+            bestScore: game.bestScore,
+            levels: const [],
+          ),
+        for (final level in game.levels)
+          ProgressDto(
+            gameId: game.gameId,
+            bestScore: const Optional.empty(),
+            levels: [level],
+          ),
+      ],
+    ];
+    return parts.length > 1 ? parts : const [];
+  }
+
+  Future<Result<void, AppError>> _put(List<ProgressDto> entries) async {
     final result = await _api.send(
       ApiRequest(
         method: 'PUT',
         segments: const ['progress'],
         authenticated: true,
-        body: Optional.of(_entriesOf(progress)),
+        body: Optional.of([for (final entry in entries) entry.toJson()]),
       ),
     );
     return switch (result) {
@@ -88,7 +143,7 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   /// One entry per game, in the shape the API accepts: repeated games are
   /// merged, a score or a star count outside its range is brought inside it,
   /// and the lists are cut at the API's limits.
-  static List<JsonMap> _entriesOf(List<PlayerProgress> progress) {
+  static List<ProgressDto> _entriesOf(List<PlayerProgress> progress) {
     final byGame = <GameId, PlayerProgress>{};
     for (final entry in progress) {
       final seen = byGame[entry.gameId];
@@ -96,7 +151,7 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
     }
     return [
       for (final entry in byGame.values.take(maxGames))
-        _inRange(ProgressDto.fromPlayerProgress(entry)).toJson(),
+        _inRange(ProgressDto.fromPlayerProgress(entry)),
     ];
   }
 
@@ -108,7 +163,7 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
             levelId: level.levelId,
             completed: level.completed,
             best: _pointsInRange(level.best),
-            stars: level.stars.clamp(0, maxStars),
+            stars: ApiLimits.stars(level.stars),
           ),
     ]..sort((a, b) => a.levelId.compareTo(b.levelId));
     return ProgressDto(
@@ -119,7 +174,7 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   }
 
   static Optional<int> _pointsInRange(Optional<int> points) => switch (points) {
-    Present(:final value) => Optional.of(value.clamp(0, maxPoints)),
+    Present(:final value) => Optional.of(ApiLimits.points(value)),
     Empty() => const Optional.empty(),
   };
 }

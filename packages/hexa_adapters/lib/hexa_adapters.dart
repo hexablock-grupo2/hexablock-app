@@ -25,6 +25,7 @@ export 'src/dtos/level_progress_dto.dart';
 export 'src/dtos/progress_dto.dart';
 export 'src/dtos/result_submission_dto.dart';
 export 'src/dtos/saved_game_dto.dart';
+export 'src/http/api_limits.dart';
 export 'src/http/api_request.dart';
 export 'src/http/api_response.dart';
 export 'src/http/auth_token_source.dart';

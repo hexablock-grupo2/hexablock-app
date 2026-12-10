@@ -16,7 +16,8 @@ dependencies:
   intl: any
   material_ui: ^1.1.0
 
-  # Layers 1 to 3 (ADR-0002). Path dependencies, not a Pub workspace.
+  # Layers 1 to 3 (folder mapping in CLAUDE.md). Path dependencies, not a Pub
+  # workspace.
   hexa_adapters:
     path: packages/hexa_adapters
   hexa_application:

@@ -51,8 +51,11 @@ bool isMissingOr<T extends Object>(JsonMap json, String key) =>
 
 /// The field [key] of [json] as a `T`, or empty when it is missing, null or
 /// of another type (see [isMissingOr]).
+///
+/// The empty one is not `const`: a constant cannot use the type parameter `T`,
+/// and `const Optional.empty()` would be an `Empty<Never>` here.
 Optional<T> readOptionalField<T extends Object>(JsonMap json, String key) =>
     switch (json[key]) {
       final T value => Optional.of(value),
-      _ => const Optional.empty(),
+      _ => Optional<T>.empty(),
     };

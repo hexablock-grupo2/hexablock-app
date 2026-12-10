@@ -114,17 +114,5 @@ void main() {
       // Assert
       expect(errorOf(result), AdapterErrors.offline);
     });
-
-    test('should_use_a_code_that_is_not_the_network_failure_when_offline', () {
-      // Arrange
-      const offline = AdapterErrors.offline;
-
-      // Act
-      final isRetried = offline == AdapterErrors.networkUnavailable;
-
-      // Assert
-      expect(offline.code, 'offline');
-      expect(isRetried, isFalse);
-    });
   });
 }

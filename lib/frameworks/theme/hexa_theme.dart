@@ -55,7 +55,7 @@ class HexaTheme extends ThemeExtension<HexaTheme> {
   final Color accent;
   final Color onAccent;
 
-  /// Colour token (as carried by `CellView.color`) to colour.
+  /// Colour for each piece token, the colour token of a cell.
   final Map<String, Color> pieceColors;
   final double cardRadius;
   final double buttonRadius;

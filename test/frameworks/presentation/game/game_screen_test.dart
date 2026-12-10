@@ -1801,6 +1801,60 @@ void main() {
       }
     }
 
+    for (final size in [portrait, landscape]) {
+      final name = '${size.width.toInt()}x${size.height.toInt()}';
+      // The way a piece leaves the tray towards the board: up under the
+      // board, sideways beside it.
+      final away = size == portrait
+          ? const Offset(0, -30)
+          : const Offset(-30, 0);
+
+      testWidgets('should_place_a_dragged_piece_on_a_cell_at_$name', (
+        tester,
+      ) async {
+        // Arrange
+        final viewModel = full();
+        await _pump(tester, viewModel, size: size);
+        final (q, r) = hexaFit15Figure.first;
+        final from = tester.getCenter(find.byType(Draggable<int>).first);
+        final target = boardCellCenter(tester, q, r);
+
+        // Act
+        final gesture = await tester.startGesture(from);
+        await gesture.moveBy(away);
+        await tester.pump();
+        await gesture.moveTo(target);
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(viewModel.played, [PlaceTrayItem(0, q, r)]);
+      });
+
+      testWidgets('should_scroll_the_tray_with_eight_pieces_at_$name', (
+        tester,
+      ) async {
+        // Arrange
+        final viewModel = full();
+        await _pump(tester, viewModel, size: size);
+        final piece = find.byType(Draggable<int>).first;
+        final before = tester.getCenter(piece);
+        // Along the tray: sideways under the board, up and down beside it.
+        final along = size == portrait
+            ? const Offset(-120, 0)
+            : const Offset(0, -120);
+
+        // Act
+        await tester.drag(piece, along);
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(tester.getCenter(piece), isNot(before));
+        expect(viewModel.played, isEmpty);
+      });
+    }
+
     testWidgets('should_put_the_values_beside_the_board_when_landscape', (
       tester,
     ) async {

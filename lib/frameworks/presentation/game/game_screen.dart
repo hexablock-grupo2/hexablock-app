@@ -386,9 +386,10 @@ class _GameBody extends StatelessWidget {
     );
   }
 
-  Widget _tray() => GameTray(
+  Widget _tray(Axis direction) => GameTray(
     tray: state.panel.tray,
     enabled: _acting,
+    direction: direction,
     onSelect: onSelect,
     onRotate: onRotate,
   );
@@ -426,7 +427,7 @@ class _GameBody extends StatelessWidget {
             constraints: BoxConstraints(
               maxHeight: constraints.maxHeight * _trayShare,
             ),
-            child: SingleChildScrollView(child: _tray()),
+            child: SingleChildScrollView(child: _tray(Axis.horizontal)),
           ),
         ],
       ],
@@ -452,7 +453,10 @@ class _GameBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _values(context),
-                if (_hasTray) ...[const SizedBox(height: 8), _tray()],
+                if (_hasTray) ...[
+                  const SizedBox(height: 8),
+                  _tray(Axis.vertical),
+                ],
               ],
             ),
           ),

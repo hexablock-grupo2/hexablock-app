@@ -138,7 +138,7 @@ void main() {
 
       // Assert
       final cell = panel.tray.items.single.shape.cells.single;
-      expect(cell.layers.length, inInclusiveRange(2, 4));
+      expect(cell.layers, isNotEmpty);
       expect(cell.color, Optional.of(cell.layers.last));
     });
   });

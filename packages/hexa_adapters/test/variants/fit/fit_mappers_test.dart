@@ -136,24 +136,32 @@ void main() {
       expect(onOutside, const Optional<FitMove>.empty());
     });
 
-    test('should_rotate_the_tray_piece_when_tray_item_is_rotated', () {
+    test('should_rotate_clockwise_when_tray_item_is_rotated_clockwise', () {
       // Arrange
-      const clockwise = RotateTrayItem(1, clockwise: true);
-      const counter = RotateTrayItem(1, clockwise: false);
+      const gesture = RotateTrayItem(1, clockwise: true);
 
       // Act
-      final right = mapper.toMove(clockwise, withPlaced);
-      final left = mapper.toMove(counter, withPlaced);
+      final move = mapper.toMove(gesture, withPlaced);
 
       // Assert
       expect(
-        right,
+        move,
         const Optional.of(
           RotateFitPiece(PieceId(4), RotationDirection.clockwise),
         ),
       );
+    });
+
+    test('should_rotate_counterclockwise_when_tray_item_is_rotated_back', () {
+      // Arrange
+      const gesture = RotateTrayItem(1, clockwise: false);
+
+      // Act
+      final move = mapper.toMove(gesture, withPlaced);
+
+      // Assert
       expect(
-        left,
+        move,
         const Optional.of(
           RotateFitPiece(PieceId(4), RotationDirection.counterclockwise),
         ),

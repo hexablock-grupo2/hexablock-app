@@ -21,21 +21,17 @@ final class FitGestureMapper
         PlaceTrayItem(:final trayIndex, :final q, :final r) => _trayPiece(
           state,
           trayIndex,
-          (piece) {
-            return PlaceFitPiece(piece.id, HexCoord(q, r));
-          },
+          (piece) => PlaceFitPiece(piece.id, HexCoord(q, r)),
         ),
         RotateTrayItem(:final trayIndex, :final clockwise) => _trayPiece(
           state,
           trayIndex,
-          (piece) {
-            return RotateFitPiece(
-              piece.id,
-              clockwise
-                  ? RotationDirection.clockwise
-                  : RotationDirection.counterclockwise,
-            );
-          },
+          (piece) => RotateFitPiece(
+            piece.id,
+            clockwise
+                ? RotationDirection.clockwise
+                : RotationDirection.counterclockwise,
+          ),
         ),
         TapCell(:final q, :final r) => switch (state.board().cellAt(
           HexCoord(q, r),

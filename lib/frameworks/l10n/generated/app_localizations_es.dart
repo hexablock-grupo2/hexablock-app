@@ -15,47 +15,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'HexaBlock Suite';
 
   @override
+  String get commonRetry => 'Reintentar';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonLoading => 'Cargando';
+
+  @override
   String get homeSettingsTooltip => 'Ajustes';
 
   @override
-  String get variantHintLines => 'Coloca piezas y completa líneas en 3 ejes';
+  String get homeLeaderboardTooltip => 'Clasificación';
 
   @override
-  String get variantHintFit => 'Encaja todas las piezas en la figura cerrada';
+  String get homeAccountTooltip => 'Cuenta';
 
   @override
-  String get variantHintSort => 'Apila fichas y fusiona pilas del mismo color';
+  String get homeEmpty => 'No hay juegos disponibles.';
 
   @override
-  String get variantHintMerge =>
+  String get homePlay => 'Jugar';
+
+  @override
+  String get homeContinue => 'Continuar';
+
+  @override
+  String get homeNewGame => 'Nueva partida';
+
+  @override
+  String get homeStartNew => 'Empezar de nuevo';
+
+  @override
+  String get homeSavedUnreadable => 'No se pudo leer la partida guardada.';
+
+  @override
+  String get homeSyncing => 'Sincronizando el progreso';
+
+  @override
+  String get replaceSavedTitle => '¿Reemplazar la partida guardada?';
+
+  @override
+  String get replaceSavedBody =>
+      'Empezar una partida nueva borra la que guardaste.';
+
+  @override
+  String get replaceSavedConfirm => 'Reemplazar';
+
+  @override
+  String get variantHexaLinesTitle => 'HEXA LINES';
+
+  @override
+  String get variantHexaLinesHint =>
+      'Coloca piezas y completa líneas en 3 ejes';
+
+  @override
+  String get variantHexaFitTitle => 'HEXA FIT';
+
+  @override
+  String get variantHexaFitHint =>
+      'Encaja todas las piezas en la figura cerrada';
+
+  @override
+  String get variantHexaSortTitle => 'HEXA SORT';
+
+  @override
+  String get variantHexaSortHint =>
+      'Apila fichas y fusiona pilas del mismo color';
+
+  @override
+  String get variantHexaMergeTitle => 'HEXA MERGE';
+
+  @override
+  String get variantHexaMergeHint =>
       'Desliza en 6 direcciones y fusiona números iguales';
-
-  @override
-  String get homeRetry => 'Reintentar';
-
-  @override
-  String get settingsTitle => 'Ajustes';
-
-  @override
-  String get settingsLanguageSection => 'IDIOMA';
-
-  @override
-  String get settingsLanguageSystem => 'Automático';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get settingsAudioSection => 'SONIDO';
-
-  @override
-  String get settingsMuteSound => 'Silenciar efectos de sonido';
-
-  @override
-  String get settingsMuteMusic => 'Silenciar música';
 
   @override
   String levelSelectProgress(
@@ -68,6 +102,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String levelSelectProgressNoStars(int completed, int total) {
+    return '$completed/$total COMPLETADOS';
+  }
+
+  @override
+  String levelTileLabel(int number) {
+    return 'Nivel $number';
+  }
+
+  @override
+  String levelTileLabelStars(int number, int stars) {
+    return 'Nivel $number, $stars estrellas';
+  }
+
+  @override
   String levelLockedLabel(int number) {
     return 'Nivel $number bloqueado';
   }
@@ -76,36 +125,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get levelLoadError => 'No se pudieron cargar los niveles.';
 
   @override
-  String get hudScore => 'PUNTOS';
+  String get levelSelectEmpty => 'Todavía no hay niveles.';
 
   @override
-  String get hudBest => 'MEJOR';
+  String get statScore => 'PUNTOS';
 
   @override
-  String get hudLevel => 'NIVEL';
+  String get statMoves => 'MOVIMIENTOS';
 
   @override
-  String get hudPieces => 'PIEZAS';
+  String get statTime => 'TIEMPO';
 
   @override
-  String get hudGoals => 'META';
+  String get statPieces => 'PIEZAS';
 
   @override
-  String get hudMoves => 'MOVIMIENTOS';
+  String get statGoals => 'METAS';
 
   @override
-  String get gameTrayPieces => 'PIEZAS';
+  String get statStreak => 'RACHA';
 
   @override
-  String get gameTrayNextStack => 'SIGUIENTE PILA';
+  String get trayPieces => 'PIEZAS';
 
   @override
-  String gameMessagePoints(int points) {
+  String get trayNextStack => 'SIGUIENTE PILA';
+
+  @override
+  String messagePointsGained(int points) {
     return '+$points PUNTOS';
   }
-
-  @override
-  String get gameMessageGoal => 'PILA COMPLETA · +1 META';
 
   @override
   String get gameUndo => 'Deshacer';
@@ -115,6 +164,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gamePause => 'Pausa';
+
+  @override
+  String get gameRotateClockwise => 'Girar en sentido horario';
+
+  @override
+  String get gameRotateCounterclockwise => 'Girar en sentido antihorario';
+
+  @override
+  String gameTrayPieceLabel(int number) {
+    return 'Pieza $number';
+  }
+
+  @override
+  String get gameBoardLabel => 'Tablero de juego';
+
+  @override
+  String get gameLoadError => 'No se pudo cargar la partida.';
+
+  @override
+  String get gameMoveRejected => 'Ese movimiento no está permitido.';
 
   @override
   String get pauseTitle => 'PAUSA';
@@ -147,6 +216,67 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resultHome => 'Volver al inicio';
 
   @override
+  String resultStarsLabel(int stars) {
+    return '$stars estrellas';
+  }
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsLanguageSection => 'IDIOMA';
+
+  @override
+  String get settingsLanguageSystem => 'Automático';
+
+  @override
+  String get languageEs => 'Español';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get settingsAudioSection => 'SONIDO';
+
+  @override
+  String get settingsMuteSound => 'Silenciar efectos de sonido';
+
+  @override
+  String get settingsMuteMusic => 'Silenciar música';
+
+  @override
+  String get settingsResetProgress => 'Borrar el progreso de este dispositivo';
+
+  @override
+  String get settingsResetNote =>
+      'Si has iniciado sesión, la próxima sincronización recupera el progreso de tu cuenta.';
+
+  @override
+  String get settingsResetButton => 'Borrar';
+
+  @override
+  String settingsResetGameLabel(String game) {
+    return 'Borrar el progreso de $game';
+  }
+
+  @override
+  String settingsResetConfirmTitle(String game) {
+    return '¿Borrar $game?';
+  }
+
+  @override
+  String settingsResetConfirmBody(String game) {
+    return 'Esto borra tu progreso en $game en este dispositivo. Si has iniciado sesión, la próxima sincronización recupera el progreso de tu cuenta.';
+  }
+
+  @override
+  String get settingsResetDone => 'Progreso borrado.';
+
+  @override
+  String get settingsOfflineNote =>
+      'Esta versión no usa servidor: tu progreso se queda en este dispositivo.';
+
+  @override
   String get authTitle => 'Cuenta';
 
   @override
@@ -165,10 +295,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authPassword => 'Contraseña';
 
   @override
-  String get authSubmitLogin => 'Entrar';
+  String get authSubmitLogin => 'Iniciar sesión';
 
   @override
   String get authSubmitRegister => 'Crear cuenta';
+
+  @override
+  String get authSignedIn => 'Has iniciado sesión.';
+
+  @override
+  String get authInvalidCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get authEmailTaken => 'Ese correo ya está registrado.';
+
+  @override
+  String get authUsernameTaken => 'Ese nombre de usuario ya está en uso.';
+
+  @override
+  String get authInvalidData =>
+      'El servidor no aceptó estos datos. Revisa los campos.';
 
   @override
   String get errorRequired => 'Este campo es obligatorio';
@@ -178,30 +324,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String errorUsernameLength(int min, int max) {
-    return 'Usa entre $min y $max caracteres';
+    return 'Usa de $min a $max caracteres';
   }
 
   @override
-  String get errorUsernameCharacters => 'Solo letras, números y _';
+  String get errorUsernameCharacters => 'Solo letras, números, _ y -';
 
   @override
-  String errorPasswordTooShort(int min) {
-    return 'Mínimo $min caracteres';
+  String errorPasswordLength(int min, int max) {
+    return 'Usa de $min a $max bytes (las letras con tilde cuentan como 2)';
   }
 
   @override
-  String get authInvalidCredentials => 'Correo o contraseña incorrectos.';
+  String get errorNetwork => 'Sin conexión. Inténtalo de nuevo.';
 
   @override
-  String get authEmailTaken => 'Ese correo ya está registrado.';
+  String get errorOffline => 'Esta versión no tiene servidor.';
 
   @override
-  String get authNetwork => 'Sin conexión. Inténtalo de nuevo.';
+  String get errorSessionExpired => 'Tu sesión caducó. Inicia sesión de nuevo.';
 
   @override
-  String authWelcome(String username) {
-    return '¡Hola, $username!';
-  }
+  String get errorStorage =>
+      'El dispositivo no pudo guardar los datos. Libera espacio e inténtalo de nuevo.';
+
+  @override
+  String get errorUnreadable => 'No se pudieron leer los datos guardados.';
+
+  @override
+  String get errorNoSavedGame => 'No hay ninguna partida guardada.';
+
+  @override
+  String get errorGeneric => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
   String get leaderboardTitle => 'Clasificación';
@@ -218,5 +372,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get leaderboardLoadError => 'No se pudo cargar la clasificación.';
 
   @override
-  String get leaderboardEmpty => 'Aún no hay puntuaciones.';
+  String get leaderboardEmpty => 'Todavía no hay puntuaciones.';
+
+  @override
+  String leaderboardPoints(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString pts';
+  }
+
+  @override
+  String leaderboardStars(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString ★';
+  }
 }

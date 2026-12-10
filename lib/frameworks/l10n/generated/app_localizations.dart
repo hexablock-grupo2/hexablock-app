@@ -102,95 +102,173 @@ abstract class AppLocalizations {
   /// **'HexaBlock Suite'**
   String get appTitle;
 
+  /// Button that tries a failed load again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// Dialog button that closes the dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Accessibility label of a loading indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
   /// Tooltip and accessibility label of the settings button on the home screen.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get homeSettingsTooltip;
 
-  /// One-line hint under the Hexa Lines card on the home screen.
+  /// Tooltip and accessibility label of the leaderboard button on the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get homeLeaderboardTooltip;
+
+  /// Tooltip and accessibility label of the account button on the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get homeAccountTooltip;
+
+  /// Shown on the home screen when the app offers no game.
+  ///
+  /// In en, this message translates to:
+  /// **'No games available.'**
+  String get homeEmpty;
+
+  /// Card button that starts a game, or opens the level selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get homePlay;
+
+  /// Card button that continues the saved game.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinue;
+
+  /// Card button that starts a new game when a saved game exists.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get homeNewGame;
+
+  /// Card button that starts a new game because the saved game cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get homeStartNew;
+
+  /// Note on a card whose saved game is damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved game could not be read.'**
+  String get homeSavedUnreadable;
+
+  /// Accessibility label of the bar shown while the progress is synchronised.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing progress'**
+  String get homeSyncing;
+
+  /// Title of the confirmation shown before a new game replaces the saved one.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the saved game?'**
+  String get replaceSavedTitle;
+
+  /// Body of the confirmation shown before a new game replaces the saved one.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting a new game deletes the game you saved.'**
+  String get replaceSavedBody;
+
+  /// Button that confirms replacing the saved game.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceSavedConfirm;
+
+  /// Name of the Hexa Lines game. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'HEXA LINES'**
+  String get variantHexaLinesTitle;
+
+  /// One-line hint of the Hexa Lines game.
   ///
   /// In en, this message translates to:
   /// **'Place pieces and complete lines on 3 axes'**
-  String get variantHintLines;
+  String get variantHexaLinesHint;
 
-  /// One-line hint under the Hexa Fit card on the home screen.
+  /// Name of the Hexa Fit game. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'HEXA FIT'**
+  String get variantHexaFitTitle;
+
+  /// One-line hint of the Hexa Fit game.
   ///
   /// In en, this message translates to:
   /// **'Fit every piece into the closed shape'**
-  String get variantHintFit;
+  String get variantHexaFitHint;
 
-  /// One-line hint under the Hexa Sort card on the home screen.
+  /// Name of the Hexa Sort game. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'HEXA SORT'**
+  String get variantHexaSortTitle;
+
+  /// One-line hint of the Hexa Sort game.
   ///
   /// In en, this message translates to:
   /// **'Stack chips and merge same-colour stacks'**
-  String get variantHintSort;
+  String get variantHexaSortHint;
 
-  /// One-line hint under the Hexa Merge card on the home screen.
+  /// Name of the Hexa Merge game. Not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'HEXA MERGE'**
+  String get variantHexaMergeTitle;
+
+  /// One-line hint of the Hexa Merge game.
   ///
   /// In en, this message translates to:
   /// **'Slide in 6 directions and merge equal numbers'**
-  String get variantHintMerge;
-
-  /// Button that tries to load the list of games again.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get homeRetry;
-
-  /// Title of the settings screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTitle;
-
-  /// Section header for the language choice, uppercase like the mockup HUD labels.
-  ///
-  /// In en, this message translates to:
-  /// **'LANGUAGE'**
-  String get settingsLanguageSection;
-
-  /// Language option that follows the device language.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic'**
-  String get settingsLanguageSystem;
-
-  /// Name of the Spanish language, always written in Spanish.
-  ///
-  /// In en, this message translates to:
-  /// **'Español'**
-  String get languageSpanish;
-
-  /// Name of the English language, always written in English.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// Section header for the audio switches.
-  ///
-  /// In en, this message translates to:
-  /// **'SOUND'**
-  String get settingsAudioSection;
-
-  /// Switch that mutes the sound effects.
-  ///
-  /// In en, this message translates to:
-  /// **'Mute sound effects'**
-  String get settingsMuteSound;
-
-  /// Switch that mutes the background music.
-  ///
-  /// In en, this message translates to:
-  /// **'Mute music'**
-  String get settingsMuteMusic;
+  String get variantHexaMergeHint;
 
   /// Progress line of the level selection: completed levels and stars earned.
   ///
   /// In en, this message translates to:
   /// **'{completed}/{total} COMPLETED · ★ {stars}/{maxStars}'**
   String levelSelectProgress(int completed, int total, int stars, int maxStars);
+
+  /// Progress line of the level selection for a game that gives no stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} COMPLETED'**
+  String levelSelectProgressNoStars(int completed, int total);
+
+  /// Accessibility label of an open level tile that has no stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelTileLabel(int number);
+
+  /// Accessibility label of an open level tile with the stars won.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}, {stars} stars'**
+  String levelTileLabelStars(int number, int stars);
 
   /// Accessibility label of a locked level tile.
   ///
@@ -204,65 +282,65 @@ abstract class AppLocalizations {
   /// **'The levels could not be loaded.'**
   String get levelLoadError;
 
+  /// Shown when the game has no levels to list.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no levels yet.'**
+  String get levelSelectEmpty;
+
   /// HUD label of the current score.
   ///
   /// In en, this message translates to:
   /// **'POINTS'**
-  String get hudScore;
+  String get statScore;
 
-  /// HUD label of the best score.
+  /// HUD label of the moves made.
   ///
   /// In en, this message translates to:
-  /// **'BEST'**
-  String get hudBest;
+  /// **'MOVES'**
+  String get statMoves;
 
-  /// HUD label of the level number.
+  /// HUD label of the time played.
   ///
   /// In en, this message translates to:
-  /// **'LEVEL'**
-  String get hudLevel;
+  /// **'TIME'**
+  String get statTime;
 
   /// HUD label of placed pieces out of the total.
   ///
   /// In en, this message translates to:
   /// **'PIECES'**
-  String get hudPieces;
+  String get statPieces;
 
   /// HUD label of goals reached out of the level target.
   ///
   /// In en, this message translates to:
-  /// **'GOAL'**
-  String get hudGoals;
+  /// **'GOALS'**
+  String get statGoals;
 
-  /// HUD label of moves made out of the allowed moves.
+  /// HUD label of the turns in a row that cleared a line.
   ///
   /// In en, this message translates to:
-  /// **'MOVES'**
-  String get hudMoves;
+  /// **'STREAK'**
+  String get statStreak;
 
   /// Title of the tray that offers pieces to place.
   ///
   /// In en, this message translates to:
   /// **'PIECES'**
-  String get gameTrayPieces;
+  String get trayPieces;
 
-  /// Title of the tray that shows the next stack (Hexa Sort style).
+  /// Title of the tray that shows the next stack.
   ///
   /// In en, this message translates to:
   /// **'NEXT STACK'**
-  String get gameTrayNextStack;
+  String get trayNextStack;
 
   /// Yellow message above the board after scoring.
   ///
   /// In en, this message translates to:
   /// **'+{points} POINTS'**
-  String gameMessagePoints(int points);
-
-  /// Yellow message above the board when a goal is reached.
-  ///
-  /// In en, this message translates to:
-  /// **'STACK COMPLETE · +1 GOAL'**
-  String get gameMessageGoal;
+  String messagePointsGained(int points);
 
   /// Button that undoes the last move.
   ///
@@ -281,6 +359,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get gamePause;
+
+  /// Tooltip and accessibility label of the button that turns a tray piece clockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate clockwise'**
+  String get gameRotateClockwise;
+
+  /// Tooltip and accessibility label of the button that turns a tray piece counterclockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate counterclockwise'**
+  String get gameRotateCounterclockwise;
+
+  /// Accessibility label of a piece in the tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece {number}'**
+  String gameTrayPieceLabel(int number);
+
+  /// Accessibility label of the board.
+  ///
+  /// In en, this message translates to:
+  /// **'Game board'**
+  String get gameBoardLabel;
+
+  /// Shown when the game screen cannot start or continue a game.
+  ///
+  /// In en, this message translates to:
+  /// **'The game could not be loaded.'**
+  String get gameLoadError;
+
+  /// Message shown when the game refuses a move.
+  ///
+  /// In en, this message translates to:
+  /// **'That move is not allowed.'**
+  String get gameMoveRejected;
 
   /// Title of the pause menu.
   ///
@@ -342,6 +456,108 @@ abstract class AppLocalizations {
   /// **'Back to home'**
   String get resultHome;
 
+  /// Accessibility label of the stars won in a level.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} stars'**
+  String resultStarsLabel(int stars);
+
+  /// Title of the settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Section header for the language choice, uppercase like the mockup HUD labels.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGE'**
+  String get settingsLanguageSection;
+
+  /// Language option that follows the device language.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get settingsLanguageSystem;
+
+  /// Name of the Spanish language, always written in Spanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageEs;
+
+  /// Name of the English language, always written in English.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// Section header for the audio switches.
+  ///
+  /// In en, this message translates to:
+  /// **'SOUND'**
+  String get settingsAudioSection;
+
+  /// Switch that mutes the sound effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute sound effects'**
+  String get settingsMuteSound;
+
+  /// Switch that mutes the background music.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute music'**
+  String get settingsMuteMusic;
+
+  /// Section header of the buttons that delete the progress of each game on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset progress on this device'**
+  String get settingsResetProgress;
+
+  /// Note under the reset section: the account keeps its progress.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are logged in, the next sync brings your account\'s progress back.'**
+  String get settingsResetNote;
+
+  /// Button that resets the progress of one game.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsResetButton;
+
+  /// Accessibility label of the reset button of one game.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset progress of {game}'**
+  String settingsResetGameLabel(String game);
+
+  /// Title of the confirmation before resetting the progress of one game.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset {game}?'**
+  String settingsResetConfirmTitle(String game);
+
+  /// Body of the confirmation before resetting the progress of one game.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your progress in {game} on this device. If you are logged in, the next sync brings your account\'s progress back.'**
+  String settingsResetConfirmBody(String game);
+
+  /// Message shown after the progress of a game was reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress reset.'**
+  String get settingsResetDone;
+
+  /// Note shown in the settings of a build that has no server.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an offline build: your progress stays on this device.'**
+  String get settingsOfflineNote;
+
   /// Title of the sign-in and registration screen.
   ///
   /// In en, this message translates to:
@@ -390,6 +606,36 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get authSubmitRegister;
 
+  /// Message shown after signing in or registering.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in.'**
+  String get authSignedIn;
+
+  /// Shown when the server rejects the sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get authInvalidCredentials;
+
+  /// Shown when registering an email that already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already registered.'**
+  String get authEmailTaken;
+
+  /// Shown when registering a username that already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is already taken.'**
+  String get authUsernameTaken;
+
+  /// Shown when the server rejects the form data.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept these data. Check the fields.'**
+  String get authInvalidData;
+
   /// Validation error for an empty required field.
   ///
   /// In en, this message translates to:
@@ -411,38 +657,56 @@ abstract class AppLocalizations {
   /// Validation error for a username with forbidden characters.
   ///
   /// In en, this message translates to:
-  /// **'Only letters, numbers and _'**
+  /// **'Only letters, numbers, _ and -'**
   String get errorUsernameCharacters;
 
-  /// Validation error for a password that is too short.
+  /// Validation error for a password that is too short or too long. The server counts bytes.
   ///
   /// In en, this message translates to:
-  /// **'At least {min} characters'**
-  String errorPasswordTooShort(int min);
-
-  /// Shown when the server rejects the sign-in.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong email or password.'**
-  String get authInvalidCredentials;
-
-  /// Shown when registering an email that already has an account.
-  ///
-  /// In en, this message translates to:
-  /// **'That email is already registered.'**
-  String get authEmailTaken;
+  /// **'Use {min} to {max} bytes (accented letters count as 2)'**
+  String errorPasswordLength(int min, int max);
 
   /// Shown when the server cannot be reached.
   ///
   /// In en, this message translates to:
   /// **'No connection. Try again.'**
-  String get authNetwork;
+  String get errorNetwork;
 
-  /// Message shown after signing in or registering.
+  /// Shown when an action needs a server and the build has none.
   ///
   /// In en, this message translates to:
-  /// **'Hi, {username}!'**
-  String authWelcome(String username);
+  /// **'This build has no server.'**
+  String get errorOffline;
+
+  /// Shown when the server no longer accepts the saved session.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again.'**
+  String get errorSessionExpired;
+
+  /// Shown when the device cannot write the saved data.
+  ///
+  /// In en, this message translates to:
+  /// **'The device could not save the data. Free some space and try again.'**
+  String get errorStorage;
+
+  /// Shown when the saved data is damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved data could not be read.'**
+  String get errorUnreadable;
+
+  /// Shown when the player continues a game that is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved game.'**
+  String get errorNoSavedGame;
+
+  /// Shown for a failure that has no text of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorGeneric;
 
   /// Title of the leaderboard screen.
   ///
@@ -473,6 +737,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No scores yet.'**
   String get leaderboardEmpty;
+
+  /// A leaderboard value counted in points.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} pts'**
+  String leaderboardPoints(int value);
+
+  /// A leaderboard value counted in stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ★'**
+  String leaderboardStars(int value);
 }
 
 class _AppLocalizationsDelegate

@@ -15,47 +15,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'HexaBlock Suite';
 
   @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonLoading => 'Loading';
+
+  @override
   String get homeSettingsTooltip => 'Settings';
 
   @override
-  String get variantHintLines => 'Place pieces and complete lines on 3 axes';
+  String get homeLeaderboardTooltip => 'Leaderboard';
 
   @override
-  String get variantHintFit => 'Fit every piece into the closed shape';
+  String get homeAccountTooltip => 'Account';
 
   @override
-  String get variantHintSort => 'Stack chips and merge same-colour stacks';
+  String get homeEmpty => 'No games available.';
 
   @override
-  String get variantHintMerge =>
+  String get homePlay => 'Play';
+
+  @override
+  String get homeContinue => 'Continue';
+
+  @override
+  String get homeNewGame => 'New game';
+
+  @override
+  String get homeStartNew => 'Start new';
+
+  @override
+  String get homeSavedUnreadable => 'The saved game could not be read.';
+
+  @override
+  String get homeSyncing => 'Syncing progress';
+
+  @override
+  String get replaceSavedTitle => 'Replace the saved game?';
+
+  @override
+  String get replaceSavedBody =>
+      'Starting a new game deletes the game you saved.';
+
+  @override
+  String get replaceSavedConfirm => 'Replace';
+
+  @override
+  String get variantHexaLinesTitle => 'HEXA LINES';
+
+  @override
+  String get variantHexaLinesHint =>
+      'Place pieces and complete lines on 3 axes';
+
+  @override
+  String get variantHexaFitTitle => 'HEXA FIT';
+
+  @override
+  String get variantHexaFitHint => 'Fit every piece into the closed shape';
+
+  @override
+  String get variantHexaSortTitle => 'HEXA SORT';
+
+  @override
+  String get variantHexaSortHint => 'Stack chips and merge same-colour stacks';
+
+  @override
+  String get variantHexaMergeTitle => 'HEXA MERGE';
+
+  @override
+  String get variantHexaMergeHint =>
       'Slide in 6 directions and merge equal numbers';
-
-  @override
-  String get homeRetry => 'Retry';
-
-  @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsLanguageSection => 'LANGUAGE';
-
-  @override
-  String get settingsLanguageSystem => 'Automatic';
-
-  @override
-  String get languageSpanish => 'Español';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get settingsAudioSection => 'SOUND';
-
-  @override
-  String get settingsMuteSound => 'Mute sound effects';
-
-  @override
-  String get settingsMuteMusic => 'Mute music';
 
   @override
   String levelSelectProgress(
@@ -68,6 +100,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String levelSelectProgressNoStars(int completed, int total) {
+    return '$completed/$total COMPLETED';
+  }
+
+  @override
+  String levelTileLabel(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String levelTileLabelStars(int number, int stars) {
+    return 'Level $number, $stars stars';
+  }
+
+  @override
   String levelLockedLabel(int number) {
     return 'Level $number locked';
   }
@@ -76,36 +123,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelLoadError => 'The levels could not be loaded.';
 
   @override
-  String get hudScore => 'POINTS';
+  String get levelSelectEmpty => 'There are no levels yet.';
 
   @override
-  String get hudBest => 'BEST';
+  String get statScore => 'POINTS';
 
   @override
-  String get hudLevel => 'LEVEL';
+  String get statMoves => 'MOVES';
 
   @override
-  String get hudPieces => 'PIECES';
+  String get statTime => 'TIME';
 
   @override
-  String get hudGoals => 'GOAL';
+  String get statPieces => 'PIECES';
 
   @override
-  String get hudMoves => 'MOVES';
+  String get statGoals => 'GOALS';
 
   @override
-  String get gameTrayPieces => 'PIECES';
+  String get statStreak => 'STREAK';
 
   @override
-  String get gameTrayNextStack => 'NEXT STACK';
+  String get trayPieces => 'PIECES';
 
   @override
-  String gameMessagePoints(int points) {
+  String get trayNextStack => 'NEXT STACK';
+
+  @override
+  String messagePointsGained(int points) {
     return '+$points POINTS';
   }
-
-  @override
-  String get gameMessageGoal => 'STACK COMPLETE · +1 GOAL';
 
   @override
   String get gameUndo => 'Undo';
@@ -115,6 +162,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamePause => 'Pause';
+
+  @override
+  String get gameRotateClockwise => 'Rotate clockwise';
+
+  @override
+  String get gameRotateCounterclockwise => 'Rotate counterclockwise';
+
+  @override
+  String gameTrayPieceLabel(int number) {
+    return 'Piece $number';
+  }
+
+  @override
+  String get gameBoardLabel => 'Game board';
+
+  @override
+  String get gameLoadError => 'The game could not be loaded.';
+
+  @override
+  String get gameMoveRejected => 'That move is not allowed.';
 
   @override
   String get pauseTitle => 'PAUSED';
@@ -147,6 +214,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultHome => 'Back to home';
 
   @override
+  String resultStarsLabel(int stars) {
+    return '$stars stars';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguageSection => 'LANGUAGE';
+
+  @override
+  String get settingsLanguageSystem => 'Automatic';
+
+  @override
+  String get languageEs => 'Español';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get settingsAudioSection => 'SOUND';
+
+  @override
+  String get settingsMuteSound => 'Mute sound effects';
+
+  @override
+  String get settingsMuteMusic => 'Mute music';
+
+  @override
+  String get settingsResetProgress => 'Reset progress on this device';
+
+  @override
+  String get settingsResetNote =>
+      'If you are logged in, the next sync brings your account\'s progress back.';
+
+  @override
+  String get settingsResetButton => 'Reset';
+
+  @override
+  String settingsResetGameLabel(String game) {
+    return 'Reset progress of $game';
+  }
+
+  @override
+  String settingsResetConfirmTitle(String game) {
+    return 'Reset $game?';
+  }
+
+  @override
+  String settingsResetConfirmBody(String game) {
+    return 'This deletes your progress in $game on this device. If you are logged in, the next sync brings your account\'s progress back.';
+  }
+
+  @override
+  String get settingsResetDone => 'Progress reset.';
+
+  @override
+  String get settingsOfflineNote =>
+      'This is an offline build: your progress stays on this device.';
+
+  @override
   String get authTitle => 'Account';
 
   @override
@@ -171,6 +299,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSubmitRegister => 'Create account';
 
   @override
+  String get authSignedIn => 'You are signed in.';
+
+  @override
+  String get authInvalidCredentials => 'Wrong email or password.';
+
+  @override
+  String get authEmailTaken => 'That email is already registered.';
+
+  @override
+  String get authUsernameTaken => 'That username is already taken.';
+
+  @override
+  String get authInvalidData =>
+      'The server did not accept these data. Check the fields.';
+
+  @override
   String get errorRequired => 'This field is required';
 
   @override
@@ -182,26 +326,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorUsernameCharacters => 'Only letters, numbers and _';
+  String get errorUsernameCharacters => 'Only letters, numbers, _ and -';
 
   @override
-  String errorPasswordTooShort(int min) {
-    return 'At least $min characters';
+  String errorPasswordLength(int min, int max) {
+    return 'Use $min to $max bytes (accented letters count as 2)';
   }
 
   @override
-  String get authInvalidCredentials => 'Wrong email or password.';
+  String get errorNetwork => 'No connection. Try again.';
 
   @override
-  String get authEmailTaken => 'That email is already registered.';
+  String get errorOffline => 'This build has no server.';
 
   @override
-  String get authNetwork => 'No connection. Try again.';
+  String get errorSessionExpired => 'Your session expired. Sign in again.';
 
   @override
-  String authWelcome(String username) {
-    return 'Hi, $username!';
-  }
+  String get errorStorage =>
+      'The device could not save the data. Free some space and try again.';
+
+  @override
+  String get errorUnreadable => 'The saved data could not be read.';
+
+  @override
+  String get errorNoSavedGame => 'There is no saved game.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again.';
 
   @override
   String get leaderboardTitle => 'Leaderboard';
@@ -219,4 +371,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboardEmpty => 'No scores yet.';
+
+  @override
+  String leaderboardPoints(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString pts';
+  }
+
+  @override
+  String leaderboardStars(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString ★';
+  }
 }

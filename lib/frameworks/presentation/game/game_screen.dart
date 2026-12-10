@@ -297,8 +297,12 @@ class _GameBody extends StatelessWidget {
 
   bool get _acting => !state.busy && !state.paused && !state.finished;
 
-  Widget _board() =>
-      HexBoardView(board: state.board, enabled: _acting, onGesture: onGesture);
+  Widget _board() => HexBoardView(
+    board: state.board,
+    enabled: _acting,
+    onGesture: onGesture,
+    trayShapes: [for (final item in state.panel.tray.items) item.shape],
+  );
 
   Widget _values(BuildContext context) {
     final l10n = AppLocalizations.of(context);

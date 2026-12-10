@@ -426,4 +426,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectGameFinished => 'The game is over.';
+
+  @override
+  String gameBoardSummary(int filled, int total) {
+    return '$filled of $total cells filled';
+  }
 }

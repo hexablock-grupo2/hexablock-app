@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
-import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
+import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 
 /// The screen position of the centre of cell ([q], [r]) of the only
 /// [HexBoardView] on screen.
@@ -8,9 +8,7 @@ Offset boardCellCenter(WidgetTester tester, int q, int r) {
   final finder = find.byType(HexBoardView);
   final board = tester.widget<HexBoardView>(finder).board;
   final rect = tester.getRect(finder);
-  final layout = HexLayout.fitting([
-    for (final cell in board.cells) (cell.q, cell.r),
-  ], rect.size);
+  final layout = HexBoardPainter.layoutFor(board, rect.size);
   return rect.topLeft + layout.centerOf(q, r);
 }
 

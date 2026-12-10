@@ -428,4 +428,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rejectGameFinished => 'La partida ha terminado.';
+
+  @override
+  String gameBoardSummary(int filled, int total) {
+    return '$filled de $total casillas ocupadas';
+  }
 }

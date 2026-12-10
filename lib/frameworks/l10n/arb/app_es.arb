@@ -120,5 +120,6 @@
   "rejectNothingToRedo": "No hay nada que rehacer.",
   "rejectNoUndosLeft": "No puedes deshacer más jugadas en esta partida.",
   "rejectGamePaused": "La partida está en pausa.",
-  "rejectGameFinished": "La partida ha terminado."
+  "rejectGameFinished": "La partida ha terminado.",
+  "gameBoardSummary": "{filled} de {total} casillas ocupadas"
 }

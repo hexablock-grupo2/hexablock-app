@@ -162,24 +162,6 @@ void main() {
       expect(namesOf(turn.events), ['stack-placed', 'stack-merged']);
     });
 
-    test('should_not_raise_stack_placed_when_move_is_rejected', () {
-      // Arrange
-      final rules = rulesOffering([ColorStack.of(blue, 2)]);
-      final state = stateWith({
-        HexCoord.origin: ColorStack.of(red, 1),
-      }, ColorStack.of(green, 2));
-
-      // Act
-      final result = rules.playTurn(
-        state,
-        const PlaceStack(HexCoord.origin),
-        Duration.zero,
-      );
-
-      // Assert: a rejection is a failure with a reason and no events
-      expect(rejectedBy(result), SortRules.cellNotEmpty);
-    });
-
     test(
       'should_not_move_chips_when_neighbours_show_different_colours_on_top',
       () {

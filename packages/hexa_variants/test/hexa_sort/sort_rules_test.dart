@@ -130,8 +130,54 @@ void main() {
       // Assert
       expect(cellsOf(turn.state.board()), {const HexCoord(1, 0): offered});
       expect(turn.state.next, following);
-      expect(turn.events, isEmpty);
+      expect(namesOf(turn.events), ['stack-placed']);
       expect(turn.outcome, GameOutcome.inProgress);
+    });
+
+    test('should_raise_stack_placed_with_the_cell_when_stack_is_placed', () {
+      // Arrange
+      final rules = rulesOffering([ColorStack.of(green, 2)]);
+      final state = stateWith({}, stack([blue, red]));
+
+      // Act
+      final turn = place(rules, state, const HexCoord(1, 0));
+
+      // Assert
+      final placed = turn.events.whereType<StackPlaced>().single;
+      expect(placed.at, const HexCoord(1, 0));
+      expect(placed.name(), 'stack-placed');
+    });
+
+    test('should_raise_stack_placed_first_when_placement_sets_off_a_merge', () {
+      // Arrange
+      final rules = rulesOffering([ColorStack.of(green, 2)]);
+      final state = stateWith({
+        HexCoord.origin: stack([blue, red]),
+      }, ColorStack.of(red, 2));
+
+      // Act
+      final turn = place(rules, state, const HexCoord(1, 0));
+
+      // Assert
+      expect(namesOf(turn.events), ['stack-placed', 'stack-merged']);
+    });
+
+    test('should_not_raise_stack_placed_when_move_is_rejected', () {
+      // Arrange
+      final rules = rulesOffering([ColorStack.of(blue, 2)]);
+      final state = stateWith({
+        HexCoord.origin: ColorStack.of(red, 1),
+      }, ColorStack.of(green, 2));
+
+      // Act
+      final result = rules.playTurn(
+        state,
+        const PlaceStack(HexCoord.origin),
+        Duration.zero,
+      );
+
+      // Assert: a rejection is a failure with a reason and no events
+      expect(rejectedBy(result), SortRules.cellNotEmpty);
     });
 
     test(
@@ -148,7 +194,7 @@ void main() {
         final turn = place(rules, state, HexCoord.origin);
 
         // Assert
-        expect(turn.events, isEmpty);
+        expect(namesOf(turn.events), ['stack-placed']);
         expect(
           turn.state.board().cellAt(const HexCoord(1, 0)),
           Optional.of(neighbour),
@@ -335,7 +381,11 @@ void main() {
       final completed = turn.events.whereType<StackCompleted>().single;
       expect(completed.at, const HexCoord(1, 0));
       expect(completed.color, red);
-      expect(namesOf(turn.events), ['stack-merged', 'stack-completed']);
+      expect(namesOf(turn.events), [
+        'stack-placed',
+        'stack-merged',
+        'stack-completed',
+      ]);
     });
 
     test(

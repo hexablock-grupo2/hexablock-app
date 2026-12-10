@@ -49,6 +49,17 @@ void main() {
       expect(points, Score.zero);
     });
 
+    test('should_score_zero_when_a_stack_is_only_placed', () {
+      // Arrange
+      final events = [const StackPlaced(HexCoord(1, 0))];
+
+      // Act
+      final points = scoreOf(events);
+
+      // Assert
+      expect(points, Score.zero);
+    });
+
     test(
       'should_score_each_completed_stack_when_several_complete_in_one_turn',
       () {

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 11 and older. The secure storage key lives in the Android Keystore,
      which is never backed up, so a restored token file could not be decrypted.
-     The rest of the app data is backed up as usual. -->
+     All the files of flutter_secure_storage 11 are left out: the encrypted
+     data, the wrapped key and the configuration (the plain and the namespaced
+     name). The rest of the app data is backed up as usual. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="FlutterSecureStorage.xml"/>
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml"/>
     <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration.xml"/>
+    <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:FlutterSecureStorage.xml"/>
 </full-backup-content>

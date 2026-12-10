@@ -3,7 +3,6 @@ import 'package:test/test.dart';
 
 void main() {
   group('Optional equality', () {
-    // OPT-EQ-01
     test('should_be_equal_both_ways_when_both_optionals_are_empty_with_different_types', () {
       // Arrange
       // Typed as Object: the point is comparing optionals of unrelated types.
@@ -24,7 +23,6 @@ void main() {
       expect(neverVsString, isTrue);
     });
 
-    // OPT-EQ-02
     test('should_have_same_hash_when_empty_optionals_are_equal', () {
       // Arrange
       const Optional<String> emptyString = Optional<String>.empty();
@@ -39,7 +37,6 @@ void main() {
       expect(sameHash, isTrue);
     });
 
-    // OPT-EQ-03
     test('should_be_equal_both_ways_when_present_values_are_equal_with_'
         'different_types', () {
       // Arrange
@@ -56,7 +53,6 @@ void main() {
       expect(asObject.hashCode, equals(asString.hashCode));
     });
 
-    // OPT-EQ-04
     test('should_not_be_equal_when_one_is_empty_and_the_other_is_present', () {
       // Arrange
       const Optional<String> empty = Optional<String>.empty();

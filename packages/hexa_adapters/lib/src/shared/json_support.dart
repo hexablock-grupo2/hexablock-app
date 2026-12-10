@@ -34,7 +34,8 @@ Optional<List<T>> readEach<T extends Object>(
       case Present(:final value):
         all.add(value);
       case Empty():
-        return const Optional.empty();
+        // Not `const`: it would be an `Empty<Never>` (see readOptionalField).
+        return Optional<List<T>>.empty();
     }
   }
   return Optional.of(all);

@@ -45,6 +45,8 @@ Future<void> _pump(
   Locale locale = const Locale('en'),
   DateTime Function()? now,
   bool settle = true,
+  Size size = smallPhone,
+  double textScale = 1.0,
 }) => pumpScreen(
   tester,
   GameScreen(
@@ -56,6 +58,8 @@ Future<void> _pump(
   ),
   locale: locale,
   settle: settle,
+  size: size,
+  textScale: textScale,
 );
 
 IconButton _barButton(WidgetTester tester, String tooltip) => tester
@@ -1247,6 +1251,140 @@ void main() {
         contains('Rotate counterclockwise'),
       );
       semantics.dispose();
+    });
+  });
+  group('small and landscape screens', () {
+    const portrait = Size(360, 640);
+    const landscape = Size(640, 360);
+    final fit15 = BoardView([
+      for (final (q, r) in hexaFit15Figure) CellView(q: q, r: r),
+    ]);
+
+    FakeGameViewModel full() => FakeGameViewModel(
+      buildState(
+        board: fit15,
+        score: 1234567,
+        moves: 88,
+        playedTime: const Optional.of(Duration(minutes: 12, seconds: 5)),
+        panel: _trayPanel(pieces: 8),
+        message: const Optional.of(
+          GameMessageView('message.pointsGained', args: {'points': 300}),
+        ),
+        showUndo: true,
+        showRedo: true,
+        canUndo: true,
+        canRedo: true,
+      ),
+    );
+
+    for (final size in [portrait, landscape]) {
+      for (final scale in [1.0, 2.0]) {
+        for (final locale in const [Locale('en'), Locale('es')]) {
+          final name =
+              '${size.width.toInt()}x${size.height.toInt()}_text_$scale'
+              '_${locale.languageCode}';
+
+          testWidgets('should_keep_the_board_usable_at_$name', (tester) async {
+            // Arrange
+            final viewModel = full();
+
+            // Act
+            await _pump(
+              tester,
+              viewModel,
+              size: size,
+              textScale: scale,
+              locale: locale,
+            );
+
+            // Assert
+            final board = tester.getSize(find.byType(HexBoardView));
+            expect(board.width, greaterThanOrEqualTo(200));
+            expect(board.height, greaterThanOrEqualTo(200));
+            expect(tester.takeException(), isNull);
+          });
+
+          testWidgets('should_reach_the_tray_buttons_at_$name', (tester) async {
+            // Arrange
+            final viewModel = full();
+            await _pump(
+              tester,
+              viewModel,
+              size: size,
+              textScale: scale,
+              locale: locale,
+            );
+            final turn = find.byTooltip(
+              locale.languageCode == 'es'
+                  ? 'Girar en sentido horario'
+                  : 'Rotate clockwise',
+            );
+
+            // Act
+            await tester.ensureVisible(turn.first);
+            await tester.pump();
+            await tester.tap(turn.first);
+            await tester.pump();
+
+            // Assert
+            expect(viewModel.played.single, isA<RotateTrayItem>());
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+
+    testWidgets('should_put_the_values_beside_the_board_when_landscape', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = full();
+
+      // Act
+      await _pump(tester, viewModel, size: landscape);
+
+      // Assert
+      final board = tester.getRect(find.byType(HexBoardView));
+      final points = tester.getRect(find.text('POINTS'));
+      final tray = tester.getRect(find.text('PIECES').last);
+      expect(points.left, greaterThanOrEqualTo(board.right));
+      expect(tray.left, greaterThanOrEqualTo(board.right));
+    });
+
+    testWidgets('should_put_the_values_above_the_board_when_portrait', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = full();
+
+      // Act
+      await _pump(tester, viewModel, size: portrait);
+
+      // Assert
+      final board = tester.getRect(find.byType(HexBoardView));
+      final points = tester.getRect(find.text('POINTS'));
+      final tray = tester.getRect(find.text('PIECES').last);
+      expect(points.bottom, lessThanOrEqualTo(board.top));
+      expect(tray.top, greaterThanOrEqualTo(board.bottom));
+    });
+
+    testWidgets('should_still_swipe_the_board_when_landscape_at_big_text', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = full();
+      await _pump(tester, viewModel, size: landscape, textScale: 2.0);
+
+      // Act
+      await tester.fling(
+        find.byType(HexBoardView),
+        const Offset(0, -200),
+        1000,
+      );
+      await tester.pump();
+
+      // Assert
+      expect(viewModel.played.single, isA<Swipe>());
     });
   });
 }

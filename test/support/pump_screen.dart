@@ -8,14 +8,18 @@ const Size smallPhone = Size(360, 640);
 /// Pumps [screen] inside the real app shell (theme, translations) on a screen
 /// of [size] dp, in [locale]. It settles every animation unless [settle] is
 /// false, which a screen that shows a spinner needs: a spinner never settles.
+/// [textScale] is the text size the player chose in the system settings.
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget screen, {
   Locale locale = const Locale('en'),
   Size size = smallPhone,
   bool settle = true,
+  double textScale = 1.0,
 }) async {
   setScreenSize(tester, size);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(HexaBlockApp(locale: locale, home: screen));
   if (settle) {
     await tester.pumpAndSettle();

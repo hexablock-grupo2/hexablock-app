@@ -340,4 +340,40 @@ void main() {
     expect(find.bySemanticsLabel('2 stars'), findsOneWidget);
     semantics.dispose();
   });
+
+  for (final size in const [Size(360, 640), Size(640, 360)]) {
+    for (final scale in const [1.0, 2.0]) {
+      final name = '${size.width.toInt()}x${size.height.toInt()}_text_$scale';
+
+      testWidgets('should_reach_both_buttons_at_$name', (tester) async {
+        // Arrange
+        var home = 0;
+        final setup = _Setup(
+          result: buildResult(
+            gameId: _fit,
+            levelId: const Optional.of(LevelId('hexa-fit-01')),
+            points: 1234567,
+            stars: const Optional.of(3),
+          ),
+        );
+        await pumpScreen(
+          tester,
+          _screen(setup, onHome: () => home++),
+          size: size,
+          textScale: scale,
+          locale: const Locale('es'),
+        );
+
+        // Act
+        await tester.ensureVisible(find.text('Volver al inicio'));
+        await tester.pump();
+        await tester.tap(find.text('Volver al inicio'));
+
+        // Assert
+        expect(home, 1);
+        expect(find.text('Siguiente nivel'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

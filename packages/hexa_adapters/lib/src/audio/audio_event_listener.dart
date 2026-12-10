@@ -30,12 +30,11 @@ final class AudioEventListener implements IGameEventListener {
   final AudioFacade _audio;
   final Map<String, String> _sounds;
 
-  /// A sound that fails to play never stops the game, so its error is dropped.
   @override
   void onEvent(GameEvent event) {
     final sound = _sounds[event.name()];
     if (sound != null) {
-      unawaited(_audio.playEffect(sound).onError((_, _) {}));
+      unawaited(_audio.playEffect(sound));
     }
   }
 }

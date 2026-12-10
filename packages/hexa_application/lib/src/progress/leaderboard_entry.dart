@@ -15,7 +15,8 @@ final class LeaderboardEntry {
   /// The player's username.
   final String player;
 
-  /// The player's best points. Only games with points have a leaderboard.
+  /// The value the leaderboard ranks by: points, or stars when the game
+  /// ranks by stars. Which one it is comes from the variant's descriptor.
   final int score;
 
   @override

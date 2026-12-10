@@ -6,8 +6,8 @@ import 'leaderboard_gateway.dart';
 import 'progress_repository.dart';
 import 'sync_leaderboard.dart';
 
-/// Sends the best scores on this device to the leaderboards, one game at
-/// a time. The gateway leaves out what has no points.
+/// Sends the best results on this device to the leaderboards, one game at
+/// a time. The gateway chooses what each game sends.
 ///
 /// It stops at the first failure: sending again later is safe, because a
 /// leaderboard keeps each player's best.

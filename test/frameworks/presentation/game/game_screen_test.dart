@@ -880,6 +880,70 @@ void main() {
       expect(find.byType(HexBoardView), findsNothing);
     });
 
+    testWidgets('should_offer_no_retry_when_the_saved_game_is_unreadable', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..continueFailure = AdapterErrors.unreadableData;
+
+      // Act
+      await _pump(tester, viewModel, launch: const ContinueSavedGame());
+
+      // Assert
+      expect(find.text('The saved data could not be read.'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(viewModel.continued, 1);
+    });
+
+    testWidgets('should_offer_no_retry_when_there_is_no_saved_game', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..continueFailure = const AppError.noActiveGame();
+
+      // Act
+      await _pump(tester, viewModel, launch: const ContinueSavedGame());
+
+      // Assert
+      expect(find.text('There is no saved game.'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+    });
+
+    testWidgets(
+      'should_offer_retry_when_the_saved_game_fails_for_another_reason',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState())
+          ..continueFailure = const AppError.storageUnavailable();
+
+        // Act
+        await _pump(tester, viewModel, launch: const ContinueSavedGame());
+
+        // Assert
+        expect(find.text('Retry'), findsOneWidget);
+      },
+    );
+
+    testWidgets('should_offer_retry_when_a_new_game_cannot_be_read', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..startFailure = AdapterErrors.unreadableData;
+
+      // Act
+      await _pump(
+        tester,
+        viewModel,
+        launch: const StartNewGame(Optional.of(_level)),
+      );
+
+      // Assert
+      expect(find.text('Retry'), findsOneWidget);
+    });
+
     testWidgets('should_show_the_game_error_and_retry_when_start_fails', (
       tester,
     ) async {
@@ -1026,6 +1090,67 @@ void main() {
       expect(viewModel.paused, 1);
       expect(find.text('PAUSED'), findsOneWidget);
     });
+
+    testWidgets('should_pause_only_once_when_the_app_hides_and_then_pauses', (
+      tester,
+    ) async {
+      // Arrange
+      final gate = Completer<void>();
+      final viewModel = FakeGameViewModel(buildState())
+        ..pauseGate = gate.future;
+      await _pump(tester, viewModel);
+
+      // Act
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      gate.complete();
+      await tester.pump();
+
+      // Assert
+      expect(viewModel.paused, 1);
+    });
+
+    testWidgets('should_not_crash_when_pausing_in_the_background_throws', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..pauseThrows = StateError('device gone');
+      await _pump(tester, viewModel);
+
+      // Act
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(viewModel.paused, 1);
+    });
+
+    testWidgets(
+      'should_pause_again_when_a_failed_pause_is_followed_by_another',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState())
+          ..pauseThrows = StateError('device gone');
+        await _pump(tester, viewModel);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        await tester.pump();
+        viewModel.pauseThrows = null;
+
+        // Act
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+
+        // Assert
+        expect(viewModel.paused, 2);
+      },
+    );
 
     testWidgets('should_not_pause_again_when_the_game_is_already_paused', (
       tester,
@@ -1209,6 +1334,22 @@ void main() {
 
       // Assert
       expect(find.text('That move is not allowed.'), findsOneWidget);
+    });
+
+    testWidgets('should_tell_the_player_when_the_game_throws_on_a_move', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..playThrows = StateError('device gone');
+      await _pump(tester, viewModel);
+
+      // Act
+      await tapBoardCell(tester, 0, 0);
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('should_say_nothing_when_the_gesture_is_not_a_move', (

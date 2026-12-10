@@ -1,0 +1,228 @@
+# Release for the game client. Runs only when someone pushes a tag like v1.0.0.
+#
+# 1. verify:       format, analysis and tests. Nothing is released if it fails.
+# 2. build-apk:    release APK, signed with the Android debug key. The app only
+#                  runs on the team's devices, so there is no keystore and no secret.
+# 3. publish:      GitHub release with the APK and SHA256SUMS. A tag with a hyphen
+#                  (v1.0.0-rc.1) is a prerelease.
+# 4. build-web and deploy-pages: the web app (PWA) on GitHub Pages. They do not
+#                  block the APK release: if Pages is not enabled, only the
+#                  deploy step is reported as a warning.
+#
+# The API address comes from the repository variable API_BASE_URL. When it is
+# not set, the app is built without an address and runs offline.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+# Each job asks for the permissions it needs.
+permissions: {}
+
+# A release is never cancelled half way. A second run for the same tag waits.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      # The tag text is only read from the environment, never put in the script.
+      - name: Check the tag name
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag is not a version like v1.0.0 or v1.0.0-rc.1."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Same version as the team's local SDK and the other workflows.
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      # The pure Dart packages are checked the same way as in dart-packages.
+      - name: Analyze and test the packages
+        run: |
+          for dir in packages/*/; do
+            dart pub get --enforce-lockfile --directory "$dir"
+            dart analyze --fatal-infos "$dir"
+            if [ -d "${dir}test" ]; then
+              (cd "$dir" && dart test)
+            fi
+          done
+
+  build-apk:
+    name: build-apk
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.ref_name }}
+      # Empty when the variable is not set: the app then runs offline.
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The Android Gradle build needs JDK 17 (android/app/build.gradle.kts).
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      # Maven Central answers 429 to the shared runner addresses, so Gradle uses
+      # Google's mirror first (same init script as flutter-app).
+      - name: Use Google's Maven Central mirror in Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-mirror.init.gradle.kts ~/.gradle/init.d/
+
+      # android/app/build.gradle.kts signs the release build with the debug key.
+      - name: Build release APK
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" && exit 0
+            echo "Attempt $attempt failed, retrying in 60 seconds"
+            sleep 60
+          done
+          exit 1
+
+      - name: Name the APK and write the checksums
+        run: |
+          mkdir release-files
+          cp build/app/outputs/flutter-apk/app-release.apk "release-files/hexablock-suite-$TAG.apk"
+          cd release-files
+          sha256sum "hexablock-suite-$TAG.apk" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload the release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: release-files/
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: release-files
+
+      - name: Create the GitHub release
+        run: |
+          options=(--verify-tag --generate-notes --title "HexaBlock Suite $TAG")
+          case "$TAG" in
+            *-*) options+=(--prerelease) ;;
+          esac
+          gh release create "$TAG" "${options[@]}" release-files/*
+
+  build-web:
+    name: build-web
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      # The site lives at https://<owner>.github.io/hexablock-app/.
+      - name: Build web
+        run: flutter build web --release --base-href /hexablock-app/ --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy-pages:
+    name: deploy-pages
+    needs: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A failed deploy (for example Pages not enabled) must not turn the release
+    # red: the APK release does not depend on this job.
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Explain a failed deploy
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        run: |
+          echo "::warning::The web app was not deployed. In the repository settings, set Pages > Source to GitHub Actions, and allow tags v* in Settings > Environments > github-pages > Deployment branches and tags. Then re-run this workflow."

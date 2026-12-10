@@ -1,6 +1,6 @@
 # ADR-0005: Render pointy-top hexagons, keep orientation out of the domain
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28 (amended 2026-12-10)
 - **Deciders:** TODO(team)
 

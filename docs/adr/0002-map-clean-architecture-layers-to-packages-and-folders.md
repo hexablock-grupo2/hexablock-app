@@ -1,6 +1,6 @@
 # ADR-0002: Map the Clean Architecture layers to packages and folders
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28 (amended 2026-12-10)
 - **Deciders:** TODO(team)
 

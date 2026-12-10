@@ -73,13 +73,61 @@ void main() {
 
       // Act
       final current = await owners.current();
-      final changed = await owners.changeTo('id-bob');
 
       // Assert
       expectUnreadable(current);
-      expectUnreadable(changed);
       expect(device.texts['progress-owner'], '{"current": 1}');
     });
+
+    test(
+      'should_repair_the_record_when_an_account_changes_a_damaged_one',
+      () async {
+        // Arrange
+        await mustSucceed(owners.changeTo('id-ana'));
+        device.corruptAll('{broken');
+
+        // Act
+        await mustSucceed(owners.changeTo('id-bob'));
+
+        // Assert
+        final owner = valueOf(await owners.current());
+        expect(owner, const ProgressOwner.account('id-bob', isFirst: false));
+        expect(owner.keyPrefix, 'account.id-bob.');
+      },
+    );
+
+    test(
+      'should_give_no_account_the_guest_keys_when_the_record_was_repaired',
+      () async {
+        // Arrange
+        await mustSucceed(owners.changeTo('id-ana'));
+        device.corruptAll('{broken');
+        await mustSucceed(owners.changeTo('id-bob'));
+
+        // Act
+        await mustSucceed(owners.changeTo('id-ana'));
+
+        // Assert
+        expect(valueOf(await owners.current()).keyPrefix, 'account.id-ana.');
+      },
+    );
+
+    test(
+      'should_fail_and_overwrite_nothing_when_the_device_cannot_read',
+      () async {
+        // Arrange
+        await mustSucceed(owners.changeTo('id-ana'));
+        final saved = device.texts['progress-owner'];
+        device.failReads = true;
+
+        // Act
+        final changed = await owners.changeTo('id-bob');
+
+        // Assert
+        expectUnreadable(changed);
+        expect(device.texts['progress-owner'], saved);
+      },
+    );
 
     test('should_keep_the_owner_when_the_device_cannot_write', () async {
       // Arrange

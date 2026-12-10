@@ -5,7 +5,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:meta/meta.dart';
 
 import '../shared/adapter_errors.dart';
-import 'json_reading.dart';
+import '../shared/json_support.dart';
 import 'key_value_store.dart';
 
 /// Whose progress is saved on the device: an account, or the guest while
@@ -49,6 +49,9 @@ final class ProgressOwner {
 /// The first account inherits the guest's progress without copying anything:
 /// the record says that the keys without prefix are now its own. That is one
 /// write, so it cannot be left half done or happen twice.
+///
+/// A damaged record blocks everything that asks for the owner until the next
+/// login replaces it.
 final class ProgressOwners {
   ProgressOwners(this._device);
 
@@ -58,41 +61,50 @@ final class ProgressOwners {
 
   /// The owner now. A record that cannot be read is a failure
   /// ([AdapterErrors.unreadableData]), never the guest: that could give one
-  /// player's progress to another.
+  /// player's progress to another. The next login repairs it ([changeTo]).
   @useResult
   Future<Result<ProgressOwner, AppError>> current() async =>
-      switch (await _record()) {
+      switch (await _device.read(_key)) {
         Failure(:final error) => Failure(error),
         Success(value: Empty()) => const Success(ProgressOwner.guest()),
-        Success(value: Present(value: (:final current, :final first))) =>
-          Success(ProgressOwner.account(current, isFirst: current == first)),
+        Success(value: Present(value: final text)) => switch (_decode(text)) {
+          Present(value: (:final current, :final first)) => Success(
+            ProgressOwner.account(current, isFirst: current == first),
+          ),
+          Empty() => const Failure(AdapterErrors.unreadableData),
+        },
       };
 
   /// Makes the account [id] the owner. The data of the others stays saved.
+  ///
+  /// A record that is not valid is replaced, so a login repairs it. The new
+  /// one has no first account (`first` is empty, which is never an id), so
+  /// nobody inherits the keys without prefix: they stay with the old first
+  /// account. A device that cannot read fails and nothing is overwritten.
   @useResult
   Future<Result<void, AppError>> changeTo(String id) async {
-    switch (await _record()) {
+    switch (await _device.read(_key)) {
       case Failure(:final error):
         return Failure(error);
       case Success(value: final saved):
         final first = switch (saved) {
-          Present(:final value) => value.first,
           Empty() => id,
+          Present(value: final text) => switch (_decode(text)) {
+            Present(:final value) => value.first,
+            Empty() => '',
+          },
         };
         return _device.write(_key, jsonEncode({'current': id, 'first': first}));
     }
   }
 
-  Future<Result<Optional<({String current, String first})>, AppError>>
-  _record() async => switch (await readSavedJson(_device, _key)) {
-    Failure(:final error) => Failure(error),
-    Success(value: Empty()) => const Success(Optional.empty()),
-    Success(
-      value: Present(
-        value: {'current': final String current, 'first': final String first},
-      ),
-    ) =>
-      Success(Optional.of((current: current, first: first))),
-    Success() => const Failure(AdapterErrors.unreadableData),
-  };
+  /// The record in [text], or empty when it is not one.
+  static Optional<({String current, String first})> _decode(String text) =>
+      switch (readJsonObject(text)) {
+        Present(
+          value: {'current': final String current, 'first': final String first},
+        ) =>
+          Optional.of((current: current, first: first)),
+        _ => const Optional.empty(),
+      };
 }

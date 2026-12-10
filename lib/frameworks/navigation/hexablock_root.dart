@@ -52,7 +52,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
           locale: locale,
           navigatorKey: _navigatorKey,
           scaffoldMessengerKey: _messengerKey,
-          navigatorObservers: [_navigator.observer],
+          navigatorObservers: [_navigator.observer, _navigator.routes],
           home: HomeScreen(
             viewModel: dependencies.home,
             onPlay: (variant) => unawaited(_navigator.play(variant)),

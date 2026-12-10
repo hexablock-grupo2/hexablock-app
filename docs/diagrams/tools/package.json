@@ -2,9 +2,10 @@
   "name": "hexablock-diagram-tools",
   "private": true,
   "type": "module",
-  "description": "Builds the client class diagram and its interactive viewer from docs/diagrams/src/class-model.mjs.",
+  "description": "Builds the client diagrams and their interactive viewer from docs/diagrams/src, and checks the class model against the Dart code.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check": "node check-model.mjs"
   },
   "dependencies": {
     "elkjs": "0.12.1"

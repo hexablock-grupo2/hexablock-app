@@ -31,7 +31,7 @@
   svg.focus .node.on, svg.focus .edge.on { opacity:1; }
   svg.focus .edge.on path { stroke-width:2.4; }
   svg.focus .node.sel rect.box { stroke:#e8590c; stroke-width:3; }
-  svg .node { cursor:pointer; }
+  svg .node, svg .stub { cursor:pointer; }
   footer { padding:6px 16px; font-size:12px; color:var(--muted); background:var(--panel); border-top:1px solid var(--line); }
   footer .mob { display:none; }
   /* ---------- phones ---------- */
@@ -57,7 +57,7 @@
   <h1>HexaBlock Suite · client diagrams</h1>
   <nav role="tablist" id="tabs"></nav>
   <div class="tools">
-    <input id="search" type="search" placeholder="Find a class (e.g. GameEngine)" list="names" autocomplete="off">
+    <input id="search" type="search" placeholder="Find a class (any sheet)" list="names" autocomplete="off">
     <datalist id="names"></datalist>
     <button id="zoomOut" title="Zoom out (-)">−</button>
     <span id="zoomLabel">100%</span>
@@ -69,10 +69,10 @@
 </header>
 <div id="stage"><div id="canvas"></div><div id="info"></div></div>
 <footer>
-  <span class="mob"><b>Tap a class</b> to highlight its relations (tap the background to clear) · pinch to zoom · drag with one finger to move.</span>
-  <span class="desk"><b>Click a class</b>: highlights only its relations and the connected classes (click the background or <kbd>Esc</kbd> to clear) ·
+  <span class="mob"><b>Tap a class</b> to highlight its relations (tap the background to clear; a dashed box opens its own sheet) · pinch to zoom · drag with one finger to move.</span>
+  <span class="desk"><b>Click a class</b>: highlights only its relations and the connected classes (click the background or <kbd>Esc</kbd> to clear); a dashed box opens the sheet that defines it ·
   wheel or pinch: zoom · drag: move · <kbd>0</kbd> fit · <kbd>W</kbd> width · <kbd>1</kbd> 100% · <kbd>←</kbd><kbd>→</kbd> diagram.
-  Source: <code>src/class-model.mjs</code>. Rebuild: <code>cd tools &amp;&amp; node build.mjs</code></span>
+  Source: <code>src/class-model.mjs</code>. Rebuild: <code>cd tools &amp;&amp; node build.mjs</code>. Compare with the code: <code>node check-model.mjs</code></span>
 </footer>
 <script>
 (() => {
@@ -86,6 +86,15 @@
   const names = document.getElementById('names');
   const nav = document.getElementById('tabs');
   let scale = 1, x = 0, y = 0, current = 0, svg = null, W = 1, H = 1;
+
+  // class name -> tab that defines it (stubs are not indexed: they point to their home sheet)
+  const INDEX = new Map();
+  DIAGRAMS.forEach((d, i) => {
+    for (const m of d.svg.matchAll(/class="cls node" data-id="([^"]+)"[^>]*><title>([^<]*)<\/title>/g)) {
+      const title = m[2].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      INDEX.set(m[1], { tab: i, title });
+    }
+  });
 
   const tabs = DIAGRAMS.map((d, i) => {
     const b = document.createElement('button');
@@ -120,7 +129,7 @@
     return [w, h];
   }
 
-  function show(i) {
+  function show(i, focusId) {
     current = (i + DIAGRAMS.length) % DIAGRAMS.length;
     tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === current)));
     canvas.innerHTML = DIAGRAMS[current].svg;
@@ -128,11 +137,9 @@
     [W, H] = size(svg);
     clearFocus();
     const nodes = [...svg.querySelectorAll('.node[data-id]')];
-    names.innerHTML = nodes.map((n) => `<option value="${n.querySelector('title')?.textContent || n.dataset.id}">`).join('');
-    search.disabled = nodes.length === 0;
-    search.placeholder = nodes.length ? 'Find a class (e.g. GameEngine)' : 'Search works on the class diagram only';
     try { history.replaceState(null, '', '#' + current); } catch { /* sandboxed frame */ }
     DIAGRAMS[current].tall ? fitWidth() : fit();
+    if (focusId) focus(focusId, true);
   }
 
   // ---------------- focus on one class: its edges and neighbours
@@ -173,12 +180,16 @@
   }
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+  names.innerHTML = [...INDEX.values()].map((e) => `<option value="${esc(e.title)}">`).join('');
   const onSearch = () => {
-    if (!svg) return;
     const q = search.value.trim().toLowerCase();
-    const node = [...svg.querySelectorAll('.node[data-id]')].find((n) =>
-      (n.querySelector('title')?.textContent || '').toLowerCase().startsWith(q) || n.dataset.id.toLowerCase() === q);
-    if (node) { focus(node.dataset.id, true); search.blur(); }
+    if (!q) return;
+    const hits = [...INDEX.entries()];
+    const hit = hits.find(([id, e]) => id.toLowerCase() === q || e.title.toLowerCase() === q) ||
+      hits.find(([id, e]) => e.title.toLowerCase().startsWith(q));
+    if (!hit) return;
+    if (hit[1].tab === current) focus(hit[0], true); else show(hit[1].tab, hit[0]);
+    search.blur();
   };
   search.addEventListener('change', onSearch);
   search.addEventListener('search', onSearch);
@@ -227,7 +238,11 @@
     const wasMove = moved; drag = null; pinch = null; moved = false; stage.classList.remove('dragging');
     if (wasMove || e.type === 'pointercancel' || !tapTarget || tapTarget.closest('#info')) return;
     const n = tapTarget.closest('.node[data-id]');
-    if (n) focus(n.dataset.id, false); else clearFocus();
+    const stub = tapTarget.closest('.stub[data-id]');
+    if (stub) { // a dashed box: go to the sheet that defines the class
+      const home = DIAGRAMS.findIndex((d) => d.id === stub.dataset.view);
+      if (home >= 0) show(home, stub.dataset.id);
+    } else if (n) focus(n.dataset.id, false); else clearFocus();
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);

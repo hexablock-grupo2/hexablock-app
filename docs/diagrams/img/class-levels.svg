@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2772" height="3221" viewBox="0 0 2772 3221" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 3: levels, audio and aspects</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">packages/hexa_adapters: level sources and readers, the audio facade and the decorators that wrap every use case.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<rect x="12" y="190" width="2748" height="2455" rx="10" fill="#ECF3FC" stroke="#6E9BD3" stroke-width="1.5"/>
+<rect x="12" y="190" width="2748" height="34" rx="10" fill="#C4DAF5"/><rect x="12" y="214" width="2748" height="10" fill="#C4DAF5"/>
+<text class="band-title" x="28" y="213">Layer 3 · Interface Adapters</text><text class="band-pkg" x="333" y="212">packages/hexa_adapters (pure Dart)</text>
+<rect x="22" y="238" width="2728" height="439" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="253">Level sources</text>
+<rect x="22" y="729" width="2728" height="120" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="744">Level sources (continued)</text>
+<rect x="22" y="901" width="2728" height="397" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="916">Level readers and factory providers</text>
+<rect x="22" y="1350" width="2728" height="106" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1365">Level readers and factory providers (continued)</text>
+<rect x="22" y="1508" width="2728" height="511" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1523">Audio</text>
+<rect x="22" y="2071" width="2728" height="442" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2086">Aspects: logging, error handling and per-account routing around the use cases</text>
+<rect x="22" y="2565" width="2728" height="74" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2580">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<rect x="12" y="2691" width="2748" height="142" rx="10" fill="#F3EEFA" stroke="#9A7CC4" stroke-width="1.5"/>
+<rect x="12" y="2691" width="2748" height="34" rx="10" fill="#D9C9EF"/><rect x="12" y="2715" width="2748" height="10" fill="#D9C9EF"/>
+<text class="band-title" x="28" y="2714">Layer 2 · Use Cases (Application)</text><text class="band-pkg" x="384" y="2713">packages/hexa_application</text>
+<rect x="22" y="2739" width="2728" height="88" rx="6" fill="none" stroke="#9A7CC4" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2754">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<rect x="12" y="2879" width="2748" height="142" rx="10" fill="#FDF7E3" stroke="#C9A227" stroke-width="1.5"/>
+<rect x="12" y="2879" width="2748" height="34" rx="10" fill="#F6E2A0"/><rect x="12" y="2903" width="2748" height="10" fill="#F6E2A0"/>
+<text class="band-title" x="28" y="2902">Layer 1 · Entities (Domain)</text><text class="band-pkg" x="323" y="2901">packages/hexa_engine · packages/hexa_variants</text>
+<rect x="22" y="2927" width="2728" height="88" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2942">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<g id="edges">
+<g class="edge" data-s="AssetLevelSource" data-t="ILevelSource" data-k="implements"><path d="M1318.0,365.0 L1318.0,379.0 L1156.0,379.0 L1156.0,421.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="CompositeLevelSource" data-t="ILevelSource" data-k="implements"><path d="M839.0,365.0 L839.0,379.0 L885.0,379.0 L885.0,421.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="LevelRepository" data-t="ILevelRepository" data-k="implements"><path d="M781.0,841.0 L781.0,855.0 L112.0,855.0 L112.0,2767.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="FitLevelReader" data-t="ILevelReader" data-k="implements"><path d="M746.0,983.0 L746.0,1222.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+<text x="642" y="1098.5">«bind» &lt;FitLevel&gt;</text>
+</g>
+<g class="edge" data-s="SortLevelReader" data-t="ILevelReader" data-k="implements"><path d="M366.0,983.0 L366.0,1165.0 L678.0,1165.0 L678.0,1222.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+<text x="257" y="1098.5">«bind» &lt;SortLevel&gt;</text>
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="IGameFactoryProvider" data-k="implements"><path d="M1219.0,1151.0 L1219.0,1174.0 L1970.0,1174.0 L1970.0,2645.0 L2064.0,2645.0 L2064.0,2767.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="EndlessGameFactoryProvider" data-t="IGameFactoryProvider" data-k="implements"><path d="M2171.0,1448.0 L2171.0,1462.0 L2119.0,1462.0 L2119.0,2767.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="AudioFacade" data-t="IAudioControl" data-k="implements"><path d="M1884.0,1859.0 L1884.0,1873.0 L1926.0,1873.0 L1926.0,2767.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="AudioEventListener" data-t="IGameEventListener" data-k="implements"><path d="M1653.0,1634.0 L1653.0,2955.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="AssetLevelSource" data-t="IAssetReader" data-k="uses"><path d="M1545.0,365.0 L1545.0,559.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="CompositeLevelSource" data-t="ILevelSource" data-k="uses"><path d="M953.0,365.0 L953.0,379.0 L975.0,379.0 L975.0,421.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="LevelRepository" data-t="ILevelSource" data-k="uses"><path d="M870.0,503.0 L870.0,517.0 L705.0,517.0 L705.0,757.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="ILevelSource" data-k="uses"><path d="M1021.0,503.0 L1021.0,1039.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="ILevelReader" data-k="uses"><path d="M922.0,1151.0 L922.0,1165.0 L813.0,1165.0 L813.0,1222.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="GameVariantFactory" data-k="uses"><path d="M1367.0,1151.0 L1367.0,1165.0 L2742.0,1165.0 L2742.0,2833.0 L2579.0,2833.0 L2579.0,2955.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="EndlessGameFactoryProvider" data-t="GameVariantFactory" data-k="uses"><path d="M2357.0,1448.0 L2357.0,1462.0 L2504.0,1462.0 L2504.0,2955.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="AudioFacade" data-t="ISoundPlayer" data-k="uses"><path d="M1740.0,1859.0 L1740.0,1873.0 L1749.0,1873.0 L1749.0,1915.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="AudioEventListener" data-t="AudioFacade" data-k="aggregation"><path d="M1754.0,1634.0 L1754.0,1648.0 L1812.0,1648.0 L1812.0,1705.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1818.0" y="1687.0">1</text>
+</g>
+<g class="edge" data-s="LoggingDecorator" data-t="ILogger" data-k="uses"><path d="M617.0,2505.0 L617.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="LoggingDecorator" data-t="IClock" data-k="uses"><path d="M517.0,2505.0 L517.0,2519.0 L503.0,2519.0 L503.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="ErrorHandlingDecorator" data-t="ILogger" data-k="uses"><path d="M937.0,2501.5 L937.0,2645.0 L644.0,2645.0 L644.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="PerOwnerCommand" data-t="ICommandService" data-k="uses"><path d="M1337.0,2505.0 L1337.0,2519.0 L1185.0,2519.0 L1185.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="UseCaseAspects" data-t="ILogger" data-k="uses"><path d="M545.0,2239.0 L545.0,2262.0 L401.0,2262.0 L401.0,2645.0 L591.0,2645.0 L591.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="UseCaseAspects" data-t="IClock" data-k="uses"><path d="M472.0,2239.0 L472.0,2253.0 L391.0,2253.0 L391.0,2654.0 L467.0,2654.0 L467.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="AssetLevelSource" data-t="LevelDto" data-k="uses"><path d="M1432.0,365.0 L1432.0,517.0 L1263.0,517.0 L1263.0,559.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="1385" y="465.5">creates</text>
+</g>
+<g class="edge" data-s="ILevelSource" data-t="LevelDto" data-k="uses"><path d="M1172.0,503.0 L1172.0,517.0 L1216.0,517.0 L1216.0,559.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="CompositeLevelSource" data-t="ILevelSource" data-k="aggregation"><path d="M1066.0,365.0 L1066.0,421.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1072.0" y="403.0">1..*</text>
+</g>
+<g class="edge" data-s="LevelRepository" data-t="ILevelSource" data-k="aggregation"><path d="M945.0,503.0 L945.0,526.0 L856.0,526.0 L856.0,757.0" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="951.0" y="529.0">1</text>
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="ILevelSource" data-k="aggregation"><path d="M1096.0,503.0 L1096.0,997.0 L1268.0,997.0 L1268.0,1039.0" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="1102.0" y="529.0">1</text>
+</g>
+<g class="edge" data-s="LevelGameFactoryProvider" data-t="ILevelReader" data-k="aggregation"><path d="M1070.0,1151.0 L1070.0,1174.0 L881.0,1174.0 L881.0,1222.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="887.0" y="1204.0">1</text>
+</g>
+<g class="edge" data-s="EndlessGameFactoryProvider" data-t="GameVariantFactory" data-k="aggregation"><path d="M2542.0,1448.0 L2542.0,2955.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="2548.0" y="2937.0">1</text>
+</g>
+<g class="edge" data-s="FitLevelReader" data-t="FitLevelBuilder" data-k="uses"><path d="M628.0,983.0 L628.0,997.0 L381.0,997.0 L381.0,2955.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="SortLevelReader" data-t="SortLevelBuilder" data-k="uses"><path d="M246.0,983.0 L246.0,997.0 L239.0,997.0 L239.0,2833.0 L222.0,2833.0 L222.0,2955.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="AudioFacade" data-t="ISoundPlayer" data-k="aggregation"><path d="M1812.0,1859.0 L1812.0,1873.0 L1831.0,1873.0 L1831.0,1915.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1837.0" y="1897.0">2</text>
+</g>
+<g class="edge" data-s="LoggingDecorator" data-t="ICommandService" data-k="aggregation"><path d="M718.0,2505.0 L718.0,2654.0 L1134.0,2654.0 L1134.0,2767.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1140.0" y="2749.0">1</text>
+</g>
+<g class="edge" data-s="ErrorHandlingDecorator" data-t="ICommandService" data-k="aggregation"><path d="M1122.0,2501.5 L1122.0,2645.0 L1160.0,2645.0 L1160.0,2767.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1196.0" y="2749.0">1</text>
+</g>
+<g class="edge" data-s="PerOwnerCommand" data-t="ICommandService" data-k="aggregation"><path d="M1435.0,2505.0 L1435.0,2528.0 L1211.0,2528.0 L1211.0,2767.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1247.0" y="2749.0">0..*</text>
+</g>
+<g class="edge" data-s="UseCaseAspects" data-t="LoggingDecorator" data-k="uses"><path d="M617.0,2239.0 L617.0,2379.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="570" y="2305">creates</text>
+</g>
+<g class="edge" data-s="UseCaseAspects" data-t="ErrorHandlingDecorator" data-k="uses"><path d="M690.0,2239.0 L690.0,2322.0 L1029.0,2322.0 L1029.0,2389.5" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="643" y="2305">creates</text>
+</g>
+<g class="edge" data-s="ActiveGameLogFormatter" data-t="ActiveGameResponse" data-k="uses"><path d="M1460.0,2239.0 L1460.0,2253.0 L1643.0,2253.0 L1643.0,2645.0 L1564.0,2645.0 L1564.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="ErrorHandlingDecorator" data-t="AppError" data-k="uses"><path d="M1029.0,2501.5 L1029.0,2767.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="PerOwnerCommand" data-t="ProgressOwners" data-k="uses"><path d="M1532.0,2505.0 L1532.0,2593.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+</g>
+<g id="nodes">
+<g class="stub" data-id="ProgressOwners" data-view="storage" transform="translate(1471.0,2593.0)"><title>ProgressOwners</title><g transform="translate(0,0)"><rect class="box" width="122" height="38" rx="3"/><rect width="122" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="61" y="20" text-anchor="middle">ProgressOwners</text><text class="cap" x="61" y="32" text-anchor="middle">[storage]</text></g></g>
+<g class="cls node" data-id="ILevelSource" transform="translate(794.0,421.0)"><title>ILevelSource</title><g transform="translate(0,0)"><rect class="box" width="453" height="82" rx="3"/><rect width="453" height="40" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="st" x="226.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="226.5" y="31" text-anchor="middle">ILevelSource</text><line x1="0" y1="40" x2="453" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="453" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ levelsOf(gameId: GameId): Promise&lt;Result&lt;List&lt;LevelDto&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="75">+ refresh(gameId: GameId): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="AssetLevelSource" transform="translate(1205.0,267.0)"><title>AssetLevelSource</title><g transform="translate(0,0)"><rect class="box" width="453" height="98" rx="3"/><rect width="453" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="226.5" y="20" text-anchor="middle">AssetLevelSource</text><line x1="0" y1="26" x2="453" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _assets: IAssetReader</text><text class="mem" x="8" y="55">- _root: String</text><line x1="0" y1="62" x2="453" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ levelsOf(gameId: GameId): Promise&lt;Result&lt;List&lt;LevelDto&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="91">+ refresh(gameId: GameId): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="CompositeLevelSource" transform="translate(726.0,266.0)"><title>CompositeLevelSource</title><rect x="0" y="0" width="64" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Composite</text><g transform="translate(0,15)"><rect class="box" width="453" height="84" rx="3"/><rect width="453" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="226.5" y="20" text-anchor="middle">CompositeLevelSource</text><line x1="0" y1="26" x2="453" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _children: List&lt;ILevelSource&gt;</text><line x1="0" y1="48" x2="453" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ levelsOf(gameId: GameId): Promise&lt;Result&lt;List&lt;LevelDto&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="77">+ refresh(gameId: GameId): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="IAssetReader" transform="translate(1337.0,559.0)"><title>IAssetReader</title><g transform="translate(0,0)"><rect class="box" width="415" height="82" rx="3"/><rect width="415" height="40" rx="3" fill="#CFEBC8" stroke="#5b5b5b"/><text class="st" x="207.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="207.5" y="31" text-anchor="middle">IAssetReader</text><line x1="0" y1="40" x2="415" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="415" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ list(folder: String): Promise&lt;Result&lt;List&lt;String&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="75">+ readText(path: String): Promise&lt;Result&lt;String, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="LevelDto" transform="translate(1168.0,559.0)"><title>LevelDto</title><g transform="translate(0,0)"><rect class="box" width="143" height="110" rx="3"/><rect width="143" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="71.5" y="20" text-anchor="middle">LevelDto</text><line x1="0" y1="26" x2="143" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: String</text><text class="mem" x="8" y="55">+ gameId: String</text><text class="mem" x="8" y="69">+ order: int</text><text class="mem" x="8" y="83">+ schemaVersion: int</text><text class="mem" x="8" y="97">+ section: JsonMap</text><line x1="0" y1="104" x2="143" y2="104" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="LevelRepository" transform="translate(554.0,757.0)"><title>LevelRepository</title><g transform="translate(0,0)"><rect class="box" width="453" height="84" rx="3"/><rect width="453" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="226.5" y="20" text-anchor="middle">LevelRepository</text><line x1="0" y1="26" x2="453" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _source: ILevelSource</text><line x1="0" y1="48" x2="453" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ levelsOf(gameId: GameId): Promise&lt;Result&lt;List&lt;LevelRef&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="77">+ refreshFromRemote(gameId: GameId): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ILevelReader" transform="translate(610.0,1207.0)"><title>ILevelReader&lt;TLevel&gt;</title><rect x="0" y="0" width="58" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Strategy</text><g transform="translate(0,15)"><rect class="box" width="339" height="68" rx="3"/><rect width="339" height="40" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="st" x="169.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="169.5" y="31" text-anchor="middle">ILevelReader&lt;TLevel&gt;</text><line x1="0" y1="40" x2="339" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="339" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ read(dto: LevelDto): Result&lt;TLevel, InvalidLevel&gt;</text></g></g>
+<g class="cls node" data-id="FitLevelReader" transform="translate(511.0,929.0)"><title>FitLevelReader</title><g transform="translate(0,0)"><rect class="box" width="352" height="54" rx="3"/><rect width="352" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">FitLevelReader</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="352" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ read(dto: LevelDto): Result&lt;FitLevel, InvalidLevel&gt;</text></g></g>
+<g class="cls node" data-id="SortLevelReader" transform="translate(127.0,929.0)"><title>SortLevelReader</title><g transform="translate(0,0)"><rect class="box" width="358" height="54" rx="3"/><rect width="358" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="179" y="20" text-anchor="middle">SortLevelReader</text><line x1="0" y1="26" x2="358" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="358" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ read(dto: LevelDto): Result&lt;SortLevel, InvalidLevel&gt;</text></g></g>
+<g class="cls node" data-id="LevelGameFactoryProvider" transform="translate(773.0,1039.0)"><title>LevelGameFactoryProvider&lt;TCell, TMove, TState, TPiece, TLevel&gt;</title><g transform="translate(0,0)"><rect class="box" width="743" height="112" rx="3"/><rect width="743" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="371.5" y="20" text-anchor="middle">LevelGameFactoryProvider&lt;TCell, TMove, TState, TPiece, TLevel&gt;</text><line x1="0" y1="26" x2="743" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _gameId: GameId</text><text class="mem" x="8" y="55">- _source: ILevelSource</text><text class="mem" x="8" y="69">- _reader: ILevelReader&lt;TLevel&gt;</text><text class="mem" x="8" y="83">- _build: GameVariantFactory&lt;TCell, TMove, TState, TPiece&gt; Function</text><line x1="0" y1="90" x2="743" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ factoryFor(level: Optional&lt;LevelId&gt;): Promise&lt;Result&lt;GameVariantFactory&lt;TCell, TMove, TState, TPiece&gt;, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="EndlessGameFactoryProvider" transform="translate(1985.0,1378.0)"><title>EndlessGameFactoryProvider&lt;TCell, TMove, TState, TPiece&gt;</title><g transform="translate(0,0)"><rect class="box" width="743" height="70" rx="3"/><rect width="743" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="371.5" y="20" text-anchor="middle">EndlessGameFactoryProvider&lt;TCell, TMove, TState, TPiece&gt;</text><line x1="0" y1="26" x2="743" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _factory: GameVariantFactory&lt;TCell, TMove, TState, TPiece&gt;</text><line x1="0" y1="48" x2="743" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ factoryFor(level: Optional&lt;LevelId&gt;): Promise&lt;Result&lt;GameVariantFactory&lt;TCell, TMove, TState, TPiece&gt;, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ISoundPlayer" transform="translate(1668.0,1915.0)"><title>ISoundPlayer</title><g transform="translate(0,0)"><rect class="box" width="244" height="96" rx="3"/><rect width="244" height="40" rx="3" fill="#CFEBC8" stroke="#5b5b5b"/><text class="st" x="122" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="122" y="31" text-anchor="middle">ISoundPlayer</text><line x1="0" y1="40" x2="244" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="244" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ play(sound: String): Promise&lt;void&gt;</text><text class="mem" x="8" y="75">+ loop(sound: String): Promise&lt;void&gt;</text><text class="mem" x="8" y="89">+ stop(): Promise&lt;void&gt;</text></g></g>
+<g class="cls node" data-id="AudioFacade" transform="translate(1668.0,1690.0)"><title>AudioFacade</title><rect x="0" y="0" width="47" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Facade</text><g transform="translate(0,15)"><rect class="box" width="288" height="154" rx="3"/><rect width="288" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="144" y="20" text-anchor="middle">AudioFacade</text><line x1="0" y1="26" x2="288" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ defaultMusicSound: String {static}</text><text class="mem" x="8" y="55">- _music: ISoundPlayer</text><text class="mem" x="8" y="69">- _effects: ISoundPlayer</text><text class="mem" x="8" y="83">- _musicSound: String</text><line x1="0" y1="90" x2="288" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ startMusic(): Promise&lt;void&gt;</text><text class="mem" x="8" y="119">+ playEffect(sound: String): Promise&lt;void&gt;</text><text class="mem" x="8" y="133">+ setSoundMuted(muted: bool): Promise&lt;void&gt;</text><text class="mem" x="8" y="147">+ setMusicMuted(muted: bool): Promise&lt;void&gt;</text></g></g>
+<g class="cls node" data-id="AudioEventListener" transform="translate(1553.0,1536.0)"><title>AudioEventListener</title><g transform="translate(0,0)"><rect class="box" width="301" height="98" rx="3"/><rect width="301" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="150.5" y="20" text-anchor="middle">AudioEventListener</text><line x1="0" y1="26" x2="301" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ defaultSounds: Map&lt;String, String&gt; {static}</text><text class="mem" x="8" y="55">- _audio: AudioFacade</text><text class="mem" x="8" y="69">- _sounds: Map&lt;String, String&gt;</text><line x1="0" y1="76" x2="301" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ onEvent(event: GameEvent): void</text></g></g>
+<g class="cls node" data-id="LoggingDecorator" transform="translate(416.0,2364.0)"><title>LoggingDecorator&lt;TIn, TOut&gt;</title><rect x="0" y="0" width="64" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Decorator</text><g transform="translate(0,15)"><rect class="box" width="402" height="126" rx="3"/><rect width="402" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="201" y="20" text-anchor="middle">LoggingDecorator&lt;TIn, TOut&gt;</text><line x1="0" y1="26" x2="402" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _inner: Promise&lt;Result&lt;TOut, AppError&gt;&gt; Function</text><text class="mem" x="8" y="55">- _logger: ILogger</text><text class="mem" x="8" y="69">- _clock: IClock</text><text class="mem" x="8" y="83">- _describeRequest: Optional&lt;String Function(TIn request)&gt;</text><text class="mem" x="8" y="97">- _describeResponse: Optional&lt;String Function(TOut response)&gt;</text><line x1="0" y1="104" x2="402" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ execute(request: TIn): Promise&lt;Result&lt;TOut, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ErrorHandlingDecorator" transform="translate(844.0,2374.5)"><title>ErrorHandlingDecorator&lt;TIn, TOut&gt;</title><rect x="0" y="0" width="64" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Decorator</text><g transform="translate(0,15)"><rect class="box" width="370" height="112" rx="3"/><rect width="370" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="185" y="20" text-anchor="middle">ErrorHandlingDecorator&lt;TIn, TOut&gt;</text><line x1="0" y1="26" x2="370" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ defaultRetryDelay: Duration {static}</text><text class="mem" x="8" y="55">- _inner: Promise&lt;Result&lt;TOut, AppError&gt;&gt; Function</text><text class="mem" x="8" y="69">- _logger: ILogger</text><text class="mem" x="8" y="83">- _retryDelay: Duration</text><line x1="0" y1="90" x2="370" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ execute(request: TIn): Promise&lt;Result&lt;TOut, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="PerOwnerCommand" transform="translate(1240.0,2392.0)"><title>PerOwnerCommand&lt;TIn, TOut&gt;</title><rect x="0" y="0" width="41" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Proxy</text><g transform="translate(0,15)"><rect class="box" width="389" height="98" rx="3"/><rect width="389" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="194.5" y="20" text-anchor="middle">PerOwnerCommand&lt;TIn, TOut&gt;</text><line x1="0" y1="26" x2="389" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _owners: ProgressOwners</text><text class="mem" x="8" y="55">- _useCaseOf: ICommandService&lt;TIn, TOut&gt; Function</text><text class="mem" x="8" y="69">- _useCases: Map&lt;ProgressOwner, ICommandService&lt;TIn, TOut&gt;&gt;</text><line x1="0" y1="76" x2="389" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ execute(command: TIn): Promise&lt;Result&lt;TOut, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="UseCaseAspects" transform="translate(399.0,2099.0)"><title>UseCaseAspects</title><g transform="translate(0,0)"><rect class="box" width="364" height="140" rx="3"/><rect width="364" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="182" y="20" text-anchor="middle">UseCaseAspects</text><line x1="0" y1="26" x2="364" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _logger: ILogger</text><text class="mem" x="8" y="55">- _clock: IClock</text><text class="mem" x="8" y="69">- _retryDelay: Duration</text><line x1="0" y1="76" x2="364" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ command(inner: ICommandService&lt;TIn, TOut&gt;,</text><text class="mem" x="8" y="105">    { int networkRetries: ): ICommandService&lt;TIn, TOut&gt;</text><text class="mem" x="8" y="119">+ query(inner: IQueryService&lt;TIn, TOut&gt;,</text><text class="mem" x="8" y="133">    { int networkRetries: ): IQueryService&lt;TIn, TOut&gt;</text></g></g>
+<g class="cls node" data-id="ActiveGameLogFormatter" transform="translate(1281.0,2185.0)"><title>ActiveGameLogFormatter&lt;TCell, TState&gt;</title><g transform="translate(0,0)"><rect class="box" width="358" height="54" rx="3"/><rect width="358" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="179" y="20" text-anchor="middle">ActiveGameLogFormatter&lt;TCell, TState&gt;</text><line x1="0" y1="26" x2="358" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="358" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ format(response: ActiveGameResponse&lt;TState&gt;): String</text></g></g>
+<g class="stub" data-id="ICommandService" data-view="ports" transform="translate(1108.0,2767.0)"><title>ICommandService</title><g transform="translate(0,0)"><rect class="box" width="129" height="52" rx="3"/><rect width="129" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="64.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="64.5" y="31" text-anchor="middle">ICommandService</text><text class="cap" x="64.5" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="AppError" data-view="ports" transform="translate(976.0,2767.0)"><title>AppError</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#D9C9EF" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">AppError</text><text class="cap" x="53" y="32" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="IGameFactoryProvider" data-view="ports" transform="translate(2009.0,2767.0)"><title>IGameFactoryProvider</title><g transform="translate(0,0)"><rect class="box" width="165" height="52" rx="3"/><rect width="165" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="82.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="82.5" y="31" text-anchor="middle">IGameFactoryProvider</text><text class="cap" x="82.5" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="IClock" data-view="ports" transform="translate(432.0,2767.0)"><title>IClock</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">IClock</text><text class="cap" x="53" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="ILogger" data-view="ports" transform="translate(564.0,2767.0)"><title>ILogger</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">ILogger</text><text class="cap" x="53" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="ILevelRepository" data-view="ports" transform="translate(44.0,2767.0)"><title>ILevelRepository</title><g transform="translate(0,0)"><rect class="box" width="136" height="52" rx="3"/><rect width="136" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="68" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="68" y="31" text-anchor="middle">ILevelRepository</text><text class="cap" x="68" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="IAudioControl" data-view="ports" transform="translate(1869.0,2767.0)"><title>IAudioControl</title><g transform="translate(0,0)"><rect class="box" width="114" height="52" rx="3"/><rect width="114" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="57" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="57" y="31" text-anchor="middle">IAudioControl</text><text class="cap" x="57" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="ActiveGameResponse" data-view="ports" transform="translate(1488.0,2767.0)"><title>ActiveGameResponse</title><g transform="translate(0,0)"><rect class="box" width="151" height="38" rx="3"/><rect width="151" height="38" rx="3" fill="#D9C9EF" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="75.5" y="20" text-anchor="middle">ActiveGameResponse</text><text class="cap" x="75.5" y="32" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="FitLevelBuilder" data-view="variants" transform="translate(316.0,2955.0)"><title>FitLevelBuilder</title><g transform="translate(0,0)"><rect class="box" width="129" height="38" rx="3"/><rect width="129" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="64.5" y="20" text-anchor="middle">FitLevelBuilder</text><text class="cap" x="64.5" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="SortLevelBuilder" data-view="variants" transform="translate(154.0,2955.0)"><title>SortLevelBuilder</title><g transform="translate(0,0)"><rect class="box" width="136" height="38" rx="3"/><rect width="136" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="68" y="20" text-anchor="middle">SortLevelBuilder</text><text class="cap" x="68" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="GameVariantFactory" data-view="contracts" transform="translate(2466.0,2955.0)"><title>GameVariantFactory</title><g transform="translate(0,0)"><rect class="box" width="151" height="52" rx="3"/><rect width="151" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="75.5" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="75.5" y="31" text-anchor="middle">GameVariantFactory</text><text class="cap" x="75.5" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IGameEventListener" data-view="contracts" transform="translate(1577.0,2955.0)"><title>IGameEventListener</title><g transform="translate(0,0)"><rect class="box" width="151" height="52" rx="3"/><rect width="151" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="75.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="75.5" y="31" text-anchor="middle">IGameEventListener</text><text class="cap" x="75.5" y="43" text-anchor="middle">[contracts]</text></g></g>
+</g>
+<text x="30" y="3071" font-size="15" font-weight="700" fill="#1d2330">Design patterns on this sheet</text>
+<text x="30" y="3095" font-size="11" font-weight="700" fill="#1d2330">Pattern</text><text x="250" y="3095" font-size="11" font-weight="700" fill="#1d2330">Where</text>
+<line x1="30" y1="3101" x2="2742" y2="3101" stroke="#8A93A2"/>
+<text x="30" y="3117" font-size="11" fill="#1d2330">Composite</text><text x="250" y="3117" font-size="11" fill="#1d2330">CompositeLevelSource</text>
+<text x="30" y="3135" font-size="11" fill="#1d2330">Strategy</text><text x="250" y="3135" font-size="11" fill="#1d2330">ILevelReader</text>
+<text x="30" y="3153" font-size="11" fill="#1d2330">Facade</text><text x="250" y="3153" font-size="11" fill="#1d2330">AudioFacade</text>
+<text x="30" y="3171" font-size="11" fill="#1d2330">Decorator</text><text x="250" y="3171" font-size="11" fill="#1d2330">LoggingDecorator, ErrorHandlingDecorator</text>
+<text x="30" y="3189" font-size="11" fill="#1d2330">Proxy</text><text x="250" y="3189" font-size="11" fill="#1d2330">PerOwnerCommand</text>
+</svg>

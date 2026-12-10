@@ -58,7 +58,7 @@ final class GameViewModel<
   /// Whether a pause came in while an action was running.
   bool _pauseRequested = false;
 
-  /// Whether the action running is a pause.
+  /// Whether the action running is a pause, or the pause that ends an action.
   bool _pauseRunning = false;
 
   @override
@@ -247,10 +247,16 @@ final class GameViewModel<
       return const Optional.empty();
     }
     _pauseRequested = false;
-    return switch (await _useCases.setPaused.execute(const SetPaused(true))) {
-      Success(value: final response) => Optional.of(response),
-      Failure() => const Optional.empty(),
-    };
+    // A pause asked for while this one runs is already being answered.
+    _pauseRunning = true;
+    try {
+      return switch (await _useCases.setPaused.execute(const SetPaused(true))) {
+        Success(value: final response) => Optional.of(response),
+        Failure() => const Optional.empty(),
+      };
+    } finally {
+      _pauseRunning = false;
+    }
   }
 
   /// Ends an action that gave no new game: the screen keeps what it shows,

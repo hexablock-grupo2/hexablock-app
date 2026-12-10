@@ -116,4 +116,31 @@ void main() {
       HexaTheme.dark.background,
     );
   });
+
+  test(
+    'should_contrast_the_empty_cell_border_three_to_one_when_theme_is_dark',
+    () {
+      // Arrange
+      const tokens = HexaTheme.dark;
+
+      // Act
+      final ratios = [
+        _contrast(tokens.emptyCellBorder, tokens.background),
+        _contrast(tokens.emptyCellBorder, tokens.emptyCell),
+        _contrast(tokens.emptyCellBorder, tokens.surface),
+      ];
+
+      // Assert
+      expect(ratios, everyElement(greaterThanOrEqualTo(3.0)));
+    },
+  );
+}
+
+/// WCAG contrast ratio of two opaque colours.
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final lighter = la > lb ? la : lb;
+  final darker = la > lb ? lb : la;
+  return (lighter + 0.05) / (darker + 0.05);
 }

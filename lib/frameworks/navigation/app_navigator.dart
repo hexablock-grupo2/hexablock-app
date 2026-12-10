@@ -54,18 +54,53 @@ class AppNavigator {
   /// true only while the new screen is the current one: its buttons ask it
   /// first, so a second tap that still reaches a screen already covered by
   /// the next one does nothing.
-  void _push(Widget Function(bool Function() isCurrent) build) {
+  ///
+  /// A screen that uses [game] keeps it alive until the screen is gone.
+  void _push(
+    Widget Function(bool Function() isCurrent) build, {
+    IGameViewModel? game,
+  }) {
     late final MaterialPageRoute<void> route;
     final screen = build(() => route.isCurrent);
     route = MaterialPageRoute<void>(builder: (_) => screen);
+    if (game != null) {
+      _hold(game, route);
+    }
     _navigator.push<void>(route);
   }
 
-  void _replace(Widget Function(bool Function() isCurrent) build) {
+  void _replace(
+    Widget Function(bool Function() isCurrent) build, {
+    IGameViewModel? game,
+  }) {
     late final MaterialPageRoute<void> route;
     final screen = build(() => route.isCurrent);
     route = MaterialPageRoute<void>(builder: (_) => screen);
+    if (game != null) {
+      _hold(game, route);
+    }
     _navigator.pushReplacement<void, void>(route);
+  }
+
+  /// How many screens use each game view model. The game screen and then the
+  /// result screen share one, and the result can start the game again, so it
+  /// is disposed only when the last of them is gone. The new screen is
+  /// counted before the old one leaves, so a replacement never drops it.
+  final Map<IGameViewModel, int> _users = Map.identity();
+
+  void _hold(IGameViewModel game, TransitionRoute<void> route) {
+    _users[game] = (_users[game] ?? 0) + 1;
+    unawaited(
+      route.completed.then((_) {
+        final left = (_users[game] ?? 1) - 1;
+        if (left > 0) {
+          _users[game] = left;
+        } else {
+          _users.remove(game);
+          game.dispose();
+        }
+      }),
+    );
   }
 
   /// A new game of [variant]: its level selection, or the game itself.
@@ -195,7 +230,10 @@ class AppNavigator {
 
   void _openGame(IPlayableVariant variant, GameLaunch launch) {
     final game = variant.createGameViewModel();
-    _push((isCurrent) => _gameScreen(variant, game, launch, isCurrent));
+    _push(
+      (isCurrent) => _gameScreen(variant, game, launch, isCurrent),
+      game: game,
+    );
   }
 
   Widget _gameScreen(
@@ -232,6 +270,7 @@ class AppNavigator {
             _replace(
               (next) =>
                   _gameScreen(variant, game, const ShowRunningGame(), next),
+              game: game,
             );
           }
         },
@@ -241,6 +280,7 @@ class AppNavigator {
           }
         },
       ),
+      game: game,
     );
   }
 }

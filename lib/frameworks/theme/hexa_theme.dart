@@ -28,7 +28,7 @@ class HexaTheme extends ThemeExtension<HexaTheme> {
     surface: Color(0xFF262944),
     surfaceBorder: Color(0xFF3A3E66),
     emptyCell: Color(0xFF2E3150),
-    emptyCellBorder: Color(0xFF464A78),
+    emptyCellBorder: Color(0xFF7479AD),
     hudLabel: Color(0xFFA9ADC8),
     hintText: Color(0xFFC9CCE0),
     accent: Color(0xFFFFD23F),

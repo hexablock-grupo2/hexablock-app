@@ -58,6 +58,10 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   /// The loop asked for while paused, to play when [resume] comes.
   String? _pendingLoop;
 
+  /// Grows at every [loop] and [stop]. A [resume] that fails only goes back
+  /// to waiting if nothing newer arrived while it was running.
+  int _changes = 0;
+
   @override
   Future<void> play(String sound) async {
     final file = _fileOf(sound);
@@ -69,6 +73,7 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   @override
   Future<void> loop(String sound) async {
     final file = _fileOf(sound);
+    _changes++;
     if (_paused) {
       _pendingLoop = file;
     } else {
@@ -78,6 +83,7 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
 
   @override
   Future<void> stop() async {
+    _changes++;
     _pendingLoop = null;
     await _backend.stop();
   }
@@ -96,10 +102,22 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
       _paused = false;
       final pending = _pendingLoop;
       _pendingLoop = null;
-      if (pending == null) {
-        await _backend.resume();
-      } else {
-        await _backend.playLooped(pending);
+      final changes = _changes;
+      try {
+        if (pending == null) {
+          await _backend.resume();
+        } else {
+          await _backend.playLooped(pending);
+        }
+      } on Object {
+        // Back to paused with the loop still pending, so the next resume
+        // tries again. A stop or a new loop that came meanwhile wins: a muted
+        // music must stay silent.
+        if (changes == _changes) {
+          _paused = true;
+          _pendingLoop = pending;
+        }
+        rethrow;
       }
     }
   }

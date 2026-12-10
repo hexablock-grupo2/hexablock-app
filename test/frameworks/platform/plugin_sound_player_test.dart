@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
@@ -12,6 +14,9 @@ class _FakeBackend implements AudioBackend {
   int pauses = 0;
   int resumes = 0;
   Object? failure;
+
+  /// While set, [playLooped] waits for it before it answers.
+  Completer<void>? loopGate;
   bool _looping = false;
   bool _held = false;
 
@@ -42,6 +47,7 @@ class _FakeBackend implements AudioBackend {
 
   @override
   Future<void> playLooped(String file) async {
+    await loopGate?.future;
     _failIfBroken();
     looped.add(file);
     _looping = true;
@@ -353,6 +359,86 @@ void main() {
       // Assert
       expect(effects.played, ['assets/audio/sfx/place.wav']);
     });
+
+    test(
+      'should_play_the_music_when_resumed_again_after_a_failed_loop',
+      () async {
+        // Arrange
+        await hide();
+        await audio.startMusic();
+        music.failure = StateError('no audio device');
+        await expectLater(musicPlayer.resume(), throwsStateError);
+        music.failure = null;
+
+        // Act
+        await musicPlayer.resume();
+
+        // Assert
+        expect(music.sounding, isTrue);
+        expect(music.looped, ['assets/audio/music/loop.wav']);
+      },
+    );
+
+    test(
+      'should_resume_the_backend_again_when_the_first_resume_failed',
+      () async {
+        // Arrange
+        await audio.startMusic();
+        await hide();
+        music.failure = StateError('no audio device');
+        await expectLater(musicPlayer.resume(), throwsStateError);
+        music.failure = null;
+
+        // Act
+        await musicPlayer.resume();
+
+        // Assert
+        expect(music.sounding, isTrue);
+      },
+    );
+
+    test(
+      'should_stay_silent_when_the_music_is_muted_after_a_failed_resume',
+      () async {
+        // Arrange
+        await hide();
+        await audio.startMusic();
+        music.failure = StateError('no audio device');
+        await expectLater(musicPlayer.resume(), throwsStateError);
+        music.failure = null;
+        await audio.setMusicMuted(true);
+
+        // Act
+        await musicPlayer.resume();
+
+        // Assert
+        expect(music.sounding, isFalse);
+        expect(music.looped, isEmpty);
+      },
+    );
+
+    test(
+      'should_stay_silent_when_the_music_is_muted_while_the_resume_fails',
+      () async {
+        // Arrange
+        await hide();
+        await audio.startMusic();
+        music.loopGate = Completer<void>();
+        final resuming = musicPlayer.resume();
+        await audio.setMusicMuted(true);
+        music.failure = StateError('no audio device');
+        music.loopGate!.complete();
+        await expectLater(resuming, throwsStateError);
+        music.failure = null;
+
+        // Act
+        await musicPlayer.resume();
+
+        // Assert
+        expect(music.sounding, isFalse);
+        expect(music.looped, isEmpty);
+      },
+    );
 
     test('should_ask_the_backend_once_when_paused_twice', () async {
       // Arrange

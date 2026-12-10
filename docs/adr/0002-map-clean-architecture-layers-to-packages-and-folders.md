@@ -56,7 +56,7 @@ The cost: for the repositories and the sound there are two hops (layer 3 interfa
 - Easier: swapping an adapter (`docs/EXTENSIBILITY.md`) touches only layer 4 and the composition root, except the HTTP library, which layer 3 uses directly.
 - Harder: more `pubspec.yaml` files, and an interface in layer 3 for every device capability.
 - Layer 4 implements those interfaces in `lib/frameworks/platform/`: `PreferencesKeyValueStore` (`shared_preferences`), `SecureStorageKeyValueStore` (`flutter_secure_storage`), `PluginSoundPlayer` (`audioplayers`) and `BundleAssetReader` (the asset bundle). The `http.Client` given to `HexaApiClient` is created in `lib/frameworks/di/`, which holds the composition root, and `test/architecture/app_dependency_rule_test.dart` guards layer 4.
-- The class diagram and `docs/DESIGN_DECISIONS.md` still describe `lib/adapters/` and repositories that hold `SharedPreferences`. They must be updated (see ADR-0003).
+- The class diagram in `docs/diagrams` was redrawn from the code, so it shows `packages/hexa_adapters` and repositories over `IKeyValueStore` (see ADR-0003).
 
 ## AI assistance
 

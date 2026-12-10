@@ -122,7 +122,7 @@ The client has the two aspects that do a real job on the device, with the same n
 
 Both ports have the same `execute`, so one class implements the two. The wrapped use case comes in through `.command(inner)` or `.query(inner)`.
 
-**`UseCaseAspects` is the one place that wraps a use case.** `UseCaseAspects(logger, clock).command(inner, networkRetries: n)` (or `.query`) returns the use case wrapped from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry, and also the failure that error handling made out of an exception. It is meant for the composition root of layer 4, which does not exist yet: wrapping every use case there with it means no decorator is wired by hand.
+**`UseCaseAspects` is the one place that wraps a use case.** `UseCaseAspects(logger, clock).command(inner, networkRetries: n)` (or `.query`) returns the use case wrapped from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry, and also the failure that error handling made out of an exception. The composition root of layer 4 (`lib/frameworks/di/`) wraps every use case with it, so no decorator is wired by hand.
 
 **Retries are opt-in.** `networkRetries` is `0` by default. `ErrorHandlingDecorator` retries only when the answer is `AdapterErrors.networkUnavailable`, and only that many times; any other failure is returned at once. So a command that is not safe to repeat is never sent twice unless the caller asks. The intended use is `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard` and `Login`; `RegisterUser` stays at `0`, because if the first request arrived, a second one would fail with "email already used". `offline` is not retried: repeating cannot change it.
 
@@ -179,7 +179,7 @@ How it works:
 - **Reset.** `ResetProgress` deletes the progress of one game of the current account only, and keeps the ledger of sent results: the leaderboard still has them, and the next sync would only send them again.
 - **Not per account.** The saved game, the settings and the levels are not under an owner: a game left half played belongs to the phone.
 
-The wiring is in the composition root of layer 4, which does not exist yet. `test/support/fake_phone.dart` shows it.
+The wiring is in the composition root of layer 4: `lib/frameworks/di/app_composition.dart`, `app_storage.dart` and `variant_wiring.dart`. `test/support/fake_phone.dart` shows it without Flutter.
 
 ## Failures added by this layer
 

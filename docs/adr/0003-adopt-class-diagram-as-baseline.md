@@ -8,7 +8,7 @@
 
 §3.1, §4.1 and §7.1 require the team to justify every generic type and responsibility. A design the team has not formally adopted cannot be defended.
 
-The design started as an off-repository draft of the class model (the "v0"). Its class diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG, the PlantUML copy and the viewer are generated from it (`docs/diagrams/README.md`). It is currently version 4. It covers the generic engine, the generic use cases, the AOP decorators, the four variants and the presentation contracts. The layers diagram and the extensibility diagram are not in the repository yet.
+The design started as an off-repository draft of the class model (the "v0"). Its class diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG, the PlantUML copy and the viewer are generated from it (`docs/diagrams/README.md`). It was redrawn from the code (16 sheets that cover the four layers), and `docs/diagrams/tools/check-model.mjs` compares it with the Dart sources and fails when they differ. The layers diagram (`docs/diagrams/img/clean-architecture-layers.svg`) and the extensibility diagram (`docs/diagrams/img/extensibility-diagram.svg`) are in the repository too.
 
 ## Options considered
 
@@ -31,16 +31,14 @@ Option 1. The class diagram in `docs/diagrams` is the baseline. Its notation is 
 | D7 | View models answer `Promise<Result<T, AppError>>` | The same, and the game view model also implements `IObservable` | Its state changes while an action runs (busy, then the new board), so the screen listens to it (ADR-0004). |
 | D8 | `ICommandService<TCommand>`, answers `void` | `ICommandService<TCommand, TResponse>` | A game command answers the game as it is afterwards, because the move that ends a game also deletes the saved game. |
 
+The "Diagram" column is the original draft (v0). The diagram in the repository now shows the "In the code" column.
+
 ## Consequences
 
 - Easier: the screens can be built against the presentation contracts and a fake `IGameViewModel`, in parallel with the rest.
-- Harder: version 4 of the diagram is behind the code. Where they differ, the code is right until the diagram is redrawn:
-  - layer 3 is drawn as `lib/adapters/`, and the code has `packages/hexa_adapters`;
-  - the repositories are drawn as `SharedPrefs*Repository` holding `SharedPreferences`, and the code has `Local*Repository` over `IKeyValueStore`;
-  - `AudioFacade` is drawn holding an `AudioPlayer`, and the code uses `ISoundPlayer`;
-  - the decorators are drawn as `LoggingCommandDecorator`, `AuthorizationCommandDecorator` and `CachingQueryDecorator`; the code has `LoggingDecorator` and `ErrorHandlingDecorator`, which wrap both ports. `UseCaseAspects` wires them in a fixed order: logging outside, error handling inside. The token and its refresh live in `HexaApiClient`, not in a decorator, because the refresh needs the HTTP exchange. There is no caching decorator;
-  - the types added in layer 3 since version 4 are not drawn, for example `IObservable`, `ObservableViewModel`, `IVariantModule` with the four variant modules, `ISoundPlayer`, `ISecureKeyValueStore`, `IAssetReader`, `HexaApiClient`, `OfflineServer`, `LevelGameFactoryProvider`, `ILeaderboardSubmission` with its strategies, `SentResultsLedger` and `UseCaseAspects`.
-- To do: update the model with these changes, rebuild the diagram, and draw the layers and extensibility diagrams. Any later change to an engine contract needs an amendment to this ADR.
+- Harder: the diagram must follow the code. A change to a class, a member or a relation needs the model updated and the diagram rebuilt, or the check fails.
+- The differences of the old draft are now resolved in the diagram: layer 3 is `packages/hexa_adapters`, the repositories are `Local*Repository` over `IKeyValueStore`, `AudioFacade` uses `ISoundPlayer`, and the two decorators are `LoggingDecorator` and `ErrorHandlingDecorator`, which `UseCaseAspects` wires in a fixed order (logging outside, error handling inside). There is no authorization or caching decorator: the token and its refresh live in `HexaApiClient`, because the refresh needs the HTTP exchange, and the server caches the leaderboard.
+- Any later change to an engine contract needs an amendment to this ADR.
 
 ## AI assistance
 

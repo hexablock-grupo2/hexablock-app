@@ -8,6 +8,10 @@ import 'package:hexablock_app/frameworks/navigation/app_dependencies.dart';
 import 'package:hexablock_app/frameworks/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/navigation/hexablock_root.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/home/home_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/leaderboard/leaderboard_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/levels/level_select_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/result/result_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -417,6 +421,331 @@ void main() {
 
       // Assert
       expect(world.syncProgress.calls.length, syncsBefore + 1);
+    });
+  });
+
+  group('double taps a moment apart', () {
+    const gap = Duration(milliseconds: 150);
+
+    Future<void> tapTwice(WidgetTester tester, Finder target) async {
+      await tester.tap(target);
+      await tester.pump(gap);
+      await tester.tap(target, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('should_start_one_game_when_play_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tapTwice(tester, find.text('Play').at(0));
+
+      // Assert
+      expect(world.linesGame.started, hasLength(1));
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_continue_one_game_when_continue_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+
+      // Act
+      await tapTwice(tester, find.text('Continue').first);
+
+      // Assert
+      expect(world.linesGame.continued, 1);
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_open_one_level_selection_when_play_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tapTwice(tester, find.text('Play').at(1));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('2'), findsNothing);
+      expect(find.text('HEXA FIT'), findsOneWidget);
+    });
+
+    testWidgets('should_open_one_screen_when_settings_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tapTwice(tester, find.byTooltip('Settings'));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SettingsScreen), findsNothing);
+    });
+
+    testWidgets('should_open_one_screen_when_the_leaderboard_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tapTwice(tester, find.byTooltip('Leaderboard'));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(LeaderboardScreen), findsNothing);
+    });
+
+    testWidgets(
+      'should_ask_once_and_start_nothing_when_a_tile_is_tapped_twice',
+      (tester) async {
+        // Arrange
+        final world = _World();
+        await _start(tester, world);
+        await _tapPlay(tester, 1);
+        world.fit.saved = const Success(true);
+
+        // Act
+        await tester.tap(find.text('2'));
+        await tester.pump();
+        await tester.pump(gap);
+        final dialogs = find.byType(AlertDialog).evaluate().length;
+        await tester.tap(find.text('2'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        // Assert
+        final game = world.fit.createGameViewModel() as FakeGameViewModel;
+        expect(dialogs, 1);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(game.started, isEmpty);
+      },
+    );
+
+    testWidgets('should_start_one_level_when_a_tile_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+
+      // Act
+      await tapTwice(tester, find.text('2'));
+
+      // Assert
+      final game = world.fit.createGameViewModel() as FakeGameViewModel;
+      expect(game.started, hasLength(1));
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_start_one_game_when_new_game_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame;
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      game.emit(buildState(gameId: 'hexa-lines'));
+
+      // Act
+      await tapTwice(tester, find.text('New game'));
+
+      // Assert
+      expect(game.started, hasLength(2));
+      expect(find.byType(GameScreen), findsOneWidget);
+      expect(find.text('VICTORY!'), findsNothing);
+    });
+
+    testWidgets(
+      'should_leave_only_one_screen_when_back_to_home_is_tapped_twice',
+      (tester) async {
+        // Arrange
+        final world = _World();
+        await _start(tester, world);
+        await _tapPlay(tester, 0);
+        world.linesGame.emit(
+          buildState(
+            gameId: 'hexa-lines',
+            outcome: GameOutcome.victory,
+            result: Optional.of(buildResult(gameId: 'hexa-lines')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Act
+        await tapTwice(tester, find.text('Back to home'));
+
+        // Assert
+        expect(find.text('HEXA LINES'), findsOneWidget);
+        expect(find.byType(GameScreen), findsNothing);
+      },
+    );
+
+    testWidgets('should_leave_only_the_game_when_exit_is_tapped_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+      await tester.tap(find.text('2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tapTwice(tester, find.text('Exit to menu'));
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('should_open_a_game_again_when_the_player_came_back', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await tapTwice(tester, find.text('Play').at(0));
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Exit to menu'));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tapTwice(tester, find.text('Play').at(0));
+
+      // Assert
+      expect(world.linesGame.started, hasLength(2));
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+  });
+
+  group('a screen that is already covered', () {
+    testWidgets('should_ignore_a_second_play_when_home_is_covered', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      final home = tester.widget<HomeScreen>(find.byType(HomeScreen));
+      home.onPlay(world.lines);
+      await tester.pump(const Duration(milliseconds: 150));
+
+      // Act
+      home.onPlay(world.lines);
+      home.onContinue(world.lines);
+      home.onOpenSettings();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.linesGame.started, hasLength(1));
+      expect(world.linesGame.continued, 0);
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_ignore_a_second_level_when_the_levels_are_covered', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+      final levels = tester.widget<LevelSelectScreen>(
+        find.byType(LevelSelectScreen),
+      );
+      levels.onOpenLevel(const LevelId('hexa-fit-01'));
+      await tester.pump(const Duration(milliseconds: 150));
+
+      // Act
+      levels.onOpenLevel(const LevelId('hexa-fit-02'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      final game = world.fit.createGameViewModel() as FakeGameViewModel;
+      expect(game.started, [const Optional.of(LevelId('hexa-fit-01'))]);
+    });
+
+    testWidgets('should_ignore_a_second_exit_when_the_game_is_closing', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+      await tester.tap(find.text('2'));
+      await tester.pumpAndSettle();
+      final game = tester.widget<GameScreen>(find.byType(GameScreen));
+      game.onExit();
+
+      // Act
+      await tester.pump(const Duration(milliseconds: 150));
+      game.onExit();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('should_ignore_a_second_start_when_the_result_is_covered', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame;
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      game.emit(buildState(gameId: 'hexa-lines'));
+      final result = tester.widget<ResultScreen>(find.byType(ResultScreen));
+      result.onStarted();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      // Act
+      result.onStarted();
+      result.onHome();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(GameScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsNothing);
     });
   });
 

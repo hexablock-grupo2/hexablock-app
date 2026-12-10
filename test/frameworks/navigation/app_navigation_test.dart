@@ -671,6 +671,87 @@ void main() {
     });
   });
 
+  group('the game view model', () {
+    testWidgets('should_dispose_the_game_when_the_player_leaves_it', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final disposedInPlay = world.linesGame.disposed;
+
+      // Act
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Exit to menu'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(disposedInPlay, 0);
+      expect(world.linesGame.disposed, 1);
+    });
+
+    testWidgets('should_keep_the_game_while_the_result_can_start_it_again', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame;
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final onResult = game.disposed;
+      game.emit(buildState(gameId: 'hexa-lines'));
+
+      // Act
+      await tester.tap(find.text('New game'));
+      await tester.pumpAndSettle();
+      final onNewGame = game.disposed;
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Exit to menu'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(onResult, 0);
+      expect(onNewGame, 0);
+      expect(game.disposed, 1);
+    });
+
+    testWidgets('should_dispose_the_game_when_the_player_goes_home', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame;
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(game.disposed, 1);
+    });
+  });
+
   group('a screen that is already covered', () {
     testWidgets('should_ignore_a_second_play_when_home_is_covered', (
       tester,

@@ -78,6 +78,13 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
 
   final List<Optional<LevelId>> started = [];
   int continued = 0;
+
+  /// How many times the navigator disposed it. The fake stays usable, because
+  /// a fake variant hands out the same one every time.
+  int disposed = 0;
+
+  @override
+  void dispose() => disposed++;
   final List<BoardGesture> played = [];
   int undone = 0;
   int redone = 0;

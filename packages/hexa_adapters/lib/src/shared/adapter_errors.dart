@@ -29,4 +29,23 @@ abstract final class AdapterErrors {
     'unreadable-data',
     'The saved data could not be read.',
   );
+
+  /// There is no level with the asked id. It has the same code as the
+  /// server's answer for an unknown level. An endless game gives it too when
+  /// someone asks it for a level.
+  static const AppError levelNotFound = AppError(
+    'level-not-found',
+    'There is no level with that id.',
+  );
+
+  /// A level file or a server answer is not a valid level. [message] says
+  /// what is wrong with it, for the log.
+  static AppError invalidLevel(String message) =>
+      AppError('invalid-level', message);
+
+  /// A game with levels was asked to start without choosing one.
+  static const AppError levelRequired = AppError(
+    'level-required',
+    'This game needs a level to start.',
+  );
 }

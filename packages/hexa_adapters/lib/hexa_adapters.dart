@@ -17,6 +17,7 @@ export 'src/catalog/variant_module.dart';
 export 'src/decorators/active_game_log_formatter.dart';
 export 'src/decorators/error_handling_decorator.dart';
 export 'src/decorators/logging_decorator.dart';
+export 'src/decorators/use_case_aspects.dart';
 export 'src/dtos/level_dto.dart';
 export 'src/dtos/level_dto_json.dart';
 export 'src/dtos/level_progress_dto.dart';

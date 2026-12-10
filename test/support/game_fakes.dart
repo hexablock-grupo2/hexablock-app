@@ -83,7 +83,9 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   /// a fake variant hands out the same one every time.
   int disposed = 0;
 
+  // The listeners stay, so the same fake can serve a second game.
   @override
+  // ignore: must_call_super
   void dispose() => disposed++;
   final List<BoardGesture> played = [];
   int undone = 0;

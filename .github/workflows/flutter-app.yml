@@ -1,6 +1,6 @@
-# Format, static analysis, tests and a web build smoke test for the Flutter
-# app (layer 4, ADR-0002). The pure Dart packages under packages/ have their
-# own workflow (dart-packages).
+# Format, static analysis, tests and build smoke tests (web and debug APK) for
+# the Flutter app (layer 4, see the folder mapping in CLAUDE.md). The pure Dart
+# packages under packages/ have their own workflow (dart-packages).
 name: flutter-app
 
 on:
@@ -11,12 +11,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: flutter-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   flutter-app:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      # The Android Gradle build needs JDK 17 (android/app/build.gradle.kts).
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -29,6 +41,10 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
+      # pub get runs gen-l10n; a diff means the committed files are stale.
+      - name: Check generated l10n is up to date
+        run: git diff --exit-code lib/frameworks/l10n/generated
+
       - name: Check format
         run: dart format --output=none --set-exit-if-changed .
 
@@ -40,3 +56,8 @@ jobs:
 
       - name: Build web (smoke test)
         run: flutter build web
+
+      # The Android SDK is only available in CI, so this is the only place
+      # where the Android project is built.
+      - name: Build debug APK (smoke test)
+        run: flutter build apk --debug

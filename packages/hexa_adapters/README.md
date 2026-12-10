@@ -232,6 +232,9 @@ A new variant is new classes, never an edit to the engine, the generic use cases
 4. **Leaderboard submission.** Reuse one of the three strategies, or implement `ILeaderboardSubmission`: which results of this game are sent, and with which fields.
 5. **Sounds.** Choose a sound id for each event of the variant (`GameEvent.name()`), next to the sounds every variant has.
 6. **Module.** Gather the parts in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
-7. **Register it.** Add the module to the composition root of layer 4: one line. No use case, decorator or screen changes.
+7. **Register it.** In layer 4, add the module to `lib/frameworks/di/variants.dart`: one line. No use case, decorator or screen changes. The app also needs:
+   - the title and the hint of the game in both ARB files (`lib/frameworks/l10n/arb/`), and two lines for them in `lib/frameworks/l10n/keyed_texts.dart`. A new HUD or tray key needs the same;
+   - if it has levels, their folder in the assets of `pubspec.yaml`;
+   - the sound files under `assets/audio/sfx/`, if they are new.
 8. **Tests.** Round-trip the serializer, check that a continued game plays like one that was never closed, and test each mapper with the variant's own cells and gestures.
 9. **Docs.** Update `docs/EXTENSIBILITY.md` and the tables in this file if a port or a bound changes.

@@ -4,7 +4,7 @@ Layer 2 (Use Cases) of HexaBlock Suite: the generic use cases and the **ports** 
 
 ## Rules
 
-- **Pure Dart, and only the engine.** It depends on `hexa_engine`, `hexa_common` and `meta`. Never on `hexa_variants`, Flutter, `dart:io`, `http`, `shared_preferences` or anything in `lib/`. The libraries it imports are `package:hexa_engine`, `package:hexa_common`, `package:meta` and `dart:async`.
+- **Pure Dart, and only the engine.** It depends on `hexa_engine`, `hexa_common` and `meta`. Never on `hexa_variants`, Flutter, `dart:io`, `http`, `shared_preferences` or anything in `lib/`. The libraries it imports are `package:hexa_engine`, `package:hexa_common` and `package:meta`.
 - **It knows nothing of layers 3 and 4.** Storage, network, sound, time and logs are ports declared here and implemented outside (Dependency Inversion).
 - **One engine, generic use cases.** A use case never names a variant and never asks which variant it is playing. Each variant gets its own instances of the same classes in the composition root, with its own factory provider and progress model.
 - **Failures in the type.** Every use case answers `Future<Result<T, AppError>>`. A normal absence is an `Optional` (no saved game, no language chosen). Exceptions are kept for programming errors. No `?` in a public signature.
@@ -77,7 +77,7 @@ A request the game refuses (a move against the rules, a paused or finished game,
 
 | Use case | Command or query | What it does |
 | --- | --- | --- |
-| `SyncProgressUseCase` | `SyncProgress` | Merges the progress on the device with the account's, keeping the best of both, saves it on the device first and then sends it. Safe to repeat |
+| `SyncProgressUseCase` | `SyncProgress` | Pulls the account's progress first, then reads the device's, so a result recorded while the pull was waiting for the network is kept. Merges them keeping the best of both, saves it on the device and then sends it. If the pull fails nothing is changed. Safe to repeat |
 | `SyncLeaderboardUseCase` | `SyncLeaderboard` | Sends each game's progress to the leaderboards; the gateway chooses what each game sends (its score or its stars) and sends only what improved since it was last sent. Stops at the first failure; sending again is safe |
 | `ResetProgressUseCase` | `ResetProgress` | Deletes the progress of one game on this device, without reading it, so it works when the saved progress is unreadable. The account and the saved game are not touched, so a sync brings the account's progress back. Safe to repeat, but not while a game is being saved or a sync is running |
 | `GetLeaderboardUseCase` | `GetLeaderboard` | The best entries of a game, or of one of its levels |

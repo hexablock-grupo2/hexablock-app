@@ -14,7 +14,7 @@ import 'tile_spawned.dart';
 /// - **apply:** every tile slides to the edge and equal tiles merge;
 /// - **resolve:** a new tile (2 or 4) appears on a random empty cell;
 /// - **evaluate:** the game is lost when no slide changes the board. It is
-///   endless: there is no victory (C30, a question for the professor).
+///   endless: there is no victory (a question for the professor).
 final class MergeRules
     extends GameRulesTemplate<NumberTile, Slide, MergeState> {
   MergeRules({

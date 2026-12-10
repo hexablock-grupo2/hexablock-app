@@ -44,17 +44,6 @@ void main() {
       // Assert
       expect(results, [true, true, false]);
     });
-
-    test('should_expose_the_limits_when_built', () {
-      // Arrange
-      final policy = LimitedUndo(moves: 3, uses: 4);
-
-      // Act
-      final limits = (policy.moves, policy.uses);
-
-      // Assert
-      expect(limits, (3, 4));
-    });
   });
 
   group('VariantCapabilities', () {

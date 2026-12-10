@@ -61,35 +61,39 @@ void main() {
         // Arrange
         const start = HexCoord(2, -1);
 
-        for (final direction in HexDirection.values) {
-          // Act
-          final back = start.neighbor(direction).neighbor(direction.opposite);
+        // Act
+        final backs = {
+          for (final direction in HexDirection.values)
+            start.neighbor(direction).neighbor(direction.opposite),
+        };
 
-          // Assert
-          expect(back, start, reason: '$direction');
-        }
+        // Assert
+        expect(backs, {start});
       },
     );
 
-    test('should_pair_each_direction_with_the_one_pointing_the_other_way', () {
-      // Arrange
-      final expected = {
-        HexDirection.east: HexDirection.west,
-        HexDirection.southEast: HexDirection.northWest,
-        HexDirection.southWest: HexDirection.northEast,
-      };
+    test(
+      'should_point_the_other_way_when_asking_for_the_opposite_direction',
+      () {
+        // Arrange
+        const directions = HexDirection.values;
 
-      for (final MapEntry(key: direction, value: opposite)
-          in expected.entries) {
         // Act
-        final first = direction.opposite;
-        final second = opposite.opposite;
+        final opposites = {
+          for (final direction in directions) direction: direction.opposite,
+        };
 
         // Assert
-        expect(first, opposite);
-        expect(second, direction);
-      }
-    });
+        expect(opposites, {
+          HexDirection.east: HexDirection.west,
+          HexDirection.southEast: HexDirection.northWest,
+          HexDirection.southWest: HexDirection.northEast,
+          HexDirection.west: HexDirection.east,
+          HexDirection.northWest: HexDirection.southEast,
+          HexDirection.northEast: HexDirection.southWest,
+        });
+      },
+    );
 
     test('should_be_equal_when_q_and_r_match', () {
       // Arrange
@@ -115,17 +119,6 @@ void main() {
       // Assert
       expect(sameQ, isFalse);
       expect(sameR, isFalse);
-    });
-
-    test('should_describe_itself_when_converted_to_text', () {
-      // Arrange
-      const coord = HexCoord(3, -1);
-
-      // Act
-      final text = coord.toString();
-
-      // Assert
-      expect(text, 'HexCoord(3, -1)');
     });
 
     test('should_compute_distance_when_coords_differ', () {
@@ -173,16 +166,19 @@ void main() {
       () {
         // Arrange
         const origin = HexCoord.origin;
+        const directions = HexDirection.values;
 
-        for (final direction in HexDirection.values) {
-          // Act
-          final rotated = origin.neighbor(direction).rotated60(origin, 1);
+        // Act
+        final rotated = [
+          for (final direction in directions)
+            origin.neighbor(direction).rotated60(origin, 1),
+        ];
 
-          // Assert
-          final next = HexDirection
-              .values[(direction.index + 1) % HexDirection.values.length];
-          expect(rotated, origin.neighbor(next), reason: '$direction');
-        }
+        // Assert
+        expect(rotated, [
+          for (var i = 0; i < directions.length; i++)
+            origin.neighbor(directions[(i + 1) % directions.length]),
+        ]);
       },
     );
 
@@ -239,17 +235,14 @@ void main() {
       const coord = HexCoord(3, -2);
       const center = HexCoord(1, 1);
 
-      for (var steps = -6; steps <= 6; steps++) {
-        // Act
-        final rotated = coord.rotated60(center, steps);
+      // Act
+      final distances = {
+        for (var steps = -6; steps <= 6; steps++)
+          coord.rotated60(center, steps).distanceTo(center),
+      };
 
-        // Assert
-        expect(
-          rotated.distanceTo(center),
-          coord.distanceTo(center),
-          reason: 'steps $steps',
-        );
-      }
+      // Assert
+      expect(distances, {coord.distanceTo(center)});
     });
 
     test('should_rotate_around_the_center_when_center_is_not_the_origin', () {

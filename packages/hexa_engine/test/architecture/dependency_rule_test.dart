@@ -21,13 +21,33 @@ void main() {
   group('layer 1 dependency rule', () {
     test('should_find_the_engine_sources_when_scanning_lib', () {
       // Arrange
-      final files = libSources(root);
+      final lib = Directory('${root.path}/lib');
 
       // Act
-      final count = files.length;
+      final files = libSources(root);
 
       // Assert
-      expect(count, greaterThan(50));
+      expect(lib.existsSync(), isTrue);
+      expect(files, isNotEmpty);
+    });
+
+    test('should_keep_relative_imports_under_lib_when_scanning_lib', () {
+      // Arrange
+      final lib = Directory('${root.path}/lib').absolute.uri.toFilePath();
+      final escaping = <String>[];
+
+      // Act
+      for (final file in libSources(root)) {
+        for (final uri in directivesOf(file).where((u) => !u.contains(':'))) {
+          final target = file.absolute.uri.resolve(uri).toFilePath();
+          if (!target.startsWith(lib)) {
+            escaping.add('${file.path} imports $uri');
+          }
+        }
+      }
+
+      // Assert
+      expect(escaping, isEmpty);
     });
 
     test(

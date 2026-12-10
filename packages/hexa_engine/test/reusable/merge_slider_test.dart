@@ -172,14 +172,15 @@ void main() {
         };
         final board = boardOf(cells);
 
-        for (final direction in HexDirection.values) {
-          // Act
-          final outcome = slider.slide(board, direction);
+        // Act
+        final outcomes = [
+          for (final direction in HexDirection.values)
+            slider.slide(board, direction),
+        ];
 
-          // Assert
-          expect(outcome.changed, isFalse, reason: '$direction');
-          expect(contentsOf(outcome.board), cells, reason: '$direction');
-        }
+        // Assert
+        expect(outcomes.map((o) => o.changed), everyElement(isFalse));
+        expect(outcomes.map((o) => contentsOf(o.board)), everyElement(cells));
       },
     );
 
@@ -203,25 +204,22 @@ void main() {
       () {
         // Arrange
         final board = boardOf({HexCoord.origin: const Drop(1)});
-        final expected = {
-          HexDirection.east: const HexCoord(2, 0),
-          HexDirection.west: const HexCoord(-2, 0),
-          HexDirection.southEast: const HexCoord(0, 2),
-          HexDirection.northWest: const HexCoord(0, -2),
-          HexDirection.northEast: const HexCoord(2, -2),
-          HexDirection.southWest: const HexCoord(-2, 2),
+
+        // Act
+        final slid = {
+          for (final direction in HexDirection.values)
+            direction: contentsOf(slider.slide(board, direction).board),
         };
 
-        for (final MapEntry(key: direction, value: corner)
-            in expected.entries) {
-          // Act
-          final outcome = slider.slide(board, direction);
-
-          // Assert
-          expect(contentsOf(outcome.board), {
-            corner: const Drop(1),
-          }, reason: '$direction');
-        }
+        // Assert
+        expect(slid, {
+          HexDirection.east: {const HexCoord(2, 0): const Drop(1)},
+          HexDirection.west: {const HexCoord(-2, 0): const Drop(1)},
+          HexDirection.southEast: {const HexCoord(0, 2): const Drop(1)},
+          HexDirection.northWest: {const HexCoord(0, -2): const Drop(1)},
+          HexDirection.northEast: {const HexCoord(2, -2): const Drop(1)},
+          HexDirection.southWest: {const HexCoord(-2, 2): const Drop(1)},
+        });
       },
     );
 

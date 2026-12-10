@@ -44,7 +44,7 @@ void main() {
     test('should_answer_empty_when_iterator_is_exhausted', () {
       // Arrange
       final cells = boardOfRadius(0).cells();
-      expect(cells.next().isPresent, isTrue);
+      drain(cells);
 
       // Act
       final hasNext = cells.hasNext();
@@ -171,34 +171,37 @@ void main() {
       // Arrange
       final board = boardOfRadius(4);
 
-      for (final axis in HexAxis.values) {
-        // Act
-        final lines = drain(board.linesAlong(axis));
+      // Act
+      final lengths = {
+        for (final axis in HexAxis.values)
+          axis: [
+            for (final line in drain(board.linesAlong(axis))) line.cells.length,
+          ],
+      };
 
-        // Assert
-        expect(lines, hasLength(9), reason: '$axis');
-        expect(
-          [for (final line in lines) line.cells.length],
-          [5, 6, 7, 8, 9, 8, 7, 6, 5],
-          reason: '$axis',
-        );
-      }
+      // Assert
+      expect(lengths.values, everyElement([5, 6, 7, 8, 9, 8, 7, 6, 5]));
+      expect(lengths.keys, HexAxis.values);
     });
 
     test('should_cover_every_cell_exactly_once_when_walking_one_axis', () {
       // Arrange
       final board = boardOfRadius(3);
 
-      for (final axis in HexAxis.values) {
-        // Act
-        final covered = [
-          for (final line in drain(board.linesAlong(axis))) ...line.cells,
-        ];
+      // Act
+      final covered = {
+        for (final axis in HexAxis.values)
+          axis: [
+            for (final line in drain(board.linesAlong(axis))) ...line.cells,
+          ],
+      };
 
-        // Assert
-        expect(covered, hasLength(37), reason: '$axis');
-        expect(covered.toSet(), HexagonShape(3).cells, reason: '$axis');
-      }
+      // Assert
+      expect(covered.values.map((cells) => cells.length), [37, 37, 37]);
+      expect(
+        covered.values.map((cells) => cells.toSet()),
+        everyElement(HexagonShape(3).cells),
+      );
     });
 
     test('should_share_one_coordinate_when_cells_are_on_the_same_line', () {
@@ -210,16 +213,21 @@ void main() {
         HexAxis.s => c.s,
       };
 
-      for (final axis in HexAxis.values) {
-        for (final line in drain(board.linesAlong(axis))) {
-          // Act
-          final values = {for (final c in line.cells) shared(axis, c)};
+      // Act
+      final sharedValueCounts = [
+        for (final axis in HexAxis.values)
+          for (final line in drain(board.linesAlong(axis)))
+            (
+              axis: axis,
+              lineAxis: line.axis,
+              values: {for (final c in line.cells) shared(axis, c)}.length,
+            ),
+      ];
 
-          // Assert
-          expect(values, hasLength(1), reason: '$axis');
-          expect(line.axis, axis);
-        }
-      }
+      // Assert
+      expect(sharedValueCounts, hasLength(3 * 7));
+      expect(sharedValueCounts.every((l) => l.values == 1), isTrue);
+      expect(sharedValueCounts.every((l) => l.lineAxis == l.axis), isTrue);
     });
 
     test('should_order_lines_and_cells_when_walking_the_q_axis', () {
@@ -296,7 +304,7 @@ void main() {
     test('should_answer_empty_when_lines_are_exhausted', () {
       // Arrange
       final lines = boardOfRadius(0).linesAlong(HexAxis.r);
-      expect(lines.next().isPresent, isTrue);
+      drain(lines);
 
       // Act
       final next = lines.next();
@@ -334,18 +342,24 @@ void main() {
       // Arrange
       final board = boardOfRadius(4);
 
-      for (var radius = 1; radius <= 4; radius++) {
-        // Act
-        final ring = drain(board.ring(HexCoord.origin, radius));
+      // Act
+      final rings = {
+        for (var radius = 1; radius <= 4; radius++)
+          radius: drain(board.ring(HexCoord.origin, radius)),
+      };
 
-        // Assert
-        expect(ring, hasLength(6 * radius), reason: 'radius $radius');
-        expect(
-          ring.every((c) => c.distanceTo(HexCoord.origin) == radius),
-          isTrue,
-          reason: 'radius $radius',
-        );
-      }
+      // Assert
+      expect(
+        {for (final MapEntry(:key, :value) in rings.entries) key: value.length},
+        {1: 6, 2: 12, 3: 18, 4: 24},
+      );
+      expect(
+        {
+          for (final MapEntry(:key, :value) in rings.entries)
+            key: value.every((c) => c.distanceTo(HexCoord.origin) == key),
+        },
+        {1: true, 2: true, 3: true, 4: true},
+      );
     });
 
     test('should_walk_clockwise_from_the_east_corner_when_radius_is_two', () {
@@ -415,7 +429,7 @@ void main() {
     test('should_answer_empty_when_ring_is_exhausted', () {
       // Arrange
       final ring = boardOfRadius(1).ring(HexCoord.origin, 0);
-      expect(ring.next().isPresent, isTrue);
+      drain(ring);
 
       // Act
       final next = ring.next();

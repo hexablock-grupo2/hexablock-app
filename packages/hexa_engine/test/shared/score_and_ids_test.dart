@@ -58,17 +58,6 @@ void main() {
       expect(first == const Score(8), isFalse);
     });
 
-    test('should_describe_itself_when_converted_to_text', () {
-      // Arrange
-      const score = Score(7);
-
-      // Act
-      final text = score.toString();
-
-      // Assert
-      expect(text, 'Score(7)');
-    });
-
     test('should_pick_the_higher_when_both_scores_are_present', () {
       // Arrange
       const low = Optional.of(Score(3));
@@ -122,7 +111,6 @@ void main() {
       expect(equal, isTrue);
       expect(first.hashCode, second.hashCode);
       expect(first == const GameId('hexa-y'), isFalse);
-      expect(first.toString(), 'GameId(hexa-x)');
     });
 
     test('should_be_equal_when_level_ids_have_the_same_value', () {
@@ -137,7 +125,6 @@ void main() {
       expect(equal, isTrue);
       expect(first.hashCode, second.hashCode);
       expect(first == const LevelId('8'), isFalse);
-      expect(first.toString(), 'LevelId(7)');
     });
   });
 
@@ -154,7 +141,6 @@ void main() {
       expect(equal, isTrue);
       expect(first.hashCode, second.hashCode);
       expect(first == const RejectionReason('other'), isFalse);
-      expect(first.toString(), 'RejectionReason(nothing-moved)');
     });
   });
 

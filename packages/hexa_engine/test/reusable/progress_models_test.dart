@@ -2,8 +2,8 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
-const endless = GameId('endless');
-const fit = GameId('fit');
+const endless = GameId('score-game');
+const fit = GameId('levels-game');
 const other = GameId('other');
 
 GameResult endlessResult(

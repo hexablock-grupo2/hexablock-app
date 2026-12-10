@@ -115,6 +115,7 @@ Future<AppNavigator> _bareNavigator(WidgetTester tester, _World world) async {
 
 Future<void> _start(WidgetTester tester, _World world) async {
   setScreenSize(tester, const Size(360, 1200));
+  await world.dependencies.settings.load();
   await tester.pumpWidget(world.app);
   await tester.pumpAndSettle();
 }

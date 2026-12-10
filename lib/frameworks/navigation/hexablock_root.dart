@@ -10,7 +10,8 @@ import 'app_dependencies.dart';
 import 'app_navigator.dart';
 
 /// The app with its screens wired: the home screen first, the navigation
-/// between screens, and the language the player chose.
+/// between screens, and the language the player chose. The settings are
+/// already loaded.
 class HexaBlockRoot extends StatefulWidget {
   const HexaBlockRoot({super.key, required this.dependencies});
 
@@ -33,9 +34,6 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
       navigatorKey: _navigatorKey,
       messengerKey: _messengerKey,
     );
-    // The saved language applies as soon as it is read. Until then, and when
-    // it cannot be read, the app follows the device.
-    unawaited(widget.dependencies.settings.load());
   }
 
   @override

@@ -10,8 +10,10 @@ import '../platform/preferences_key_value_store.dart';
 import '../platform/secure_storage_key_value_store.dart';
 import '../platform/system_clock.dart';
 
-/// The device and the network, as the app uses them. A test replaces the ones
-/// it needs to control.
+/// The device and the network, as the app uses them.
+///
+/// A test can replace the preferences, the connection, the clock and the log.
+/// The others are always the real ones.
 final class AppDrivers {
   AppDrivers({
     IKeyValueStore? preferences,

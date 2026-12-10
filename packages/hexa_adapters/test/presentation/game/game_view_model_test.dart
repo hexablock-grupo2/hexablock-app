@@ -1011,6 +1011,36 @@ void main() {
       expect(viewModel.state.busy, isFalse);
     });
 
+    test(
+      'should_not_pause_the_next_game_when_pause_is_asked_during_the_pause',
+      () async {
+        // Arrange
+        final game = FakeGame();
+        final move = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+        final pause = GatedCommand<SetPaused, FakeResponse>();
+        final viewModel = _viewModel(
+          game,
+          useCases: game.useCases(movesBy: move, pausesBy: pause),
+        );
+        await viewModel.start(const Optional.empty());
+        final inFlight = viewModel.play(const TapCell(0, 0));
+        await viewModel.pause();
+        move.release(Success(fakeResponse()));
+        await Future<void>.delayed(Duration.zero);
+
+        // Act
+        final during = await viewModel.pause();
+        pause.release(Success(fakeResponse(paused: true)));
+        await inFlight;
+        await viewModel.start(const Optional.empty());
+
+        // Assert
+        expect(errorOf(during), PresentationErrors.busy);
+        expect(pause.calls, 1);
+        expect(viewModel.state.paused, isFalse);
+      },
+    );
+
     test('should_not_pause_when_resume_cancels_the_pending_pause', () async {
       // Arrange
       final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));

@@ -267,7 +267,7 @@ abstract class AppLocalizations {
   /// Accessibility label of an open level tile with the stars won.
   ///
   /// In en, this message translates to:
-  /// **'Level {number}, {stars} stars'**
+  /// **'Level {number}, {stars, plural, =0{no stars} =1{1 star} other{{stars} stars}}'**
   String levelTileLabelStars(int number, int stars);
 
   /// Accessibility label of a locked level tile.
@@ -459,7 +459,7 @@ abstract class AppLocalizations {
   /// Accessibility label of the stars won in a level.
   ///
   /// In en, this message translates to:
-  /// **'{stars} stars'**
+  /// **'{stars, plural, =0{No stars} =1{1 star} other{{stars} stars}}'**
   String resultStarsLabel(int stars);
 
   /// Title of the settings screen.

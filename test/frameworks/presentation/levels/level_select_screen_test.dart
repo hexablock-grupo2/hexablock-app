@@ -59,7 +59,39 @@ void main() {
     // Assert
     expect(find.text('HEXA FIT'), findsOneWidget);
     expect(find.bySemanticsLabel('Level 1, 3 stars'), findsOneWidget);
-    expect(find.bySemanticsLabel('Level 3, 0 stars'), findsOneWidget);
+    expect(find.bySemanticsLabel('Level 3, no stars'), findsOneWidget);
+  });
+
+  testWidgets('should_say_one_star_in_the_singular_when_a_level_has_one', (
+    tester,
+  ) async {
+    // Arrange
+    final semantics = tester.ensureSemantics();
+    final viewModel = _viewModel(StubQuery.success(_fifteenLevels()));
+
+    // Act
+    await pumpScreen(tester, _screen(viewModel));
+
+    // Assert
+    expect(find.bySemanticsLabel('Level 2, 1 star'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('should_use_spanish_plurals_when_the_language_is_spanish', (
+    tester,
+  ) async {
+    // Arrange
+    final semantics = tester.ensureSemantics();
+    final viewModel = _viewModel(StubQuery.success(_fifteenLevels()));
+
+    // Act
+    await pumpScreen(tester, _screen(viewModel), locale: const Locale('es'));
+
+    // Assert
+    expect(find.bySemanticsLabel('Nivel 1, 3 estrellas'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nivel 2, 1 estrella'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nivel 3, sin estrellas'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('should_show_a_lock_when_a_level_is_locked', (tester) async {

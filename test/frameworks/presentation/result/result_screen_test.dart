@@ -376,4 +376,32 @@ void main() {
       });
     }
   }
+
+  const starCases = {
+    (0, 'en'): 'No stars',
+    (1, 'en'): '1 star',
+    (2, 'en'): '2 stars',
+    (0, 'es'): 'Sin estrellas',
+    (1, 'es'): '1 estrella',
+    (3, 'es'): '3 estrellas',
+  };
+  for (final entry in starCases.entries) {
+    testWidgets(
+      'should_say_${entry.value}_when_${entry.key.$1}_stars_in_${entry.key.$2}',
+      (tester) async {
+        // Arrange
+        final semantics = tester.ensureSemantics();
+        final setup = _Setup(
+          result: _levelResult(stars: Optional.of(entry.key.$1)),
+        );
+
+        // Act
+        await pumpScreen(tester, _screen(setup), locale: Locale(entry.key.$2));
+
+        // Assert
+        expect(find.bySemanticsLabel(entry.value), findsOneWidget);
+        semantics.dispose();
+      },
+    );
+  }
 }

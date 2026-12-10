@@ -19,8 +19,8 @@ const _entries = [
 ];
 
 class _Setup {
-  _Setup({List<LevelSlot>? levels})
-    : board = StubQuery.success(_entries),
+  _Setup({List<LevelSlot>? levels, List<LeaderboardEntry> entries = _entries})
+    : board = StubQuery.success(entries),
       levels = StubQuery.success(levels ?? _levelSlots()) {
     viewModel = LeaderboardViewModel(
       leaderboard: board,
@@ -52,6 +52,28 @@ List<LevelSlot> _levelSlots() => [
 ];
 
 void main() {
+  testWidgets('should_keep_the_last_player_free_when_android_shows_its_bar', (
+    tester,
+  ) async {
+    // Arrange
+    showSystemBar(tester);
+    final setup = _Setup(
+      entries: [
+        for (var rank = 1; rank <= 30; rank++)
+          LeaderboardEntry(rank: rank, player: 'player $rank', score: 1),
+      ],
+    );
+    await pumpScreen(tester, setup.screen());
+
+    // Act
+    await tester.drag(find.byType(ListView), const Offset(0, -5000));
+    await tester.pumpAndSettle();
+
+    // Assert
+    final bottom = tester.getRect(find.text('player 30')).bottom;
+    expect(bottom, lessThanOrEqualTo(smallPhone.height - systemBarHeight));
+  });
+
   group('rows', () {
     testWidgets('should_show_the_rank_player_and_points_when_the_board_loads', (
       tester,

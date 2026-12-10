@@ -28,6 +28,19 @@ Future<void> pumpScreen(
   }
 }
 
+/// The height of the Android buttons that cover the bottom of the screen.
+const double systemBarHeight = 48;
+
+/// Shows the Android system buttons over the bottom of the screen, as Android
+/// 15 and newer do. Call it before [pumpScreen].
+void showSystemBar(WidgetTester tester) {
+  const padding = FakeViewPadding(bottom: systemBarHeight);
+  tester.view
+    ..padding = padding
+    ..viewPadding = padding;
+  addTearDown(tester.view.reset);
+}
+
 /// Sets the test surface to [size] logical pixels, restored after the test.
 void setScreenSize(WidgetTester tester, Size size) {
   tester.view

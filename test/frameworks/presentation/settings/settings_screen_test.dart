@@ -56,6 +56,22 @@ bool _selected(WidgetTester tester, String label) =>
     tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label)).selected;
 
 void main() {
+  testWidgets('should_keep_the_last_button_free_when_android_shows_its_bar', (
+    tester,
+  ) async {
+    // Arrange
+    showSystemBar(tester);
+    await pumpScreen(tester, _Setup().screen());
+
+    // Act
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    // Assert
+    final bottom = tester.getRect(find.byType(OutlinedButton).last).bottom;
+    expect(bottom, lessThanOrEqualTo(smallPhone.height - systemBarHeight));
+  });
+
   group('language', () {
     testWidgets('should_offer_automatic_and_every_supported_language', (
       tester,

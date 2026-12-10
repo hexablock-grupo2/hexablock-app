@@ -61,6 +61,23 @@ Future<void> _fillLogin(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('should_keep_the_button_free_when_android_shows_its_bar', (
+    tester,
+  ) async {
+    // Arrange
+    const size = Size(360, 400);
+    showSystemBar(tester);
+    await pumpScreen(tester, _Setup().screen(), size: size);
+
+    // Act
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    // Assert
+    final bottom = tester.getRect(find.byKey(_submit)).bottom;
+    expect(bottom, lessThanOrEqualTo(size.height - systemBarHeight));
+  });
+
   group('sign in', () {
     testWidgets('should_sign_in_and_sync_when_the_form_is_valid', (
       tester,

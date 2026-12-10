@@ -46,6 +46,13 @@ final class LocalProgressRepository implements IProgressRepository {
     jsonEncode(ProgressDto.fromPlayerProgress(progress).toJson()),
   );
 
+  /// Deletes the entry of [gameId] without reading it, so it also removes
+  /// progress that cannot be read.
+  @override
+  @useResult
+  Future<Result<void, AppError>> delete(GameId gameId) =>
+      _store.delete('$_prefix${gameId.value}');
+
   @override
   @useResult
   Future<Result<List<PlayerProgress>, AppError>> loadAll() async {

@@ -108,6 +108,17 @@ final class InMemoryProgressRepository implements IProgressRepository {
   AppError? loadFailure;
   AppError? saveFailure;
   AppError? loadAllFailure;
+  AppError? deleteFailure;
+
+  @override
+  Future<Result<void, AppError>> delete(GameId gameId) async {
+    if (deleteFailure case final error?) {
+      return Failure(error);
+    }
+    journal.add('delete');
+    saved.remove(gameId);
+    return const Success(null);
+  }
 
   @override
   Future<Result<PlayerProgress, AppError>> load(GameId gameId) async {

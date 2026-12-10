@@ -213,6 +213,96 @@ void main() {
       },
     );
 
+    test('should_answer_empty_progress_when_the_game_is_deleted', () async {
+      // Arrange
+      await mustSucceed(repository.save(fitProgress()));
+
+      // Act
+      final deleted = await repository.delete(fit);
+      final loaded = await repository.load(fit);
+
+      // Assert
+      expect(deleted.isSuccess, isTrue);
+      expect(valueOf(loaded).levels(), isEmpty);
+      expect(store.texts, isEmpty);
+    });
+
+    test('should_keep_the_other_games_when_one_game_is_deleted', () async {
+      // Arrange
+      await mustSucceed(
+        repository.save(
+          PlayerProgress.empty(lines).withBestScore(const Score(10)),
+        ),
+      );
+      await mustSucceed(repository.save(fitProgress()));
+
+      // Act
+      final deleted = await repository.delete(fit);
+      final linesLoaded = await repository.load(lines);
+
+      // Assert
+      expect(deleted.isSuccess, isTrue);
+      expect(valueOf(linesLoaded).bestScore, const Optional.of(Score(10)));
+      expect(store.texts.keys, ['progress.hexa-lines']);
+    });
+
+    test(
+      'should_delete_progress_when_the_saved_progress_is_unreadable',
+      () async {
+        // Arrange
+        await mustSucceed(repository.save(fitProgress()));
+        store.corruptAll('{broken');
+        expectUnreadable(await repository.load(fit));
+
+        // Act
+        final deleted = await repository.delete(fit);
+        final loaded = await repository.load(fit);
+
+        // Assert
+        expect(deleted.isSuccess, isTrue);
+        expect(valueOf(loaded).levels(), isEmpty);
+      },
+    );
+
+    test('should_delete_progress_when_the_device_cannot_read', () async {
+      // Arrange
+      await mustSucceed(repository.save(fitProgress()));
+      store.failReads = true;
+
+      // Act
+      final deleted = await repository.delete(fit);
+      store.failReads = false;
+
+      // Assert
+      expect(deleted.isSuccess, isTrue);
+      expect(store.texts, isEmpty);
+    });
+
+    test('should_succeed_when_deleting_a_game_never_played', () async {
+      // Arrange
+
+      // Act
+      final deleted = await repository.delete(lines);
+
+      // Assert
+      expect(deleted.isSuccess, isTrue);
+    });
+
+    test('should_fail_and_keep_progress_when_delete_cannot_write', () async {
+      // Arrange
+      await mustSucceed(repository.save(fitProgress()));
+      store.failWrites = true;
+
+      // Act
+      final deleted = await repository.delete(fit);
+      store.failWrites = false;
+      final loaded = await repository.load(fit);
+
+      // Assert
+      expect(errorOf(deleted), const AppError.storageUnavailable());
+      expect(valueOf(loaded).levels(), fitProgress().levels());
+    });
+
     test('should_answer_an_empty_list_when_no_game_was_played', () async {
       // Arrange
 

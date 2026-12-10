@@ -50,6 +50,8 @@ export 'src/progress/level_repository.dart';
 export 'src/progress/level_slot.dart';
 export 'src/progress/progress_repository.dart';
 export 'src/progress/remote_progress_gateway.dart';
+export 'src/progress/reset_progress.dart';
+export 'src/progress/reset_progress_use_case.dart';
 export 'src/progress/sync_leaderboard.dart';
 export 'src/progress/sync_leaderboard_use_case.dart';
 export 'src/progress/sync_progress.dart';

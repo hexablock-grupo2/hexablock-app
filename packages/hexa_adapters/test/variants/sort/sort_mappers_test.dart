@@ -31,6 +31,18 @@ void main() {
       expect(view.color, const Optional.of('orange'));
       expect((view.q, view.r), (0, 1));
     });
+
+    test('should_say_cells_can_stack_when_the_variant_is_sort', () {
+      // Arrange
+      const mapper = SortCellViewMapper();
+
+      // Act
+      final board = BoardViewMapper<ColorStack>(mapper)
+          .map(HexBoard<ColorStack>.empty(HexagonShape(1)));
+
+      // Assert
+      expect(board.cellsCanStack, isTrue);
+    });
   });
 
   group('SortGestureMapper', () {
@@ -103,6 +115,17 @@ void main() {
       expect(cell.layers, ['red', 'blue', 'blue']);
       expect(panel.tray.items.single.selected, isFalse);
       expect(panel.tray.items.single.rotatable, isFalse);
+    });
+
+    test('should_say_the_next_stack_can_stack_when_panel_is_built', () {
+      // Arrange
+      const selected = Optional<int>.empty();
+
+      // Act
+      final panel = mapper.toPanel(state, selected);
+
+      // Assert
+      expect(panel.tray.items.single.shape.cellsCanStack, isTrue);
     });
 
     test('should_mark_next_stack_selected_when_tray_index_zero_is_picked', () {

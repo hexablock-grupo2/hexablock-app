@@ -48,6 +48,9 @@ final class FakeState implements IGameState<FakeCell> {
 
 final class FakeCellMapper implements ICellViewMapper<FakeCell> {
   @override
+  bool get cellsCanStack => false;
+
+  @override
   CellView toCellView(HexCoord at, FakeCell cell) =>
       CellView(q: at.q, r: at.r, color: Optional.of(cell.name));
 }

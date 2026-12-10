@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
@@ -43,41 +45,46 @@ class AppNavigator {
   /// does not open a second game.
   bool _starting = false;
 
-  /// True from a push until the end of that frame.
-  bool _pushedThisFrame = false;
-
   NavigatorState get _navigator => navigatorKey.currentState!;
 
-  /// Opens [screen] on top. A second request before the next frame, such as
-  /// a double tap, is ignored: after that frame the new screen covers the
-  /// one below, which can no longer be tapped.
-  void _push(Widget screen) {
-    if (_pushedThisFrame) {
-      return;
-    }
-    _pushedThisFrame = true;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _pushedThisFrame = false,
-    );
-    _navigator.push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+  /// Whether the home screen is the one the player sees and can use.
+  bool get _homeIsCurrent => _watcher.top?.isFirst ?? true;
+
+  /// Opens the screen made by [build] on top. [build] gets a check that is
+  /// true only while the new screen is the current one: its buttons ask it
+  /// first, so a second tap that still reaches a screen already covered by
+  /// the next one does nothing.
+  void _push(Widget Function(bool Function() isCurrent) build) {
+    late final MaterialPageRoute<void> route;
+    final screen = build(() => route.isCurrent);
+    route = MaterialPageRoute<void>(builder: (_) => screen);
+    _navigator.push<void>(route);
   }
 
-  void _replace(Widget screen) {
-    _navigator.pushReplacement<void, void>(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+  void _replace(Widget Function(bool Function() isCurrent) build) {
+    late final MaterialPageRoute<void> route;
+    final screen = build(() => route.isCurrent);
+    route = MaterialPageRoute<void>(builder: (_) => screen);
+    _navigator.pushReplacement<void, void>(route);
   }
 
   /// A new game of [variant]: its level selection, or the game itself.
   Future<void> play(IPlayableVariant variant) async {
+    if (!_homeIsCurrent) {
+      return;
+    }
     final descriptor = variant.descriptor();
     if (descriptor.hasLevels) {
       _push(
-        LevelSelectScreen(
+        (isCurrent) => LevelSelectScreen(
           viewModel: dependencies.levels,
           gameId: descriptor.gameId,
           routeObserver: routes,
-          onOpenLevel: (level) => _startNew(variant, Optional.of(level)),
+          onOpenLevel: (level) {
+            if (isCurrent()) {
+              unawaited(_startNew(variant, Optional.of(level)));
+            }
+          },
         ),
       );
     } else {
@@ -86,42 +93,57 @@ class AppNavigator {
   }
 
   /// Continues the saved game of [variant].
-  void continueGame(IPlayableVariant variant) =>
+  void continueGame(IPlayableVariant variant) {
+    if (_homeIsCurrent) {
       _openGame(variant, const ContinueSavedGame());
+    }
+  }
 
-  void openSettings() => _push(
-    SettingsScreen(
-      viewModel: dependencies.settings,
-      catalog: dependencies.catalog,
-      offlineBuild: !dependencies.online,
-    ),
-  );
+  void openSettings() {
+    if (_homeIsCurrent) {
+      _push(
+        (_) => SettingsScreen(
+          viewModel: dependencies.settings,
+          catalog: dependencies.catalog,
+          offlineBuild: !dependencies.online,
+        ),
+      );
+    }
+  }
 
-  void openLeaderboard() => _push(
-    LeaderboardScreen(
-      viewModel: dependencies.leaderboard,
-      catalog: dependencies.catalog,
-    ),
-  );
+  void openLeaderboard() {
+    if (_homeIsCurrent) {
+      _push(
+        (_) => LeaderboardScreen(
+          viewModel: dependencies.leaderboard,
+          catalog: dependencies.catalog,
+        ),
+      );
+    }
+  }
 
-  void openAccount() => _push(
-    LoginScreen(
-      viewModel: dependencies.login,
-      onSignedIn: () {
-        _navigator.pop();
-        final context = navigatorKey.currentContext;
-        if (context != null) {
-          messengerKey.currentState
-            ?..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(AppLocalizations.of(context).authSignedIn),
-              ),
-            );
-        }
-      },
-    ),
-  );
+  void openAccount() {
+    if (_homeIsCurrent) {
+      _push(
+        (_) => LoginScreen(
+          viewModel: dependencies.login,
+          onSignedIn: () {
+            _navigator.pop();
+            final context = navigatorKey.currentContext;
+            if (context != null) {
+              messengerKey.currentState
+                ?..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).authSignedIn),
+                  ),
+                );
+            }
+          },
+        ),
+      );
+    }
+  }
 
   Future<void> _startNew(
     IPlayableVariant variant,
@@ -172,21 +194,24 @@ class AppNavigator {
   }
 
   void _openGame(IPlayableVariant variant, GameLaunch launch) {
-    if (_pushedThisFrame) {
-      return;
-    }
-    _push(_gameScreen(variant, variant.createGameViewModel(), launch));
+    final game = variant.createGameViewModel();
+    _push((isCurrent) => _gameScreen(variant, game, launch, isCurrent));
   }
 
   Widget _gameScreen(
     IPlayableVariant variant,
     IGameViewModel game,
     GameLaunch launch,
+    bool Function() isCurrent,
   ) => GameScreen(
     viewModel: game,
     launch: launch,
     onFinished: (result) => _showResult(variant, game, result),
-    onExit: () => _navigator.pop(),
+    onExit: () {
+      if (isCurrent()) {
+        _navigator.pop();
+      }
+    },
   );
 
   void _showResult(
@@ -199,26 +224,56 @@ class AppNavigator {
       Empty() => 0,
     };
     _replace(
-      ResultScreen(
+      (isCurrent) => ResultScreen(
         viewModel: dependencies.createResult(game, result),
         maxStars: maxStars,
-        onStarted: () =>
-            _replace(_gameScreen(variant, game, const ShowRunningGame())),
-        onHome: () => _navigator.popUntil((route) => route.isFirst),
+        onStarted: () {
+          if (isCurrent()) {
+            _replace(
+              (next) =>
+                  _gameScreen(variant, game, const ShowRunningGame(), next),
+            );
+          }
+        },
+        onHome: () {
+          if (isCurrent()) {
+            _navigator.popUntil((route) => route.isFirst);
+          }
+        },
       ),
     );
   }
 }
 
-/// Asks for the home cards again when a screen closes over the home screen.
-/// A dialog is not a screen: closing one does not refresh anything.
+/// Knows the screen on top, and asks for the home cards again when a screen
+/// closes over the home screen. A dialog is not a screen: closing one does
+/// not refresh anything.
 class _RouteWatcher extends NavigatorObserver {
   _RouteWatcher(this._onHome);
 
   final void Function() _onHome;
 
+  /// The route on top of the stack, a dialog included.
+  Route<dynamic>? top;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    top = route;
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    top = newRoute;
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    top = previousRoute;
+  }
+
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    top = previousRoute;
     if (route is PageRoute && (previousRoute?.isFirst ?? false)) {
       _onHome();
     }

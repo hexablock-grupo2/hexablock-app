@@ -1,5 +1,6 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:meta/meta.dart';
 
 import '../observable_view_model.dart';
@@ -60,13 +61,18 @@ final class SettingsView {
   int get hashCode => Object.hash(language, soundMuted, musicMuted);
 }
 
-/// The settings screen: language and the two mute switches.
+/// The settings screen: language, the two mute switches and the reset of one
+/// game's progress.
+///
+/// Only one action runs at a time: while one is in flight, every other action
+/// answers `busy` and does nothing.
 final class SettingsViewModel extends ObservableViewModel {
   SettingsViewModel({
     required this._getSettings,
     required this._changeLanguage,
     required this._setSoundMuted,
     required this._setMusicMuted,
+    required this._resetProgress,
     required List<String> supportedLanguages,
   }) : _supportedLanguages = List.unmodifiable(supportedLanguages);
 
@@ -80,8 +86,10 @@ final class SettingsViewModel extends ObservableViewModel {
   final ICommandService<ChangeLanguage, void> _changeLanguage;
   final ICommandService<SetSoundMuted, void> _setSoundMuted;
   final ICommandService<SetMusicMuted, void> _setMusicMuted;
+  final ICommandService<ResetProgress, void> _resetProgress;
 
   SettingsView _state = SettingsView.defaults;
+  bool _running = false;
 
   SettingsView get state => _state;
 
@@ -109,31 +117,54 @@ final class SettingsViewModel extends ObservableViewModel {
       }
     }
     return _apply(
-      _changeLanguage.execute(ChangeLanguage(code)),
+      () => _changeLanguage.execute(ChangeLanguage(code)),
       () => _state.withLanguage(code),
     );
   }
 
   Future<Result<void, AppError>> setSoundMuted(bool muted) => _apply(
-    _setSoundMuted.execute(SetSoundMuted(muted)),
+    () => _setSoundMuted.execute(SetSoundMuted(muted)),
     () => _state.withSoundMuted(muted),
   );
 
   Future<Result<void, AppError>> setMusicMuted(bool muted) => _apply(
-    _setMusicMuted.execute(SetMusicMuted(muted)),
+    () => _setMusicMuted.execute(SetMusicMuted(muted)),
     () => _state.withMusicMuted(muted),
   );
 
+  /// Deletes the progress of [gameId] on this device. The settings do not
+  /// change, so the screen reads the answer: a success, or the failure to
+  /// show (for example `storage-unavailable`). It is the way out when that
+  /// progress cannot be read.
+  Future<Result<void, AppError>> resetProgress(GameId gameId) =>
+      _run(() => _resetProgress.execute(ResetProgress(gameId)));
+
   /// Shows the new settings only when the command worked.
   Future<Result<void, AppError>> _apply(
-    Future<Result<void, AppError>> command,
+    Future<Result<void, AppError>> Function() command,
     SettingsView Function() changed,
-  ) async {
-    final answer = await command;
+  ) => _run(() async {
+    final answer = await command();
     if (answer.isSuccess) {
       _state = changed();
       notifyListeners();
     }
     return answer;
+  });
+
+  /// Runs one action, or answers `busy` without running it when another
+  /// action is in flight.
+  Future<Result<void, AppError>> _run(
+    Future<Result<void, AppError>> Function() action,
+  ) async {
+    if (_running) {
+      return const Failure(PresentationErrors.busy);
+    }
+    _running = true;
+    try {
+      return await action();
+    } finally {
+      _running = false;
+    }
   }
 }

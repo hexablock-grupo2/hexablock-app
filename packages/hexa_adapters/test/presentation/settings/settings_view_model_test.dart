@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../../support/result_reading.dart';
@@ -14,20 +17,38 @@ final class _Rig {
   }) : get = ScriptedCommand.answering(Success(settings)),
        language = ScriptedCommand.answering(answer),
        sound = ScriptedCommand.answering(answer),
-       music = ScriptedCommand.answering(answer);
+       music = ScriptedCommand.answering(answer),
+       reset = ScriptedCommand.answering(answer);
 
   final ScriptedCommand<GetUserSettings, UserSettings> get;
   final ScriptedCommand<ChangeLanguage, void> language;
   final ScriptedCommand<SetSoundMuted, void> sound;
   final ScriptedCommand<SetMusicMuted, void> music;
+  final ScriptedCommand<ResetProgress, void> reset;
 
-  SettingsViewModel viewModel() => SettingsViewModel(
+  SettingsViewModel viewModel({
+    ICommandService<ResetProgress, void>? resetProgress,
+  }) => SettingsViewModel(
     getSettings: get,
     changeLanguage: language,
     setSoundMuted: sound,
     setMusicMuted: music,
+    resetProgress: resetProgress ?? reset,
     supportedLanguages: const ['es', 'en'],
   );
+}
+
+/// A reset that does not answer until the test completes it, so an action
+/// stays in flight.
+final class _PendingReset implements ICommandService<ResetProgress, void> {
+  final Completer<Result<void, AppError>> answer = Completer();
+  int calls = 0;
+
+  @override
+  Future<Result<void, AppError>> execute(ResetProgress command) {
+    calls++;
+    return answer.future;
+  }
 }
 
 void main() {
@@ -73,6 +94,7 @@ void main() {
         changeLanguage: rig.language,
         setSoundMuted: rig.sound,
         setMusicMuted: rig.music,
+        resetProgress: rig.reset,
         supportedLanguages: const ['es', 'en'],
       );
 
@@ -217,6 +239,7 @@ void main() {
         changeLanguage: rig.language,
         setSoundMuted: rig.sound,
         setMusicMuted: rig.music,
+        resetProgress: rig.reset,
         supportedLanguages: const ['fr'],
       );
 
@@ -227,6 +250,78 @@ void main() {
       // Assert
       expect(french.isSuccess, isTrue);
       expect(errorOf(spanish), PresentationErrors.unsupportedLanguage);
+    });
+
+    test('should_reset_the_progress_of_that_game_when_reset_works', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final result = await viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.reset.requests.single.gameId, const GameId('hexa-fit'));
+    });
+
+    test('should_keep_settings_when_reset_works', () async {
+      // Arrange
+      final viewModel = _Rig().viewModel();
+      await viewModel.setSoundMuted(true);
+
+      // Act
+      await viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Assert
+      expect(viewModel.state.soundMuted, isTrue);
+    });
+
+    test('should_answer_the_failure_when_reset_fails', () async {
+      // Arrange
+      final viewModel = _Rig(
+        answer: const Failure(AppError.storageUnavailable()),
+      ).viewModel();
+
+      // Act
+      final result = await viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Assert
+      expect(errorOf(result), const AppError.storageUnavailable());
+    });
+
+    test('should_answer_busy_when_another_action_is_in_flight', () async {
+      // Arrange
+      final rig = _Rig();
+      final pending = _PendingReset();
+      final viewModel = rig.viewModel(resetProgress: pending);
+      final first = viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Act
+      final second = await viewModel.resetProgress(const GameId('hexa-lines'));
+      final sound = await viewModel.setSoundMuted(true);
+
+      // Assert
+      expect(errorOf(second), PresentationErrors.busy);
+      expect(errorOf(sound), PresentationErrors.busy);
+      expect(pending.calls, 1);
+      expect(rig.sound.calls, 0);
+      pending.answer.complete(const Success(null));
+      expect((await first).isSuccess, isTrue);
+    });
+
+    test('should_accept_a_new_action_when_the_last_one_finished', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+      await viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Act
+      final result = await viewModel.resetProgress(const GameId('hexa-lines'));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.reset.calls, 2);
     });
   });
 }

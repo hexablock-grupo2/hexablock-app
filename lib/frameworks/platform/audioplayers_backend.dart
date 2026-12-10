@@ -13,7 +13,8 @@ final class AudioplayersBackend implements AudioBackend {
   AudioplayersBackend({
     this.volume = 1.0,
     bool mixWithOthers = false,
-    this.maxOverlap = 4,
+    this.readyPlayers = 2,
+    this.keptPlayers = 4,
   }) : _context = AudioContextConfig(
          focus: mixWithOthers
              ? AudioContextConfigFocus.mixWithOthers
@@ -22,8 +23,14 @@ final class AudioplayersBackend implements AudioBackend {
 
   final double volume;
 
-  /// How many copies of one effect are kept ready to overlap.
-  final int maxOverlap;
+  /// How many players of one effect are loaded before the effect is first
+  /// played, so two copies of it can start at once without waiting.
+  final int readyPlayers;
+
+  /// How many players of one effect are kept for the next time. When more
+  /// copies overlap, the extra players are created for the occasion and
+  /// released when they end.
+  final int keptPlayers;
 
   /// Finds the files of the app bundle. Files are given as in `pubspec.yaml`
   /// (`assets/...`), so it adds no prefix: the plugin's default prefix is
@@ -35,29 +42,50 @@ final class AudioplayersBackend implements AudioBackend {
   final Map<String, Future<AudioPool>> _pools = {};
   AudioPlayer? _looping;
 
+  /// Grows at every [stop]. A call that was waiting for the plugin when
+  /// [stop] arrived sees that it changed and must not sound.
+  int _generation = 0;
+
   @override
   Future<void> playOnce(String file) async {
+    final generation = _generation;
     final pool = await _poolOf(file);
-    await pool.start(volume: volume);
+    if (generation != _generation) {
+      // stop() arrived while the pool was loading and has disposed it.
+      return;
+    }
+    final halt = await pool.start(volume: volume);
+    if (generation != _generation) {
+      // stop() arrived while the player was starting: it may have missed it.
+      await halt();
+      await pool.dispose();
+    }
   }
 
   @override
   Future<void> playLooped(String file) async {
+    final generation = _generation;
     final player = _looping ??= AudioPlayer()..audioCache = cache;
     await player.setReleaseMode(ReleaseMode.loop);
+    if (generation != _generation) {
+      return;
+    }
     await player.play(AssetSource(file), volume: volume, ctx: _context);
+    if (generation != _generation) {
+      await player.stop();
+    }
   }
 
   @override
   Future<void> stop() async {
-    await _looping?.stop();
+    _generation++;
     final pools = _pools.values.toList();
     _pools.clear();
-    for (final pool in pools) {
-      try {
-        await (await pool).dispose();
-      } on Object {
-        // A pool that never started has nothing to stop.
+    try {
+      await _looping?.stop();
+    } finally {
+      for (final pool in pools) {
+        await _disposeQuietly(pool);
       }
     }
   }
@@ -69,7 +97,8 @@ final class AudioplayersBackend implements AudioBackend {
       file,
       () => AudioPool.create(
         source: AssetSource(file),
-        maxPlayers: maxOverlap,
+        minPlayers: readyPlayers,
+        maxPlayers: keptPlayers,
         audioCache: cache,
         audioContext: _context,
       ),
@@ -82,6 +111,18 @@ final class AudioplayersBackend implements AudioBackend {
         _pools.remove(file);
       }
       rethrow;
+    }
+  }
+
+  /// Disposes a pool and swallows what goes wrong. If the pool could not be
+  /// created, the caller of [playOnce] already got that error and there is
+  /// nothing to dispose. If disposing fails, [stop] still has to finish: a
+  /// mute must not be left half done.
+  Future<void> _disposeQuietly(Future<AudioPool> pool) async {
+    try {
+      await (await pool).dispose();
+    } on Object {
+      // See above.
     }
   }
 }

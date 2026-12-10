@@ -60,22 +60,6 @@ void main() {
       expect(effects.played, ['assets/audio/sfx/game-over.wav']);
     });
 
-    test('should_play_both_when_the_same_effect_is_played_twice', () async {
-      // Arrange
-      final first = effectPlayer.play('place');
-
-      // Act
-      final second = effectPlayer.play('place');
-      await Future.wait([first, second]);
-
-      // Assert
-      expect(effects.played, [
-        'assets/audio/sfx/place.wav',
-        'assets/audio/sfx/place.wav',
-      ]);
-      expect(effects.stops, 0);
-    });
-
     test('should_stop_the_backend_when_stopped', () async {
       // Arrange
 

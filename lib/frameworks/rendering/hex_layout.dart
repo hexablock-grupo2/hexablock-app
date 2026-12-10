@@ -14,7 +14,14 @@ class HexLayout {
   /// It fits the bounding box of [cells], so a figure that is far from the
   /// axial origin (Hexa Fit goes up to q = 8 and r = 8) is still drawn
   /// completely.
-  factory HexLayout.fitting(Iterable<(int, int)> cells, Size box) {
+  ///
+  /// [extraTop] keeps that much room, in hexagon sizes, above the top row for
+  /// things drawn above the cells, such as a pile of chips.
+  factory HexLayout.fitting(
+    Iterable<(int, int)> cells,
+    Size box, {
+    double extraTop = 0,
+  }) {
     if (cells.isEmpty || box.isEmpty) {
       return const HexLayout(size: 0);
     }
@@ -30,6 +37,7 @@ class HexLayout {
       minY = math.min(minY, center.dy - 1);
       maxY = math.max(maxY, center.dy + 1);
     }
+    minY -= extraTop;
     final size = math.min(
       box.width / (maxX - minX),
       box.height / (maxY - minY),

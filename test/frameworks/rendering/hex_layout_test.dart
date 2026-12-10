@@ -99,6 +99,21 @@ void main() {
     },
   );
 
+  test('should_keep_room_above_the_top_row_when_extra_top_is_given', () {
+    // Arrange
+    const cells = [(0, 0), (1, 0), (0, 1)];
+    const box = Size(200, 200);
+
+    // Act
+    final plain = HexLayout.fitting(cells, box);
+    final roomy = HexLayout.fitting(cells, box, extraTop: 0.7);
+
+    // Assert
+    final topOfRow = roomy.cornersOf(0, 0).map((c) => c.dy).reduce(math.min);
+    expect(roomy.size, lessThan(plain.size));
+    expect(topOfRow - 0.7 * roomy.size, greaterThanOrEqualTo(-1e-6));
+  });
+
   test('should_return_zero_size_when_there_are_no_cells', () {
     // Arrange
     const box = Size(100, 100);

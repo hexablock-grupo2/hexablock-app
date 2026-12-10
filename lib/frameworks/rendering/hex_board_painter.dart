@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/hexa_theme.dart';
+import 'cell_marks.dart';
 import 'cell_palette.dart';
 import 'hex_layout.dart';
 
@@ -15,18 +18,29 @@ class HexBoardPainter extends CustomPainter {
   HexBoardPainter({required this.board, required this.theme, this.layout})
     : _palette = CellPalette(theme);
 
+  /// How far one chip of a pile rises above the one below, in hexagon sizes.
+  static const double chipStep = 0.14;
+
+  /// The most a whole pile may rise above its cell, in hexagon sizes. A tall
+  /// pile gets closer chips, so it never leaves the board.
+  static const double maxRise = 0.7;
+
   final BoardView board;
   final HexaTheme theme;
   final HexLayout? layout;
   final CellPalette _palette;
 
+  /// The layout that fits [board] into [size], with room above for piles.
+  /// The board view uses the same one, so taps land on the drawn cells.
+  static HexLayout layoutFor(BoardView board, Size size) => HexLayout.fitting(
+    [for (final cell in board.cells) (cell.q, cell.r)],
+    size,
+    extraTop: board.cells.any((cell) => cell.layers.isNotEmpty) ? maxRise : 0,
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
-    final fitted =
-        layout ??
-        HexLayout.fitting([
-          for (final cell in board.cells) (cell.q, cell.r),
-        ], size);
+    final fitted = layout ?? layoutFor(board, size);
     if (fitted.size <= 0) {
       return;
     }
@@ -39,10 +53,19 @@ class HexBoardPainter extends CustomPainter {
     ]..sort((a, b) => a.r != b.r ? a.r.compareTo(b.r) : a.q.compareTo(b.q));
     for (final cell in board.cells) {
       if (cell.layers.isEmpty) {
-        _drawHex(canvas, fitted, cell.q, cell.r, gap, switch (cell.color) {
+        final token = switch (cell.color) {
           Present(:final value) => value,
           Empty() => null,
-        });
+        };
+        _drawHex(
+          canvas,
+          fitted,
+          cell.q,
+          cell.r,
+          gap,
+          token,
+          marked: !cell.label.isPresent,
+        );
         _drawLabelOf(canvas, fitted, cell);
       }
     }
@@ -66,6 +89,7 @@ class HexBoardPainter extends CustomPainter {
     double gap,
     String? token, {
     Offset shift = Offset.zero,
+    bool marked = false,
   }) {
     final corners = layout.cornersOf(q, r, inset: gap);
     final path = Path()..addPolygon([for (final c in corners) c + shift], true);
@@ -82,12 +106,26 @@ class HexBoardPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = layout.size * 0.06,
       );
+    final mark = marked ? _palette.markFor(token) : null;
+    if (mark != null) {
+      paintMark(
+        canvas,
+        mark,
+        layout.centerOf(q, r) + shift,
+        layout.size * 0.34,
+        theme.onAccent.withValues(alpha: 0.8),
+      );
+    }
   }
 
-  /// Layers bottom to top, each one shifted up so the pile looks 3D.
+  /// Layers bottom to top, each one shifted up so the pile looks 3D. Only the
+  /// top chip is fully visible, so it alone carries the mark of its colour,
+  /// unless the cell has a label.
   void _drawStack(Canvas canvas, HexLayout layout, CellView cell, double gap) {
-    final step = layout.size * 0.14;
-    for (var i = 0; i < cell.layers.length; i++) {
+    final count = cell.layers.length;
+    final rise = math.min(chipStep, maxRise / math.max(1, count - 1));
+    final step = layout.size * rise;
+    for (var i = 0; i < count; i++) {
       _drawHex(
         canvas,
         layout,
@@ -96,6 +134,7 @@ class HexBoardPainter extends CustomPainter {
         gap,
         cell.layers[i],
         shift: Offset(0, -step * i),
+        marked: i == count - 1 && !cell.label.isPresent,
       );
     }
   }
@@ -113,10 +152,9 @@ class HexBoardPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     final center = layout.centerOf(cell.q, cell.r);
-    painter.paint(
-      canvas,
-      center - Offset(painter.width / 2, painter.height / 2),
-    );
+    painter
+      ..paint(canvas, center - Offset(painter.width / 2, painter.height / 2))
+      ..dispose();
   }
 
   @override

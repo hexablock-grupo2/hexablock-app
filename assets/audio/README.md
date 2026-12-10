@@ -10,7 +10,8 @@ To regenerate them (standard library only, no dependencies), from the repository
 python3 -I tool/generate_sounds.py
 ```
 
-The output is deterministic. Format: WAV, 22050 Hz, mono, 16-bit.
+The output is deterministic on the same platform (the maths library may differ by 1 LSB on
+another one). Format: WAV, 22050 Hz, mono, 16-bit.
 
 ## Sound contract
 

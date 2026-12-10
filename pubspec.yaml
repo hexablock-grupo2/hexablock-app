@@ -29,6 +29,12 @@ dependencies:
   hexa_variants:
     path: packages/hexa_variants
 
+  # Platform drivers (layer 4 only; the packages never import them).
+  audioplayers: ^6.8.1
+  flutter_secure_storage: ^11.2.0
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -40,7 +46,9 @@ flutter:
   uses-material-design: true
 
   # Asset folders are not recursive: list each folder explicitly when it is
-  # added, for example:
-  #   assets:
-  #     - assets/levels/hexa-fit/
-  #     - assets/levels/hexa-sort/
+  # added.
+  assets:
+    - assets/levels/hexa-fit/
+    - assets/levels/hexa-sort/
+    - assets/audio/sfx/
+    - assets/audio/music/

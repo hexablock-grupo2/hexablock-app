@@ -111,10 +111,13 @@ final class HomeViewModel extends ObservableViewModel {
     }
     _state = HomeState(cards: List.unmodifiable(cards), syncing: true);
     notifyListeners();
-    await _bestEffort(_syncProgress.execute(const SyncProgress()));
-    await _bestEffort(_syncLeaderboard.execute(const SyncLeaderboard()));
-    _state = HomeState(cards: _state.cards, syncing: false);
-    notifyListeners();
+    try {
+      await _bestEffort(_syncProgress.execute(const SyncProgress()));
+      await _bestEffort(_syncLeaderboard.execute(const SyncLeaderboard()));
+    } finally {
+      _state = HomeState(cards: _state.cards, syncing: false);
+      notifyListeners();
+    }
     return const Success(null);
   }
 
@@ -131,6 +134,7 @@ final class HomeViewModel extends ObservableViewModel {
       Success() => SavedGameStatus.none,
       Failure(:final error) when error == AdapterErrors.unreadableData =>
         SavedGameStatus.unreadable,
+      // Any other failure is shown as no saved game: nothing can be offered.
       Failure() => SavedGameStatus.none,
     };
     return VariantCardView(

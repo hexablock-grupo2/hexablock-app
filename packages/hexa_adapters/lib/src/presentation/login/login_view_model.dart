@@ -31,6 +31,15 @@ final class LoginState {
   /// Whether the player logged in or registered in this session.
   final bool signedIn;
 
+  /// A copy with the given values changed. A value left out keeps the
+  /// current one.
+  LoginState copyWith({FormErrors? formErrors, bool? busy, bool? signedIn}) =>
+      LoginState(
+        formErrors: formErrors ?? this.formErrors,
+        busy: busy ?? this.busy,
+        signedIn: signedIn ?? this.signedIn,
+      );
+
   @override
   bool operator ==(Object other) =>
       other is LoginState &&
@@ -118,34 +127,21 @@ final class LoginViewModel extends ObservableViewModel {
       return const Failure(PresentationErrors.busy);
     }
     if (errors.hasErrors) {
-      _state = LoginState(
-        formErrors: errors,
-        busy: false,
-        signedIn: _state.signedIn,
-      );
+      _state = _state.copyWith(formErrors: errors);
       notifyListeners();
       return const Failure(PresentationErrors.invalidForm);
     }
-    _state = LoginState(
-      formErrors: FormErrors.none,
-      busy: true,
-      signedIn: _state.signedIn,
-    );
+    _state = _state.copyWith(formErrors: FormErrors.none, busy: true);
     notifyListeners();
     final Result<void, AppError> answer;
     try {
       answer = await send();
     } catch (_) {
-      _state = LoginState(
-        formErrors: FormErrors.none,
-        busy: false,
-        signedIn: _state.signedIn,
-      );
+      _state = _state.copyWith(busy: false);
       notifyListeners();
       rethrow;
     }
-    _state = LoginState(
-      formErrors: FormErrors.none,
+    _state = _state.copyWith(
       busy: false,
       signedIn: _state.signedIn || answer.isSuccess,
     );

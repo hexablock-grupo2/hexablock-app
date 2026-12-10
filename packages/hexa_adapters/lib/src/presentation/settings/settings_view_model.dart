@@ -67,10 +67,14 @@ final class SettingsViewModel extends ObservableViewModel {
     required this._changeLanguage,
     required this._setSoundMuted,
     required this._setMusicMuted,
-  });
+    required List<String> supportedLanguages,
+  }) : _supportedLanguages = List.unmodifiable(supportedLanguages);
 
-  /// The languages the app has translations for.
-  static const List<String> supportedLanguages = ['es', 'en'];
+  final List<String> _supportedLanguages;
+
+  /// The language codes the app has translations for. They come from the
+  /// composition root, so a new translation needs no edit here.
+  List<String> get supportedLanguages => _supportedLanguages;
 
   final IQueryService<GetUserSettings, UserSettings> _getSettings;
   final ICommandService<ChangeLanguage, void> _changeLanguage;
@@ -100,7 +104,7 @@ final class SettingsViewModel extends ObservableViewModel {
   /// code with no translation fails with `unsupported-language`.
   Future<Result<void, AppError>> changeLanguage(Optional<String> code) async {
     if (code case Present(value: final language)) {
-      if (!supportedLanguages.contains(language)) {
+      if (!_supportedLanguages.contains(language)) {
         return const Failure(PresentationErrors.unsupportedLanguage);
       }
     }

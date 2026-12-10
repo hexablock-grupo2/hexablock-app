@@ -58,9 +58,15 @@ jobs:
         run: flutter build web
 
       # The Android SDK is only available in CI, so this is the only place
-      # where the Android project is built. Gradle downloads its plugins from
-      # Maven Central, which sometimes answers 429 (too many requests) to the
-      # shared runner addresses, so the build is retried before it fails.
+      # where the Android project is built. Maven Central answers 429 (too many
+      # requests) to the shared runner addresses, so Gradle uses Google's mirror
+      # first (init script, also for the Flutter plugin build) and the build is
+      # retried before it fails.
+      - name: Use Google's Maven Central mirror in Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-mirror.init.gradle.kts ~/.gradle/init.d/
+
       - name: Build debug APK (smoke test)
         run: |
           for attempt in 1 2 3; do

@@ -23,7 +23,7 @@
   | Streak bonus | 0 | 1 | 2 | 3 | 4 | 4 |
 
   The cap of 4 applies to the streak bonus only, so the multiplier can still be higher than 5 when several lines are completed at once. With the streak bonus at its maximum of 4, one line gives ×5 and three lines at the same time give ×7.
-  Open team decision: whether the cap should apply to the whole multiplier (max ×4) instead.
+  Open team decision: apply the cap of 4 to the whole multiplier (combo + streak bonus, so at most ×4) instead of the streak bonus only.
 - Game end: the game is lost when none of the pieces left in the tray fits anywhere on the board. It is endless, so there is no victory. The points of a lost game still count for the best score.
 - Stars: none.
 - Example: a piece of 3 cells completes 2 lines that together have 17 cells, and the turn before also completed a line.
@@ -45,7 +45,7 @@
 
   Divisions are rounded down. Placing, taking off, turning, undoing and redoing a piece are all moves; paused time does not count. The maximum moves and time are in each level's file. Finishing exactly on the maximum is still within it.
 - Game end: the level is won when the figure is completely covered. There is no defeat, because the player can take pieces off and try again. Every turn before the last one gives no points.
-- Stars, from the points: 1000 points are one star, 1500 two and 2000 three. The extra points never reach 500, so it is always one star for finishing and one for each goal.
+- Stars, from the points: 1000 points are one star, 1500 two and 2000 three. The extra points of each goal never reach 500, so each goal is worth exactly one star.
 - Example, with a level of 10 moves and 60 seconds:
 
   | Player | Moves | Time | Points | Stars |
@@ -54,7 +54,7 @@
   | Luis | 10 | 54 s | 1000 + 500 + 540 = 2040 | 3 |
   | Bea | 14 | 30 s | 1000 + 0 + 700 = 1700 | 2 |
 
-- Why points and not only stars: with at most three stars, most results of a level would tie, and the points tell them apart. The points stay on the device, in the player's progress; only the stars are ranked on the leaderboard (see Leaderboards).
+- Why points and not only stars: with at most three stars, most results of a level would tie, and the points tell them apart. The leaderboard ranks the stars (see Leaderboards).
 - Classes: [`FitScoring`](../packages/hexa_variants/lib/src/hexa_fit/fit_scoring.dart) (points) and [`ScoreStarRating`](../packages/hexa_engine/lib/src/reusable/score_star_rating.dart) (stars).
 
 ## Hexa Sort

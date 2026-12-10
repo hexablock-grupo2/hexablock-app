@@ -30,8 +30,8 @@ export const notes = [
 // What the check ignores: public classes that the diagram does not draw, with the reason.
 export const omitted = {
   'generated localization classes': ['AppLocalizations', 'AppLocalizationsEn', 'AppLocalizationsEs'],
-  'small widgets and placeholders': ['EmptyView', 'ErrorView', 'LoadingView', 'HexaAppBar', 'SectionLabel', 'StarRow', 'PlaceholderHome'],
-  'internal helpers of layer 4': ['LogSink'],
+  'small widgets and placeholders': ['EmptyView', 'ErrorView', 'LoadingView', 'HexaAppBar', 'SectionLabel', 'StarRow'],
+  'internal helpers of layer 4': ['LogSink', 'CellMark'],
 };
 
 export const views = [
@@ -332,7 +332,7 @@ export const classes = [
   K('ViewModelNotifier', 'f-drv', 'ViewModelNotifier', '', ['- _viewModel: IObservable'], [], false, 'Adapter'),
   K('AppConfig', 'f-drv', 'AppConfig', '', ['+ apiBaseUrl: Optional<Uri>', '+ hasInvalidUrl: bool'], ['+ isOffline: bool']),
   // ================================================================== f-root: Composition root
-  K('CompositionRoot', 'f-root', 'Composition root (lib/main.dart, lib/frameworks/di/)', '', ['lib/main.dart: main() runs AppLauncher', 'AppLauncher: builds AppComposition, shows its error', 'AppComposition: builds every object and connects them by hand', 'AppDrivers: the device and the network (plugins, http.Client)', 'AppStorage: what the device keeps, per owner', 'AppUseCases: the use cases of no game, wrapped by UseCaseAspects', 'VariantWiring: register(module) makes a variant playable', 'IServerGateways: HttpServerGateways or OfflineServerGateways', 'AppAudio: facade, sound players, lifecycle observer'], [], false, 'CHECK AFTER MERGE', { pending: true, names: ['AppComposition', 'VariantWiring', 'AppLauncher', 'AppDrivers', 'AppStorage', 'AppUseCases', 'AppAudio', 'IServerGateways', 'OfflineServerGateways', 'HttpServerGateways'] }),
+  K('CompositionRoot', 'f-root', 'Composition root (lib/main.dart, lib/frameworks/di/)', '', ['lib/main.dart: main() runs AppLauncher', 'AppLauncher: builds AppComposition, shows its error', 'AppComposition: builds every object and connects them by hand', 'AppDrivers: the device and the network (plugins, http.Client)', 'AppStorage: what the device keeps (the progress is per owner)', 'AppUseCases: the use cases of no game, wrapped by UseCaseAspects', 'VariantWiring: register(module) makes a variant playable', 'IServerGateways: HttpServerGateways or OfflineServerGateways', 'AppAudio: facade, sound players, lifecycle observer'], [], false, undefined, { names: ['AppComposition', 'VariantWiring', 'AppLauncher', 'AppDrivers', 'AppStorage', 'AppUseCases', 'AppAudio', 'IServerGateways', 'OfflineServerGateways', 'HttpServerGateways'] }),
   // ================================================================== p-contracts: Presentation contracts
   K('IObservable', 'p-contracts', 'IObservable', 'interface', [], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void'], false, 'Observer'),
   K('ObservableViewModel', 'p-contracts', 'ObservableViewModel', 'abstract', ['- _listeners: List<void Function()>'], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void', '# notifyListeners(): void']),

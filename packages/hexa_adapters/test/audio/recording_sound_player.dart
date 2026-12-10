@@ -14,6 +14,18 @@ final class RecordingSoundPlayer implements ISoundPlayer {
   Future<void> stop() async => calls.add('stop');
 }
 
+/// A sound player whose every call throws at once, before any future.
+final class ThrowingSoundPlayer implements ISoundPlayer {
+  @override
+  Future<void> play(String sound) => throw StateError('no audio');
+
+  @override
+  Future<void> loop(String sound) => throw StateError('no audio');
+
+  @override
+  Future<void> stop() => throw StateError('no audio');
+}
+
 /// A sound player whose every call fails, like a plugin without a device.
 final class FailingSoundPlayer implements ISoundPlayer {
   @override

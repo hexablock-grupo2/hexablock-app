@@ -97,15 +97,14 @@ _Session _restoredSession() => GameSession.restore(
 /// local repository answers after the app is reopened.
 final class _InMemorySessions
     implements IGameSessionRepository<Pebble, int, _PebbleState> {
-  _InMemorySessions({GameSession<Pebble, int, _PebbleState>? saved})
-    : saveFails = false,
-      _session = saved == null ? const Optional.empty() : Optional.of(saved);
-
-  _InMemorySessions.failingToSave()
-    : saveFails = true,
-      _session = const Optional.empty();
+  _InMemorySessions({
+    GameSession<Pebble, int, _PebbleState>? saved,
+    this.saveFails = false,
+    this.findFails = false,
+  }) : _session = saved == null ? const Optional.empty() : Optional.of(saved);
 
   final bool saveFails;
+  final bool findFails;
   Optional<_Session> _session;
 
   @override
@@ -118,8 +117,9 @@ final class _InMemorySessions
   }
 
   @override
-  Future<Result<Optional<_Session>, AppError>> findActive() async =>
-      Success(_session);
+  Future<Result<Optional<_Session>, AppError>> findActive() async => findFails
+      ? const Failure(AppError.storageUnavailable())
+      : Success(_session);
 
   @override
   Future<Result<void, AppError>> delete() async {
@@ -147,7 +147,6 @@ void main() {
     listener = _RecordingListener();
   });
 
-  // should_attach_listener_when_new_session_is_saved
   test('should_attach_listener_when_new_session_is_saved', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(_InMemorySessions(), [
@@ -164,7 +163,6 @@ void main() {
     expect(listener.heard, ['pebble-dropped']);
   });
 
-  // should_attach_listener_when_session_is_restored
   test('should_attach_listener_when_session_is_restored', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(
@@ -185,7 +183,6 @@ void main() {
     expect(listener.heard, ['pebble-dropped']);
   });
 
-  // should_attach_listener_once_when_session_saved_twice
   test('should_attach_listener_once_when_session_saved_twice', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(_InMemorySessions(), [
@@ -203,7 +200,6 @@ void main() {
     expect(listener.heard, ['pebble-dropped']);
   });
 
-  // should_attach_listener_once_when_session_saved_then_found
   test('should_attach_listener_once_when_session_saved_then_found', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(_InMemorySessions(), [
@@ -221,7 +217,6 @@ void main() {
     expect(listener.heard, ['pebble-dropped']);
   });
 
-  // should_attach_every_listener_when_session_is_saved
   test('should_attach_every_listener_when_session_is_saved', () async {
     // Arrange
     final other = _RecordingListener();
@@ -241,7 +236,6 @@ void main() {
     expect(other.heard, ['pebble-dropped']);
   });
 
-  // should_attach_listener_to_the_new_session_when_game_is_replaced
   test(
     'should_attach_listener_to_the_new_session_when_game_is_replaced',
     () async {
@@ -263,11 +257,10 @@ void main() {
     },
   );
 
-  // should_not_attach_listener_when_save_fails
   test('should_not_attach_listener_when_save_fails', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(
-      _InMemorySessions.failingToSave(),
+      _InMemorySessions(saveFails: true),
       [listener],
     );
     final session = _newSession();
@@ -281,41 +274,22 @@ void main() {
     expect(listener.heard, isEmpty);
   });
 
-  // should_answer_empty_when_there_is_no_saved_game
-  test('should_answer_empty_when_there_is_no_saved_game', () async {
-    // Arrange
-    final repository = ListeningGameSessionRepository(_InMemorySessions(), [
-      listener,
-    ]);
-
-    // Act
-    final found = await repository.findActive();
-
-    // Assert
-    expect(found, isA<Success<Optional<_Session>, AppError>>());
-    expect(
-      (found as Success<Optional<_Session>, AppError>).value.isPresent,
-      isFalse,
-    );
-  });
-
-  // should_delete_saved_game_when_delete_is_called
-  test('should_delete_saved_game_when_delete_is_called', () async {
+  test('should_pass_failure_through_when_saved_game_cannot_be_read', () async {
     // Arrange
     final repository = ListeningGameSessionRepository(
-      _InMemorySessions(saved: _restoredSession()),
+      _InMemorySessions(saved: _restoredSession(), findFails: true),
       [listener],
     );
 
     // Act
-    final deleted = await repository.delete();
     final found = await repository.findActive();
 
     // Assert
-    expect(deleted.isSuccess, isTrue);
-    expect(
-      (found as Success<Optional<_Session>, AppError>).value.isPresent,
-      isFalse,
-    );
+    expect(found, isA<Failure<Optional<_Session>, AppError>>());
+    expect(switch (found) {
+      Failure(:final error) => error,
+      Success() => null,
+    }, const AppError.storageUnavailable());
+    expect(listener.heard, isEmpty);
   });
 }

@@ -28,10 +28,11 @@ final class _Rig {
 
   SettingsViewModel viewModel({
     ICommandService<ResetProgress, void>? resetProgress,
+    ICommandService<SetSoundMuted, void>? setSoundMuted,
   }) => SettingsViewModel(
     getSettings: get,
     changeLanguage: language,
-    setSoundMuted: sound,
+    setSoundMuted: setSoundMuted ?? sound,
     setMusicMuted: music,
     resetProgress: resetProgress ?? reset,
     supportedLanguages: const ['es', 'en'],
@@ -50,6 +51,22 @@ final class _PendingReset implements ICommandService<ResetProgress, void> {
     return answer.future;
   }
 }
+
+/// A mute command whose answers the test gives one by one.
+final class _PendingMute implements ICommandService<SetSoundMuted, void> {
+  final List<Completer<Result<void, AppError>>> answers = [];
+  final List<bool> muted = [];
+
+  @override
+  Future<Result<void, AppError>> execute(SetSoundMuted command) {
+    muted.add(command.muted);
+    answers.add(Completer());
+    return answers.last.future;
+  }
+}
+
+/// Lets every pending event run, without waiting for real time.
+Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   group('SettingsViewModel', () {
@@ -308,6 +325,153 @@ void main() {
       expect(rig.sound.calls, 0);
       pending.answer.complete(const Success(null));
       expect((await first).isSuccess, isTrue);
+    });
+
+    test('should_move_the_switch_at_once_when_it_is_tapped', () async {
+      // Arrange
+      final pending = _PendingMute();
+      final viewModel = _Rig().viewModel(setSoundMuted: pending);
+
+      // Act
+      final tap = viewModel.setSoundMuted(true);
+      final shown = viewModel.state.soundMuted;
+
+      // Assert
+      expect(shown, isTrue);
+      await _settle();
+      pending.answers.single.complete(const Success(null));
+      expect((await tap).isSuccess, isTrue);
+    });
+
+    test('should_end_as_the_last_tap_when_mute_is_tapped_twice', () async {
+      // Arrange
+      final pending = _PendingMute();
+      final viewModel = _Rig().viewModel(setSoundMuted: pending);
+      final first = viewModel.setSoundMuted(!viewModel.state.soundMuted);
+      final second = viewModel.setSoundMuted(!viewModel.state.soundMuted);
+      await _settle();
+      final runningAtOnce = pending.answers.length;
+
+      // Act
+      pending.answers[0].complete(const Success(null));
+      await _settle();
+      pending.answers[1].complete(const Success(null));
+      final results = [await first, await second];
+
+      // Assert
+      expect(results.every((result) => result.isSuccess), isTrue);
+      expect(runningAtOnce, 1);
+      expect(pending.muted, [true, false]);
+      expect(viewModel.state.soundMuted, isFalse);
+    });
+
+    test('should_keep_the_last_tap_when_the_first_one_fails', () async {
+      // Arrange
+      final viewModel = _Rig().viewModel(
+        setSoundMuted: ScriptedCommand([
+          const Failure<void, AppError>(AppError.storageUnavailable()),
+          const Success<void, AppError>(null),
+        ]),
+      );
+
+      // Act
+      final first = viewModel.setSoundMuted(false);
+      final second = viewModel.setSoundMuted(true);
+
+      // Assert
+      expect((await first).isSuccess, isFalse);
+      expect((await second).isSuccess, isTrue);
+      expect(viewModel.state.soundMuted, isTrue);
+    });
+
+    test('should_go_back_to_what_is_saved_when_the_last_tap_fails', () async {
+      // Arrange
+      final viewModel = _Rig().viewModel(
+        setSoundMuted: ScriptedCommand([
+          const Success<void, AppError>(null),
+          const Failure<void, AppError>(AppError.storageUnavailable()),
+        ]),
+      );
+
+      // Act
+      final first = viewModel.setSoundMuted(true);
+      final second = viewModel.setSoundMuted(false);
+
+      // Assert
+      expect((await first).isSuccess, isTrue);
+      expect((await second).isSuccess, isFalse);
+      expect(viewModel.state.soundMuted, isTrue);
+    });
+
+    test('should_apply_both_switches_when_they_are_tapped_together', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final results = await Future.wait([
+        viewModel.setSoundMuted(true),
+        viewModel.setMusicMuted(true),
+      ]);
+
+      // Assert
+      expect(results.every((result) => result.isSuccess), isTrue);
+      expect(viewModel.state.soundMuted, isTrue);
+      expect(viewModel.state.musicMuted, isTrue);
+    });
+
+    test('should_answer_busy_when_a_mute_is_in_flight', () async {
+      // Arrange
+      final rig = _Rig();
+      final pending = _PendingMute();
+      final viewModel = rig.viewModel(setSoundMuted: pending);
+      final tap = viewModel.setSoundMuted(true);
+
+      // Act
+      final reset = await viewModel.resetProgress(const GameId('hexa-fit'));
+
+      // Assert
+      expect(errorOf(reset), PresentationErrors.busy);
+      expect(rig.reset.calls, 0);
+      pending.answers.single.complete(const Success(null));
+      expect((await tap).isSuccess, isTrue);
+    });
+
+    test('should_accept_a_new_action_when_a_command_throws', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel(
+        resetProgress: ScriptedCommand.throwing(StateError('broken')),
+      );
+      await expectLater(
+        viewModel.resetProgress(const GameId('hexa-fit')),
+        throwsStateError,
+      );
+
+      // Act
+      final result = await viewModel.setSoundMuted(true);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('should_move_the_switch_back_when_a_mute_throws', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel(
+        setSoundMuted: ScriptedCommand.throwing(StateError('broken')),
+      );
+
+      // Act
+      final tap = viewModel.setSoundMuted(true);
+
+      // Assert
+      await expectLater(tap, throwsStateError);
+      expect(viewModel.state.soundMuted, isFalse);
+      expect(
+        (await viewModel.resetProgress(const GameId('hexa-fit'))).isSuccess,
+        isTrue,
+      );
     });
 
     test('should_accept_a_new_action_when_the_last_one_finished', () async {

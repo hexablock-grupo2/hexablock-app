@@ -999,12 +999,71 @@ void main() {
   });
 
   group('rejected moves', () {
-    testWidgets('should_tell_the_player_when_the_game_refuses_a_move', (
+    testWidgets('should_tell_why_when_the_game_refuses_a_move', (tester) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..playFailure = const AppError('cell-not-empty', 'The cell is taken.');
+      await _pump(tester, viewModel);
+
+      // Act
+      await tapBoardCell(tester, 0, 0);
+
+      // Assert
+      expect(find.text('That cell is already taken.'), findsOneWidget);
+      expect(find.text('That move is not allowed.'), findsNothing);
+    });
+
+    testWidgets('should_tell_why_in_spanish_when_the_game_refuses_a_slide', (
       tester,
     ) async {
       // Arrange
       final viewModel = FakeGameViewModel(buildState())
-        ..playFailure = const AppError('cell-not-empty', 'The cell is taken.');
+        ..playFailure = const AppError('nothing-moves', 'Nothing would move.');
+      await _pump(tester, viewModel, locale: const Locale('es'));
+
+      // Act
+      await tapBoardCell(tester, 0, 0);
+
+      // Assert
+      expect(find.text('Nada se mueve en esa dirección.'), findsOneWidget);
+    });
+
+    testWidgets('should_tell_why_when_a_piece_does_not_fit', (tester) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..playFailure = const AppError('piece-does-not-fit', 'No fit.');
+      await _pump(tester, viewModel);
+
+      // Act
+      await tapBoardCell(tester, 0, 0);
+
+      // Assert
+      expect(find.text('That piece does not fit there.'), findsOneWidget);
+    });
+
+    testWidgets('should_tell_why_when_undo_has_nothing_to_undo', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(showUndo: true, canUndo: true),
+      )..undoFailure = const AppError('nothing-to-undo', 'Nothing.');
+      await _pump(tester, viewModel);
+
+      // Act
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pump();
+
+      // Assert
+      expect(find.text('There is nothing to undo.'), findsOneWidget);
+    });
+
+    testWidgets('should_use_the_generic_text_when_the_reason_is_unknown', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState())
+        ..playFailure = const AppError('a-new-reason', 'Something new.');
       await _pump(tester, viewModel);
 
       // Act

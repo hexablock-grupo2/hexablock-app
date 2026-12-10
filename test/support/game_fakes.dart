@@ -89,6 +89,8 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   AppError? startFailure;
   AppError? continueFailure;
   AppError? playFailure;
+  AppError? undoFailure;
+  AppError? redoFailure;
 
   /// The state after a successful [play], when the test wants one.
   GameScreenState Function(BoardGesture gesture)? onPlay;
@@ -133,13 +135,13 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   @override
   Future<Result<GameScreenState, AppError>> undo() {
     undone++;
-    return _answer(null);
+    return _answer(undoFailure);
   }
 
   @override
   Future<Result<GameScreenState, AppError>> redo() {
     redone++;
-    return _answer(null);
+    return _answer(redoFailure);
   }
 
   @override

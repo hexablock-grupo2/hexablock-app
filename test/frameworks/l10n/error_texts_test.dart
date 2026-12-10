@@ -61,7 +61,7 @@ void main() {
 
   test('should_answer_null_when_the_code_has_no_text_of_its_own', () {
     // Arrange
-    const error = AppError('cell-not-empty', 'The cell is taken.');
+    const error = AppError('cell-glows', 'The cell glows.');
 
     // Act
     final text = errorTextOrNull(english, error);
@@ -84,4 +84,83 @@ void main() {
       'There is no saved game.',
     ]);
   });
+
+  const refusals = {
+    'piece-does-not-fit': (
+      'That piece does not fit there.',
+      'Esa pieza no cabe ahí.',
+    ),
+    'unknown-piece': (
+      'That piece is not available.',
+      'Esa pieza no está disponible.',
+    ),
+    'no-such-piece': (
+      'That piece is not available.',
+      'Esa pieza no está disponible.',
+    ),
+    'piece-already-placed': (
+      'That piece is already on the board.',
+      'Esa pieza ya está en el tablero.',
+    ),
+    'piece-not-placed': (
+      'That piece is not on the board.',
+      'Esa pieza no está en el tablero.',
+    ),
+    'cell-outside-board': (
+      'That cell is outside the board.',
+      'Esa casilla está fuera del tablero.',
+    ),
+    'cell-not-empty': (
+      'That cell is already taken.',
+      'Esa casilla ya está ocupada.',
+    ),
+    'nothing-moves': (
+      'Nothing moves that way.',
+      'Nada se mueve en esa dirección.',
+    ),
+    'nothing-to-undo': (
+      'There is nothing to undo.',
+      'No hay nada que deshacer.',
+    ),
+    'nothing-to-redo': (
+      'There is nothing to redo.',
+      'No hay nada que rehacer.',
+    ),
+    'no-undos-left': (
+      'You cannot undo any more moves in this game.',
+      'No puedes deshacer más jugadas en esta partida.',
+    ),
+    'game-paused': ('The game is paused.', 'La partida está en pausa.'),
+    'game-finished': ('The game is over.', 'La partida ha terminado.'),
+  };
+
+  for (final entry in refusals.entries) {
+    test(
+      'should_say_why_in_english_when_the_game_refuses_with_${entry.key}',
+      () {
+        // Arrange
+        final error = AppError(entry.key, 'The game refused the request.');
+
+        // Act
+        final text = errorTextOrNull(english, error);
+
+        // Assert
+        expect(text, entry.value.$1);
+      },
+    );
+
+    test(
+      'should_say_why_in_spanish_when_the_game_refuses_with_${entry.key}',
+      () {
+        // Arrange
+        final error = AppError(entry.key, 'The game refused the request.');
+
+        // Act
+        final text = errorTextOrNull(spanish, error);
+
+        // Assert
+        expect(text, entry.value.$2);
+      },
+    );
+  }
 }

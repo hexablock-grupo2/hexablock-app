@@ -108,5 +108,17 @@
   "leaderboardLoadError": "No se pudo cargar la clasificación.",
   "leaderboardEmpty": "Todavía no hay puntuaciones.",
   "leaderboardPoints": "{value} pts",
-  "leaderboardStars": "{value} ★"
+  "leaderboardStars": "{value} ★",
+  "rejectPieceDoesNotFit": "Esa pieza no cabe ahí.",
+  "rejectPieceUnavailable": "Esa pieza no está disponible.",
+  "rejectPieceAlreadyPlaced": "Esa pieza ya está en el tablero.",
+  "rejectPieceNotPlaced": "Esa pieza no está en el tablero.",
+  "rejectCellOutsideBoard": "Esa casilla está fuera del tablero.",
+  "rejectCellNotEmpty": "Esa casilla ya está ocupada.",
+  "rejectNothingMoves": "Nada se mueve en esa dirección.",
+  "rejectNothingToUndo": "No hay nada que deshacer.",
+  "rejectNothingToRedo": "No hay nada que rehacer.",
+  "rejectNoUndosLeft": "No puedes deshacer más jugadas en esta partida.",
+  "rejectGamePaused": "La partida está en pausa.",
+  "rejectGameFinished": "La partida ha terminado."
 }

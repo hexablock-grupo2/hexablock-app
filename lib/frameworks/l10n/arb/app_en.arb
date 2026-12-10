@@ -538,5 +538,53 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "rejectPieceDoesNotFit": "That piece does not fit there.",
+  "@rejectPieceDoesNotFit": {
+    "description": "Shown when a piece would leave the board or cover another piece."
+  },
+  "rejectPieceUnavailable": "That piece is not available.",
+  "@rejectPieceUnavailable": {
+    "description": "Shown when the game has no piece with that place or id."
+  },
+  "rejectPieceAlreadyPlaced": "That piece is already on the board.",
+  "@rejectPieceAlreadyPlaced": {
+    "description": "Shown when a piece that is already placed is placed or turned again."
+  },
+  "rejectPieceNotPlaced": "That piece is not on the board.",
+  "@rejectPieceNotPlaced": {
+    "description": "Shown when the player takes off a piece that is not on the board."
+  },
+  "rejectCellOutsideBoard": "That cell is outside the board.",
+  "@rejectCellOutsideBoard": {
+    "description": "Shown when a move aims at a cell that is not on the board."
+  },
+  "rejectCellNotEmpty": "That cell is already taken.",
+  "@rejectCellNotEmpty": {
+    "description": "Shown when a move aims at a cell that already holds something."
+  },
+  "rejectNothingMoves": "Nothing moves that way.",
+  "@rejectNothingMoves": {
+    "description": "Shown when a slide would change nothing."
+  },
+  "rejectNothingToUndo": "There is nothing to undo.",
+  "@rejectNothingToUndo": {
+    "description": "Shown when undo is asked and no move was played."
+  },
+  "rejectNothingToRedo": "There is nothing to redo.",
+  "@rejectNothingToRedo": {
+    "description": "Shown when redo is asked and no move was undone."
+  },
+  "rejectNoUndosLeft": "You cannot undo any more moves in this game.",
+  "@rejectNoUndosLeft": {
+    "description": "Shown when the player used every undo the game allows."
+  },
+  "rejectGamePaused": "The game is paused.",
+  "@rejectGamePaused": {
+    "description": "Shown when a move arrives while the game is paused."
+  },
+  "rejectGameFinished": "The game is over.",
+  "@rejectGameFinished": {
+    "description": "Shown when a move arrives after the game ended."
   }
 }

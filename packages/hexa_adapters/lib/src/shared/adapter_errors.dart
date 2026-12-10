@@ -14,6 +14,22 @@ abstract final class AdapterErrors {
     'The server could not be reached. Check the connection and try again.',
   );
 
+  /// The server answered, but not with something this app understands: a
+  /// success whose body is not the JSON the route promises. Repeating the
+  /// request will not help, so it is not retried.
+  static const AppError invalidResponse = AppError(
+    'invalid-response',
+    'The server answered with data the app cannot read.',
+  );
+
+  /// The request needs an account and there is no valid session: nobody is
+  /// logged in, or the server refused the refresh token. The player has to
+  /// log in again. It has the code the server uses for the same case.
+  static const AppError unauthenticated = AppError(
+    'unauthenticated',
+    'The session is not valid. Log in again.',
+  );
+
   /// An adapter threw an exception nobody expected (from a plugin, for
   /// example). [ErrorHandlingDecorator] turns it into this failure, so the
   /// app shows a message instead of stopping.

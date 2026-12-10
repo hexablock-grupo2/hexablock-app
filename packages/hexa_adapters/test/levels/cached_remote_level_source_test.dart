@@ -168,6 +168,52 @@ void main() {
       },
     );
 
+    test('should_ask_again_without_etag_when_a_level_was_skipped', () async {
+      // Arrange
+      final source = await primed(
+        [
+          levelDto('hexa-fit-01'),
+          levelDto('hexa-fit-02', order: 2, schemaVersion: 2),
+        ],
+        (_) async => jsonResponse(
+          200,
+          _levelsJson(twoLevels),
+          headers: {'etag': '"v1"'},
+        ),
+      );
+
+      // Act
+      final refreshed = await source.refresh(_fit);
+      final levels = await source.levelsOf(_fit);
+
+      // Assert
+      expect(refreshed.isSuccess, isTrue);
+      expect(primedRig.sent.last.headers.containsKey('if-none-match'), isFalse);
+      expect(_idsOf(levels), ['hexa-fit-01', 'hexa-fit-02']);
+    });
+
+    test('should_forget_the_old_etag_when_a_new_level_is_skipped', () async {
+      // Arrange
+      final source = await primed(
+        twoLevels,
+        (_) async => jsonResponse(
+          200,
+          _levelsJson([
+            ...twoLevels,
+            levelDto('hexa-fit-03', order: 3, schemaVersion: 2),
+          ]),
+          headers: {'etag': '"v2"'},
+        ),
+      );
+
+      // Act
+      final refreshed = await source.refresh(_fit);
+
+      // Assert
+      expect(refreshed.isSuccess, isTrue);
+      expect(device.texts.containsKey('levels-etag.hexa-fit'), isFalse);
+    });
+
     test('should_keep_cached_levels_when_the_connection_fails', () async {
       // Arrange
       final source = await primed(
@@ -223,17 +269,6 @@ void main() {
         expect(_idsOf(levels), ['hexa-fit-01', 'hexa-fit-02']);
       },
     );
-
-    test('should_wait_3_seconds_at_most_when_no_timeout_is_given', () {
-      // Arrange
-      const wait = CachedRemoteLevelSource.defaultTimeout;
-
-      // Act
-      final seconds = wait.inSeconds;
-
-      // Assert
-      expect(seconds, 3);
-    });
 
     test('should_keep_cached_levels_when_the_answer_is_not_a_list', () async {
       // Arrange

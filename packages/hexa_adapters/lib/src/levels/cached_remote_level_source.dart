@@ -30,6 +30,7 @@ import 'level_source.dart';
 ///   shows the bundled levels.
 /// - **Newer levels are skipped.** A level written in a schema version the
 ///   level readers do not understand is not saved: the app cannot play it.
+///   The `ETag` is not saved either, so an updated app asks again and gets it.
 ///
 /// Saved under `levels.<game id>` and `levels-etag.<game id>`.
 final class CachedRemoteLevelSource implements ILevelSource {
@@ -80,14 +81,16 @@ final class CachedRemoteLevelSource implements ILevelSource {
     if (response.status == 304) {
       return const Success(null);
     }
-    final List<LevelDto> levels;
     switch (_read(response, gameId)) {
       case Failure(:final error):
         return Failure(error);
-      case Success(:final value):
-        levels = value;
+      case Success(value: (:final levels, :final skippedSome)):
+        return _save(
+          gameId,
+          levels,
+          skippedSome ? null : response.headers['etag'],
+        );
     }
-    return _save(gameId, levels, response.headers['etag']);
   }
 
   Future<Result<ApiResponse, AppError>> _ask(GameId gameId, String? etag) =>
@@ -156,8 +159,12 @@ final class CachedRemoteLevelSource implements ILevelSource {
     return const Success(Optional.empty());
   }
 
-  /// The levels of [response] that this app can play.
-  Result<List<LevelDto>, AppError> _read(ApiResponse response, GameId gameId) {
+  /// The levels of [response] that this app can play, and whether it has some
+  /// that this app cannot.
+  Result<({List<LevelDto> levels, bool skippedSome}), AppError> _read(
+    ApiResponse response,
+    GameId gameId,
+  ) {
     if (response.json case Present(value: final List<dynamic> items)) {
       final levels = <LevelDto>[];
       for (final item in items) {
@@ -176,7 +183,10 @@ final class CachedRemoteLevelSource implements ILevelSource {
             levels.add(value);
         }
       }
-      return Success(levels);
+      return Success((
+        levels: levels,
+        skippedSome: levels.length < items.length,
+      ));
     }
     return const Failure(AdapterErrors.invalidResponse);
   }

@@ -714,6 +714,41 @@ void main() {
       expect(viewModel.played, [const TapCell(0, 1)]);
     });
 
+    testWidgets('should_play_the_pile_when_its_top_chip_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final board = BoardView([
+        const CellView(q: 0, r: 0),
+        const CellView(q: 0, r: 1),
+        const CellView(
+          q: 0,
+          r: 2,
+          layers: ['red', 'blue', 'red', 'blue', 'red', 'blue'],
+        ),
+      ], cellsCanStack: true);
+      final viewModel = FakeGameViewModel(buildState(board: board));
+      await _pump(tester, viewModel);
+      final rect = tester.getRect(find.byType(HexBoardView));
+      final layout = HexBoardPainter.layoutFor(board, rect.size);
+      // A point of the top chip that lies over the cell above the pile.
+      final rise = layout.size * HexBoardPainter.chipStep * 5;
+      final chip =
+          rect.topLeft +
+          layout.centerOf(0, 2) -
+          Offset(0, rise) +
+          Offset(-0.566, -0.5) * layout.size;
+      final plain = layout.hexAt(chip - rect.topLeft);
+
+      // Act
+      await tester.tapAt(chip);
+      await tester.pump();
+
+      // Assert
+      expect(plain, (0, 1));
+      expect(viewModel.played, [const TapCell(0, 2)]);
+    });
+
     testWidgets('should_not_play_when_the_tap_is_outside_every_cell', (
       tester,
     ) async {

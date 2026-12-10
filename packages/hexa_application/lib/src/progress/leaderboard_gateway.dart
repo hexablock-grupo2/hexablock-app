@@ -16,8 +16,10 @@ abstract interface class ILeaderboardGateway {
     int limit,
   );
 
-  /// Sends the best scores in [progress]: the endless game's and each
-  /// level's. A game without points sends nothing.
+  /// Sends the best results in [progress]: the endless game's score and
+  /// each completed level's score or stars, whichever the game's leaderboard
+  /// ranks by. A result that did not improve since it was last sent is not
+  /// sent again.
   @useResult
   Future<Result<void, AppError>> submit(PlayerProgress progress);
 }

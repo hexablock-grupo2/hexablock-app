@@ -78,18 +78,26 @@ def sequence(*parts):
 
 def finish_effect(samples):
     """Fades the edges (no clicks) and scales the peak to SFX_PEAK."""
-    fade_in = int(FADE_IN_S * SAMPLE_RATE)
     fade_out = int(FADE_OUT_S * SAMPLE_RATE)
     result = list(samples)
-    for i in range(min(fade_in, len(result))):
-        result[i] *= i / fade_in
+    fade_in(result, FADE_IN_S)
     for i in range(min(fade_out, len(result))):
         result[len(result) - 1 - i] *= i / fade_out
     return normalise(result, SFX_PEAK)
 
 
+def fade_in(samples, seconds):
+    """Ramps the start of the samples linearly from silence, in place."""
+    count = int(seconds * SAMPLE_RATE)
+    for i in range(min(count, len(samples))):
+        samples[i] *= i / count
+
+
 def normalise(samples, peak):
+    """Scales the samples so the loudest one has the given peak (silence is kept)."""
     highest = max(abs(s) for s in samples)
+    if highest == 0:
+        return list(samples)
     return [s * peak / highest for s in samples]
 
 
@@ -170,9 +178,7 @@ def music():
         for step in range(8):
             note = arpeggio[step % len(arpeggio)] + 12
             pluck = tone(midi_to_hz(note), 1.0, decay=5.0)
-            fade = int(0.01 * SAMPLE_RATE)
-            for i in range(fade):
-                pluck[i] *= i / fade
+            fade_in(pluck, 0.01)
             add(start_s + step * step_s, [0.22 * s for s in pluck])
 
     return normalise(buffer, MUSIC_PEAK)

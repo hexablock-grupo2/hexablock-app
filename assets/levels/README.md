@@ -11,7 +11,7 @@ Hexa Lines and Hexa Merge have no levels.
 
 Every file holds `id` (the file name without `.json`), `gameId` (the folder name), `order`
 (position in the game), `schemaVersion` and a `section` with the game-specific data.
-Coordinates are axial (`q`, `r`). The level builders `FitLevel` and `SortLevel` in the
+Coordinates are axial (`q`, `r`). `FitLevelBuilder` and `SortLevelBuilder` in the
 `hexa_variants` package reject malformed levels.
 
 There is no manifest: the app lists the files with Flutter's `AssetManifest`, so a new level is

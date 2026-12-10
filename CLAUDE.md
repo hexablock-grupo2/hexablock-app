@@ -13,20 +13,25 @@ Instructions for Claude Code. Loaded at the start of every session. Keep it shor
 
 Claude must use exactly these commands. The Flutter SDK is at `/root/HexaBlock/.tools/flutter`: call it by absolute path and never put it on `PATH`. Commands that need the project folder (`flutter test`, `flutter build`, `flutter pub get`) run after a separate `cd` into the folder; chain nothing around them.
 
-- Language / framework: Dart 3.14 / Flutter 3.50.2 stable (ADR-0001). Material comes from `package:material_ui`, not `package:flutter/material.dart`. The app is at the repo root; the five pure Dart packages are under `packages/` as path dependencies.
+- Language / framework: Dart 3.14 / Flutter 3.50.2 stable. Material comes from `package:material_ui`, not `package:flutter/material.dart`. The app is at the repo root; the five pure Dart packages are under `packages/` as path dependencies.
 - Install deps: `/root/HexaBlock/.tools/flutter/bin/flutter pub get` (also regenerates l10n from `l10n.yaml`). CI uses `--enforce-lockfile`, so commit `pubspec.lock` when dependencies change.
-- Run app / server: `/root/HexaBlock/.tools/flutter/bin/flutter run -d <device-id>` (`flutter devices` lists them). Web: `-d chrome`. The API base URL comes from `--dart-define=API_BASE_URL=<url>`; without it the app runs offline.
+- Run app / server: `/root/HexaBlock/.tools/flutter/bin/flutter run -d <device-id>` (`flutter devices` lists them). Web: `-d chrome`. From APP-23 on, the API base URL comes from `--dart-define=API_BASE_URL=<url>`; without it the app runs offline.
 - Run all tests: `/root/HexaBlock/.tools/flutter/bin/flutter test`
 - Run a single test file: `/root/HexaBlock/.tools/flutter/bin/flutter test test/path/to/file_test.dart`
 - Lint / static analysis: `/root/HexaBlock/.tools/flutter/bin/flutter analyze --fatal-infos`
 - Format: `/root/HexaBlock/.tools/flutter/bin/dart format .` (CI checks it with `--output=none --set-exit-if-changed`)
-- Web build: `/root/HexaBlock/.tools/flutter/bin/flutter build web`. The Android SDK is not installed here: `flutter build apk` runs only in CI.
+- Web build: `/root/HexaBlock/.tools/flutter/bin/flutter build web`. The Android SDK is not installed here, so the APK is built only in CI (`flutter build apk --debug` in the `flutter-app` job).
 - Regenerate translations after editing an ARB: `/root/HexaBlock/.tools/flutter/bin/flutter gen-l10n` (generated files are committed).
 - Packages (`packages/<name>`), all with `/root/HexaBlock/.tools/flutter/bin/dart`: `pub get --directory=<abs path>`, `analyze <abs path>`, and `test` after a `cd` into the package.
 
 ## Non-negotiable architecture rules
 
-1. **Clean Architecture, 4 layers**, dependencies point inwards only. The domain layer imports nothing from frameworks, UI, DB or network. Folder ↔ layer mapping: TODO (see ADR).
+1. **Clean Architecture, 4 layers**, dependencies point inwards only. The domain layer imports nothing from frameworks, UI, DB or network. Folder ↔ layer mapping:
+   - layer 4 (frameworks and UI): `lib/` (`lib/frameworks/**`, composition root in `lib/main.dart`);
+   - layer 3 (interface adapters): `packages/hexa_adapters`;
+   - layer 2 (use cases): `packages/hexa_application`;
+   - layer 1 (entities): `packages/hexa_engine` (generic engine) and `packages/hexa_variants` (the four variants; depends on the engine, never the reverse);
+   - shared kernel: `packages/hexa_common` (`Optional`, `Result`), usable by every layer and importing nothing from the project.
 2. **One generic engine** (client): `HexBoard<TCell>`, `IGameRules<TCell, TMove, TState>`, `GameEngine<...>`, `IPieceSource<TPiece>`, `IScoringPolicy<TState>`, `IProgressModel`. Never duplicate board, rendering, persistence, game flow or use cases per variant. **No conditionals on the variant type** (no `switch`/`if` on game id or concrete rules class) inside the engine or the generic use cases.
 3. New variant or rule change = **new classes or configuration**, never edits to the engine (Open/Closed). Keep `docs/EXTENSIBILITY.md` true.
 4. **Strategy** and **Abstract Factory** are mandatory; other GoF patterns must be justified, not decorative.

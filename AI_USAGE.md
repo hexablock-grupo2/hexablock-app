@@ -10,7 +10,7 @@
 | Tool | Model / version | Role in our workflow | Used by |
 | --- | --- | --- | --- |
 | Claude (claude.ai Project chat) | TODO | Architecture tutoring, design review, step-by-step guides | TODO |
-| Claude Code (Code tab, Claude Desktop) | Claude Opus 5.5 (`claude-opus-5-5`) | Implementation assistance inside the repo, reviews, repository setup | MDiSc |
+| Claude Code (Code tab, Claude Desktop) | Claude Opus 5.5 (`claude-opus-5-5`) | Implementation assistance inside the repo, reviews, repository setup | MDiSc, marid29 |
 | TODO | TODO | TODO | TODO |
 
 ## 2. Task log

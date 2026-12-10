@@ -10,7 +10,7 @@ import 'level_dto.dart';
 /// server.
 extension LevelDtoJson on LevelDto {
   /// The level written in [json]. It fails with [AdapterErrors.invalidLevel]
-  /// when a field is missing or has the wrong type. It does not look inside
+  /// when a field is missing or has the wrong type, or the order is below 1. It does not look inside
   /// `section`: only the reader of the level's game can.
   @useResult
   static Result<LevelDto, AppError> fromJson(JsonMap json) {
@@ -22,7 +22,7 @@ extension LevelDtoJson on LevelDto {
           'schemaVersion': final int schemaVersion,
           'section': final JsonMap section,
         }
-        when id.isNotEmpty && gameId.isNotEmpty) {
+        when id.isNotEmpty && gameId.isNotEmpty && order >= 1) {
       return Success(
         LevelDto(
           id: id,
@@ -35,12 +35,13 @@ extension LevelDtoJson on LevelDto {
     }
     return Failure(
       AdapterErrors.invalidLevel(
-        'a level needs a text id and gameId, a whole order and '
+        'a level needs a text id and gameId, an order from 1, a whole '
         'schemaVersion, and a section object',
       ),
     );
   }
 
+  /// The level as the JSON that [fromJson] reads.
   JsonMap toJson() => {
     'id': id,
     'gameId': gameId,

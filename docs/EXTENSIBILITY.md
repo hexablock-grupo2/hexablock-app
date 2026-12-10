@@ -1,82 +1,246 @@
-# Extensibility guide — adding a fifth variant
+# Extensibility guide
 
-> Required by §3.1 of the project statement. Must reference **real classes and files**.
-> Keep this document true: if a PR breaks one of these steps, the PR must update it.
+This guide shows how the app grows without editing the engine (Open/Closed). It has four parts:
 
-![Extensibility diagram](diagrams/img/extensibility-diagram.png)
+1. [A worked example: a fifth game, "Hexa Fill"](#1-a-worked-example-adding-a-fifth-game-hexa-fill)
+2. [What does not change, and why](#2-what-does-not-change-and-why)
+3. [Small rule changes, with the exact place to change them](#3-small-rule-changes)
+4. [Swapping an infrastructure piece](#4-swapping-an-infrastructure-piece)
 
-## Worked example: "Hexa Fill" (paint cells with constraints)
+![Extensibility diagram](diagrams/img/extensibility-diagram.svg)
 
-### 1. Files to CREATE
+Layers (see the [README](../README.md#architecture)): layer 1 is `packages/hexa_engine` and `packages/hexa_variants`, layer 2 is `packages/hexa_application`, layer 3 is `packages/hexa_adapters`, and layer 4 is `lib/frameworks/`.
 
-| # | File | Implements / extends | Layer |
-| --- | --- | --- | --- |
-| 1 | TODO (cell type) | TODO | Entities |
-| 2 | TODO (move type) | TODO | Entities |
-| 3 | TODO (state type) | TODO | Entities |
-| 4 | TODO (rules) | `IGameRules<TCell, TMove, TState>` | Entities |
-| 5 | TODO (piece source) | `IPieceSource<TPiece>` | Entities |
-| 6 | TODO (scoring) | `IScoringPolicy<TState>` | Entities |
-| 7 | TODO (factory) | Abstract Factory interface | TODO |
-| 8 | TODO (presentation of the cell) | TODO | Interface Adapters |
+Keep this document true: if a pull request breaks one of these steps, it must update this file.
 
-### 2. Files to MODIFY (should be configuration/registration only)
+## 1. A worked example: adding a fifth game, "Hexa Fill"
 
-| File | Change | Why it does not violate OCP |
+**Hexa Fill is an example. It is not in the app.** The steps below were tried on a throwaway branch (never merged) with a minimal Hexa Fill, and the file counts come from that trial (see [the trial](#the-trial-what-it-really-touched)).
+
+The rules of the example:
+
+- The board is a hexagon of radius 2. The game offers one colour (red, green or blue) at a time.
+- The player taps an empty cell to paint it with the offered colour. A cell may not touch a cell of the same colour. A move that breaks this is refused with the code `same-color-neighbor`.
+- Each painted cell gives 10 points. When every cell is painted, the player wins. When the offered colour fits nowhere, the player loses.
+- It has no levels, no undo and no timer. It ranks by points and saves the best score, like Hexa Lines.
+
+The game uses the existing cell type `TileColor` as its cell and as its piece, so it needs no new cell class.
+
+### Step 1: layer 1, the game itself
+
+Create a folder `packages/hexa_variants/lib/src/hexa_fill/`. It may import `hexa_engine`, `hexa_common` and the shared `TileColor`, and nothing else (an architecture test checks it). Its files:
+
+| File | Class | Implements or extends |
 | --- | --- | --- |
-| TODO (composition root / registry) | Register the new factory | TODO |
+| `paint_cell.dart` | `PaintCell` | The move: the cell to paint |
+| `fill_state.dart` | `FillState` | `IGameState<TileColor>`: the board and the colour on offer |
+| `cell_painted.dart` | `CellPainted` | `GameEvent`: its `name()` is `'cell-painted'` |
+| `fill_scoring.dart` | `FillScoring` | `IScoringPolicy<FillState>` |
+| `fill_rules.dart` | `FillRules` | `GameRulesTemplate<TileColor, PaintCell, FillState>`: `validate`, `apply`, `evaluate` (and `initialState`) |
+| `hexa_fill_factory.dart` | `HexaFillFactory` | `GameVariantFactory<TileColor, PaintCell, FillState, TileColor>` (the Abstract Factory) |
 
-### 3. Files that must NOT change
-
-- TODO: `HexBoard`, `GameEngine`, generic use cases, persistence, AOP decorators, screens...
-
-### 4. Tests to add
-
-- TODO
-
-## Small rule variations (expected in the oral defense)
-
-| Variation | Where it goes | Files touched |
-| --- | --- | --- |
-| New board size / shape | TODO | TODO |
-| Different scoring policy | TODO | TODO |
-| New piece shape | TODO | TODO |
-
-### The constructor of a module
-
-Each variant is one module, such as `HexaLinesModule` in `packages/hexa_adapters/lib/src/variants/lines/hexa_lines_module.dart`. Registering it takes no argument, because it brings its own leaderboard rule and game factory:
+The factory says everything the engine needs to know, with no `if` on the game:
 
 ```dart
-const HexaLinesModule({
-  this._submission = const EndlessScoreSubmission(),
-  this._factories = _standardFactories,
-});
+final class HexaFillFactory
+    extends GameVariantFactory<TileColor, PaintCell, FillState, TileColor> {
+  static const GameId id = GameId('hexa-fill');
+
+  @override
+  VariantCapabilities capabilities() => VariantCapabilities(); // no undo, no timer
+
+  @override
+  HexagonShape createShape() => HexagonShape(_radius);
+
+  @override
+  RandomPieceSource<TileColor> createPieceSource(IRandomSource random) =>
+      RandomPieceSource(_palette, random);
+  // createRules and createScoring build FillRules and FillScoring
+}
 ```
 
-The four modules have the same two optional parameters:
+Then add six `export` lines to the barrel `packages/hexa_variants/lib/hexa_variants.dart`, one per file. A test fails if a file of `src/` is not exported there.
 
-| Parameter | Type | What it changes |
+### Step 2: layer 3, how the game is saved, drawn and played
+
+Create these files in `packages/hexa_adapters/lib/src/`:
+
+| File | Class | Implements |
 | --- | --- | --- |
-| `submission` | `ILeaderboardSubmission` | Which results go to the leaderboard |
-| `factories` | a function from `ILevelSource` to the variant's `IGameFactoryProvider` | The game factory, and with it the board and the rules |
+| `serializers/fill_state_serializer.dart` | `FillStateSerializer` | `IStateSerializer<FillState>`: how a saved game is written and read |
+| `variants/fill/fill_cell_view_mapper.dart` | `FillCellViewMapper` | `ICellViewMapper<TileColor>`: which colour name to draw |
+| `variants/fill/fill_gesture_mapper.dart` | `FillGestureMapper` | `IGestureToMoveMapper<PaintCell, FillState>`: a tap on a cell becomes a `PaintCell` |
+| `variants/fill/fill_panel_mapper.dart` | `FillPanelMapper` | `IGamePanelMapper<FillState>`: the colour on offer, shown as a one-piece tray |
+| `variants/fill/hexa_fill_module.dart` | `HexaFillModule` | `IVariantModule<TileColor, PaintCell, FillState, TileColor>`: gathers everything |
 
-So a bigger board in Hexa Lines is an argument in the registration line, and no class changes:
+The module is the only class layer 4 will see. It states what is particular to the game:
 
 ```dart
-HexaLinesModule(
+@override
+VariantDescriptor descriptor() => const VariantDescriptor(
+  gameId: HexaFillFactory.id,
+  hasLevels: false, hasUndo: false, hasRedo: false, timed: false,
+  leaderboardUnit: LeaderboardUnit.points,
+  maxStars: Optional.empty(),
+);
+
+@override
+IProgressModel progressModel() => const HighScoreProgressModel();   // best score
+
+@override
+ILeaderboardSubmission submission() => _submission;   // EndlessScoreSubmission by default
+
+@override
+Map<String, String> sounds() => const {
+  ...commonSounds,
+  'cell-painted': 'place',   // event name -> sound file `place.wav`
+};
+```
+
+Everything else is reused: `HighScoreProgressModel` (best score), `EndlessScoreSubmission` (the leaderboard rule), `EndlessGameFactoryProvider` (a game without levels) and the sounds that already exist.
+
+Add two `export` lines to `packages/hexa_adapters/lib/hexa_adapters.dart`: the serializer and the module. The mappers are not exported.
+
+One more edit in layer 3 is forced by a test: `AudioEventListener.defaultSounds` in `packages/hexa_adapters/lib/src/audio/audio_event_listener.dart` has a row for every event name of every game, and a test checks that it equals the merged `sounds()` of the modules. A new event name needs its row: `'cell-painted': 'place'`. (A game that only reuses event names that already exist does not need this edit.)
+
+### Step 3: layer 4, the registration
+
+1. **The registration line.** In `lib/frameworks/di/variants.dart`, add one line in `registerVariants`. The order of the lines is the order of the cards on the home screen:
+
+   ```dart
+   wiring.register(const HexaFillModule());
+   ```
+
+   `VariantWiring.register` does the rest, in the same way for every game: it builds the catalog entry, the use cases wrapped with logging and error handling, the saved-game repository with the sound listener, and the leaderboard rule of the game.
+
+2. **The title and the hint**, in both translation files. In `lib/frameworks/l10n/arb/app_en.arb` (the template: keep the `@key` description) and in `app_es.arb`:
+
+   ```json
+   "variantHexaFillTitle": "HEXA FILL",
+   "variantHexaFillHint": "Paint every cell, never next to the same colour",
+   ```
+
+3. **Their two lines** in `lib/frameworks/l10n/keyed_texts.dart`. The key is `variant.<game id>.title` and `variant.<game id>.hint`:
+
+   ```dart
+   'variant.hexa-fill.title': (l10n, _) => l10n.variantHexaFillTitle,
+   'variant.hexa-fill.hint': (l10n, _) => l10n.variantHexaFillHint,
+   ```
+
+4. **Generate the translations.** Run `flutter gen-l10n` (or `flutter pub get`, which runs it). It rewrites the three files in `lib/frameworks/l10n/generated/`, and they are committed: CI fails if they are out of date.
+
+### Step 4: only if the game needs them
+
+| If the game has… | Then also |
+| --- | --- |
+| Levels | The level files in `assets/levels/<game id>/`, one JSON file per level, and one line in the `assets:` of the root `pubspec.yaml` (`- assets/levels/<game id>/`). The folders of Hexa Fit and Hexa Sort are listed there. Also an `ILevelReader<TLevel>` and a level class in layer 1 (see `SortLevelReader`, `FitLevelReader`, `SortLevelBuilder` and `FitLevelBuilder`), and `LevelGameFactoryProvider` instead of `EndlessGameFactoryProvider` in the module. Hexa Fill has none of this |
+| A new sound | A file `assets/audio/sfx/<sound id>.wav`. The folder is already in `pubspec.yaml`, so no change there. Hexa Fill reuses `place.wav` |
+| A new refusal code that should have its own text | A line in `lib/frameworks/l10n/error_texts.dart` and its key in both ARB files. Without it the generic "move refused" text is shown. Hexa Fill's `same-color-neighbor` has no line, so it shows the generic text |
+| A new kind of leaderboard result | A new `ILeaderboardSubmission` in layer 3 (there are three) |
+
+The server must also know the game id: it refuses unknown game ids (`unknown-game`), and the app skips a refused game when it syncs. This is a change in the API repository, not here.
+
+### Step 5: tests
+
+A new game adds its own tests, and some existing tests list the games by hand. These are the ones that need a new entry (each fails or goes stale without it):
+
+| Test file | What to add |
+| --- | --- |
+| `packages/hexa_variants/test/hexa_fill/fill_rules_test.dart` | New. The rules and the scoring, with a fixed colour source and no randomness |
+| `packages/hexa_variants/test/shared/variant_factory_contract_test.dart` | One `runContract(name:, gameId:, factory:, nextMove:)` call. It runs the same promises on every variant (same seed gives the same game, a restored game plays the same next turn…) |
+| `packages/hexa_variants/test/support/pickers.dart` | A helper that finds a legal move for the contract test (`firstPaintableCell`) |
+| `packages/hexa_variants/test/architecture/variant_isolation_test.dart` | The folder `hexa_fill` in the expected set of variant folders. The same test also fails if a `*_factory.dart` has a game id that the contract test does not mention |
+| `packages/hexa_adapters/test/variants/variant_modules_test.dart` | A case for the module (its events, a gesture, the cell count, a result), its tray key and its leaderboard unit |
+| `packages/hexa_adapters/test/audio/audio_event_listener_test.dart` | The new event in the table of sounds (only if the event name is new) |
+| `test/frameworks/di/app_start_test.dart`, `app_online_test.dart`, `app_settings_test.dart`, `variants_test.dart` | The number of games is written in them (cards on the home screen, "Play" buttons, and two texts per game): raise it |
+| `test/support/game_scripts.dart` | A `GameScript` for the game, in `allGames`, so the app-level tests (sound, saved game, best score) also play it |
+
+If the game has levels, three tests that count the shipped levels change too (see the table in part 3).
+
+### The trial: what it really touched
+
+The steps were tried on the throwaway branch `feat/hexa-fill-rehearsal`. It is not pushed, not merged, and its code is not in this repository. Its result, from `git diff --stat` against the app branch it started from:
+
+`git diff --stat` of `lib`, `packages` and `test`: **32 files changed, 640 insertions, 10 deletions.**
+
+| What | Files | Size |
+| --- | --- | --- |
+| New files in layer 1 (`hexa_variants/lib/src/hexa_fill/`) | 6 | about 230 lines |
+| New files in layer 3 (serializer, three mappers, module) | 5 | about 200 lines |
+| Barrels (`hexa_variants.dart`, `hexa_adapters.dart`) | 2 | 6 and 2 lines added |
+| `AudioEventListener.defaultSounds` | 1 | 1 line added |
+| Layer 4 by hand: `variants.dart`, `app_en.arb`, `app_es.arb`, `keyed_texts.dart` | 4 | 1, 8, 2 and 2 lines added |
+| Layer 4 generated by `flutter gen-l10n` | 3 | 26 lines added |
+| New test (`fill_rules_test.dart`) | 1 | 70 lines |
+| Existing tests that list the games or the counts | 10 | 1 to 31 lines each |
+| `pubspec.yaml`, assets | 0 | Hexa Fill has no levels and reuses a sound |
+
+So the game needs **11 new files (plus 1 new test) and 10 edited files that are not tests** (3 of them generated), and 22 lines of registration written by hand outside the new files. The steps above are the whole list: nothing else had to change.
+
+After the steps, these commands passed on the trial branch: `dart test` in `hexa_variants` and in `hexa_adapters`, `flutter analyze --fatal-infos`, and `flutter test` (the whole app, with five games on the home screen).
+
+What the trial showed:
+
+- Every non-test edit outside the new files is **a line or a few lines of registration**: the barrel exports, one line in `variants.dart`, the keys of the texts, and one row in the audio table.
+- **The engine, the use cases, the decorators, the repositories, the screens and the painter did not change.**
+- The most error-prone part is **the tests that list the games by hand** (the table in step 5). The compiler does not find them, but a test fails when one is missing.
+
+## 2. What does not change, and why
+
+| Does not change | Why |
+| --- | --- |
+| `HexBoard`, `GameEngine`, `GameSession`, `GameRulesTemplate` | They are generic over `TCell`, `TMove` and `TState` and only call the interfaces (`IGameRules`, `IScoringPolicy`, `IPieceSource`). A test scans the engine and fails on a conditional on a variant or game id (`no_variant_conditionals_test.dart`) |
+| The generic use cases (`StartGame`, `ApplyMove`, `UndoMove`, `SetPaused`, `GetActiveGame`…) | They take the game's factory and repository as parameters, so they work with any variant |
+| The decorators (`LoggingDecorator`, `ErrorHandlingDecorator`) | They wrap `ICommandService` and `IQueryService`, which every use case implements. `VariantWiring` wraps the use cases of each game the same way |
+| Saving, progress, sync and the HTTP client | A game only gives its `IStateSerializer`, `IProgressModel` and `ILeaderboardSubmission` |
+| The screens and the board painter | They read what the mappers give: cell views, a panel and gestures. The painter fits any board to the screen |
+| The other four variants | Each variant has its own folder and may not import another (`variant_isolation_test.dart`). A new game adds a folder and edits none |
+| The architecture tests | The app test lets only `lib/main.dart` and `lib/frameworks/di/` import `hexa_variants` or name a game id; the new line is in `variants.dart`, which is allowed. Their lists of names only guard the four existing games: a fifth game is not checked by them unless its name is added |
+
+## 3. Small rule changes
+
+Changes the jury is likely to ask for live. Each row names the place and was checked against the code. "Test" is the test that already proves it, or the one that must be updated.
+
+The module constructors take two optional parameters, `submission` and `factories`, so most changes are an argument in `lib/frameworks/di/variants.dart`:
+
+```dart
+wiring.register(HexaLinesModule(
   factories: (_) => EndlessGameFactoryProvider(HexaLinesFactory(radius: 5)),
-)
+));
 ```
 
-## Swapping an infrastructure adapter
+| Change | Where | Check |
+| --- | --- | --- |
+| A bigger or smaller board in Hexa Lines | The argument above, or the default `_radius = 4` in `HexaLinesFactory` | `should_build_radius_five_board_when_radius_is_configured` (`hexa_lines_factory_test.dart`) |
+| A bigger or smaller board in Hexa Merge | `HexaMergeFactory(radius: 3)` in the `factories` of `HexaMergeModule`, or the default `_radius = 2` | `should_build_radius_three_board_when_radius_is_configured` |
+| Another score rule: for example double points | Give the factory a decorated policy: `HexaMergeFactory(scoring: BonusMultiplierScoring<MergeState>(const MergeScoring(), 2))`. `BonusMultiplierScoring` wraps any `IScoringPolicy` (Decorator) | `should_double_the_points_when_scoring_is_a_double_bonus` (`hexa_merge_factory_test.dart`) |
+| Hexa Lines: the cleared-cell bonus or the streak cap | `LinesScoring(clearedCellBonus: 20, maxStreakBonus: 2)`, given to `HexaLinesFactory(scoring: …)` | `lines_scoring_test.dart` builds `LinesScoring(clearedCellBonus: 20, maxStreakBonus: 1)` |
+| Hexa Lines: other piece shapes | `HexaLinesFactory(catalog: Optional.of([Piece([HexCoord(0, 0), HexCoord(1, 0)])]))`. The default list is `HexaLinesFactory.standardCatalog()` | `should_draw_only_catalog_shapes_when_catalog_is_configured` |
+| Hexa Merge: how many undos | `LimitedUndo(moves: 1, uses: 1)` in `HexaMergeFactory.capabilities()`. `descriptor().hasUndo` in `HexaMergeModule` stays true | Tried with `uses: 3`: only `should_allow_one_undo_per_game_when_playing_merge` (`hexa_merge_factory_test.dart`) fails, because it says "one". Update it |
+| Hexa Merge: a target tile (victory) | `MergeRules.evaluate` in `packages/hexa_variants/lib/src/hexa_merge/merge_rules.dart`: return `GameOutcome.victory` when a tile reaches the target. It is `final` (it cannot be subclassed), so the change is in the method | Tried with a target of 8: a slide that makes an 8 gives `GameOutcome.victory`. Four existing tests that expect an endless game then fail and must be updated: three in the `evaluate` group of `merge_rules_test.dart` (for example `should_stay_in_progress_when_a_2048_tile_is_made`) and `should_lose_and_record_the_score_when_no_slide_is_left` in `hexa_merge_factory_test.dart`. The result view model already has a `victory` flag. The leaderboard rule still sends an endless game as a finished game with a score |
+| A new Hexa Sort level | A file `assets/levels/hexa-sort/hexa-sort-11.json` (`id`, `gameId`, `order`, `schemaVersion: 1` and a `section` with `radius`, `goals` and `colors`). The folder is already in `pubspec.yaml` | Tried: the new level is listed and builds into a game with no code change. The tests that count the shipped levels then fail and must say 11: `should_build_every_shipped_level_when_level_files_are_read` and `should_list_levels_from_one_in_play_order_when_files_are_read` (`shipped_levels_test.dart`), and two in `test/frameworks/platform/bundled_assets_test.dart` (the "25 level files" test and the one that reads every level) |
+| A new Hexa Fit level | A file `assets/levels/hexa-fit/hexa-fit-16.json`: a `figure` (cells), the `pieces` (their total area must equal the figure's) and the `thresholds` (`maxMoves`, `maxTimeMs`). `FitLevelBuilder` refuses a level with a wrong area, a repeated piece id or no limits, but it does not check that the pieces can really cover the figure: that is for the level designer. The tests that count levels change like Hexa Sort's. Not tried | `shipped_levels_test.dart` |
+| Stars of Hexa Fit | The points of each star are `FitScoring.starLimits` (1000, 1500, 2000). The two goals of a level are its `thresholds` in the level file | `fit_scoring_test.dart` |
+| Which results go to the leaderboard | The `submission:` argument of the module: `EndlessScoreSubmission`, `LevelScoreSubmission` or `LevelStarsSubmission`, or a new `ILeaderboardSubmission` | `variant_modules_test.dart` |
+| A sound for an event | The module's `sounds()` map (`'line-cleared': 'clear'`), and the file `assets/audio/sfx/<id>.wav`. A new event name also needs its row in `AudioEventListener.defaultSounds` | `audio_event_listener_test.dart` |
+| How many times the app repeats a failed network call | `_networkRetries` in `lib/frameworks/di/app_use_cases.dart`. Only Login, SyncProgress, SyncLeaderboard and GetLeaderboard use it | `app_online_test.dart` |
+| A new aspect for every use case (a timer, metrics) | A new decorator over `ICommandService` and `IQueryService` in `packages/hexa_adapters/lib/src/decorators/`, and one more wrap in `UseCaseAspects.command` and `UseCaseAspects.query`. No use case changes | the tests of the existing decorators |
+| The server address | The build flag `--dart-define=API_BASE_URL=https://…` (see the README). No code changes | `app_start_test.dart` |
 
-Any infrastructure piece must be replaceable without the inner layers noticing. Each swap creates a new adapter for an existing port and changes only the composition root or configuration.
+A game saved with the old board size is restored by the factory of the new one. We did not try this, so clear the app data of the phone when you test a size change.
 
-| Piece | Port | Current adapter | Files to create | Files to change |
+## 4. Swapping an infrastructure piece
+
+Each piece is behind a port. To swap it, write a new class for the port and change one place in the composition root (`lib/frameworks/di/`). The inner layers do not notice.
+
+| Piece | Port | Current adapter | New file | Change |
 | --- | --- | --- | --- | --- |
-| Local database | TODO | TODO | TODO | TODO |
-| Remote API client | TODO | TODO | TODO | TODO |
-| Audio | TODO | TODO | TODO | TODO |
-| Level source | TODO | TODO | TODO | TODO |
+| Local storage | `IKeyValueStore` (layer 3) | `PreferencesKeyValueStore` (`shared_preferences`), in `lib/frameworks/platform/` | A class that implements `IKeyValueStore` | The `preferences` default in `AppDrivers`, or the argument a test gives it |
+| Secrets (tokens) | `ISecureKeyValueStore` | `SecureStorageKeyValueStore` (`flutter_secure_storage`) | A class that implements it | `secrets` in `AppDrivers` |
+| Audio | `ISoundPlayer`, behind `AudioFacade` | `PluginSoundPlayer` over `AudioplayersBackend` (`audioplayers`) | A class that implements `AudioBackend` for another plugin | `music` and `effects` in `AppDrivers` |
+| Bundled files | `IAssetReader` | `BundleAssetReader` | A class that implements it | `assets` in `AppDrivers` |
+| Remote server | `IAuthGateway`, `IRemoteProgressGateway`, `ILeaderboardGateway` | `HttpServerGateways` (over `HexaApiClient` and `package:http`) or `OfflineServerGateways` | Another `IServerGateways`, or another `http.Client` | The `switch` on `config.apiBaseUrl` in `AppComposition`, or `httpClient` in `AppDrivers` |
+| Levels | `ILevelSource` | `AssetLevelSource` (bundled) and the server's `CachedRemoteLevelSource`, joined by `CompositeLevelSource` | A class that implements `ILevelSource` | The list given to `CompositeLevelSource` in `AppComposition` |
+| Logging | `ILogger` (layer 2) | `ConsoleLogger` | A class that implements it | `logger` in `AppDrivers` |
 
-The port's contract test suite must pass against the new adapter before the swap counts as done.
+The tests already swap pieces this way: the app tests give `AppDrivers` an in-memory store, a fake HTTP client, a fixed clock and a recording logger.

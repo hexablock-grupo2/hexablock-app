@@ -1,41 +1,32 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/platform/audioplayers_backend.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 
+import '../../support/fake_audio_platform.dart';
+
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  final effect = PluginSoundPlayer.effectFileOf('place');
+  final music = PluginSoundPlayer.musicFileOf(PluginSoundPlayer.musicId);
 
-  // Only the file lookup can run here: playing needs a device.
+  late FakeAudioPlatform platform;
+
+  setUp(() {
+    platform = FakeAudioPlatform(binding)..install();
+  });
+
+  tearDown(() => platform.uninstall());
+
   group('AudioplayersBackend files', () {
-    late Directory temp;
-
-    setUp(() {
-      temp = Directory.systemTemp.createTempSync('hexablock_audio_');
-      binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('plugins.flutter.io/path_provider'),
-        (call) async =>
-            call.method == 'getTemporaryDirectory' ? temp.path : null,
-      );
-    });
-
-    tearDown(() {
-      binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('plugins.flutter.io/path_provider'),
-        null,
-      );
-      temp.deleteSync(recursive: true);
-    });
-
     test('should_load_the_bundled_file_when_given_its_pubspec_path', () async {
       // Arrange
       final backend = AudioplayersBackend();
-      final file = PluginSoundPlayer.effectFileOf('place');
 
       // Act
-      final uri = await backend.cache.load(file);
+      final uri = await backend.cache.load(effect);
 
       // Assert
       final header = File.fromUri(uri).readAsBytesSync().sublist(0, 4);
@@ -44,15 +35,205 @@ void main() {
 
     test('should_load_the_music_loop_when_given_its_pubspec_path', () async {
       // Arrange
-      final backend = AudioplayersBackend(volume: 0.4);
-      final file = PluginSoundPlayer.musicFileOf(PluginSoundPlayer.musicId);
+      final backend = AudioplayersBackend();
 
       // Act
-      final uri = await backend.cache.load(file);
+      final uri = await backend.cache.load(music);
 
       // Assert
       final header = File.fromUri(uri).readAsBytesSync().sublist(0, 4);
       expect(String.fromCharCodes(header), 'RIFF');
+    });
+  });
+
+  group('AudioplayersBackend music', () {
+    test('should_send_the_loop_release_mode_when_the_music_loops', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      final modes = platform.callsOf('setReleaseMode');
+      expect(modes, hasLength(1));
+      expect(modes.single.arguments['releaseMode'], 'ReleaseMode.loop');
+      expect(platform.callsOf('resume'), hasLength(1));
+    });
+
+    test('should_play_the_bundled_music_file_when_the_music_loops', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      final source = platform.callsOf('setSourceUrl').single;
+      expect(source.arguments['isLocal'], isTrue);
+      expect(source.arguments['url'], endsWith('assets/audio/music/loop.wav'));
+    });
+
+    test('should_use_the_given_volume_when_the_music_loops', () async {
+      // Arrange
+      final backend = AudioplayersBackend(volume: 0.4);
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      expect(platform.callsOf('setVolume').single.arguments['volume'], 0.4);
+    });
+
+    test('should_take_the_audio_focus_when_the_music_loops', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      final context = platform.callsOf('setAudioContext').single;
+      expect(context.arguments['audioFocus'], AndroidAudioFocus.gain.value);
+    });
+
+    test('should_stop_the_music_when_stopped', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      final player = platform.playerIds.single;
+
+      // Act
+      await backend.stop();
+
+      // Assert
+      expect(platform.callsOf('stop', playerId: player), hasLength(1));
+    });
+
+    test('should_loop_again_when_the_music_starts_after_a_stop', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      await backend.stop();
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(2));
+      expect(platform.playerIds, hasLength(1));
+    });
+
+    test(
+      'should_not_sound_when_stop_arrives_while_the_music_prepares',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend();
+        final release = platform.hold('setReleaseMode');
+        final playing = backend.playLooped(music);
+        await platform.untilCalled('setReleaseMode');
+
+        // Act
+        await backend.stop();
+        release();
+        await playing;
+
+        // Assert
+        expect(platform.callsOf('resume'), isEmpty);
+      },
+    );
+  });
+
+  group('AudioplayersBackend effects', () {
+    test(
+      'should_take_no_audio_focus_when_an_effect_mixes_with_others',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend(mixWithOthers: true);
+
+        // Act
+        await backend.playOnce(effect);
+
+        // Assert
+        final contexts = platform.callsOf('setAudioContext');
+        expect(contexts, isNotEmpty);
+        for (final context in contexts) {
+          expect(context.arguments['audioFocus'], AndroidAudioFocus.none.value);
+        }
+      },
+    );
+
+    test('should_play_with_the_given_volume_when_an_effect_starts', () async {
+      // Arrange
+      final backend = AudioplayersBackend(volume: 0.7);
+
+      // Act
+      await backend.playOnce(effect);
+
+      // Assert
+      expect(platform.callsOf('setVolume').single.arguments['volume'], 0.7);
+      expect(platform.callsOf('resume'), hasLength(1));
+    });
+
+    test(
+      'should_play_on_two_players_when_the_same_effect_starts_twice',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend();
+
+        // Act
+        await Future.wait([backend.playOnce(effect), backend.playOnce(effect)]);
+
+        // Assert
+        final players = platform.callsOf('resume').map((c) => c.playerId);
+        expect(players.toSet(), hasLength(2));
+      },
+    );
+
+    test('should_dispose_every_pool_player_when_stopped', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playOnce(effect);
+
+      // Act
+      await backend.stop();
+
+      // Assert
+      final disposed = platform.callsOf('dispose').map((c) => c.playerId);
+      expect(disposed.toSet(), platform.playerIds.toSet());
+      expect(platform.playerIds, hasLength(2));
+    });
+
+    test('should_play_again_when_an_effect_starts_after_a_stop', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playOnce(effect);
+      await backend.stop();
+
+      // Act
+      await backend.playOnce(effect);
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(2));
+      expect(platform.playerIds, hasLength(4));
+    });
+
+    test('should_not_sound_and_should_dispose_when_stop_arrives_while_the_pool_loads', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      final release = platform.hold('setSourceUrl');
+      final playing = backend.playOnce(effect);
+      await platform.untilCalled('setSourceUrl');
+
+      // Act
+      final stopping = backend.stop();
+      release();
+      await Future.wait([playing, stopping]);
+
+      // Assert
+      expect(platform.callsOf('resume'), isEmpty);
+      final disposed = platform.callsOf('dispose').map((c) => c.playerId);
+      expect(disposed.toSet(), platform.playerIds.toSet());
     });
   });
 }

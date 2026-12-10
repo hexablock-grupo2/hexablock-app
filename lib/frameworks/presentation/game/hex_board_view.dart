@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../rendering/hex_board_painter.dart';
-import '../../rendering/hex_layout.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
 

@@ -1,0 +1,302 @@
+{
+  "@@locale": "en",
+  "appTitle": "HexaBlock Suite",
+  "@appTitle": {
+    "description": "Name of the suite, shown on the home screen and as the app title. Not translated."
+  },
+  "homeSettingsTooltip": "Settings",
+  "@homeSettingsTooltip": {
+    "description": "Tooltip and accessibility label of the settings button on the home screen."
+  },
+  "variantHintLines": "Place pieces and complete lines on 3 axes",
+  "@variantHintLines": {
+    "description": "One-line hint under the Hexa Lines card on the home screen."
+  },
+  "variantHintFit": "Fit every piece into the closed shape",
+  "@variantHintFit": {
+    "description": "One-line hint under the Hexa Fit card on the home screen."
+  },
+  "variantHintSort": "Stack chips and merge same-colour stacks",
+  "@variantHintSort": {
+    "description": "One-line hint under the Hexa Sort card on the home screen."
+  },
+  "variantHintMerge": "Slide in 6 directions and merge equal numbers",
+  "@variantHintMerge": {
+    "description": "One-line hint under the Hexa Merge card on the home screen."
+  },
+  "homeRetry": "Retry",
+  "@homeRetry": {
+    "description": "Button that tries to load the list of games again."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsLanguageSection": "LANGUAGE",
+  "@settingsLanguageSection": {
+    "description": "Section header for the language choice, uppercase like the mockup HUD labels."
+  },
+  "settingsLanguageSystem": "Automatic",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the device language."
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Name of the Spanish language, always written in Spanish."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Name of the English language, always written in English."
+  },
+  "settingsAudioSection": "SOUND",
+  "@settingsAudioSection": {
+    "description": "Section header for the audio switches."
+  },
+  "settingsMuteSound": "Mute sound effects",
+  "@settingsMuteSound": {
+    "description": "Switch that mutes the sound effects."
+  },
+  "settingsMuteMusic": "Mute music",
+  "@settingsMuteMusic": {
+    "description": "Switch that mutes the background music."
+  },
+  "levelSelectProgress": "{completed}/{total} COMPLETED · ★ {stars}/{maxStars}",
+  "@levelSelectProgress": {
+    "description": "Progress line of the level selection: completed levels and stars earned.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      },
+      "maxStars": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLockedLabel": "Level {number} locked",
+  "@levelLockedLabel": {
+    "description": "Accessibility label of a locked level tile.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLoadError": "The levels could not be loaded.",
+  "@levelLoadError": {
+    "description": "Shown when the level list fails to load."
+  },
+  "hudScore": "POINTS",
+  "@hudScore": {
+    "description": "HUD label of the current score."
+  },
+  "hudBest": "BEST",
+  "@hudBest": {
+    "description": "HUD label of the best score."
+  },
+  "hudLevel": "LEVEL",
+  "@hudLevel": {
+    "description": "HUD label of the level number."
+  },
+  "hudPieces": "PIECES",
+  "@hudPieces": {
+    "description": "HUD label of placed pieces out of the total."
+  },
+  "hudGoals": "GOAL",
+  "@hudGoals": {
+    "description": "HUD label of goals reached out of the level target."
+  },
+  "hudMoves": "MOVES",
+  "@hudMoves": {
+    "description": "HUD label of moves made out of the allowed moves."
+  },
+  "gameTrayPieces": "PIECES",
+  "@gameTrayPieces": {
+    "description": "Title of the tray that offers pieces to place."
+  },
+  "gameTrayNextStack": "NEXT STACK",
+  "@gameTrayNextStack": {
+    "description": "Title of the tray that shows the next stack (Hexa Sort style)."
+  },
+  "gameMessagePoints": "+{points} POINTS",
+  "@gameMessagePoints": {
+    "description": "Yellow message above the board after scoring.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "gameMessageGoal": "STACK COMPLETE · +1 GOAL",
+  "@gameMessageGoal": {
+    "description": "Yellow message above the board when a goal is reached."
+  },
+  "gameUndo": "Undo",
+  "@gameUndo": {
+    "description": "Button that undoes the last move."
+  },
+  "gameRedo": "Redo",
+  "@gameRedo": {
+    "description": "Button that redoes the last undone move."
+  },
+  "gamePause": "Pause",
+  "@gamePause": {
+    "description": "Tooltip of the pause button on the game screen."
+  },
+  "pauseTitle": "PAUSED",
+  "@pauseTitle": {
+    "description": "Title of the pause menu."
+  },
+  "pauseResume": "Resume",
+  "@pauseResume": {
+    "description": "Pause menu button that resumes the game."
+  },
+  "pauseRestart": "Restart",
+  "@pauseRestart": {
+    "description": "Pause menu button that restarts the game from the beginning."
+  },
+  "pauseExit": "Exit to menu",
+  "@pauseExit": {
+    "description": "Pause menu button that leaves the game."
+  },
+  "resultVictory": "VICTORY!",
+  "@resultVictory": {
+    "description": "Headline of the result screen after winning."
+  },
+  "resultDefeat": "GAME OVER",
+  "@resultDefeat": {
+    "description": "Headline of the result screen after losing."
+  },
+  "resultNextLevel": "Next level",
+  "@resultNextLevel": {
+    "description": "Result screen button that opens the next level."
+  },
+  "resultNewGame": "New game",
+  "@resultNewGame": {
+    "description": "Result screen button that starts a new game of the same variant."
+  },
+  "resultRetry": "Retry",
+  "@resultRetry": {
+    "description": "Result screen button that plays the same game or level again after a defeat."
+  },
+  "resultHome": "Back to home",
+  "@resultHome": {
+    "description": "Result screen button that goes back to the home screen."
+  },
+  "authTitle": "Account",
+  "@authTitle": {
+    "description": "Title of the sign-in and registration screen."
+  },
+  "authLogin": "Sign in",
+  "@authLogin": {
+    "description": "Mode selector option for signing in."
+  },
+  "authRegister": "Register",
+  "@authRegister": {
+    "description": "Mode selector option for creating an account."
+  },
+  "authEmail": "Email",
+  "@authEmail": {
+    "description": "Label of the email field."
+  },
+  "authUsername": "Username",
+  "@authUsername": {
+    "description": "Label of the username field (registration only)."
+  },
+  "authPassword": "Password",
+  "@authPassword": {
+    "description": "Label of the password field."
+  },
+  "authSubmitLogin": "Sign in",
+  "@authSubmitLogin": {
+    "description": "Button that sends the sign-in form."
+  },
+  "authSubmitRegister": "Create account",
+  "@authSubmitRegister": {
+    "description": "Button that sends the registration form."
+  },
+  "errorRequired": "This field is required",
+  "@errorRequired": {
+    "description": "Validation error for an empty required field."
+  },
+  "errorInvalidEmail": "Enter a valid email",
+  "@errorInvalidEmail": {
+    "description": "Validation error for a malformed email."
+  },
+  "errorUsernameLength": "Use {min} to {max} characters",
+  "@errorUsernameLength": {
+    "description": "Validation error for a username that is too short or too long.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUsernameCharacters": "Only letters, numbers and _",
+  "@errorUsernameCharacters": {
+    "description": "Validation error for a username with forbidden characters."
+  },
+  "errorPasswordTooShort": "At least {min} characters",
+  "@errorPasswordTooShort": {
+    "description": "Validation error for a password that is too short.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "authInvalidCredentials": "Wrong email or password.",
+  "@authInvalidCredentials": {
+    "description": "Shown when the server rejects the sign-in."
+  },
+  "authEmailTaken": "That email is already registered.",
+  "@authEmailTaken": {
+    "description": "Shown when registering an email that already has an account."
+  },
+  "authNetwork": "No connection. Try again.",
+  "@authNetwork": {
+    "description": "Shown when the server cannot be reached."
+  },
+  "authWelcome": "Hi, {username}!",
+  "@authWelcome": {
+    "description": "Message shown after signing in or registering.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardTitle": "Leaderboard",
+  "@leaderboardTitle": {
+    "description": "Title of the leaderboard screen."
+  },
+  "leaderboardOverall": "Overall",
+  "@leaderboardOverall": {
+    "description": "Leaderboard filter option that shows the whole game, not a single level."
+  },
+  "leaderboardLevel": "Level {number}",
+  "@leaderboardLevel": {
+    "description": "Leaderboard filter option for one level.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLoadError": "The leaderboard could not be loaded.",
+  "@leaderboardLoadError": {
+    "description": "Shown when the leaderboard fails to load."
+  },
+  "leaderboardEmpty": "No scores yet.",
+  "@leaderboardEmpty": {
+    "description": "Shown when the selected leaderboard has no entries."
+  }
+}

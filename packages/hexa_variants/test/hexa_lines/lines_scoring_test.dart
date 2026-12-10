@@ -27,7 +27,6 @@ void main() {
   );
 
   group('LinesScoring', () {
-    // APP-04 lines_scoring #01
     test('should_score_placed_cells_only_when_no_line_clears', () {
       // Arrange
       final events = [const PiecePlaced(3)];
@@ -39,7 +38,6 @@ void main() {
       expect(points, const Score(3));
     });
 
-    // APP-04 lines_scoring #02
     test('should_score_cleared_cells_times_ten_when_one_line_clears', () {
       // Arrange: a single cell completes a line of 5 cells
       final events = [
@@ -54,7 +52,6 @@ void main() {
       expect(points, const Score(1 + 5 * 10));
     });
 
-    // APP-04 lines_scoring #03
     test('should_multiply_by_combo_when_two_lines_clear_in_one_turn', () {
       // Arrange: two lines share a cell, so 5 cells are cleared in all
       final events = [
@@ -69,7 +66,6 @@ void main() {
       expect(points, const Score(1 + 5 * 10 * 2));
     });
 
-    // APP-04 lines_scoring #04
     test(
       'should_add_one_to_the_multiplier_when_previous_turn_also_cleared',
       () {
@@ -87,7 +83,6 @@ void main() {
       },
     );
 
-    // APP-04 lines_scoring #05
     test('should_cap_streak_bonus_at_four_when_streak_continues', () {
       // Arrange
       final events = [
@@ -104,7 +99,6 @@ void main() {
       expect(tenth, const Score(1 + 3 * 10 * 5));
     });
 
-    // APP-04 lines_scoring #06
     test(
       'should_use_configured_bonus_and_cap_when_policy_is_built_with_them',
       () {
@@ -125,7 +119,6 @@ void main() {
   });
 
   group('scoring through the engine', () {
-    // APP-04 lines_scoring #07
     test('should_pay_the_streak_when_two_turns_in_a_row_clear_a_line', () {
       // Arrange: two edge lines, each missing one cell, and three one-cell
       // pieces in the tray
@@ -168,7 +161,6 @@ void main() {
       expect(second.snapshot.score, const Score(31 + 61));
     });
 
-    // APP-04 lines_scoring #08
     test('should_score_the_placed_cells_when_the_game_is_lost', () {
       // Arrange: the last move leaves no room for the domino of the tray
       final tiny = HexagonShape(1);

@@ -23,8 +23,7 @@ void main() {
   }) => scoring.score(emptyState, emptyState, events, stats);
 
   group('SortScoring', () {
-    // APP-05 sort_scoring #01
-    test('should_score_one_per_moved_chip_and_fifty_per_completed_stack', () {
+    test('should_score_one_per_moved_chip_and_fifty_per_completed_stack_when_a_turn_has_both', () {
       // Arrange: the example of the class: 3 + 4 + 50 = 57
       final events = [
         const StackMerged(HexCoord(0, 0), HexCoord(1, 0), red, 3),
@@ -39,7 +38,6 @@ void main() {
       expect(points, const Score(57));
     });
 
-    // APP-05 sort_scoring #02
     test('should_score_zero_when_nothing_moves', () {
       // Arrange
       const events = <GameEvent>[];
@@ -51,7 +49,6 @@ void main() {
       expect(points, Score.zero);
     });
 
-    // APP-05 sort_scoring #03
     test(
       'should_score_each_completed_stack_when_several_complete_in_one_turn',
       () {
@@ -69,7 +66,6 @@ void main() {
       },
     );
 
-    // APP-05 sort_scoring #04
     test('should_use_configured_points_when_policy_is_built_with_them', () {
       // Arrange
       const scoring = SortScoring(pointsPerChip: 2, pointsPerStack: 100);
@@ -85,7 +81,6 @@ void main() {
       expect(points, const Score(2 * 2 + 100));
     });
 
-    // APP-05 sort_scoring #05
     test('should_score_the_turn_when_playing_through_the_engine', () {
       // Arrange: eight reds and two more arrive, which completes a stack
       final rules = SortRules(
@@ -112,7 +107,6 @@ void main() {
       expect(turn.snapshot.score, const Score(2 + 50));
     });
 
-    // APP-05 sort_scoring #06
     test('should_add_the_score_of_each_turn_when_several_turns_are_played', () {
       // Arrange
       final rules = SortRules(

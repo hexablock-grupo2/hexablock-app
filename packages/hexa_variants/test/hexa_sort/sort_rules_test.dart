@@ -51,7 +51,6 @@ void main() {
   }
 
   group('initial state', () {
-    // APP-05 sort_rules #01
     test('should_start_with_empty_board_and_first_offer_when_game_begins', () {
       // Arrange
       final first = ColorStack.of(red, 3);
@@ -67,7 +66,6 @@ void main() {
       expect(state.goalsTarget, 4);
     });
 
-    // APP-05 sort_rules #02
     test('should_fail_loudly_when_the_stack_source_runs_out', () {
       // Arrange
       final rules = rulesOffering([]);
@@ -81,7 +79,6 @@ void main() {
   });
 
   group('validate', () {
-    // APP-05 sort_rules #03
     test('should_reject_with_cell_not_empty_when_cell_is_taken', () {
       // Arrange
       final rules = rulesOffering([ColorStack.of(blue, 2)]);
@@ -101,7 +98,6 @@ void main() {
       expect(SortRules.cellNotEmpty.code, 'cell-not-empty');
     });
 
-    // APP-05 sort_rules #04
     test('should_reject_with_cell_outside_board_when_cell_is_off_board', () {
       // Arrange
       final rules = rulesOffering([ColorStack.of(blue, 2)]);
@@ -121,7 +117,6 @@ void main() {
   });
 
   group('apply', () {
-    // APP-05 sort_rules #05
     test('should_place_offered_stack_and_offer_the_next_when_cell_is_free', () {
       // Arrange
       final offered = stack([blue, red]);
@@ -139,7 +134,6 @@ void main() {
       expect(turn.outcome, GameOutcome.inProgress);
     });
 
-    // APP-05 sort_rules #06
     test(
       'should_not_move_chips_when_neighbours_show_different_colours_on_top',
       () {
@@ -164,7 +158,6 @@ void main() {
   });
 
   group('cascade', () {
-    // APP-05 sort_rules #07
     test('should_move_top_chips_towards_stack_with_most_of_that_colour_when_neighbours_match', () {
       // Arrange: the placed stack has two reds on top, its neighbour one
       final rules = rulesOffering([ColorStack.of(green, 2)]);
@@ -187,7 +180,6 @@ void main() {
       expect(merged.count, 1);
     });
 
-    // APP-05 sort_rules #08
     test(
       'should_move_chips_out_of_the_placed_stack_when_it_has_fewer_on_top',
       () {
@@ -208,7 +200,6 @@ void main() {
       },
     );
 
-    // APP-05 sort_rules #09
     test(
       'should_move_every_chip_of_the_run_when_the_giver_has_several_on_top',
       () {
@@ -253,7 +244,7 @@ void main() {
         const HexCoord(0, 1),
         const HexCoord(0, 0),
       ),
-      'the_placed_stack_is_on_the_south_west_side': (
+      'the_smaller_q_has_the_larger_r': (
         const HexCoord(0, 0),
         const HexCoord(-1, 1),
         const HexCoord(-1, 1),
@@ -261,7 +252,6 @@ void main() {
     };
 
     for (final MapEntry(key: situation, value: cells) in ties.entries) {
-      // APP-05 sort_rules #10
       test('should_break_tie_by_q_then_r_when_$situation', () {
         // Arrange
         final (existing, placed, into) = cells;
@@ -282,8 +272,7 @@ void main() {
       });
     }
 
-    // APP-05 sort_rules #11
-    test('should_repeat_cascade_until_nothing_changes', () {
+    test('should_repeat_cascade_until_nothing_changes_when_a_transfer_uncovers_a_match', () {
       // Arrange: the placed stack gives its red to the stack on its right,
       // which uncovers a blue, which then joins the blue on its left
       final rules = rulesOffering([ColorStack.of(green, 2)]);
@@ -307,7 +296,6 @@ void main() {
       expect(isStable(turn.state.board()), isTrue);
     });
 
-    // APP-05 sort_rules #12
     test('should_move_chips_between_the_pair_with_the_longest_run_first_when_several_match', () {
       // Arrange: red 1 meets red 1 on the left; red 1 meets red 3 on the right
       final rules = rulesOffering([ColorStack.of(green, 2)]);
@@ -325,7 +313,6 @@ void main() {
       expect(isStable(turn.state.board()), isTrue);
     });
 
-    // APP-05 sort_rules #13
     test('should_remove_ten_chips_and_meet_a_goal_when_stack_gathers_ten', () {
       // Arrange: eight reds on a blue, and two reds arrive
       final rules = rulesOffering([ColorStack.of(green, 2)]);
@@ -351,7 +338,6 @@ void main() {
       expect(namesOf(turn.events), ['stack-merged', 'stack-completed']);
     });
 
-    // APP-05 sort_rules #14
     test(
       'should_keep_the_chips_above_ten_when_a_stack_gathers_more_than_ten',
       () {
@@ -374,7 +360,6 @@ void main() {
       },
     );
 
-    // APP-05 sort_rules #15
     test(
       'should_keep_the_goal_count_when_a_later_turn_completes_another_stack',
       () {
@@ -398,7 +383,6 @@ void main() {
   });
 
   group('evaluate', () {
-    // APP-05 sort_rules #16
     test('should_win_when_goals_are_met', () {
       // Arrange
       final rules = rulesOffering([ColorStack.of(green, 2)]);
@@ -413,7 +397,6 @@ void main() {
       expect(turn.outcome, GameOutcome.victory);
     });
 
-    // APP-05 sort_rules #17
     test(
       'should_stay_in_progress_when_goals_are_not_met_and_board_has_room',
       () {
@@ -465,7 +448,6 @@ void main() {
             ),
           );
 
-      // APP-05 sort_rules #18
       test('should_lose_when_board_is_full', () {
         // Arrange
         final stacks = ring;
@@ -478,7 +460,6 @@ void main() {
         expect(turn.outcome, GameOutcome.defeat);
       });
 
-      // APP-05 sort_rules #19
       test('should_stay_in_progress_when_one_cell_is_still_free', () {
         // Arrange
         final stacks = {...ring}..remove(const HexCoord(1, -1));

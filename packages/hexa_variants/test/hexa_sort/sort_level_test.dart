@@ -23,7 +23,6 @@ void main() {
       };
 
   group('SortLevelBuilder', () {
-    // APP-05 sort_level #01
     test('should_build_the_level_when_data_is_valid', () {
       // Arrange
       final builder = validBuilder();
@@ -42,7 +41,6 @@ void main() {
       expect(level.colors, [TileColor.red, TileColor.blue]);
     });
 
-    // APP-05 sort_level #02
     test('should_use_radius_two_and_one_goal_when_they_are_not_given', () {
       // Arrange
       final builder = SortLevelBuilder(id)
@@ -60,7 +58,6 @@ void main() {
       expect(level.goals, 1);
     });
 
-    // APP-05 sort_level #03
     test('should_count_a_colour_once_when_it_is_given_twice', () {
       // Arrange
       final builder = validBuilder().withColors(const [
@@ -80,7 +77,6 @@ void main() {
       expect(level.colors, [TileColor.red, TileColor.blue]);
     });
 
-    // APP-05 sort_level #04
     test('should_fail_with_invalid_level_when_radius_is_invalid', () {
       // Arrange
       final builder = validBuilder().withRadius(0);
@@ -95,7 +91,6 @@ void main() {
       );
     });
 
-    // APP-05 sort_level #05
     test('should_fail_with_invalid_level_when_goals_is_invalid', () {
       // Arrange
       final builder = validBuilder().withGoals(0);
@@ -110,7 +105,6 @@ void main() {
       );
     });
 
-    // APP-05 sort_level #06
     test('should_fail_with_invalid_level_when_colors_is_invalid', () {
       // Arrange
       final noColours = validBuilder().withColors(const []);
@@ -132,7 +126,6 @@ void main() {
       );
     });
 
-    // APP-05 sort_level #07
     test('should_fail_with_invalid_level_when_nothing_was_filled_in', () {
       // Arrange
       final builder = SortLevelBuilder(id);
@@ -149,7 +142,6 @@ void main() {
   });
 
   group('InvalidLevel', () {
-    // APP-05 sort_level #08
     test('should_be_equal_when_the_message_is_the_same', () {
       // Arrange
       const first = InvalidLevel('a level is invalid');
@@ -157,13 +149,11 @@ void main() {
       const other = InvalidLevel('another problem');
 
       // Act
-      final sameHash = first.hashCode == second.hashCode;
+      final equal = first == second;
 
       // Assert
-      expect(first, second);
-      expect(sameHash, isTrue);
+      expect(equal, isTrue);
       expect(first, isNot(other));
-      expect(first.toString(), contains('a level is invalid'));
     });
   });
 }

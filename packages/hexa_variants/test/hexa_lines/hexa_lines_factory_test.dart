@@ -31,7 +31,6 @@ void main() {
   }
 
   group('identity and configuration', () {
-    // APP-04 lines_factory #01
     test('should_report_hexa_lines_when_asked_for_its_game_id', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -44,7 +43,6 @@ void main() {
       expect(HexaLinesFactory.id, id);
     });
 
-    // APP-04 lines_factory #02
     test('should_have_no_level_when_playing_lines', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -56,7 +54,6 @@ void main() {
       expect(level.isPresent, isFalse);
     });
 
-    // APP-04 lines_factory #03
     test('should_offer_no_undo_redo_or_timer_when_playing_lines', () {
       // Arrange
       final session = HexaLinesFactory().createSession(seed, gameStart);
@@ -72,7 +69,6 @@ void main() {
       expect(timer.isPresent, isFalse);
     });
 
-    // APP-04 lines_factory #04
     test('should_build_radius_four_board_when_factory_uses_defaults', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -84,7 +80,6 @@ void main() {
       expect(cellCount(state.board()), 61);
     });
 
-    // APP-04 lines_factory #05
     test('should_build_radius_five_board_when_radius_is_configured', () {
       // Arrange
       final factory = HexaLinesFactory(radius: 5);
@@ -98,7 +93,6 @@ void main() {
   });
 
   group('pieces', () {
-    // APP-04 lines_factory #06
     test(
       'should_offer_shapes_of_one_to_five_cells_when_catalog_is_standard',
       () {
@@ -116,7 +110,6 @@ void main() {
       },
     );
 
-    // APP-04 lines_factory #07
     test(
       'should_start_with_a_full_tray_and_an_empty_board_when_game_begins',
       () {
@@ -134,7 +127,6 @@ void main() {
       },
     );
 
-    // APP-04 lines_factory #08
     test('should_draw_same_tray_when_seed_is_same', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -147,7 +139,6 @@ void main() {
       expect(first.tray, second.tray);
     });
 
-    // APP-04 lines_factory #09
     test('should_draw_different_trays_when_seeds_differ', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -167,7 +158,6 @@ void main() {
       expect(trays.length, greaterThan(1));
     });
 
-    // APP-04 lines_factory #10
     test('should_draw_only_catalog_shapes_when_catalog_is_configured', () {
       // Arrange
       final factory = HexaLinesFactory(catalog: Optional.of([single]));
@@ -190,7 +180,6 @@ void main() {
       expect(secondTray.map((piece) => piece.shape), everyElement(single));
     });
 
-    // APP-04 lines_factory #11
     test('should_draw_every_colour_when_many_pieces_are_drawn', () {
       // Arrange
       final factory = HexaLinesFactory();
@@ -212,7 +201,6 @@ void main() {
   });
 
   group('scoring configuration', () {
-    // APP-04 lines_factory #12
     test('should_triple_the_points_when_scoring_is_a_triple_bonus', () {
       // Arrange
       final factory = HexaLinesFactory(
@@ -234,7 +222,6 @@ void main() {
   });
 
   group('end of the game', () {
-    // APP-04 lines_factory #13
     test('should_lose_and_record_the_score_when_no_piece_fits', () {
       // Arrange
       final session = HexaLinesFactory(radius: 2)
@@ -255,7 +242,6 @@ void main() {
       expect(result.stars.isPresent, isFalse);
     });
 
-    // APP-04 lines_factory #14
     test('should_refuse_moves_when_the_game_is_over', () {
       // Arrange
       final session = HexaLinesFactory(radius: 2)

@@ -26,7 +26,6 @@ void main() {
   }
 
   group('SortStackSource', () {
-    // APP-05 sort_stack_source #01
     test('should_offer_two_to_four_chips_in_level_colours_when_seeded', () {
       // Arrange
       final stacks = drawFrom(seed);
@@ -40,7 +39,6 @@ void main() {
       expect(used, colours.toSet());
     });
 
-    // APP-05 sort_stack_source #02
     test('should_offer_one_colour_on_top_and_at_most_one_under_it_when_seeded', () {
       // Arrange
       final stacks = drawFrom(seed);
@@ -56,7 +54,6 @@ void main() {
       expect(changes.where((count) => count == 0), isNotEmpty);
     });
 
-    // APP-05 sort_stack_source #03
     test('should_use_only_the_level_colours_when_the_level_has_two', () {
       // Arrange
       final source = SortStackSource(const [
@@ -73,7 +70,6 @@ void main() {
       expect(used, {TileColor.purple, TileColor.yellow});
     });
 
-    // APP-05 sort_stack_source #04
     test('should_offer_same_stacks_when_seed_is_same', () {
       // Arrange
       final first = drawFrom(seed, count: 50);
@@ -85,7 +81,6 @@ void main() {
       expect(first, second);
     });
 
-    // APP-05 sort_stack_source #05
     test('should_offer_different_stacks_when_seeds_differ', () {
       // Arrange
       final first = drawFrom(1, count: 50);
@@ -97,7 +92,6 @@ void main() {
       expect(first, isNot(second));
     });
 
-    // APP-05 sort_stack_source #06
     test('should_never_run_out_when_stacks_are_drawn', () {
       // Arrange
       final source = SortStackSource(colours, FixedSeedRandom(seed));
@@ -112,7 +106,6 @@ void main() {
       expect(source.isExhausted(), isFalse);
     });
 
-    // APP-05 sort_stack_source #07
     test('should_refuse_to_build_when_no_colour_is_given', () {
       // Arrange
       SortStackSource build() =>

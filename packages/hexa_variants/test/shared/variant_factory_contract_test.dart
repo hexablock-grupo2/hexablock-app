@@ -85,7 +85,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
   }
 
   group('$name factory contract', () {
-    // APP-04 shared #01
     test('should_report_its_game_id_when_asked', () {
       // Arrange
       final built = factory();
@@ -97,7 +96,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(id, gameId);
     });
 
-    // APP-04 shared #02
     test('should_start_in_progress_with_no_points_when_session_is_created', () {
       // Arrange
       final built = factory();
@@ -115,7 +113,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(session.result().isPresent, isFalse);
     });
 
-    // APP-04 shared #03
     test('should_create_independent_sessions_when_called_twice', () {
       // Arrange
       final built = factory();
@@ -131,7 +128,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(traceOf(first), isNot(untouched));
     });
 
-    // APP-04 shared #04
     test('should_replay_identically_when_seed_and_moves_are_the_same', () {
       // Arrange
       final built = factory();
@@ -148,7 +144,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(firstTrace, isNotEmpty);
     });
 
-    // APP-04 shared #05
     test('should_restore_same_state_when_restored_from_its_own_snapshot', () {
       // Arrange
       final built = factory();
@@ -169,7 +164,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(restored.result().isPresent, isFalse);
     });
 
-    // APP-04 shared #06
     test('should_play_the_same_next_turn_when_a_restored_game_continues', () {
       // Arrange: the original keeps playing, the restored game starts paused.
       // Each move of the script takes one second, so the restored game has
@@ -209,7 +203,6 @@ runContract<C extends Object, M, S extends IGameState<C>, P extends Object>({
       expect(restored.seedToContinue(), original.seedToContinue());
     });
 
-    // APP-04 shared #07
     test('should_refuse_to_restore_when_the_snapshot_is_already_over', () {
       // Arrange
       final built = factory();

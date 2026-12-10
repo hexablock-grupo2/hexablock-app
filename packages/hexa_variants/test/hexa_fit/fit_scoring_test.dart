@@ -49,7 +49,6 @@ void main() {
   }
 
   group('FitScoring', () {
-    // APP-05 fit_scoring #01
     test('should_give_no_points_when_the_level_is_not_finished', () {
       // Arrange
       const scoring = FitScoring(docLimits);
@@ -66,7 +65,6 @@ void main() {
       expect(points, Score.zero);
     });
 
-    // APP-05 fit_scoring #02
     test('should_give_a_thousand_points_when_both_goals_are_missed', () {
       // Arrange
       const moves = 11;
@@ -79,7 +77,6 @@ void main() {
       expect(points, const Score(1000));
     });
 
-    // APP-05 fit_scoring #03
     test(
       'should_give_five_hundred_per_goal_when_the_limits_are_met_exactly',
       () {
@@ -95,7 +92,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #04
     test(
       'should_add_the_share_of_moves_left_when_finishing_within_the_moves',
       () {
@@ -111,7 +107,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #05
     test(
       'should_add_the_share_of_time_left_when_finishing_within_the_time',
       () {
@@ -127,7 +122,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #06
     test(
       'should_round_the_extra_points_down_when_the_division_is_not_exact',
       () {
@@ -145,7 +139,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #07
     test('should_use_the_limits_of_the_level_when_scoring', () {
       // Arrange: a tight level of 4 moves and 10 seconds
       const tight = StarThresholds(maxMoves: 4, maxTime: Duration(seconds: 10));
@@ -159,7 +152,6 @@ void main() {
   });
 
   group('stars', () {
-    // APP-05 fit_scoring #08
     test('should_give_a_star_for_each_thousand_five_hundred_step_when_rating_points', () {
       // Arrange
       const cases = {
@@ -181,7 +173,6 @@ void main() {
       expect(rated, cases);
     });
 
-    // APP-05 fit_scoring #09
     test('should_give_one_star_for_finishing_when_both_goals_are_missed', () {
       // Arrange
       final points = pointsOf(11, const Duration(seconds: 61));
@@ -193,7 +184,6 @@ void main() {
       expect(rating, 1);
     });
 
-    // APP-05 fit_scoring #10
     test(
       'should_give_two_stars_when_only_the_best_extra_of_one_goal_is_earned',
       () {
@@ -209,7 +199,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #11
     test('should_give_three_stars_when_both_goals_are_reached', () {
       // Arrange
       final points = pointsOf(10, const Duration(seconds: 60));
@@ -223,7 +212,6 @@ void main() {
   });
 
   group('the example of docs/SCORING.md', () {
-    // APP-05 fit_scoring #12
     test('should_match_scoring_doc_example_when_ana_finishes', () {
       // Arrange
       final session = finishWith(8, 30);
@@ -237,7 +225,6 @@ void main() {
       expect(session.current().moves, 8);
     });
 
-    // APP-05 fit_scoring #13
     test('should_match_scoring_doc_example_when_luis_finishes', () {
       // Arrange
       final session = finishWith(10, 54);
@@ -251,7 +238,6 @@ void main() {
       expect(session.current().moves, 10);
     });
 
-    // APP-05 fit_scoring #14
     test('should_match_scoring_doc_example_when_bea_finishes', () {
       // Arrange
       final session = finishWith(14, 30);
@@ -267,13 +253,12 @@ void main() {
   });
 
   group('time and moves', () {
-    // APP-05 fit_scoring #15
     test('should_not_count_paused_time_when_scoring', () {
       // Arrange: 20 seconds of play, a pause of two minutes, 10 more seconds
       final session = fitSession();
       playOn(session, placeTriple, afterStart(10));
-      expect(session.pause(afterStart(20)).isSuccess, isTrue);
-      expect(session.resume(afterStart(140)).isSuccess, isTrue);
+      requireSuccess(session.pause(afterStart(20)));
+      requireSuccess(session.resume(afterStart(140)));
 
       // Act
       playOn(session, placeDomino, afterStart(150));
@@ -283,8 +268,7 @@ void main() {
       expect(result.score, const Score(1000 + 500 + 320 + 500 + 200));
     });
 
-    // APP-05 fit_scoring #16
-    test('should_count_place_remove_rotate_undo_redo_as_moves', () {
+    test('should_count_place_remove_rotate_undo_redo_as_moves_when_a_game_is_played', () {
       // Arrange
       final session = fitSession();
       final undo = valueOf(session.undoable());
@@ -302,16 +286,15 @@ void main() {
         afterStart(3),
       );
       counted.add(session.current().moves);
-      expect(undo.undo().isSuccess, isTrue);
+      requireSuccess(undo.undo());
       counted.add(session.current().moves);
-      expect(redo.redo().isSuccess, isTrue);
+      requireSuccess(redo.redo());
       counted.add(session.current().moves);
 
       // Assert
       expect(counted, [1, 2, 3, 4, 5]);
     });
 
-    // APP-05 fit_scoring #17
     test(
       'should_score_every_move_when_undo_and_redo_are_used_before_finishing',
       () {
@@ -320,8 +303,8 @@ void main() {
         final undo = valueOf(session.undoable());
         final redo = valueOf(session.redoable());
         playOn(session, placeTriple, afterStart(1));
-        expect(undo.undo().isSuccess, isTrue);
-        expect(redo.redo().isSuccess, isTrue);
+        requireSuccess(undo.undo());
+        requireSuccess(redo.redo());
 
         // Act
         playOn(session, placeDomino, afterStart(30));
@@ -332,7 +315,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_scoring #18
     test(
       'should_stay_at_zero_points_while_playing_when_the_level_is_not_finished',
       () {

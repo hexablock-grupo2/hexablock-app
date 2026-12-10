@@ -471,6 +471,114 @@ void main() {
     );
   });
 
+  group('HttpLeaderboardGateway overlapping submits', () {
+    test('should_send_each_result_once_when_two_submits_overlap', () async {
+      // Arrange
+      final rig = await loggedIn((_) async => emptyResponse(201));
+      final gateway = gatewayOf(rig);
+
+      // Act
+      final results = await Future.wait([
+        gateway.submit(_endless(_lines, 120)),
+        gateway.submit(_endless(_lines, 120)),
+      ]);
+
+      // Assert
+      expect(results.every((result) => result.isSuccess), isTrue);
+      expect(rig.sent, hasLength(1));
+    });
+
+    test('should_keep_every_result_when_submits_of_a_game_overlap', () async {
+      // Arrange
+      final rig = await loggedIn((_) async => emptyResponse(201));
+      final gateway = gatewayOf(rig);
+
+      // Act
+      await Future.wait([
+        gateway.submit(_levels(_sort, {'hexa-sort-01': _won(points: 1)})),
+        gateway.submit(_levels(_sort, {'hexa-sort-02': _won(points: 2)})),
+      ]);
+
+      // Assert
+      expect(jsonDecode(device.texts['submitted.hexa-sort']!), {
+        'hexa-sort-01': 1,
+        'hexa-sort-02': 2,
+      });
+    });
+
+    test('should_run_the_next_submit_when_the_one_before_fails', () async {
+      // Arrange
+      var answers = 0;
+      final rig = await loggedIn((_) async {
+        answers++;
+        return answers == 1
+            ? errorResponse(500, 'internal')
+            : emptyResponse(201);
+      });
+      final gateway = gatewayOf(rig);
+
+      // Act
+      final results = await Future.wait([
+        gateway.submit(_endless(_lines, 120)),
+        gateway.submit(_endless(_merge, 64)),
+      ]);
+
+      // Assert
+      expect(errorOf(results.first).code, 'internal');
+      expect(results.last.isSuccess, isTrue);
+      expect(device.texts.keys, ['submitted.hexa-merge']);
+    });
+  });
+
+  group('HttpLeaderboardGateway ranges', () {
+    test('should_send_the_biggest_score_when_the_score_is_over_it', () async {
+      // Arrange
+      final rig = await loggedIn((_) async => emptyResponse(201));
+      final gateway = gatewayOf(rig);
+
+      // Act
+      final result = await gateway.submit(
+        _endless(_lines, ApiLimits.maxPoints + 5),
+      );
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(
+        bodyOf(rig.sent.single),
+        containsPair('score', ApiLimits.maxPoints),
+      );
+      expect(jsonDecode(device.texts['submitted.hexa-lines']!), {
+        '*': ApiLimits.maxPoints,
+      });
+    });
+
+    test('should_send_zero_points_when_the_score_is_negative', () async {
+      // Arrange
+      final rig = await loggedIn((_) async => emptyResponse(201));
+      final gateway = gatewayOf(rig);
+
+      // Act
+      final result = await gateway.submit(_endless(_lines, -4));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(bodyOf(rig.sent.single), containsPair('score', 0));
+    });
+
+    test('should_send_3_stars_when_a_level_has_more', () async {
+      // Arrange
+      final rig = await loggedIn((_) async => emptyResponse(201));
+      final gateway = gatewayOf(rig);
+
+      // Act
+      final result = await gateway.submit(_fitProgress(stars: 9));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(bodyOf(rig.sent.single), containsPair('stars', 3));
+    });
+  });
+
   group('HttpLeaderboardGateway rejected results', () {
     test('should_send_the_other_levels_when_one_result_is_rejected', () async {
       // Arrange
@@ -516,27 +624,98 @@ void main() {
     });
 
     test(
-      'should_skip_the_result_when_the_server_answers_each_refusal_code',
+      'should_skip_the_result_without_recording_it_when_the_request_is_invalid',
       () async {
-        for (final code in [
-          'validation-failed',
-          'level-not-found',
-          'unknown-game',
-        ]) {
-          // Arrange
-          final rig = await loggedIn((_) async => errorResponse(400, code));
-          final gateway = HttpLeaderboardGateway(
-            api: rig.api,
-            submissions: _submissions,
-            store: InMemoryKeyValueStore(),
-          );
+        // Arrange
+        final rig = await loggedIn(
+          (_) async => errorResponse(400, 'validation-failed'),
+        );
+        final gateway = gatewayOf(rig);
 
-          // Act
-          final result = await gateway.submit(_fitProgress());
+        // Act
+        final result = await gateway.submit(_fitProgress());
 
-          // Assert
-          expect(result.isSuccess, isTrue, reason: code);
-        }
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(rig.sent, hasLength(1));
+        expect(device.texts, isEmpty);
+      },
+    );
+
+    test(
+      'should_skip_the_result_without_recording_it_when_the_level_is_unknown',
+      () async {
+        // Arrange
+        final rig = await loggedIn(
+          (_) async => errorResponse(404, 'level-not-found'),
+        );
+        final gateway = gatewayOf(rig);
+
+        // Act
+        final result = await gateway.submit(_fitProgress());
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(rig.sent, hasLength(1));
+        expect(device.texts, isEmpty);
+      },
+    );
+
+    test(
+      'should_skip_the_result_without_recording_it_when_the_game_is_unknown',
+      () async {
+        // Arrange
+        final rig = await loggedIn(
+          (_) async => errorResponse(404, 'unknown-game'),
+        );
+        final gateway = gatewayOf(rig);
+
+        // Act
+        final result = await gateway.submit(_fitProgress());
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(rig.sent, hasLength(1));
+        expect(device.texts, isEmpty);
+      },
+    );
+
+    test(
+      'should_stop_and_keep_the_earlier_ones_when_the_session_ends',
+      () async {
+        // Arrange
+        final rig = await loggedIn((request) async {
+          final isFirst =
+              request.url.path.endsWith('/results') &&
+              (bodyOf(request)! as Map<String, Object?>)['levelId'] ==
+                  'hexa-sort-01';
+          return isFirst
+              ? emptyResponse(201)
+              : errorResponse(401, 'unauthenticated');
+        });
+        final gateway = gatewayOf(rig);
+        final progress = _levels(_sort, {
+          'hexa-sort-01': _won(points: 1),
+          'hexa-sort-02': _won(points: 2),
+          'hexa-sort-03': _won(points: 3),
+        });
+
+        // Act
+        final result = await gateway.submit(progress);
+
+        // Assert
+        expect(errorOf(result), AdapterErrors.unauthenticated);
+        expect(
+          [for (final request in rig.sent) request.url.path],
+          [
+            '/leaderboards/hexa-sort/results',
+            '/leaderboards/hexa-sort/results',
+            '/auth/refresh',
+          ],
+        );
+        expect(jsonDecode(device.texts['submitted.hexa-sort']!), {
+          'hexa-sort-01': 1,
+        });
       },
     );
 

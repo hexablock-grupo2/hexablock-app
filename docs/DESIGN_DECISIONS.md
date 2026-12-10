@@ -83,7 +83,7 @@ The statement grades one generic engine, not four games (§2). When time is shor
 | R2 | Merge | A tile merges at most once per slide, resolved from the destination edge. | §1.4 | Proposed |
 | R3 | Sort | When a stack holds 10 tiles of the same colour, those 10 tiles are removed and count as one goal. | §1.3 | Decided |
 | R4 | Sort | Tiles move to the neighbouring stack with the most tiles of that colour on top; on a tie, to the first cell by (q, r). The cascade repeats until nothing changes. | §1.3 | Proposed |
-| R5 | Fit | Placing and removing a piece count as moves; rotating does not. A placed piece must be removed before rotating it. Stars: one for finishing, one for few moves, one for speed; the thresholds are in each level's JSON. | §1.2 | Proposed |
+| R5 | Fit | Placing, removing and turning a piece all count as moves (one move per 60-degree turn). A placed piece must be removed before rotating it. Stars: one for finishing, one for few moves, one for speed; the thresholds are in each level's JSON. | §1.2 | Proposed |
 | R6 | Lines | Points = placed cells + cleared cells × 10 × multiplier. The multiplier is the number of lines in the turn, plus 1 for each consecutive previous turn with a line, up to +4. | §1.1 | Proposed |
 
 The exact formulas go in [`SCORING.md`](SCORING.md) (§5.1).

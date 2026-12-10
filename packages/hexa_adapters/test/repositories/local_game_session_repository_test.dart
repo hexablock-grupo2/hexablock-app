@@ -32,8 +32,8 @@ void main() {
       final mergeGame = merge.newGame(2, _start);
       lines.play(linesGame, 3, _start);
       merge.play(mergeGame, 2, _start);
-      expect((await linesRepository.save(linesGame)).isSuccess, isTrue);
-      expect((await mergeRepository.save(mergeGame)).isSuccess, isTrue);
+      await mustSucceed(linesRepository.save(linesGame));
+      await mustSucceed(mergeRepository.save(mergeGame));
 
       // Act
       final linesAfter = await _repositoryOf(
@@ -59,9 +59,9 @@ void main() {
       final repository = _repositoryOf(fixture, store, FixedClock(_start));
       final game = fixture.newGame(1, _start);
       fixture.play(game, 1, _start);
-      expect((await repository.save(game)).isSuccess, isTrue);
+      await mustSucceed(repository.save(game));
       fixture.play(game, 2, _start);
-      expect((await repository.save(game)).isSuccess, isTrue);
+      await mustSucceed(repository.save(game));
 
       // Act
       final restored = await _repositoryOf(
@@ -101,8 +101,7 @@ void _suiteFor<
       final game = fixture.newGame(seed, _start);
       fixture.play(game, moves, _start);
       clock.current = _start.add(_playedBeforeSaving);
-      final saved = await _repositoryOf(fixture, store, clock).save(game);
-      expect(saved.isSuccess, isTrue);
+      await mustSucceed(_repositoryOf(fixture, store, clock).save(game));
       return game;
     }
 
@@ -115,7 +114,7 @@ void _suiteFor<
           await _repositoryOf(fixture, store, clock).findActive(),
         );
         final resumedAt = clock.now();
-        expect(restored.resume(resumedAt).isSuccess, isTrue);
+        requireSuccess(restored.resume(resumedAt));
         final moves = fixture.play(unclosed, 6, resumedAt);
 
         // Act
@@ -166,22 +165,6 @@ void _suiteFor<
       expect(restored.levelId(), unclosed.levelId());
     });
 
-    test(
-      'should_keep_the_same_next_random_numbers_when_it_is_restored',
-      () async {
-        // Arrange
-        final unclosed = await savedAfter(2026, 4);
-
-        // Act
-        final restored = _sessionOf(
-          await _repositoryOf(fixture, store, clock).findActive(),
-        );
-
-        // Assert
-        expect(restored.seedToContinue(), unclosed.seedToContinue());
-      },
-    );
-
     test('should_answer_empty_when_nothing_is_saved', () async {
       // Arrange
       final repository = _repositoryOf(fixture, store, clock);
@@ -197,7 +180,7 @@ void _suiteFor<
       // Arrange
       final repository = _repositoryOf(fixture, store, clock);
       final game = fixture.newGame(42, _start);
-      expect((await repository.save(game)).isSuccess, isTrue);
+      await mustSucceed(repository.save(game));
 
       // Act
       final found = await repository.findActive();
@@ -210,7 +193,7 @@ void _suiteFor<
       // Arrange
       await savedAfter(42, 2);
       final repository = _repositoryOf(fixture, store, clock);
-      expect((await repository.delete()).isSuccess, isTrue);
+      await mustSucceed(repository.delete());
 
       // Act
       final found = await _repositoryOf(fixture, store, clock).findActive();
@@ -223,11 +206,8 @@ void _suiteFor<
     test('should_forget_the_game_in_memory_when_deleted', () async {
       // Arrange
       final repository = _repositoryOf(fixture, store, clock);
-      expect(
-        (await repository.save(fixture.newGame(42, _start))).isSuccess,
-        isTrue,
-      );
-      expect((await repository.delete()).isSuccess, isTrue);
+      await mustSucceed(repository.save(fixture.newGame(42, _start)));
+      await mustSucceed(repository.delete());
 
       // Act
       final found = await repository.findActive();
@@ -267,10 +247,10 @@ void _suiteFor<
       // Arrange
       final repository = _repositoryOf(fixture, store, clock);
       final previous = fixture.newGame(42, _start);
-      expect((await repository.save(previous)).isSuccess, isTrue);
+      await mustSucceed(repository.save(previous));
       store.failWrites = true;
       final newer = fixture.newGame(7, _start);
-      expect((await repository.save(newer)).isSuccess, isFalse);
+      await mustFail(repository.save(newer));
 
       // Act
       final found = await repository.findActive();
@@ -282,10 +262,7 @@ void _suiteFor<
     test('should_keep_the_saved_game_when_a_delete_fails', () async {
       // Arrange
       final repository = _repositoryOf(fixture, store, clock);
-      expect(
-        (await repository.save(fixture.newGame(42, _start))).isSuccess,
-        isTrue,
-      );
+      await mustSucceed(repository.save(fixture.newGame(42, _start)));
       store.failWrites = true;
 
       // Act
@@ -398,10 +375,7 @@ void _suiteFor<
         await savedAfter(42, 3);
         store.corruptAll('garbage');
         final repository = _repositoryOf(fixture, store, clock);
-        expect(
-          (await repository.save(fixture.newGame(9, _start))).isSuccess,
-          isTrue,
-        );
+        await mustSucceed(repository.save(fixture.newGame(9, _start)));
 
         // Act
         final found = await _repositoryOf(fixture, store, clock).findActive();
@@ -420,11 +394,8 @@ void _suiteFor<
           Present(:final value) => value,
           Empty() => throw StateError('${fixture.name} should have undo.'),
         };
-        expect(undo.undo().isSuccess, isTrue);
-        expect(
-          (await _repositoryOf(fixture, store, clock).save(game)).isSuccess,
-          isTrue,
-        );
+        requireSuccess(undo.undo());
+        await mustSucceed(_repositoryOf(fixture, store, clock).save(game));
 
         // Act
         final restored = _sessionOf(

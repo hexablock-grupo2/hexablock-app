@@ -33,7 +33,7 @@ void main() {
         soundMuted: true,
         musicMuted: false,
       );
-      expect((await repository.save(settings)).isSuccess, isTrue);
+      await mustSucceed(repository.save(settings));
 
       // Act
       final result = await LocalSettingsRepository(store).load();
@@ -49,7 +49,7 @@ void main() {
         soundMuted: false,
         musicMuted: true,
       );
-      expect((await repository.save(settings)).isSuccess, isTrue);
+      await mustSucceed(repository.save(settings));
 
       // Act
       final result = await repository.load();
@@ -61,11 +61,8 @@ void main() {
 
     test('should_answer_defaults_when_saved_settings_are_unreadable', () async {
       // Arrange
-      expect(
-        (await repository.save(
-          const UserSettings.defaults().withSoundMuted(true),
-        )).isSuccess,
-        isTrue,
+      await mustSucceed(
+        repository.save(const UserSettings.defaults().withSoundMuted(true)),
       );
       store.corruptAll('{broken');
 
@@ -80,10 +77,7 @@ void main() {
       'should_answer_defaults_when_saved_settings_have_another_shape',
       () async {
         // Arrange
-        expect(
-          (await repository.save(const UserSettings.defaults())).isSuccess,
-          isTrue,
-        );
+        await mustSucceed(repository.save(const UserSettings.defaults()));
         store.corruptAll('{"soundMuted": "loud"}');
 
         // Act
@@ -122,12 +116,9 @@ void main() {
     test('should_keep_previous_settings_when_write_fails', () async {
       // Arrange
       final muted = const UserSettings.defaults().withSoundMuted(true);
-      expect((await repository.save(muted)).isSuccess, isTrue);
+      await mustSucceed(repository.save(muted));
       store.failWrites = true;
-      expect(
-        (await repository.save(const UserSettings.defaults())).isSuccess,
-        isFalse,
-      );
+      await mustFail(repository.save(const UserSettings.defaults()));
       store.failWrites = false;
 
       // Act
@@ -143,7 +134,7 @@ void main() {
       () async {
         // Arrange
         const settings = UserSettings.defaults();
-        expect((await repository.save(settings)).isSuccess, isTrue);
+        await mustSucceed(repository.save(settings));
 
         // Act
         final result = await repository.load();
@@ -153,7 +144,8 @@ void main() {
       },
       skip:
           'BUG: readOptionalField answers Empty<Never> and Optional equality '
-          'is not symmetric, so defaults != loaded settings',
+          'is not symmetric, so defaults != loaded settings '
+          '(fix: branch fix/optional-empty-equality)',
     );
   });
 }

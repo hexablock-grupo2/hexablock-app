@@ -46,7 +46,7 @@ void main() {
     test('should_load_the_best_score_when_it_was_saved', () async {
       // Arrange
       final saved = PlayerProgress.empty(lines).withBestScore(const Score(420));
-      expect((await repository.save(saved)).isSuccess, isTrue);
+      await mustSucceed(repository.save(saved));
 
       // Act
       final result = await LocalProgressRepository(store).load(lines);
@@ -57,7 +57,7 @@ void main() {
 
     test('should_load_levels_with_stars_when_they_were_saved', () async {
       // Arrange
-      expect((await repository.save(fitProgress())).isSuccess, isTrue);
+      await mustSucceed(repository.save(fitProgress()));
 
       // Act
       final result = await LocalProgressRepository(store).load(fit);
@@ -68,13 +68,12 @@ void main() {
 
     test('should_keep_each_game_apart_when_several_are_saved', () async {
       // Arrange
-      expect(
-        (await repository.save(
+      await mustSucceed(
+        repository.save(
           PlayerProgress.empty(lines).withBestScore(const Score(10)),
-        )).isSuccess,
-        isTrue,
+        ),
       );
-      expect((await repository.save(fitProgress())).isSuccess, isTrue);
+      await mustSucceed(repository.save(fitProgress()));
 
       // Act
       final linesProgress = valueOf(await repository.load(lines));
@@ -88,17 +87,15 @@ void main() {
 
     test('should_replace_the_progress_when_the_game_is_saved_again', () async {
       // Arrange
-      expect(
-        (await repository.save(
+      await mustSucceed(
+        repository.save(
           PlayerProgress.empty(lines).withBestScore(const Score(10)),
-        )).isSuccess,
-        isTrue,
+        ),
       );
-      expect(
-        (await repository.save(
+      await mustSucceed(
+        repository.save(
           PlayerProgress.empty(lines).withBestScore(const Score(99)),
-        )).isSuccess,
-        isTrue,
+        ),
       );
 
       // Act
@@ -110,7 +107,7 @@ void main() {
 
     test('should_fail_instead_of_answering_empty_when_saved_progress_is_unreadable', () async {
       // Arrange
-      expect((await repository.save(fitProgress())).isSuccess, isTrue);
+      await mustSucceed(repository.save(fitProgress()));
       store.corruptAll('{broken');
 
       // Act
@@ -124,7 +121,7 @@ void main() {
       'should_fail_with_unreadable_data_when_saved_progress_has_another_shape',
       () async {
         // Arrange
-        expect((await repository.save(fitProgress())).isSuccess, isTrue);
+        await mustSucceed(repository.save(fitProgress()));
         store.corruptAll('{"hello": "world"}');
 
         // Act
@@ -150,7 +147,7 @@ void main() {
       'should_not_overwrite_unreadable_progress_when_it_is_only_loaded',
       () async {
         // Arrange
-        expect((await repository.save(fitProgress())).isSuccess, isTrue);
+        await mustSucceed(repository.save(fitProgress()));
         store.corruptAll('{broken');
 
         // Act
@@ -164,11 +161,10 @@ void main() {
 
     test('should_keep_previous_progress_when_write_fails', () async {
       // Arrange
-      expect(
-        (await repository.save(
+      await mustSucceed(
+        repository.save(
           PlayerProgress.empty(lines).withBestScore(const Score(10)),
-        )).isSuccess,
-        isTrue,
+        ),
       );
       store.failWrites = true;
 
@@ -186,13 +182,12 @@ void main() {
 
     test('should_load_every_played_game_when_all_are_loaded', () async {
       // Arrange
-      expect(
-        (await repository.save(
+      await mustSucceed(
+        repository.save(
           PlayerProgress.empty(lines).withBestScore(const Score(10)),
-        )).isSuccess,
-        isTrue,
+        ),
       );
-      expect((await repository.save(fitProgress())).isSuccess, isTrue);
+      await mustSucceed(repository.save(fitProgress()));
 
       // Act
       final result = await repository.loadAll();
@@ -205,12 +200,9 @@ void main() {
       'should_ignore_other_saved_data_when_all_progress_is_loaded',
       () async {
         // Arrange
-        expect((await repository.save(fitProgress())).isSuccess, isTrue);
-        expect(
-          (await LocalSettingsRepository(store)
-                  .save(const UserSettings.defaults()))
-              .isSuccess,
-          isTrue,
+        await mustSucceed(repository.save(fitProgress()));
+        await mustSucceed(
+          LocalSettingsRepository(store).save(const UserSettings.defaults()),
         );
 
         // Act
@@ -235,14 +227,13 @@ void main() {
       'should_fail_with_unreadable_data_when_one_game_is_unreadable',
       () async {
         // Arrange
-        expect((await repository.save(fitProgress())).isSuccess, isTrue);
-        expect(
-          (await repository.save(
+        await mustSucceed(repository.save(fitProgress()));
+        await mustSucceed(
+          repository.save(
             PlayerProgress.empty(lines).withBestScore(const Score(10)),
-          )).isSuccess,
-          isTrue,
+          ),
         );
-        store.texts['progress.hexa-lines'] = 'not json';
+        store.texts[store.texts.keys.first] = 'not json';
 
         // Act
         final result = await repository.loadAll();

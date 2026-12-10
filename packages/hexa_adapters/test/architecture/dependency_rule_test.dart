@@ -15,7 +15,8 @@ const _allowedPackages = {
   'meta',
 };
 
-const _allowedDartLibraries = {'dart:convert', 'dart:async'};
+// Pure Dart only: no dart:io, dart:ui or Flutter.
+const _allowedDartLibraries = {'dart:async', 'dart:convert', 'dart:core'};
 
 final _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
@@ -65,19 +66,5 @@ void main() {
         expect(forbidden, isEmpty);
       },
     );
-
-    test('should_not_import_flutter_when_layer_is_pure_dart', () async {
-      // Arrange
-      final files = await _sourceFiles();
-
-      // Act
-      final offenders = [
-        for (final file in files)
-          if (file.readAsStringSync().contains('package:flutter/')) file.path,
-      ];
-
-      // Assert
-      expect(offenders, isEmpty);
-    });
   });
 }

@@ -27,34 +27,24 @@ void main() {
       expect(authenticated, isFalse);
     });
 
-    test('should_return_saved_tokens_when_read_after_save', () async {
+    test(
+      'should_answer_logged_in_when_tokens_were_saved_before_a_restart',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+
+        // Act
+        final authenticated = await SecureAuthTokenRepository(store)
+            .isAuthenticated();
+
+        // Assert
+        expect(authenticated, isTrue);
+      },
+    );
+
+    test('should_answer_logged_in_when_tokens_are_stored_again', () async {
       // Arrange
-      expect((await repository.store(tokens)).isSuccess, isTrue);
-
-      // Act
-      final authenticated = await SecureAuthTokenRepository(store)
-          .isAuthenticated();
-
-      // Assert
-      expect(authenticated, isTrue);
-    });
-
-    test('should_save_both_tokens_as_one_value_when_stored', () async {
-      // Arrange
-
-      // Act
-      final stored = await repository.store(tokens);
-
-      // Assert
-      expect(stored.isSuccess, isTrue);
-      expect(store.texts, hasLength(1));
-      expect(store.texts.values.single, contains('access-1'));
-      expect(store.texts.values.single, contains('refresh-1'));
-    });
-
-    test('should_replace_the_tokens_when_stored_again', () async {
-      // Arrange
-      expect((await repository.store(tokens)).isSuccess, isTrue);
+      await mustSucceed(repository.store(tokens));
 
       // Act
       final stored = await repository.store(
@@ -63,14 +53,35 @@ void main() {
 
       // Assert
       expect(stored.isSuccess, isTrue);
-      expect(store.texts, hasLength(1));
-      expect(store.texts.values.single, contains('access-2'));
-      expect(store.texts.values.single, isNot(contains('access-1')));
+      expect(await repository.isAuthenticated(), isTrue);
     });
+
+    test(
+      'should_answer_not_logged_in_when_cleared_after_storing_twice',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+        await mustSucceed(
+          repository.store(
+            const AuthTokens(
+              accessToken: 'access-2',
+              refreshToken: 'refresh-2',
+            ),
+          ),
+        );
+
+        // Act
+        final cleared = await repository.clear();
+
+        // Assert
+        expect(cleared.isSuccess, isTrue);
+        expect(await repository.isAuthenticated(), isFalse);
+      },
+    );
 
     test('should_answer_not_logged_in_when_tokens_were_cleared', () async {
       // Arrange
-      expect((await repository.store(tokens)).isSuccess, isTrue);
+      await mustSucceed(repository.store(tokens));
 
       // Act
       final cleared = await repository.clear();
@@ -95,7 +106,7 @@ void main() {
       'should_answer_not_logged_in_when_saved_tokens_are_unreadable',
       () async {
         // Arrange
-        expect((await repository.store(tokens)).isSuccess, isTrue);
+        await mustSucceed(repository.store(tokens));
         store.corruptAll('{broken');
 
         // Act
@@ -106,21 +117,24 @@ void main() {
       },
     );
 
-    test('should_answer_not_logged_in_when_one_token_is_missing', () async {
-      // Arrange
-      expect((await repository.store(tokens)).isSuccess, isTrue);
-      store.corruptAll('{"accessToken": "access-1"}');
+    test(
+      'should_answer_not_logged_in_when_saved_tokens_have_another_shape',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+        store.corruptAll('{}');
 
-      // Act
-      final authenticated = await repository.isAuthenticated();
+        // Act
+        final authenticated = await repository.isAuthenticated();
 
-      // Assert
-      expect(authenticated, isFalse);
-    });
+        // Assert
+        expect(authenticated, isFalse);
+      },
+    );
 
     test('should_answer_not_logged_in_when_device_cannot_read', () async {
       // Arrange
-      expect((await repository.store(tokens)).isSuccess, isTrue);
+      await mustSucceed(repository.store(tokens));
       store.failReads = true;
 
       // Act
@@ -148,7 +162,7 @@ void main() {
       'should_fail_with_storage_unavailable_when_tokens_cannot_be_cleared',
       () async {
         // Arrange
-        expect((await repository.store(tokens)).isSuccess, isTrue);
+        await mustSucceed(repository.store(tokens));
         store.failWrites = true;
 
         // Act

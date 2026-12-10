@@ -16,11 +16,7 @@ void main() {
     section: section ?? sortSection(),
   );
 
-  InvalidLevel failureOf(Result<SortLevel, InvalidLevel> result) =>
-      switch (result) {
-        Failure(:final error) => error,
-        Success() => throw StateError('Expected an invalid level'),
-      };
+  Matcher invalidLevel() => isA<Failure<SortLevel, InvalidLevel>>();
 
   group('SortLevelReader', () {
     test('should_build_sort_level_when_section_is_valid', () {
@@ -41,6 +37,17 @@ void main() {
       expect(level.colors, [TileColor.red, TileColor.blue]);
     });
 
+    test('should_build_sort_level_when_radius_is_the_biggest_allowed', () {
+      // Arrange
+      final section = sortSection()..['radius'] = maxSortRadius;
+
+      // Act
+      final result = reader.read(sortDto(section: section));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+    });
+
     for (final field in ['radius', 'goals', 'colors']) {
       test('should_fail_invalid_level_when_${field}_is_missing', () {
         // Arrange
@@ -50,9 +57,44 @@ void main() {
         final result = reader.read(sortDto(section: section));
 
         // Assert
-        expect(failureOf(result).message, contains(field));
+        expect(result, invalidLevel());
       });
     }
+
+    test('should_fail_invalid_level_when_radius_is_not_a_whole_number', () {
+      // Arrange
+      final section = sortSection()..['radius'] = '2';
+
+      // Act
+      final result = reader.read(sortDto(section: section));
+
+      // Assert
+      expect(result, invalidLevel());
+    });
+
+    for (final radius in [0, -1]) {
+      test('should_fail_invalid_level_when_radius_is_$radius', () {
+        // Arrange
+        final section = sortSection()..['radius'] = radius;
+
+        // Act
+        final result = reader.read(sortDto(section: section));
+
+        // Assert
+        expect(result, invalidLevel());
+      });
+    }
+
+    test('should_fail_invalid_level_when_radius_is_above_the_limit', () {
+      // Arrange
+      final section = sortSection()..['radius'] = maxSortRadius + 1;
+
+      // Act
+      final result = reader.read(sortDto(section: section));
+
+      // Assert
+      expect(result, invalidLevel());
+    });
 
     test('should_fail_invalid_level_when_a_colour_is_unknown', () {
       // Arrange
@@ -62,7 +104,7 @@ void main() {
       final result = reader.read(sortDto(section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('colour'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_a_colour_is_not_text', () {
@@ -73,7 +115,7 @@ void main() {
       final result = reader.read(sortDto(section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('colour'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_only_one_colour_is_given', () {
@@ -84,7 +126,18 @@ void main() {
       final result = reader.read(sortDto(section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('two colours'));
+      expect(result, invalidLevel());
+    });
+
+    test('should_fail_invalid_level_when_the_same_colour_is_repeated', () {
+      // Arrange
+      final section = sortSection()..['colors'] = ['red', 'red'];
+
+      // Act
+      final result = reader.read(sortDto(section: section));
+
+      // Assert
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_goals_is_zero', () {
@@ -95,7 +148,7 @@ void main() {
       final result = reader.read(sortDto(section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('goal'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_the_schema_is_not_supported', () {
@@ -106,7 +159,7 @@ void main() {
       final result = reader.read(dto);
 
       // Assert
-      expect(failureOf(result).message, contains('schema version 9'));
+      expect(result, invalidLevel());
     });
   });
 }

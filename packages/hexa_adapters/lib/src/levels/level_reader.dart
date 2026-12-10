@@ -22,3 +22,15 @@ abstract interface class ILevelReader<TLevel extends Object> {
   @useResult
   Result<TLevel, InvalidLevel> read(LevelDto dto);
 }
+
+/// Fails when [dto] is written in a schema version that the readers do not
+/// understand. Every reader starts with it.
+@useResult
+Result<void, InvalidLevel> checkSchemaVersion(LevelDto dto) =>
+    dto.schemaVersion == supportedLevelSchema
+    ? const Success(null)
+    : Failure(
+        InvalidLevel(
+          '${dto.id}: schema version ${dto.schemaVersion} is not supported',
+        ),
+      );

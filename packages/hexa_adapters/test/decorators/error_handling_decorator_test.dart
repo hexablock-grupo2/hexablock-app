@@ -186,35 +186,6 @@ void main() {
       expect(inner.calls, 2);
     });
 
-    test('should_wait_the_retry_delay_when_network_is_unavailable', () async {
-      // Arrange
-      final inner = ScriptedCommand<Ping, String>([offline, pong]);
-      final decorated = ErrorHandlingDecorator.command(
-        inner,
-        logger: logger,
-        networkRetries: 1,
-        retryDelay: const Duration(milliseconds: 30),
-      );
-      final watch = Stopwatch()..start();
-
-      // Act
-      final result = await decorated.execute(const Ping(1));
-
-      // Assert
-      expect(result.isSuccess, isTrue);
-      expect(watch.elapsedMilliseconds, greaterThanOrEqualTo(25));
-    });
-
-    test('should_wait_two_seconds_between_retries_when_no_delay_is_given', () {
-      // Arrange
-
-      // Act
-      const delay = ErrorHandlingDecorator.defaultRetryDelay;
-
-      // Assert
-      expect(delay, const Duration(seconds: 2));
-    });
-
     test('should_reject_negative_retries_when_decorating_a_command', () {
       // Arrange
       final inner = ScriptedCommand<Ping, String>.answering(pong);

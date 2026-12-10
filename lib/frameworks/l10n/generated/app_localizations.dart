@@ -749,6 +749,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value} ★'**
   String leaderboardStars(int value);
+
+  /// Shown when a piece would leave the board or cover another piece.
+  ///
+  /// In en, this message translates to:
+  /// **'That piece does not fit there.'**
+  String get rejectPieceDoesNotFit;
+
+  /// Shown when the game has no piece with that place or id.
+  ///
+  /// In en, this message translates to:
+  /// **'That piece is not available.'**
+  String get rejectPieceUnavailable;
+
+  /// Shown when a piece that is already placed is placed or turned again.
+  ///
+  /// In en, this message translates to:
+  /// **'That piece is already on the board.'**
+  String get rejectPieceAlreadyPlaced;
+
+  /// Shown when the player takes off a piece that is not on the board.
+  ///
+  /// In en, this message translates to:
+  /// **'That piece is not on the board.'**
+  String get rejectPieceNotPlaced;
+
+  /// Shown when a move aims at a cell that is not on the board.
+  ///
+  /// In en, this message translates to:
+  /// **'That cell is outside the board.'**
+  String get rejectCellOutsideBoard;
+
+  /// Shown when a move aims at a cell that already holds something.
+  ///
+  /// In en, this message translates to:
+  /// **'That cell is already taken.'**
+  String get rejectCellNotEmpty;
+
+  /// Shown when a slide would change nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing moves that way.'**
+  String get rejectNothingMoves;
+
+  /// Shown when undo is asked and no move was played.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to undo.'**
+  String get rejectNothingToUndo;
+
+  /// Shown when redo is asked and no move was undone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to redo.'**
+  String get rejectNothingToRedo;
+
+  /// Shown when the player used every undo the game allows.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot undo any more moves in this game.'**
+  String get rejectNoUndosLeft;
+
+  /// Shown when a move arrives while the game is paused.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is paused.'**
+  String get rejectGamePaused;
+
+  /// Shown when a move arrives after the game ended.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is over.'**
+  String get rejectGameFinished;
 }
 
 class _AppLocalizationsDelegate

@@ -391,4 +391,41 @@ class AppLocalizationsEs extends AppLocalizations {
 
     return '$valueString ★';
   }
+
+  @override
+  String get rejectPieceDoesNotFit => 'Esa pieza no cabe ahí.';
+
+  @override
+  String get rejectPieceUnavailable => 'Esa pieza no está disponible.';
+
+  @override
+  String get rejectPieceAlreadyPlaced => 'Esa pieza ya está en el tablero.';
+
+  @override
+  String get rejectPieceNotPlaced => 'Esa pieza no está en el tablero.';
+
+  @override
+  String get rejectCellOutsideBoard => 'Esa casilla está fuera del tablero.';
+
+  @override
+  String get rejectCellNotEmpty => 'Esa casilla ya está ocupada.';
+
+  @override
+  String get rejectNothingMoves => 'Nada se mueve en esa dirección.';
+
+  @override
+  String get rejectNothingToUndo => 'No hay nada que deshacer.';
+
+  @override
+  String get rejectNothingToRedo => 'No hay nada que rehacer.';
+
+  @override
+  String get rejectNoUndosLeft =>
+      'No puedes deshacer más jugadas en esta partida.';
+
+  @override
+  String get rejectGamePaused => 'La partida está en pausa.';
+
+  @override
+  String get rejectGameFinished => 'La partida ha terminado.';
 }

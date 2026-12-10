@@ -389,4 +389,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$valueString ★';
   }
+
+  @override
+  String get rejectPieceDoesNotFit => 'That piece does not fit there.';
+
+  @override
+  String get rejectPieceUnavailable => 'That piece is not available.';
+
+  @override
+  String get rejectPieceAlreadyPlaced => 'That piece is already on the board.';
+
+  @override
+  String get rejectPieceNotPlaced => 'That piece is not on the board.';
+
+  @override
+  String get rejectCellOutsideBoard => 'That cell is outside the board.';
+
+  @override
+  String get rejectCellNotEmpty => 'That cell is already taken.';
+
+  @override
+  String get rejectNothingMoves => 'Nothing moves that way.';
+
+  @override
+  String get rejectNothingToUndo => 'There is nothing to undo.';
+
+  @override
+  String get rejectNothingToRedo => 'There is nothing to redo.';
+
+  @override
+  String get rejectNoUndosLeft =>
+      'You cannot undo any more moves in this game.';
+
+  @override
+  String get rejectGamePaused => 'The game is paused.';
+
+  @override
+  String get rejectGameFinished => 'The game is over.';
 }

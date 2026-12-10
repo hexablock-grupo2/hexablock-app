@@ -52,3 +52,7 @@ export 'src/shared/adapter_errors.dart';
 export 'src/shared/json_map.dart';
 export 'src/storage/key_value_store.dart';
 export 'src/storage/secure_key_value_store.dart';
+export 'src/variants/fit/hexa_fit_module.dart';
+export 'src/variants/lines/hexa_lines_module.dart';
+export 'src/variants/merge/hexa_merge_module.dart';
+export 'src/variants/sort/hexa_sort_module.dart';

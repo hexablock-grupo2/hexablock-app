@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
@@ -94,9 +96,9 @@ final class ResultViewModel extends ObservableViewModel {
   /// Finds out whether there is a next level, then sends the result to the
   /// leaderboards when a publisher was given.
   ///
-  /// Sending is best effort: a failure never reaches the player. When the
-  /// levels cannot be read, the failure is answered and there is no next
-  /// level.
+  /// Sending is best effort: nobody waits for it, and a failure never reaches
+  /// the player. When the levels cannot be read, the failure is answered and
+  /// there is no next level.
   Future<Result<ResultView, AppError>> open() async {
     final next = await _findNextLevel();
     _state = _state.withNextLevel(switch (next) {
@@ -105,7 +107,7 @@ final class ResultViewModel extends ObservableViewModel {
     });
     notifyListeners();
     if (_publish case Present(value: final publish)) {
-      final _ = await publish.execute(const SyncLeaderboard());
+      unawaited(publish.execute(const SyncLeaderboard()));
     }
     return switch (next) {
       Failure(:final error) => Failure(error),

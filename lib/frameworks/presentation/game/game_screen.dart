@@ -65,6 +65,10 @@ class _GameScreenState extends State<GameScreen> {
 
   bool _finishReported = false;
 
+  /// Whether a pause started by the screen is still running. The app can
+  /// hide and pause one after the other, and the game is paused only once.
+  bool _pausing = false;
+
   IGameViewModel get _game => widget.viewModel;
 
   @override
@@ -95,8 +99,21 @@ class _GameScreenState extends State<GameScreen> {
       _ready && !state.busy && !state.paused && !state.finished;
 
   void _pauseIfPlaying() {
-    if (_isPlaying) {
-      unawaited(_game.pause());
+    if (_isPlaying && !_pausing) {
+      _pausing = true;
+      unawaited(_pauseQuietly());
+    }
+  }
+
+  /// Nobody waits for this pause, so a failure has nobody to tell: the game
+  /// simply stays as it was.
+  Future<void> _pauseQuietly() async {
+    try {
+      final _ = await _game.pause();
+    } on Object {
+      // Nothing to do: see above.
+    } finally {
+      _pausing = false;
     }
   }
 
@@ -154,18 +171,25 @@ class _GameScreenState extends State<GameScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    _showText(errorTextOrNull(l10n, error) ?? l10n.gameMoveRejected);
+  }
+
+  void _showText(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(errorTextOrNull(l10n, error) ?? l10n.gameMoveRejected),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _run(Future<Result<GameScreenState, AppError>> action) async {
-    if (await action case Failure(:final error)) {
-      _showFailure(error);
+    try {
+      if (await action case Failure(:final error)) {
+        _showFailure(error);
+      }
+    } on Object {
+      // The game threw instead of answering: tell the player, do not crash.
+      if (mounted) {
+        _showText(AppLocalizations.of(context).errorGeneric);
+      }
     }
   }
 
@@ -211,11 +235,21 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  /// A saved game that is damaged or gone gives the same answer again, so
+  /// there is nothing to retry.
+  bool _canRetry(AppError error) {
+    final saved = widget.launch is ContinueSavedGame;
+    final hopeless =
+        error == AdapterErrors.unreadableData ||
+        error == const AppError.noActiveGame();
+    return !(saved && hopeless);
+  }
+
   Widget _body(BuildContext context, AppLocalizations l10n, GameScreenState s) {
     if (_loadError case final error?) {
       return ErrorView(
         message: errorTextOrNull(l10n, error) ?? l10n.gameLoadError,
-        onRetry: _begin,
+        onRetry: _canRetry(error) ? _begin : null,
       );
     }
     if (!_ready) {

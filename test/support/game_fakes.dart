@@ -92,6 +92,13 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   AppError? undoFailure;
   AppError? redoFailure;
 
+  /// When set, [play] or [pause] throws it instead of answering.
+  Object? playThrows;
+  Object? pauseThrows;
+
+  /// When set, [pause] waits for it before it answers.
+  Future<void>? pauseGate;
+
   /// The state after a successful [play], when the test wants one.
   GameScreenState Function(BoardGesture gesture)? onPlay;
 
@@ -122,6 +129,9 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   @override
   Future<Result<GameScreenState, AppError>> play(BoardGesture gesture) async {
     played.add(gesture);
+    if (playThrows case final thrown?) {
+      throw thrown;
+    }
     if (playFailure case final failure?) {
       return Failure(failure);
     }
@@ -145,8 +155,12 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   }
 
   @override
-  Future<Result<GameScreenState, AppError>> pause() {
+  Future<Result<GameScreenState, AppError>> pause() async {
     paused++;
+    await pauseGate;
+    if (pauseThrows case final thrown?) {
+      throw thrown;
+    }
     emit(_copyPaused(true));
     return _answer(null);
   }

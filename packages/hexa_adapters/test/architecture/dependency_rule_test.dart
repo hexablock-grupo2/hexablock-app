@@ -12,6 +12,7 @@ const _allowedPackages = {
   'hexa_common',
   'hexa_engine',
   'hexa_variants',
+  'http',
   'meta',
 };
 

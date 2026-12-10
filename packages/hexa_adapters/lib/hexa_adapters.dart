@@ -1,17 +1,34 @@
 /// Layer 3 (Interface Adapters) of HexaBlock Suite: the aspects that wrap
-/// the generic use cases, and the adapters that implement the ports of
-/// layer 2.
+/// the generic use cases, the adapters that implement the ports of layer 2,
+/// and the presentation contracts that the screens of layer 4 code against.
 ///
 /// It depends only on the inner layers and on the libraries it adapts. It
 /// never imports a screen, a widget or anything in the app's `lib/`.
 library;
 
+export 'src/catalog/playable_variant_contract.dart';
+export 'src/catalog/variant_descriptor.dart';
 export 'src/decorators/active_game_log_formatter.dart';
 export 'src/decorators/error_handling_decorator.dart';
 export 'src/decorators/logging_decorator.dart';
 export 'src/dtos/level_progress_dto.dart';
 export 'src/dtos/progress_dto.dart';
 export 'src/dtos/saved_game_dto.dart';
+export 'src/presentation/game/game_use_cases.dart';
+export 'src/presentation/game/game_view_model_contract.dart';
+export 'src/presentation/mappers/board_view_mapper.dart';
+export 'src/presentation/mappers/cell_view_mapper.dart';
+export 'src/presentation/mappers/game_panel_mapper.dart';
+export 'src/presentation/mappers/gesture_to_move_mapper.dart';
+export 'src/presentation/observable_view_model.dart';
+export 'src/presentation/presentation_errors.dart';
+export 'src/presentation/views/board_gesture.dart';
+export 'src/presentation/views/board_view.dart';
+export 'src/presentation/views/cell_view.dart';
+export 'src/presentation/views/forms.dart';
+export 'src/presentation/views/game_message_view.dart';
+export 'src/presentation/views/game_screen_state.dart';
+export 'src/presentation/views/panel_view.dart';
 export 'src/repositories/local_game_session_repository.dart';
 export 'src/repositories/local_progress_repository.dart';
 export 'src/repositories/local_settings_repository.dart';

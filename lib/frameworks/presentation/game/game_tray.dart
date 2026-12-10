@@ -11,8 +11,14 @@ import '../../theme/hexa_theme.dart';
 /// The tray under the board: the pieces or stacks the player can pick.
 ///
 /// Tapping an item picks it, and a tap on the board then places it. Dragging
-/// it up onto the board places it where it is dropped. An item that can turn
+/// it onto the board places it where it is dropped. An item that can turn
 /// has a button for each direction, clockwise and counterclockwise.
+///
+/// With [direction] horizontal the items line up in a row that scrolls
+/// sideways, under the board: they are dragged up. With it vertical they wrap
+/// in rows and the parent scrolls up and down, beside the board: they are
+/// dragged sideways. Either way the drag starts across the way the tray
+/// scrolls, so scrolling and dragging do not fight.
 class GameTray extends StatelessWidget {
   const GameTray({
     super.key,
@@ -20,6 +26,7 @@ class GameTray extends StatelessWidget {
     required this.onSelect,
     required this.onRotate,
     this.enabled = true,
+    this.direction = Axis.horizontal,
   });
 
   /// Size of a hexagon in the drag feedback, in logical pixels.
@@ -34,6 +41,23 @@ class GameTray extends StatelessWidget {
 
   /// Whether the items react to the player; they do not while the game waits.
   final bool enabled;
+
+  /// The way the items line up, which is also the way the tray scrolls.
+  final Axis direction;
+
+  List<Widget> _items() => [
+    for (var i = 0; i < tray.items.length; i++)
+      _TrayItem(
+        index: i,
+        item: tray.items[i],
+        enabled: enabled,
+        dragAxis: direction == Axis.horizontal
+            ? Axis.vertical
+            : Axis.horizontal,
+        onSelect: onSelect,
+        onRotate: onRotate,
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -59,27 +83,21 @@ class GameTray extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < tray.items.length; i++)
-                        _TrayItem(
-                          index: i,
-                          item: tray.items[i],
-                          enabled: enabled,
-                          onSelect: onSelect,
-                          onRotate: onRotate,
-                        ),
-                    ],
+            if (direction == Axis.horizontal)
+              LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: _items(),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              )
+            else
+              Wrap(alignment: WrapAlignment.center, children: _items()),
           ],
         ),
       ),
@@ -92,11 +110,13 @@ class _TrayItem extends StatelessWidget {
     required this.index,
     required this.item,
     required this.enabled,
+    required this.dragAxis,
     required this.onSelect,
     required this.onRotate,
   });
 
   final int index;
+  final Axis dragAxis;
   final TrayItemView item;
   final bool enabled;
   final void Function(Optional<int> index) onSelect;
@@ -124,9 +144,8 @@ class _TrayItem extends StatelessWidget {
             child: Draggable<int>(
               data: index,
               maxSimultaneousDrags: enabled ? 1 : 0,
-              // Only a vertical start drags the item, so a horizontal swipe
-              // still scrolls the tray.
-              affinity: Axis.vertical,
+              // Only a drag across the way the tray scrolls picks the item up.
+              affinity: dragAxis,
               dragAnchorStrategy: pointerDragAnchorStrategy,
               feedback: IgnorePointer(
                 child: CustomPaint(

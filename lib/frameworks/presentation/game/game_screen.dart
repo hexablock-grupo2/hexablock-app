@@ -89,6 +89,11 @@ class _GameScreenState extends State<GameScreen> {
 
   bool get _isPlaying => _ready && !_game.state.finished && !_game.state.paused;
 
+  /// Whether undo and redo may run: not while loading, busy, paused (the
+  /// board is hidden) or finished.
+  bool _canStep(GameScreenState state) =>
+      _ready && !state.busy && !state.paused && !state.finished;
+
   void _pauseIfPlaying() {
     if (_isPlaying) {
       unawaited(_game.pause());
@@ -181,7 +186,7 @@ class _GameScreenState extends State<GameScreen> {
                 _BarButton(
                   tooltip: l10n.gameUndo,
                   icon: Icons.undo_rounded,
-                  onPressed: _ready && state.canUndo && !state.busy
+                  onPressed: _canStep(state) && state.canUndo
                       ? () => _run(_game.undo())
                       : null,
                 ),
@@ -189,7 +194,7 @@ class _GameScreenState extends State<GameScreen> {
                 _BarButton(
                   tooltip: l10n.gameRedo,
                   icon: Icons.redo_rounded,
-                  onPressed: _ready && state.canRedo && !state.busy
+                  onPressed: _canStep(state) && state.canRedo
                       ? () => _run(_game.redo())
                       : null,
                 ),

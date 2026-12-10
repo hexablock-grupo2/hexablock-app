@@ -58,6 +58,15 @@ Future<void> _pump(
   settle: settle,
 );
 
+IconButton _barButton(WidgetTester tester, String tooltip) => tester
+    .widget<IconButton>(find.widgetWithIcon(IconButton, _iconOf(tooltip)));
+
+IconData _iconOf(String tooltip) => switch (tooltip) {
+  'Undo' => Icons.undo_rounded,
+  'Redo' => Icons.redo_rounded,
+  _ => Icons.pause_rounded,
+};
+
 void main() {
   group('hud', () {
     testWidgets('should_show_score_moves_and_panel_values_when_game_is_shown', (
@@ -250,6 +259,72 @@ void main() {
       // Assert
       expect(viewModel.undone, 0);
       expect(viewModel.redone, 0);
+    });
+
+    testWidgets('should_disable_the_buttons_when_the_game_is_paused', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(
+          showUndo: true,
+          showRedo: true,
+          canUndo: true,
+          canRedo: true,
+          paused: true,
+        ),
+      );
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      expect(_barButton(tester, 'Undo').onPressed, isNull);
+      expect(_barButton(tester, 'Redo').onPressed, isNull);
+    });
+
+    testWidgets('should_disable_the_buttons_when_the_game_is_finished', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(
+          showUndo: true,
+          showRedo: true,
+          canUndo: true,
+          canRedo: true,
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult()),
+        ),
+      );
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      expect(_barButton(tester, 'Undo').onPressed, isNull);
+      expect(_barButton(tester, 'Redo').onPressed, isNull);
+    });
+
+    testWidgets('should_enable_the_buttons_when_the_game_is_running', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(
+          showUndo: true,
+          showRedo: true,
+          canUndo: true,
+          canRedo: true,
+        ),
+      );
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      expect(_barButton(tester, 'Undo').onPressed, isNotNull);
+      expect(_barButton(tester, 'Redo').onPressed, isNotNull);
     });
   });
 

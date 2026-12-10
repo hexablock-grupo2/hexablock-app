@@ -125,8 +125,13 @@ class FakeAudioPlatform {
         _binding.defaultBinaryMessenger.setMockStreamHandler(
           EventChannel('$_channelName/events/$playerId'),
           MockStreamHandler.inline(
-            onListen: (arguments, events) => _sinks[playerId] = events,
-            onCancel: (arguments) => _sinks.remove(playerId),
+            // What these return is sent to the plugin, so they return nothing.
+            onListen: (arguments, events) {
+              _sinks[playerId] = events;
+            },
+            onCancel: (arguments) {
+              _sinks.remove(playerId);
+            },
           ),
         );
       case 'setSourceUrl':

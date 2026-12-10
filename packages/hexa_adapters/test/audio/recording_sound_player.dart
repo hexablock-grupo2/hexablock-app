@@ -1,0 +1,27 @@
+import 'package:hexa_adapters/hexa_adapters.dart';
+
+/// A sound player that writes down what it was asked, like `play:place`.
+final class RecordingSoundPlayer implements ISoundPlayer {
+  final List<String> calls = [];
+
+  @override
+  Future<void> play(String sound) async => calls.add('play:$sound');
+
+  @override
+  Future<void> loop(String sound) async => calls.add('loop:$sound');
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+}
+
+/// A sound player whose every call fails, like a plugin without a device.
+final class FailingSoundPlayer implements ISoundPlayer {
+  @override
+  Future<void> play(String sound) => Future.error(StateError('no audio'));
+
+  @override
+  Future<void> loop(String sound) => Future.error(StateError('no audio'));
+
+  @override
+  Future<void> stop() => Future.error(StateError('no audio'));
+}

@@ -22,21 +22,20 @@ void main() {
       expect(third, const Optional<Pebble>.empty());
     });
 
-    test('should_be_exhausted_only_after_the_last_piece_is_taken', () {
+    test('should_be_exhausted_when_the_last_piece_is_taken', () {
       // Arrange
       final source = FixedPieceSource(const [Pebble(1), Pebble(2)]);
 
       // Act
       final before = source.isExhausted();
-      expect(source.next().isPresent, isTrue);
+      final first = source.next();
       final middle = source.isExhausted();
-      expect(source.next().isPresent, isTrue);
+      final second = source.next();
       final after = source.isExhausted();
 
       // Assert
-      expect(before, isFalse);
-      expect(middle, isFalse);
-      expect(after, isTrue);
+      expect([before, middle, after], [false, false, true]);
+      expect([first.isPresent, second.isPresent], [true, true]);
     });
 
     test('should_be_exhausted_when_the_list_is_empty', () {
@@ -155,14 +154,13 @@ void main() {
         candidates,
         ScriptedRandomSource(List.filled(20, 0)),
       );
-      for (var i = 0; i < 20; i++) {
-        expect(source.next().isPresent, isTrue);
-      }
 
       // Act
+      final taken = [for (var i = 0; i < 20; i++) source.next().isPresent];
       final exhausted = source.isExhausted();
 
       // Assert
+      expect(taken, everyElement(isTrue));
       expect(exhausted, isFalse);
     });
 

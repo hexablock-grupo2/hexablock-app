@@ -458,19 +458,19 @@ void main() {
     test('should_win_when_the_last_free_cell_is_filled', () {
       // Arrange
       final session = factoryWith().createSession(42, t0);
-      for (var i = 0; i < cells.length - 1; i++) {
-        expect(
-          successOf(drop(session, i)).snapshot.outcome,
-          GameOutcome.inProgress,
-        );
-      }
 
       // Act
-      final last = successOf(drop(session, cells.length - 1));
+      final turns = [
+        for (var i = 0; i < cells.length; i++) successOf(drop(session, i)),
+      ];
 
       // Assert
-      expect(last.snapshot.outcome, GameOutcome.victory);
-      expect(last.snapshot.score, const Score(28));
+      expect(
+        turns.take(cells.length - 1).map((t) => t.snapshot.outcome),
+        everyElement(GameOutcome.inProgress),
+      );
+      expect(turns.last.snapshot.outcome, GameOutcome.victory);
+      expect(turns.last.snapshot.score, const Score(28));
       expect(session.result().isPresent, isTrue);
     });
   });
@@ -926,6 +926,18 @@ void main() {
   });
 
   group('continue game', () {
+    /// A radius 2 game with random pieces, after its first 12 cells are filled.
+    PebbleSession playTwelveMoves(int seed) {
+      final session = factoryWith(
+        radius: 2,
+        fixedPieces: false,
+      ).createSession(seed, t0);
+      for (final at in HexagonShape(2).cells.take(12)) {
+        successOf(session.play(DropPebble(at), t0));
+      }
+      return session;
+    }
+
     GameSnapshot<PebbleState> snapshotAfter(
       PebbleFactory factory, {
       int moves = 2,
@@ -1165,21 +1177,11 @@ void main() {
 
     test('should_play_the_same_game_when_the_seed_is_the_same', () {
       // Arrange
-      final board = HexagonShape(2).cells.toList();
-      PebbleSession play(int seed) {
-        final session = factoryWith(
-          radius: 2,
-          fixedPieces: false,
-        ).createSession(seed, t0);
-        for (final at in board.take(12)) {
-          successOf(session.play(DropPebble(at), t0));
-        }
-        return session;
-      }
+      const seed = 42;
 
       // Act
-      final first = play(42);
-      final second = play(42);
+      final first = playTwelveMoves(seed);
+      final second = playTwelveMoves(seed);
 
       // Assert
       expect(
@@ -1190,21 +1192,12 @@ void main() {
 
     test('should_play_another_game_when_the_seed_is_different', () {
       // Arrange
-      final board = HexagonShape(2).cells.toList();
-      PebbleSession play(int seed) {
-        final session = factoryWith(
-          radius: 2,
-          fixedPieces: false,
-        ).createSession(seed, t0);
-        for (final at in board.take(12)) {
-          successOf(session.play(DropPebble(at), t0));
-        }
-        return session;
-      }
+      const firstSeed = 42;
+      const secondSeed = 43;
 
       // Act
-      final first = play(42);
-      final second = play(43);
+      final first = playTwelveMoves(firstSeed);
+      final second = playTwelveMoves(secondSeed);
 
       // Assert
       expect(

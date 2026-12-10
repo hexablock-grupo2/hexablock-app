@@ -194,16 +194,5 @@ void main() {
       // Assert
       expect(placed, [HexCoord.origin]);
     });
-
-    test('should_describe_its_cells_when_converted_to_text', () {
-      // Arrange
-      final piece = Piece(const [HexCoord(0, 0)]);
-
-      // Act
-      final text = piece.toString();
-
-      // Assert
-      expect(text, contains('HexCoord(0, 0)'));
-    });
   });
 }

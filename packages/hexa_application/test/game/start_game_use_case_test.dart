@@ -3,8 +3,8 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
-import '../support/pebble_rig.dart';
 import '../support/fake_variants.dart';
+import '../support/pebble_rig.dart';
 import '../support/result_reading.dart';
 
 void main() {

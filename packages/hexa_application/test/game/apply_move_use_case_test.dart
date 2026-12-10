@@ -79,7 +79,7 @@ void main() {
     test('should_fail_with_game_paused_when_saved_game_is_paused', () async {
       // Arrange
       final rig = PebbleRig()..withSavedGame();
-      expect(rig.sessions.session.pause(rig.clock.now()).isSuccess, isTrue);
+      requireSuccess(rig.sessions.session.pause(rig.clock.now()));
 
       // Act
       final result = await rig.applyMove.execute(
@@ -251,11 +251,7 @@ void main() {
         final rig = PebbleRig()..withSavedGame();
         rig.play([PebbleRig.first, PebbleRig.second]);
         rig.progress.saveFailure = storageDown;
-        expect(
-          (await rig.applyMove.execute(const ApplyMove(PebbleRig.third)))
-              .isSuccess,
-          isFalse,
-        );
+        await mustFail(rig.applyMove.execute(const ApplyMove(PebbleRig.third)));
         rig.progress.saveFailure = null;
 
         // Act
@@ -283,11 +279,7 @@ void main() {
         final rig = PebbleRig()..withSavedGame();
         rig.play([PebbleRig.first, PebbleRig.second]);
         rig.sessions.deleteFailure = storageDown;
-        expect(
-          (await rig.applyMove.execute(const ApplyMove(PebbleRig.third)))
-              .isSuccess,
-          isFalse,
-        );
+        await mustFail(rig.applyMove.execute(const ApplyMove(PebbleRig.third)));
         rig.sessions.deleteFailure = null;
 
         // Act

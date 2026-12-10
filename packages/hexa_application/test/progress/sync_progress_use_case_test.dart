@@ -112,7 +112,7 @@ void main() {
       // Arrange
       local.saved[lines] = withBest(lines, 100);
       remote.remote = [withBest(lines, 300)];
-      expect((await sync.execute(const SyncProgress())).isSuccess, isTrue);
+      await mustSucceed(sync.execute(const SyncProgress()));
 
       // Act
       final result = await sync.execute(const SyncProgress());
@@ -123,7 +123,7 @@ void main() {
       expect(remote.pushed.single.bestScore, const Optional.of(Score(300)));
     });
 
-    test('should_save_locally_before_sending', () async {
+    test('should_save_locally_when_sending_to_the_account_fails', () async {
       // Arrange
       local.saved[lines] = withBest(lines, 100);
       remote.remote = [withBest(lines, 300)];

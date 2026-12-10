@@ -2,6 +2,8 @@
     <!-- Release builds need it to reach the API; debug and profile add it themselves. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="HexaBlock"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

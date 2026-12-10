@@ -28,9 +28,11 @@ class AppNavigator {
 
   /// Refreshes the home cards whenever the player comes back to the home
   /// screen, so a new save or a new star shows at once.
-  late final NavigatorObserver observer = _HomeReturnObserver(
+  late final _RouteWatcher _watcher = _RouteWatcher(
     () => dependencies.home.open(),
   );
+
+  NavigatorObserver get observer => _watcher;
 
   /// Tells the screens that are shown again (the level selection after a
   /// game) to read their data once more.
@@ -41,9 +43,22 @@ class AppNavigator {
   /// does not open a second game.
   bool _starting = false;
 
+  /// True from a push until the end of that frame.
+  bool _pushedThisFrame = false;
+
   NavigatorState get _navigator => navigatorKey.currentState!;
 
+  /// Opens [screen] on top. A second request before the next frame, such as
+  /// a double tap, is ignored: after that frame the new screen covers the
+  /// one below, which can no longer be tapped.
   void _push(Widget screen) {
+    if (_pushedThisFrame) {
+      return;
+    }
+    _pushedThisFrame = true;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _pushedThisFrame = false,
+    );
     _navigator.push<void>(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
@@ -157,6 +172,9 @@ class AppNavigator {
   }
 
   void _openGame(IPlayableVariant variant, GameLaunch launch) {
+    if (_pushedThisFrame) {
+      return;
+    }
     _push(_gameScreen(variant, variant.createGameViewModel(), launch));
   }
 
@@ -192,14 +210,16 @@ class AppNavigator {
   }
 }
 
-class _HomeReturnObserver extends NavigatorObserver {
-  _HomeReturnObserver(this._onHome);
+/// Asks for the home cards again when a screen closes over the home screen.
+/// A dialog is not a screen: closing one does not refresh anything.
+class _RouteWatcher extends NavigatorObserver {
+  _RouteWatcher(this._onHome);
 
   final void Function() _onHome;
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute?.isFirst ?? false) {
+    if (route is PageRoute && (previousRoute?.isFirst ?? false)) {
       _onHome();
     }
   }

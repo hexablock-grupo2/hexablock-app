@@ -3,9 +3,12 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexablock_app/frameworks/app/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/navigation/app_dependencies.dart';
+import 'package:hexablock_app/frameworks/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/navigation/hexablock_root.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/game_fakes.dart';
@@ -18,7 +21,7 @@ class _World {
     catalog = catalogOf([lines, fit, sort, merge]);
     settingsQuery = StubQuery.success(const UserSettings.defaults());
     levelsQuery = StubQuery.success(_levelSlots());
-    final syncProgress = StubCommand<SyncProgress, void>.success(null);
+    syncProgress = StubCommand<SyncProgress, void>.success(null);
     dependencies = AppDependencies(
       catalog: catalog,
       home: HomeViewModel(
@@ -63,6 +66,7 @@ class _World {
   final sort = FakeVariant('hexa-sort', hasLevels: true);
   final merge = FakeVariant('hexa-merge');
   late final VariantCatalog catalog;
+  late final StubCommand<SyncProgress, void> syncProgress;
   late final StubQuery<GetUserSettings, UserSettings> settingsQuery;
   late final StubQuery<GetLevelSelection, List<LevelSlot>> levelsQuery;
   late final AppDependencies dependencies;
@@ -83,6 +87,27 @@ List<LevelSlot> _levelSlots() => [
       stars: 0,
     ),
 ];
+
+/// The navigator of [world] on an app whose home is an empty box, so a test
+/// can call it directly, as fast as it likes.
+Future<AppNavigator> _bareNavigator(WidgetTester tester, _World world) async {
+  setScreenSize(tester, const Size(360, 1200));
+  final navigator = AppNavigator(
+    dependencies: world.dependencies,
+    navigatorKey: GlobalKey<NavigatorState>(),
+    messengerKey: GlobalKey<ScaffoldMessengerState>(),
+  );
+  await tester.pumpWidget(
+    HexaBlockApp(
+      navigatorKey: navigator.navigatorKey,
+      scaffoldMessengerKey: navigator.messengerKey,
+      navigatorObservers: [navigator.observer, navigator.routes],
+      home: const SizedBox(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return navigator;
+}
 
 Future<void> _start(WidgetTester tester, _World world) async {
   setScreenSize(tester, const Size(360, 1200));
@@ -297,6 +322,101 @@ void main() {
       // Assert
       expect(find.text('Replace the saved game?'), findsNothing);
       expect(world.linesGame.started, [const Optional<LevelId>.empty()]);
+    });
+  });
+
+  group('double taps and dialogs', () {
+    testWidgets('should_open_one_game_when_continue_is_asked_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      final navigator = await _bareNavigator(tester, world);
+
+      // Act
+      navigator
+        ..continueGame(world.lines)
+        ..continueGame(world.lines);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.linesGame.continued, 1);
+      expect(find.byType(GameScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(GameScreen), findsNothing);
+    });
+
+    testWidgets('should_open_one_screen_when_settings_is_asked_twice', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      final navigator = await _bareNavigator(tester, world);
+
+      // Act
+      navigator
+        ..openSettings()
+        ..openSettings();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SettingsScreen), findsNothing);
+    });
+
+    testWidgets('should_open_a_screen_again_when_the_first_one_was_closed', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Mute music'), findsOneWidget);
+    });
+
+    testWidgets('should_not_refresh_home_when_a_dialog_closes', (tester) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+      await tester.tap(find.text('New game').first);
+      await tester.pumpAndSettle();
+      final syncsBefore = world.syncProgress.calls.length;
+
+      // Act
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.syncProgress.calls.length, syncsBefore);
+    });
+
+    testWidgets('should_refresh_home_when_a_screen_closes', (tester) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      final syncsBefore = world.syncProgress.calls.length;
+
+      // Act
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.syncProgress.calls.length, syncsBefore + 1);
     });
   });
 

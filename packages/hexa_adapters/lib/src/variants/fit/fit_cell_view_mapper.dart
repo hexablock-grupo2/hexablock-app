@@ -9,6 +9,9 @@ import '../../presentation/views/cell_view.dart';
 final class FitCellViewMapper implements ICellViewMapper<PieceId> {
   const FitCellViewMapper();
 
+  @override
+  bool get cellsCanStack => false;
+
   /// The palette token of the piece [id], also used by the tray.
   static String colorOf(PieceId id) => 'piece-${id.value}';
 

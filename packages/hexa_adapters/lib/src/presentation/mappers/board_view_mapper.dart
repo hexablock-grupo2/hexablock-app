@@ -23,6 +23,9 @@ final class BoardViewMapper<TCell extends Object> {
         });
       }
     }
-    return BoardView(List.unmodifiable(views));
+    return BoardView(
+      List.unmodifiable(views),
+      cellsCanStack: _cells.cellsCanStack,
+    );
   }
 }

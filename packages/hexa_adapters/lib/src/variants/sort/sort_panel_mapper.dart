@@ -15,7 +15,9 @@ final class SortPanelMapper implements IGamePanelMapper<SortState> {
   PanelView toPanel(SortState state, Optional<int> selectedTray) => PanelView(
     tray: TrayView('tray.nextStack', [
       TrayItemView(
-        shape: BoardView([stackView(HexCoord.origin, state.next)]),
+        shape: BoardView([
+          stackView(HexCoord.origin, state.next),
+        ], cellsCanStack: true),
         selected: selectedTray == const Optional.of(0),
       ),
     ]),

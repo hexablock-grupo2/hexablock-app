@@ -11,6 +11,9 @@ final class MergeCellViewMapper implements ICellViewMapper<NumberTile> {
   const MergeCellViewMapper();
 
   @override
+  bool get cellsCanStack => false;
+
+  @override
   CellView toCellView(HexCoord at, NumberTile cell) => CellView(
     q: at.q,
     r: at.r,

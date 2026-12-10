@@ -7,6 +7,11 @@ import '../../support/fake_cell.dart';
 
 /// Draws a fake cell with its name as the colour.
 final class _NameAsColorMapper implements ICellViewMapper<FakeCell> {
+  _NameAsColorMapper({this.cellsCanStack = false});
+
+  @override
+  final bool cellsCanStack;
+
   @override
   CellView toCellView(HexCoord at, FakeCell cell) =>
       CellView(q: at.q, r: at.r, color: Optional.of(cell.name));
@@ -36,6 +41,23 @@ void main() {
       expect(colors[const HexCoord(1, -1)], const Optional.of('b'));
       final emptyCells = view.cells.where((cell) => !cell.color.isPresent);
       expect(emptyCells, hasLength(shape.cells.length - 2));
+    });
+
+    test('should_say_cells_can_stack_when_the_cell_mapper_says_so', () {
+      // Arrange
+      final board = HexBoard<FakeCell>.empty(HexagonShape(1));
+      final stacking = BoardViewMapper<FakeCell>(
+        _NameAsColorMapper(cellsCanStack: true),
+      );
+      final flat = BoardViewMapper<FakeCell>(_NameAsColorMapper());
+
+      // Act
+      final stackingView = stacking.map(board);
+      final flatView = flat.map(board);
+
+      // Assert
+      expect(stackingView.cellsCanStack, isTrue);
+      expect(flatView.cellsCanStack, isFalse);
     });
   });
 }

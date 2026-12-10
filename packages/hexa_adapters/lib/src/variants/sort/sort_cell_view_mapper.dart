@@ -12,6 +12,9 @@ final class SortCellViewMapper implements ICellViewMapper<ColorStack> {
   const SortCellViewMapper();
 
   @override
+  bool get cellsCanStack => true;
+
+  @override
   CellView toCellView(HexCoord at, ColorStack cell) => stackView(at, cell);
 }
 

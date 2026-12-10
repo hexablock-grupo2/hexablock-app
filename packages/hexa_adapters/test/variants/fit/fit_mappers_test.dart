@@ -68,6 +68,17 @@ void main() {
   });
 
   group('FitCellViewMapper', () {
+    test('should_say_cells_cannot_stack_when_the_variant_is_fit', () {
+      // Arrange
+      const mapper = FitCellViewMapper();
+
+      // Act
+      final stacks = mapper.cellsCanStack;
+
+      // Assert
+      expect(stacks, isFalse);
+    });
+
     test('should_draw_piece_colour_when_cell_is_covered', () {
       // Arrange
       const mapper = FitCellViewMapper();

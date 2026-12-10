@@ -10,6 +10,9 @@ final class LinesCellViewMapper implements ICellViewMapper<TileColor> {
   const LinesCellViewMapper();
 
   @override
+  bool get cellsCanStack => false;
+
+  @override
   CellView toCellView(HexCoord at, TileColor cell) =>
       CellView(q: at.q, r: at.r, color: Optional.of(cell.name));
 }

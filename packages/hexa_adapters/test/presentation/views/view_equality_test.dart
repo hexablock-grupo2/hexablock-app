@@ -51,6 +51,19 @@ void main() {
       expect(equal, isFalse);
     });
 
+    test('should_differ_when_one_board_can_stack_and_the_other_cannot', () {
+      // Arrange
+      const cells = [CellView(q: 0, r: 0)];
+      const stacking = BoardView(cells, cellsCanStack: true);
+      const flat = BoardView(cells);
+
+      // Act
+      final equal = stacking == flat;
+
+      // Assert
+      expect(equal, isFalse);
+    });
+
     test('should_be_equal_when_message_args_are_in_another_order', () {
       // Arrange
       final first = _message({'a': 2, 'b': 4});

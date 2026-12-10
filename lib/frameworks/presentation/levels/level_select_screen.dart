@@ -69,9 +69,14 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> with RouteAware {
     unawaited(_refresh());
   }
 
+  /// A reload that fails keeps what is shown: old levels are better than an
+  /// error for a list that was fine a moment ago.
   Future<void> _refresh() async {
     final answer = await widget.viewModel.slots(widget.gameId);
-    if (mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (answer is Success || _slots is! Success) {
       setState(() => _slots = answer);
     }
   }

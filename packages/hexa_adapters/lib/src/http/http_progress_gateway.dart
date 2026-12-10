@@ -78,7 +78,8 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   /// refused game one by one, so only what is really refused is left out.
   /// Sending in parts is safe, because the server keeps the best of what it
   /// has and what it gets. It fails with the refusal when nothing was
-  /// accepted.
+  /// accepted. A refused game costs one request per level (and one for its
+  /// score), because each level is sent on its own.
   @override
   @useResult
   Future<Result<void, AppError>> push(List<PlayerProgress> progress) =>
@@ -161,6 +162,9 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
     ];
   }
 
+  /// The levels are sorted by the text of their id and cut at [maxLevels], so
+  /// the cut is by id text, not by play order: with more levels than that,
+  /// the ones whose ids sort last are not sent.
   static ProgressDto _inRange(ProgressDto dto) {
     final levels = [
       for (final level in dto.levels)

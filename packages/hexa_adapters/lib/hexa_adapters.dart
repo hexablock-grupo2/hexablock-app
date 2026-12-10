@@ -39,6 +39,7 @@ export 'src/levels/level_reader.dart';
 export 'src/levels/level_repository.dart';
 export 'src/levels/level_source.dart';
 export 'src/levels/sort_level_reader.dart';
+export 'src/offline/offline_server.dart';
 export 'src/presentation/game/game_use_cases.dart';
 export 'src/presentation/game/game_view_model.dart';
 export 'src/presentation/game/game_view_model_contract.dart';

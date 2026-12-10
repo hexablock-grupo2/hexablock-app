@@ -4,7 +4,7 @@ The current design of the game client (`hexablock-app`): what the team has decid
 
 - **Status:** **Decided** = agreed by the team. **Proposed** = recommended; the team still has to confirm it. **Open** = waiting for the professor or a team discussion.
 - **§** refers to a section of the project statement.
-- **Last updated:** 2026-12-01, with class diagram v3.
+- **Last updated:** 2026-12-10, with class diagram v4 (the diagram is behind the code in some places: see ADR-0003).
 
 ## 1. What matters most
 
@@ -20,11 +20,11 @@ The statement grades one generic engine, not four games (§2). When time is shor
 
 | ID | Decision | Why | § | Status |
 | --- | --- | --- | --- | --- |
-| S1 | Five places, one per layer: `packages/hexa_engine` (generic engine, layer 1), `packages/hexa_variants` (the four variants, layer 1, depends on `hexa_engine`), `packages/hexa_application` (layer 2), `lib/adapters/` (layer 3) and `lib/frameworks/` (layer 4). `lib/main.dart` is the composition root. Besides them, `packages/hexa_common` holds the language-level helpers that every layer may use (D14). | The pure Dart packages let the compiler enforce the dependency rule: the engine cannot import a variant, and no inner layer can import Flutter. | §3.4 | Decided (ADR-0002, with layer 1 split in two packages) |
+| S1 | Five places, one per layer: `packages/hexa_engine` (generic engine, layer 1), `packages/hexa_variants` (the four variants, layer 1, depends on `hexa_engine`), `packages/hexa_application` (layer 2), `packages/hexa_adapters` (layer 3) and `lib/frameworks/` (layer 4). `lib/main.dart` is the composition root. Besides them, `packages/hexa_common` holds the language-level helpers that every layer may use (D14). | The pure Dart packages let the compiler enforce the dependency rule: the engine cannot import a variant, and no inner layer can import Flutter. | §3.4 | Decided (ADR-0002, with layer 1 split in two packages and layer 3 as a package) |
 | S2 | Importing a package that `pubspec.yaml` does not declare is an analysis error, and CI fails on any analyzer message. | Without this, a forbidden import is only a hint. | §3.4 | Decided |
-| S3 | `lib/adapters/` stays pure Dart and is guarded by an architecture test (`test/architecture/`). | View models are tested without Flutter. Whether repositories and gateways may import storage, HTTP or audio libraries is still open (see F4). | §3.4 | Decided, except F4 |
+| S3 | `packages/hexa_adapters` stays pure Dart: its `pubspec.yaml` has no Flutter, and an architecture test (`test/architecture/dependency_rule_test.dart`) scans its imports. | View models are tested without Flutter. What needs Flutter or the device is reached through the interfaces of layer 3 (see F4). | §3.4 | Decided |
 | S4 | No dependency-injection container: everything is wired by hand in the composition root. | Fewer libraries to explain; it is what the course material teaches (Seemann, ch. 4). | §3.4 | Proposed |
-| S5 | Each variant's adapters (cell view mapper, gesture mapper, level reader, state serializer) go in `lib/adapters/variants/<variant>/`. | Adding Hexa Fill means adding folders, not editing existing ones. | §3.1 | Proposed |
+| S5 | Each variant's mappers (cell view, gesture, panel) and its `IVariantModule` go in `packages/hexa_adapters/lib/src/variants/<variant>/`. Its state serializer and its level reader are one file each in `serializers/` and `levels/`, next to those of the other variants. | Adding Hexa Fill means adding files and one module, not editing existing ones. | §3.1 | Proposed |
 
 ## 3. Domain (layer 1)
 
@@ -51,17 +51,17 @@ The statement grades one generic engine, not four games (§2). When time is shor
 | ID | Decision | Why | § | Status |
 | --- | --- | --- | --- | --- |
 | A1 | Two generic input ports, `ICommandService<TCommand>` and `IQueryService<TQuery, TResult>`. One use case per action, never one per game. | One decorator serves every use case and the four variants. | §3.4, §3.5 | Decided |
-| A2 | Use cases: `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `SetPaused`, `GetActiveGame`, `SaveProgress`, `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard`, `GetLevelSelection`, `Login`, `RegisterUser`, `ChangeLanguage` and `SetSoundMuted`. | The ones the statement names, plus those the minimum features need. | §3.4, §5.1 | Decided |
+| A2 | Use cases: `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `SetPaused`, `GetActiveGame`, `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard`, `GetLevelSelection`, `ResetProgress`, `Login`, `RegisterUser`, `GetUserSettings`, `ChangeLanguage`, `SetSoundMuted` and `SetMusicMuted`. Recording a finished game's result is not a use case: it is a step after each move (`FinishedGameRecorder`), so no screen can call it alone. | The ones the statement names, plus those the minimum features need. | §3.4, §5.1 | Decided |
 | A3 | Output ports live in layer 2: repositories (`IGameSessionRepository`, `IProgressRepository`, `ISettingsRepository`, `ILevelRepository`, `IAuthTokenRepository`), gateways (`IRemoteProgressGateway`, `ILeaderboardGateway`, `IAuthGateway`), `IClock`, `ILogger` and `IAudioControl`. Storage ports are named *Repository*. | Use cases depend only on ports of their own layer; the naming follows the professor's whiteboard. | §3.4 | Decided |
 | A4 | Use cases return `Result<T, AppError>` (asynchronous) instead of throwing. `AppError` belongs to layer 2. | A failure is part of the signature. | §3.4 | Decided |
 | A5 | Use cases never return the game session or the player progress. Query responses may carry immutable domain values (board, score, ids). A DTO exists only when there is something to convert. | The objects with behaviour stay inside; simple data is not copied for nothing. | §3.4 | Decided (question Q1 to the professor) |
-| A6 | "Continue game": one repository, `IGameSessionRepository`, saves the active session after every command, with one state serializer per variant. A restored game starts paused. The undo history and the original seed are not saved. | The statement asks for the serialization of each variant's state in layer 3. | §3.4, §5.1 | Decided |
+| A6 | "Continue game": one repository, `IGameSessionRepository`, saves the active session after every command, with one state serializer per variant. A restored game starts paused. The previous states (the undo history) are not saved, only how many undos were used. The seed to continue is saved, so the next random pieces are the same as if the app had stayed open. | The statement asks for the serialization of each variant's state in layer 3. | §3.4, §5.1 | Decided |
 
 ## 5. Cross-cutting concerns (AOP)
 
 | ID | Decision | Why | § | Status |
 | --- | --- | --- | --- | --- |
-| X1 | Decorators over the two input ports, without any library: `LoggingCommandDecorator`, `AuthorizationCommandDecorator` (sync and leaderboard upload need a session) and `CachingQueryDecorator` (leaderboard). There is no retry decorator. | Business code has no logging calls, and each aspect applies to every use case and variant. | §3.5 | Decided |
+| X1 | Two decorators over the two input ports, without any library: `LoggingDecorator` and `ErrorHandlingDecorator` (an unexpected exception becomes an error value, and a failure to reach the server is retried only where repeating is safe). `UseCaseAspects` wires them in a fixed order: logging outside, error handling inside, so the log shows the final result. There is no authorization decorator: the token and its refresh live in `HexaApiClient`, because the refresh needs the HTTP exchange, and a gateway without a token sends nothing. There is no caching decorator: the server caches the leaderboard. | Business code has no logging calls, and each aspect applies to every use case and variant. | §3.5 | Decided |
 
 ## 6. Adapters and frameworks (layers 3 and 4)
 
@@ -70,8 +70,8 @@ The statement grades one generic engine, not four games (§2). When time is shor
 | F1 | One game screen, one board painter (`CustomPainter`) and one `IGameViewModel` for the four variants. Each `PlayableVariant` creates its own view model. | Rendering is part of what is shared; duplicating it fails the "one engine" rule. | §2, §3.1 | Decided |
 | F2 | View models are plain Dart and answer `Result<…, AppError>` (asynchronous). Flutter's `ChangeNotifier` appears only in a layer 4 bridge. | View models are tested without Flutter. | §3.4 | Decided (ADR-0004) |
 | F3 | Screens in layer 4: home, level selection, game, pause menu, result, settings, login and leaderboard. The pause button, or the app going to the background, pauses the game. | The minimum features (§5.1). | §5.1 | Decided |
-| F4 | Adapters implement the layer 2 ports directly and use the library inside (one hop, as on the professor's whiteboard). ADR-0002 and ADR-0003 propose extra driver ports with wrappers in layer 4 instead. | See issue K-01. | §3.4 | Open (question Q4) |
-| F5 | Libraries: `shared_preferences` (local data), `http`, `flutter_secure_storage` (tokens), `audioplayers`, and `flutter_localizations` with ARB files (Spanish and English). | Common and small. Versions and licences still have to be checked. | §5.1 | Proposed |
+| F4 | Layer 3 stays pure Dart. What needs Flutter or the device sits behind an interface of layer 3 (`IKeyValueStore`, `ISecureKeyValueStore`, `ISoundPlayer`, `IAssetReader`) that layer 4 implements with the plugin. A pure Dart library, `package:http`, is used directly by layer 3 (`HexaApiClient`). This replaces the earlier "one hop" idea (adapters use the plugin directly, as on the professor's whiteboard), which the team reversed on 2026-12-10. | A plugin in layer 3 would make it depend on Flutter, and its tests would need Flutter. See ADR-0002. | §3.4 | Decided by the team (ADR-0002 is still Proposed; the professor's view is still open, see Q4) |
+| F5 | Libraries: `http` in layer 3 (pure Dart); in layer 4, `shared_preferences` (local data), `flutter_secure_storage` (tokens) and `audioplayers`; and `flutter_localizations` with ARB files (Spanish and English). | Common and small. Versions and licences still have to be checked. | §5.1 | Proposed |
 | F6 | Offline first: the game is always played and saved on the device. When online, progress syncs and keeps the best result from each side (`PlayerProgress.merge`). | The professor asked for offline and online play; keeping the best avoids hard conflicts. | §5.1 | Decided |
 | F7 | Levels: the 15 Fit and 10 Sort levels ship as JSON in the app (`AssetLevelSource`), and downloaded levels are cached (`CachedRemoteLevelSource`). `CompositeLevelSource` combines both. Each level has a common part plus a section per game, and builders validate it. | The app works offline, and the backend can add levels. | §5.1, §5.2 | Decided |
 
@@ -96,7 +96,7 @@ The exact formulas go in [`SCORING.md`](SCORING.md) (§5.1).
 | Builder | Creational | `FitLevelBuilder`, `SortLevelBuilder` (directed by the level readers) | Build a level from JSON step by step and validate it once, at the end |
 | Singleton (by injection) | Creational | Composition root | One audio facade, variant catalog and clock, without `getInstance()` |
 | Adapter | Structural | Repositories and gateways | Swap any library without the rest of the app noticing |
-| Decorator | Structural | `LoggingCommandDecorator`, `AuthorizationCommandDecorator`, `CachingQueryDecorator`; `BonusMultiplierScoring` | Add aspects without touching the use cases; a scoring variation without touching the scoring |
+| Decorator | Structural | `LoggingDecorator`, `ErrorHandlingDecorator` (wired by `UseCaseAspects`); `BonusMultiplierScoring` | Add aspects without touching the use cases; a scoring variation without touching the scoring |
 | Composite | Structural | `CompositeLevelSource` | Treat the app's and the server's levels as one source |
 | Facade | Structural | `AudioFacade` | One simple audio interface over music, sound effects and mute |
 | Strategy | Behavioural | `IGameRules`, `IScoringPolicy`, `IPieceSource`, `IStarRating`, `IProgressModel`, `ILevelUnlockPolicy`, `IStateSerializer`, cell and gesture mappers | Everything that varies between variants is an interchangeable class, with no `if` per variant |
@@ -126,6 +126,6 @@ Other patterns that appear: Repository, DTO, command/query handlers (CQS) and Co
 | P1 | Everything goes through a branch and a pull request. `main` is protected: one approval, the `commitlint` check, linear history, and *rebase and merge* only. | §6.2, §8 | Decided |
 | P2 | Conventional Commits, in English. | §6.2 | Decided |
 | P3 | Every pull request with AI-assisted logic, architecture, structure or tests adds its entry to `AI_USAGE.md`. The prompt is a faithful paraphrase; "Modifications" and "Lessons" are written by the team. | §7.2 | Decided |
-| P4 | Tests focus on the backend, as the professor asked, with as much coverage as possible there. In the client, CI runs `dart test` for any package that has a `test/` folder. | §3.6 | Decided |
+| P4 | The professor asked for tests above all on the backend, which keeps as much coverage as possible. The client has them too: every package has tests, CI fails a package without tests or below its coverage gate (`dart-packages.yml`), and every code change comes with its tests. This reverses the earlier "in the client, only packages that have a `test/` folder". | §3.6 | Decided |
 | P5 | The game is offered both as an APK in GitHub Releases and as a PWA. The professor can play it on another device. | §8 | Decided |
 | P6 | Project license: MIT. | §6.1 | Proposed |

@@ -42,7 +42,7 @@ Supporting rules:
 
 An earlier version of this ADR (update of 2026-12-02), and ADR-0003 (deviation D6), let the repositories of layer 3 import `shared_preferences` directly ("one hop") and had no `IKeyValueStore`. The team reversed it on 2026-12-10. With a Flutter plugin inside layer 3, the compiler could no longer guarantee that layer 3 has no Flutter, the repository tests would need `flutter test`, and changing the library would mean editing the repositories. With `IKeyValueStore`, layer 3 stays pure Dart and a repository is tested with an in-memory store. That version must not be used.
 
-The cost: for the repositories and the sound there are two hops (layer 3 interface, then the layer 4 class) and one interface per device capability. That departs from the one-hop design drawn in the class diagram shown in class, if `docs/DESIGN_DECISIONS.md` (F4) confirms that this is what it shows. The reversal pays this cost to keep layer 3 free of Flutter.
+The cost: for the repositories and the sound there are two hops (layer 3 interface, then the layer 4 class) and one interface per device capability. That departs from the one-hop design on the professor's whiteboard (`docs/DESIGN_DECISIONS.md`, F4), and the class diagram still draws it. The reversal pays this cost to keep layer 3 free of Flutter.
 
 ## Consequences
 

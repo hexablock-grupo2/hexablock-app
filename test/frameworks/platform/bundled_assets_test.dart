@@ -1,0 +1,134 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexablock_app/frameworks/platform/bundle_asset_reader.dart';
+import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
+
+import '../../support/results.dart';
+
+class _NoSubmission implements ILeaderboardSubmission {
+  @override
+  List<ResultSubmissionDto> resultsOf(PlayerProgress progress) => const [];
+}
+
+/// The sound ids each variant module declares, as the app registers them.
+List<Map<String, String>> _declaredSounds() => [
+  HexaLinesModule(
+    submission: _NoSubmission(),
+    factories: (_) => throw UnimplementedError(),
+  ).sounds(),
+  HexaFitModule(
+    submission: _NoSubmission(),
+    factories: (_) => throw UnimplementedError(),
+  ).sounds(),
+  HexaSortModule(
+    submission: _NoSubmission(),
+    factories: (_) => throw UnimplementedError(),
+  ).sounds(),
+  HexaMergeModule(
+    submission: _NoSubmission(),
+    factories: (_) => throw UnimplementedError(),
+  ).sounds(),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final reader = BundleAssetReader();
+
+  group('bundled sounds', () {
+    test('should_find_a_bundled_file_when_a_module_declares_a_sound', () async {
+      // Arrange
+      final ids = {
+        for (final sounds in _declaredSounds()) ...sounds.values,
+        ...AudioEventListener.defaultSounds.values,
+      };
+      final bundled = valueOf(await reader.list('assets/audio/sfx'));
+
+      // Act
+      final files = {
+        for (final id in ids) id: PluginSoundPlayer.effectFileOf(id),
+      };
+
+      // Assert
+      expect(ids, isNotEmpty);
+      for (final MapEntry(:key, :value) in files.entries) {
+        expect(bundled, contains(value), reason: 'the sound "$key"');
+      }
+    });
+
+    test('should_load_audio_data_when_a_declared_sound_is_read', () async {
+      // Arrange
+      final files = {
+        for (final sounds in _declaredSounds())
+          for (final id in sounds.values) PluginSoundPlayer.effectFileOf(id),
+      };
+
+      // Act
+      final loaded = [for (final file in files) await rootBundle.load(file)];
+
+      // Assert
+      for (final data in loaded) {
+        expect(data.lengthInBytes, greaterThan(44));
+      }
+    });
+
+    test('should_find_the_music_loop_when_the_music_id_is_resolved', () async {
+      // Arrange
+      final file = PluginSoundPlayer.musicFileOf(PluginSoundPlayer.musicId);
+
+      // Act
+      final bundled = valueOf(await reader.list('assets/audio/music'));
+
+      // Assert
+      expect(file, 'assets/audio/music/loop.wav');
+      expect(bundled, [file]);
+    });
+  });
+
+  group('bundled levels', () {
+    test(
+      'should_find_the_25_level_files_when_the_folders_are_listed',
+      () async {
+        // Arrange
+
+        // Act
+        final fit = valueOf(await reader.list('assets/levels/hexa-fit'));
+        final sort = valueOf(await reader.list('assets/levels/hexa-sort'));
+
+        // Assert
+        expect(fit, hasLength(15));
+        expect(sort, hasLength(10));
+        expect(
+          [...fit, ...sort].every((path) => path.endsWith('.json')),
+          isTrue,
+        );
+      },
+    );
+
+    test('should_read_every_level_when_the_asset_source_lists_them', () async {
+      // Arrange
+      final source = AssetLevelSource(reader);
+
+      // Act
+      final fit = valueOf(await source.levelsOf(const GameId('hexa-fit')));
+      final sort = valueOf(await source.levelsOf(const GameId('hexa-sort')));
+
+      // Assert
+      expect(fit, hasLength(15));
+      expect(sort, hasLength(10));
+    });
+
+    test('should_find_no_levels_when_the_game_has_no_folder', () async {
+      // Arrange
+      final source = AssetLevelSource(reader);
+
+      // Act
+      final lines = valueOf(await source.levelsOf(const GameId('hexa-lines')));
+
+      // Assert
+      expect(lines, isEmpty);
+    });
+  });
+}

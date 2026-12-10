@@ -1,0 +1,210 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
+import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
+
+/// Records what it is asked and plays nothing.
+class _FakeBackend implements AudioBackend {
+  final List<String> played = [];
+  final List<String> looped = [];
+  int stops = 0;
+  Object? failure;
+
+  @override
+  Future<void> playOnce(String file) async {
+    _failIfBroken();
+    played.add(file);
+  }
+
+  @override
+  Future<void> playLooped(String file) async {
+    _failIfBroken();
+    looped.add(file);
+  }
+
+  @override
+  Future<void> stop() async {
+    _failIfBroken();
+    stops++;
+  }
+
+  void _failIfBroken() {
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+  }
+}
+
+void main() {
+  late _FakeBackend effects;
+  late _FakeBackend music;
+  late PluginSoundPlayer effectPlayer;
+  late PluginSoundPlayer musicPlayer;
+
+  setUp(() {
+    effects = _FakeBackend();
+    music = _FakeBackend();
+    effectPlayer = PluginSoundPlayer.effects(effects);
+    musicPlayer = PluginSoundPlayer.music(music);
+  });
+
+  group('PluginSoundPlayer effects', () {
+    test('should_play_the_sfx_file_when_an_effect_id_is_played', () async {
+      // Arrange
+
+      // Act
+      await effectPlayer.play('game-over');
+
+      // Assert
+      expect(effects.played, ['assets/audio/sfx/game-over.wav']);
+    });
+
+    test('should_play_both_when_the_same_effect_is_played_twice', () async {
+      // Arrange
+      final first = effectPlayer.play('place');
+
+      // Act
+      final second = effectPlayer.play('place');
+      await Future.wait([first, second]);
+
+      // Assert
+      expect(effects.played, [
+        'assets/audio/sfx/place.wav',
+        'assets/audio/sfx/place.wav',
+      ]);
+      expect(effects.stops, 0);
+    });
+
+    test('should_stop_the_backend_when_stopped', () async {
+      // Arrange
+
+      // Act
+      await effectPlayer.stop();
+
+      // Assert
+      expect(effects.stops, 1);
+    });
+
+    // The failure comes as a failed future, never as a throw from the call.
+    test(
+      'should_fail_without_playing_when_the_id_is_not_a_sound_name',
+      () async {
+        // Arrange
+        const wrong = ['', 'Place', '../music/loop', 'a b', 'place.wav', '-x'];
+
+        // Act
+        final attempts = wrong.map(effectPlayer.play).toList();
+
+        // Assert
+        for (final attempt in attempts) {
+          await expectLater(attempt, throwsArgumentError);
+        }
+        expect(effects.played, isEmpty);
+      },
+    );
+  });
+
+  group('PluginSoundPlayer music', () {
+    test('should_loop_the_music_file_when_the_music_id_is_looped', () async {
+      // Arrange
+
+      // Act
+      await musicPlayer.loop(PluginSoundPlayer.musicId);
+
+      // Assert
+      expect(music.looped, ['assets/audio/music/loop.wav']);
+    });
+
+    test('should_use_the_id_the_audio_facade_asks_for_when_music_starts', () {
+      // Arrange
+
+      // Act
+      const id = PluginSoundPlayer.musicId;
+
+      // Assert
+      expect(id, AudioFacade.defaultMusicSound);
+    });
+
+    test('should_fail_without_looping_when_the_id_is_not_music', () async {
+      // Arrange
+
+      // Act
+      final attempt = musicPlayer.loop('place');
+
+      // Assert
+      await expectLater(attempt, throwsArgumentError);
+      expect(music.looped, isEmpty);
+    });
+  });
+
+  group('PluginSoundPlayer with the audio facade', () {
+    late AudioFacade audio;
+
+    setUp(() {
+      audio = AudioFacade(music: musicPlayer, effects: effectPlayer);
+    });
+
+    test('should_stop_the_music_when_it_is_muted', () async {
+      // Arrange
+      await audio.startMusic();
+
+      // Act
+      await audio.setMusicMuted(true);
+
+      // Assert
+      expect(music.looped, hasLength(1));
+      expect(music.stops, 1);
+    });
+
+    test('should_loop_the_music_again_when_it_is_unmuted', () async {
+      // Arrange
+      await audio.startMusic();
+      await audio.setMusicMuted(true);
+
+      // Act
+      await audio.setMusicMuted(false);
+
+      // Assert
+      expect(music.looped, hasLength(2));
+    });
+
+    test('should_play_no_effect_when_effects_are_muted', () async {
+      // Arrange
+      await audio.setSoundMuted(true);
+
+      // Act
+      await audio.playEffect('place');
+
+      // Assert
+      expect(effects.played, isEmpty);
+      expect(effects.stops, 1);
+    });
+
+    test('should_play_the_effect_when_effects_are_not_muted', () async {
+      // Arrange
+
+      // Act
+      await audio.playEffect('clear');
+
+      // Assert
+      expect(effects.played, ['assets/audio/sfx/clear.wav']);
+    });
+
+    test('should_not_throw_when_the_device_cannot_play', () async {
+      // Arrange
+      effects.failure = StateError('no audio device');
+      music.failure = StateError('no audio device');
+
+      // Act
+      Future<void> act() async {
+        await audio.startMusic();
+        await audio.playEffect('place');
+        await audio.setMusicMuted(true);
+      }
+
+      // Assert
+      await expectLater(act(), completes);
+    });
+  });
+}

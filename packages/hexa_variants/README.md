@@ -59,7 +59,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 | `TPiece` | `ColorStack`: the tray offers stacks |
 
 - **Rules** (`SortRules`):
-  - the offered stack goes only on an empty cell;
+  - the offered stack goes only on an empty cell, and placing it raises a `stack-placed` event first (it scores nothing, and only gives the move a sound);
   - then the cascade: while two neighbouring stacks show the same colour on top, the top chips of one move onto the other. Each step goes towards the stack with the most chips of that colour on top; on a tie, towards the cell that comes first by (q, r) (R4);
   - a stack that gathers ten chips of one colour on top loses those ten and meets one goal (R3);
   - the level is won when its goals are met and lost when the board is full.

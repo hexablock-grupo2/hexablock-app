@@ -161,6 +161,7 @@ void main() {
       final result = valueOf(session.result());
       expect(turn.snapshot.outcome, GameOutcome.victory);
       expect(namesOf(turn.events), [
+        'stack-placed',
         'stack-merged',
         'stack-completed',
         'game-over',

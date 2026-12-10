@@ -43,5 +43,6 @@ export 'src/hexa_sort/sort_stack_source.dart';
 export 'src/hexa_sort/sort_state.dart';
 export 'src/hexa_sort/stack_completed.dart';
 export 'src/hexa_sort/stack_merged.dart';
+export 'src/hexa_sort/stack_placed.dart';
 export 'src/shared/invalid_level.dart';
 export 'src/shared/tile_color.dart';

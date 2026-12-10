@@ -7,11 +7,13 @@ import 'place_stack.dart';
 import 'sort_state.dart';
 import 'stack_completed.dart';
 import 'stack_merged.dart';
+import 'stack_placed.dart';
 
 /// The rules of Hexa Sort (§1.3), as the four steps of the turn template:
 ///
 /// - **validate:** the offered stack goes only on an empty cell;
-/// - **apply:** the stack is placed and the tray offers a new one;
+/// - **apply:** the stack is placed (a `stack-placed` event, which scores
+///   nothing) and the tray offers a new one;
 /// - **resolve:** the cascade. While two neighbouring stacks show the same
 ///   colour on top, the top chips of one move onto the other. A stack that
 ///   gathers ten chips of one colour on top loses those ten and meets one
@@ -79,6 +81,7 @@ final class SortRules
       goalsDone: state.goalsDone,
       goalsTarget: state.goalsTarget,
     ),
+    [StackPlaced(move.at)],
   );
 
   /// The cascade. It always ends: every transfer joins two runs of one

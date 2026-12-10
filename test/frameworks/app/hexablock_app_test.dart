@@ -1,33 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/app/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/l10n/generated/app_localizations.dart';
-import 'package:hexablock_app/frameworks/presentation/home/placeholder_home.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('should_render_app_title_when_app_starts', (tester) async {
-    // Arrange
-    const app = HexaBlockApp(home: PlaceholderHome());
-
-    // Act
-    await tester.pumpWidget(app);
-    await tester.pumpAndSettle();
-
-    // Assert
-    expect(find.text('HexaBlock Suite'), findsOneWidget);
-  });
-
   testWidgets('should_use_hexa_theme_when_app_starts', (tester) async {
     // Arrange
-    const app = HexaBlockApp(home: PlaceholderHome());
+    const app = HexaBlockApp(home: Scaffold());
 
     // Act
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
 
     // Assert
-    final context = tester.element(find.byType(PlaceholderHome));
+    final context = tester.element(find.byType(Scaffold));
     expect(Theme.of(context).extension<HexaTheme>(), HexaTheme.dark);
   });
 
@@ -35,14 +22,14 @@ void main() {
     tester,
   ) async {
     // Arrange
-    const app = HexaBlockApp(locale: Locale('es'), home: PlaceholderHome());
+    const app = HexaBlockApp(locale: Locale('es'), home: Scaffold());
 
     // Act
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
 
     // Assert
-    final context = tester.element(find.byType(PlaceholderHome));
+    final context = tester.element(find.byType(Scaffold));
     expect(AppLocalizations.of(context).homeSettingsTooltip, 'Ajustes');
   });
 }

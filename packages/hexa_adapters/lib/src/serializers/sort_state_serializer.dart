@@ -8,6 +8,7 @@ import '../shared/json_map.dart';
 import '../shared/json_support.dart';
 import 'board_serializer.dart';
 import 'piece_json.dart';
+import 'stack_chips.dart';
 import 'state_serializer.dart';
 
 /// Saves and restores the state of Hexa Sort: the board, where each cell is
@@ -54,19 +55,10 @@ final class SortStateSerializer implements IStateSerializer<SortState> {
     return const Failure(AdapterErrors.unreadableData);
   }
 
-  /// The colours of [stack], from the bottom up: a stack only shows its top,
-  /// so the chips are taken off one by one.
-  static Object _stackToJson(ColorStack stack) {
-    final fromTheTop = <String>[];
-    for (
-      var rest = Optional.of(stack);
-      rest is Present<ColorStack>;
-      rest = rest.value.withoutTop(1)
-    ) {
-      fromTheTop.add(rest.value.topColor().name);
-    }
-    return fromTheTop.reversed.toList();
-  }
+  /// The colour names of [stack], from the bottom up.
+  static Object _stackToJson(ColorStack stack) => [
+    for (final chip in stackChips(stack)) chip.name,
+  ];
 
   /// A stack has at least one chip.
   static Optional<ColorStack> _readStack(dynamic json) {

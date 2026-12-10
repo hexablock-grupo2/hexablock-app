@@ -1,0 +1,483 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexablock_app/frameworks/navigation/app_dependencies.dart';
+import 'package:hexablock_app/frameworks/navigation/hexablock_root.dart';
+import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/game_fakes.dart';
+import '../../support/pump_screen.dart';
+import '../../support/stub_services.dart';
+
+/// The whole app on fakes: four games, stubbed services, real view models.
+class _World {
+  _World({this.online = true}) {
+    catalog = catalogOf([lines, fit, sort, merge]);
+    settingsQuery = StubQuery.success(const UserSettings.defaults());
+    levelsQuery = StubQuery.success(_levelSlots());
+    final syncProgress = StubCommand<SyncProgress, void>.success(null);
+    dependencies = AppDependencies(
+      catalog: catalog,
+      home: HomeViewModel(
+        catalog: catalog,
+        syncProgress: syncProgress,
+        syncLeaderboard: StubCommand<SyncLeaderboard, void>.success(null),
+      ),
+      settings: SettingsViewModel(
+        getSettings: settingsQuery,
+        changeLanguage: StubCommand<ChangeLanguage, void>.success(null),
+        setSoundMuted: StubCommand<SetSoundMuted, void>.success(null),
+        setMusicMuted: StubCommand<SetMusicMuted, void>.success(null),
+        resetProgress: StubCommand<ResetProgress, void>.success(null),
+        supportedLanguages: const ['es', 'en'],
+      ),
+      login: LoginViewModel(
+        login: StubCommand<Login, void>.success(null),
+        register: StubCommand<RegisterUser, void>.success(null),
+        syncProgress: syncProgress,
+      ),
+      leaderboard: LeaderboardViewModel(
+        leaderboard: StubQuery<GetLeaderboard, List<LeaderboardEntry>>.success(
+          const [LeaderboardEntry(rank: 1, player: 'ana', score: 900)],
+        ),
+        levels: levelsQuery,
+        catalog: catalog,
+      ),
+      levels: LevelSelectViewModel(levels: levelsQuery, catalog: catalog),
+      createResult: (game, result) =>
+          ResultViewModel(game: game, result: result, levels: levelsQuery),
+      online: online,
+    );
+  }
+
+  final bool online;
+  final lines = FakeVariant('hexa-lines');
+  final fit = FakeVariant(
+    'hexa-fit',
+    hasLevels: true,
+    unit: LeaderboardUnit.stars,
+  );
+  final sort = FakeVariant('hexa-sort', hasLevels: true);
+  final merge = FakeVariant('hexa-merge');
+  late final VariantCatalog catalog;
+  late final StubQuery<GetUserSettings, UserSettings> settingsQuery;
+  late final StubQuery<GetLevelSelection, List<LevelSlot>> levelsQuery;
+  late final AppDependencies dependencies;
+
+  FakeGameViewModel get linesGame =>
+      lines.createGameViewModel() as FakeGameViewModel;
+
+  Widget get app => HexaBlockRoot(dependencies: dependencies);
+}
+
+List<LevelSlot> _levelSlots() => [
+  for (var order = 1; order <= 3; order++)
+    LevelSlot(
+      levelId: LevelId('hexa-fit-0$order'),
+      order: order,
+      unlocked: order <= 2,
+      completed: false,
+      stars: 0,
+    ),
+];
+
+Future<void> _start(WidgetTester tester, _World world) async {
+  setScreenSize(tester, const Size(360, 1200));
+  await tester.pumpWidget(world.app);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tapPlay(WidgetTester tester, int card) async {
+  await tester.tap(find.text('Play').at(card));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('play', () {
+    testWidgets('should_open_the_game_when_play_is_tapped_on_an_endless_game', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await _tapPlay(tester, 0);
+
+      // Assert
+      expect(find.byType(GameScreen), findsOneWidget);
+      expect(world.linesGame.started, [const Optional<LevelId>.empty()]);
+    });
+
+    testWidgets('should_open_the_level_selection_when_the_game_has_levels', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await _tapPlay(tester, 1);
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.bySemanticsLabel('Level 1'), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('should_start_that_level_when_a_level_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+
+      // Act
+      await tester.tap(find.text('2'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      final game = world.fit.createGameViewModel() as FakeGameViewModel;
+      expect(game.started, [const Optional.of(LevelId('hexa-fit-02'))]);
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_continue_the_saved_game_when_continue_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.text('Continue').first);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.linesGame.continued, 1);
+      expect(world.linesGame.started, isEmpty);
+    });
+
+    testWidgets('should_leave_the_game_when_exit_is_chosen_in_the_pause_menu', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+
+      // Act
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Exit to menu'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('HEXA LINES'), findsOneWidget);
+    });
+  });
+
+  group('replace a saved game', () {
+    testWidgets('should_ask_before_replacing_when_a_game_is_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.text('New game').first);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Replace the saved game?'), findsOneWidget);
+      expect(world.linesGame.started, isEmpty);
+    });
+
+    testWidgets('should_start_the_new_game_when_replacing_is_confirmed', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+      await tester.tap(find.text('New game').first);
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.linesGame.started, [const Optional<LevelId>.empty()]);
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_keep_the_saved_game_when_replacing_is_cancelled', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Success(true);
+      await _start(tester, world);
+      await tester.tap(find.text('New game').first);
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.linesGame.started, isEmpty);
+      expect(find.byType(GameScreen), findsNothing);
+    });
+
+    testWidgets('should_not_ask_when_the_saved_game_cannot_be_read', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.lines.saved = const Failure(AdapterErrors.unreadableData);
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.text('Start new').first);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Replace the saved game?'), findsNothing);
+      expect(world.linesGame.started, [const Optional<LevelId>.empty()]);
+    });
+  });
+
+  group('result', () {
+    testWidgets('should_show_the_result_when_the_game_ends', (tester) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+
+      // Act
+      world.linesGame.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('VICTORY!'), findsOneWidget);
+    });
+
+    testWidgets('should_start_another_game_when_new_game_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame;
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      game.emit(buildState(gameId: 'hexa-lines'));
+
+      // Act
+      await tester.tap(find.text('New game'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(game.started, hasLength(2));
+      expect(find.byType(GameScreen), findsOneWidget);
+    });
+
+    testWidgets('should_show_the_home_cards_again_when_home_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      world.lines.saved = const Success(true);
+      world.linesGame.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('HEXA LINES'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+    });
+  });
+
+  group('buttons of the home screen', () {
+    testWidgets('should_open_the_settings_when_the_settings_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Mute music'), findsOneWidget);
+    });
+
+    testWidgets('should_switch_the_language_when_one_is_chosen_in_settings', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Español'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Jugar'), findsWidgets);
+      expect(find.text('Play'), findsNothing);
+    });
+
+    testWidgets('should_start_in_the_saved_language_when_settings_say_so', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.settingsQuery.handler = (_) async => const Success(
+        UserSettings(
+          language: Optional.of('es'),
+          soundMuted: false,
+          musicMuted: false,
+        ),
+      );
+
+      // Act
+      await _start(tester, world);
+
+      // Assert
+      expect(find.text('Jugar'), findsWidgets);
+    });
+
+    testWidgets('should_open_the_leaderboard_when_its_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.byTooltip('Leaderboard'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('ana'), findsOneWidget);
+    });
+
+    testWidgets('should_open_the_account_when_its_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.byTooltip('Account'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-email')), findsOneWidget);
+    });
+
+    testWidgets('should_return_home_and_say_so_when_the_player_signs_in', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await tester.tap(find.byTooltip('Account'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('auth-email')),
+        'ana@hexablock.dev',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('auth-password')),
+        'secret-123',
+      );
+
+      // Act
+      await tester.tap(find.byKey(const ValueKey('auth-submit')));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-email')), findsNothing);
+      expect(find.text('You are signed in.'), findsOneWidget);
+    });
+
+    testWidgets(
+      'should_hide_leaderboard_and_account_when_the_build_is_offline',
+      (tester) async {
+        // Arrange
+        final world = _World(online: false);
+
+        // Act
+        await _start(tester, world);
+
+        // Assert
+        expect(find.byTooltip('Leaderboard'), findsNothing);
+        expect(find.byTooltip('Account'), findsNothing);
+        expect(find.byTooltip('Settings'), findsOneWidget);
+      },
+    );
+
+    testWidgets('should_show_the_offline_note_when_the_build_is_offline', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World(online: false);
+      await _start(tester, world);
+
+      // Act
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('offline build'),
+        100,
+      );
+
+      // Assert
+      expect(find.textContaining('offline build'), findsOneWidget);
+    });
+  });
+}

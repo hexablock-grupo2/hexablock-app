@@ -14,6 +14,7 @@ class HexaBlockApp extends StatelessWidget {
     this.locale,
     this.navigatorKey,
     this.scaffoldMessengerKey,
+    this.navigatorObservers = const [],
   });
 
   final Widget home;
@@ -22,6 +23,9 @@ class HexaBlockApp extends StatelessWidget {
   final Locale? locale;
   final GlobalKey<NavigatorState>? navigatorKey;
   final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
+
+  /// Watchers of the route changes.
+  final List<NavigatorObserver> navigatorObservers;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class HexaBlockApp extends StatelessWidget {
       localizationsDelegates: appLocalizationsDelegates,
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
+      navigatorObservers: navigatorObservers,
       home: home,
     );
   }

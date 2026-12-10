@@ -994,6 +994,24 @@ void main() {
       expect(viewModel.continued, 1);
     });
 
+    testWidgets(
+      'should_offer_no_retry_when_the_code_matches_with_a_new_message',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState())
+          ..continueFailure = AppError(
+            AdapterErrors.unreadableData.code,
+            'Another explanation.',
+          );
+
+        // Act
+        await _pump(tester, viewModel, launch: const ContinueSavedGame());
+
+        // Assert
+        expect(find.text('Retry'), findsNothing);
+      },
+    );
+
     testWidgets('should_offer_no_retry_when_there_is_no_saved_game', (
       tester,
     ) async {
@@ -1225,6 +1243,59 @@ void main() {
       // Assert
       expect(tester.takeException(), isNull);
       expect(viewModel.paused, 1);
+    });
+
+    testWidgets(
+      'should_be_paused_when_the_app_was_hidden_while_the_game_loaded',
+      (tester) async {
+        // Arrange
+        final gate = Completer<void>();
+        final viewModel = FakeGameViewModel(buildState())
+          ..startGate = gate.future;
+        await _pump(
+          tester,
+          viewModel,
+          launch: const StartNewGame(Optional.empty()),
+          settle: false,
+        );
+
+        // Act
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        gate.complete();
+        await tester.pump();
+        await tester.pump();
+
+        // Assert
+        expect(viewModel.paused, 1);
+        expect(viewModel.state.paused, isTrue);
+      },
+    );
+
+    testWidgets('should_not_pause_when_the_app_was_not_hidden_while_loading', (
+      tester,
+    ) async {
+      // Arrange
+      final gate = Completer<void>();
+      final viewModel = FakeGameViewModel(buildState())
+        ..startGate = gate.future;
+      await _pump(
+        tester,
+        viewModel,
+        launch: const StartNewGame(Optional.empty()),
+        settle: false,
+      );
+
+      // Act
+      gate.complete();
+      await tester.pump();
+      await tester.pump();
+
+      // Assert
+      expect(viewModel.paused, 0);
     });
 
     testWidgets(

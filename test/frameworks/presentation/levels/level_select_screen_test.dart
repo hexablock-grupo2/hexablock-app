@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';

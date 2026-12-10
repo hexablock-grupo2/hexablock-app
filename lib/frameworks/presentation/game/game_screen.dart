@@ -1,0 +1,336 @@
+import 'dart:async';
+
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/error_texts.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/keyed_texts.dart';
+import '../../platform/view_model_notifier.dart';
+import '../../theme/hexa_theme.dart';
+import '../widgets/async_states.dart';
+import '../widgets/hexa_app_bar.dart';
+import '../widgets/observed_builder.dart';
+import 'game_hud.dart';
+import 'game_launch.dart';
+import 'game_tray.dart';
+import 'hex_board_view.dart';
+import 'pause_menu_screen.dart';
+
+/// The one game screen, the same for every variant. Everything that belongs to
+/// a variant arrives as data in the view model's [GameScreenState]: this
+/// widget never asks which variant it shows.
+///
+/// The game pauses when the app goes to the background or the screen closes.
+class GameScreen extends StatefulWidget {
+  const GameScreen({
+    super.key,
+    required this.viewModel,
+    required this.launch,
+    required this.onFinished,
+    required this.onExit,
+    this.now = DateTime.now,
+  });
+
+  final IGameViewModel viewModel;
+
+  /// Where the game comes from.
+  final GameLaunch launch;
+
+  /// Called once when the game ends, with how it ended.
+  final void Function(GameResult result) onFinished;
+
+  /// Called when the player leaves from the pause menu.
+  final VoidCallback onExit;
+
+  /// The current time, for the stopwatch.
+  final DateTime Function() now;
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late final ViewModelNotifier _notifier;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the game was loaded. The first load fills it.
+  bool _ready = false;
+
+  /// Why the game could not be loaded, if it could not.
+  AppError? _loadError;
+
+  bool _finishReported = false;
+
+  IGameViewModel get _game => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _notifier = ViewModelNotifier(_game)..addListener(_reportFinish);
+    _lifecycle = AppLifecycleListener(
+      onHide: _pauseIfPlaying,
+      onPause: _pauseIfPlaying,
+    );
+    _begin();
+  }
+
+  @override
+  void dispose() {
+    // Leaving the screen stops the clock, so the saved play time is right.
+    _pauseIfPlaying();
+    _lifecycle.dispose();
+    _notifier.dispose();
+    super.dispose();
+  }
+
+  bool get _isPlaying => _ready && !_game.state.finished && !_game.state.paused;
+
+  void _pauseIfPlaying() {
+    if (_isPlaying) {
+      unawaited(_game.pause());
+    }
+  }
+
+  Future<void> _begin() async {
+    setState(() {
+      _ready = false;
+      _loadError = null;
+    });
+    final Result<GameScreenState, AppError> answer = switch (widget.launch) {
+      StartNewGame(:final level) => await _game.start(level),
+      ContinueSavedGame() => await _game.continueGame(),
+      ShowRunningGame() => Success(_game.state),
+    };
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      switch (answer) {
+        case Success():
+          _ready = true;
+        case Failure(:final error):
+          _loadError = error;
+      }
+    });
+    _reportFinish();
+  }
+
+  void _reportFinish() {
+    final state = _game.state;
+    if (!state.finished) {
+      _finishReported = false;
+      return;
+    }
+    if (_finishReported || !_ready) {
+      return;
+    }
+    if (state.result case Present(value: final result)) {
+      _finishReported = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          widget.onFinished(result);
+        }
+      });
+    }
+  }
+
+  /// Shows why a request failed, unless the player did nothing wrong: a
+  /// gesture that is not a move and a request made while another runs are
+  /// ignored.
+  void _showFailure(AppError error) {
+    final ignored =
+        error == PresentationErrors.gestureIgnored ||
+        error == PresentationErrors.busy;
+    if (ignored || !mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(errorTextOrNull(l10n, error) ?? l10n.gameMoveRejected),
+        ),
+      );
+  }
+
+  Future<void> _run(Future<Result<GameScreenState, AppError>> action) async {
+    if (await action case Failure(:final error)) {
+      _showFailure(error);
+    }
+  }
+
+  void _restart() => _run(_game.start(_game.state.levelId));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ObservedBuilder(
+      viewModel: _game,
+      builder: (context) {
+        final state = _game.state;
+        return Scaffold(
+          appBar: HexaAppBar(
+            title: variantTitle(l10n, state.gameId),
+            actions: [
+              if (state.showUndo)
+                _BarButton(
+                  tooltip: l10n.gameUndo,
+                  icon: Icons.undo_rounded,
+                  onPressed: _ready && state.canUndo && !state.busy
+                      ? () => _run(_game.undo())
+                      : null,
+                ),
+              if (state.showRedo)
+                _BarButton(
+                  tooltip: l10n.gameRedo,
+                  icon: Icons.redo_rounded,
+                  onPressed: _ready && state.canRedo && !state.busy
+                      ? () => _run(_game.redo())
+                      : null,
+                ),
+              _BarButton(
+                tooltip: l10n.gamePause,
+                icon: Icons.pause_rounded,
+                onPressed: _isPlaying ? () => _run(_game.pause()) : null,
+              ),
+            ],
+          ),
+          body: _body(context, l10n, state),
+        );
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l10n, GameScreenState s) {
+    if (_loadError case final error?) {
+      return ErrorView(
+        message: errorTextOrNull(l10n, error) ?? l10n.gameLoadError,
+        onRetry: _begin,
+      );
+    }
+    if (!_ready) {
+      return const LoadingView();
+    }
+    return Stack(
+      children: [
+        SafeArea(
+          top: false,
+          child: _GameBody(
+            state: s,
+            now: widget.now,
+            onGesture: (gesture) => _run(_game.play(gesture)),
+            onSelect: _game.selectTrayItem,
+            onRotate: (index, {required clockwise}) =>
+                _run(_game.play(RotateTrayItem(index, clockwise: clockwise))),
+          ),
+        ),
+        if (s.paused && !s.finished)
+          Positioned.fill(
+            child: PauseMenuScreen(
+              hint: variantHint(l10n, s.gameId),
+              onResume: () => _run(_game.resume()),
+              onRestart: _restart,
+              onExit: widget.onExit,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    icon: Icon(icon),
+    style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+    onPressed: onPressed,
+  );
+}
+
+class _GameBody extends StatelessWidget {
+  const _GameBody({
+    required this.state,
+    required this.now,
+    required this.onGesture,
+    required this.onSelect,
+    required this.onRotate,
+  });
+
+  final GameScreenState state;
+  final DateTime Function() now;
+  final void Function(BoardGesture gesture) onGesture;
+  final void Function(Optional<int> index) onSelect;
+  final void Function(int index, {required bool clockwise}) onRotate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GameHud(state: state, now: now),
+          SizedBox(
+            height: 28,
+            child: Center(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  switch (state.message) {
+                    Present(value: final message) => keyedText(
+                      l10n,
+                      message.key,
+                      args: message.args,
+                    ),
+                    Empty() => '',
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.accent,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: HexBoardView(
+              board: state.board,
+              enabled: !state.busy && !state.paused && !state.finished,
+              onGesture: onGesture,
+            ),
+          ),
+          if (state.panel.tray.items.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            GameTray(
+              tray: state.panel.tray,
+              enabled: !state.busy && !state.paused && !state.finished,
+              onSelect: onSelect,
+              onRotate: onRotate,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -73,4 +73,4 @@ dart format --output=none --set-exit-if-changed .
 dart analyze --fatal-infos
 ```
 
-The package has no tests yet. CI runs `dart test` as soon as a `test/` folder exists.
+Tests: `dart test` (see `test/`; the fake game is in `test/support/fake_variant.dart`).

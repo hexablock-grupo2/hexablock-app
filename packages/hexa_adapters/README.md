@@ -5,23 +5,26 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 ## Rules
 
 - **Only the inner layers and the libraries it adapts.** `pubspec.yaml` is the dependency rule of the layer: a package it does not declare cannot be imported (`depend_on_referenced_packages` is an error). It never imports the app's `lib/` (screens, widgets, composition root). **Pure Dart**, like layers 1 and 2: no Flutter and no plugin.
-- **What needs Flutter or the device stays in layer 4.** The repositories are here, where the statement puts them, but they save through a small interface of this layer, `IKeyValueStore`; layer 4 implements it with `shared_preferences` or `flutter_secure_storage`. The source code dependency points inwards (Dependency Inversion), and the library can change without touching a repository. A pure Dart library needs no interface in between.
+- **What needs Flutter or the device stays in layer 4.** The repositories are here, where the statement puts them, but they save through a small interface of this layer, `IKeyValueStore`; layer 4 implements it with `shared_preferences` or `flutter_secure_storage`. The source code dependency points inwards (Dependency Inversion), and the library can change without touching a repository. The bundled level files are read the same way, through `IAssetReader`.
+- **A pure Dart library is used directly.** `HexaApiClient` uses the `http` package with no interface in between: it receives an `http.Client` from outside, so a test passes a fake one, and `http` has no Flutter or device code.
 - **Failures in the type.** Every adapter answers `Result` or `Optional`. A library's exception is caught at the edge and becomes an `AppError`. No `?` in a public signature.
-- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, cell, gesture and panel mappers, leaderboard submissions, the sounds of its events) are separate classes behind small interfaces, and `IVariantModule` is the one object that gathers them for a variant. A new variant is a new module (Open/Closed): its sounds, for example, come from its module's `sounds()`, which the composition root is meant to merge into the audio listener's table, so the audio code does not change. This package has the four state serializers and the interfaces; it has no module yet.
+- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, cell, gesture and panel mappers, leaderboard submissions, the sounds of its events) are separate classes behind small interfaces, and `IVariantModule` is the one object that gathers them for a variant. Each variant has its module, `HexaLinesModule`, `HexaSortModule`, `HexaFitModule` and `HexaMergeModule`, in `lib/src/variants/<variant>/` next to its mappers. A new variant is a new module (Open/Closed): its sounds, for example, come from its module's `sounds()`, which the composition root is meant to merge into the audio listener's table, so the audio code does not change.
 
 ## Folders
 
 | Folder | What it holds |
 | --- | --- |
 | `lib/src/audio/` | `ISoundPlayer` (the device's player), `AudioFacade` (sound effects and music, each muted on its own) and `AudioEventListener` (plays the sound of each game event) |
-| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IPlayableVariant` and `IVariantModule` (everything particular to one variant, registered with one line) |
-| `lib/src/levels/` | `ILevelSource`: where the levels of a game come from (an interface only, for now) |
-| `lib/src/http/` | `ILeaderboardSubmission`: which results of a game go to its leaderboard (an interface only, for now) |
-| `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel` and `GameUseCases` (`game/`), `PresentationErrors` |
+| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IVariantModule` (everything particular to one variant, registered with one line), `IPlayableVariant` with its one implementation `PlayableVariant`, and `VariantCatalog` (the variants the app offers) |
+| `lib/src/variants/<variant>/` | One folder per variant: its module, its cell, gesture and panel mappers (and the Hexa Fit tray). `shared/` has what several variants use: the sounds every variant has and the shape drawn for a piece |
+| `lib/src/levels/` | `ILevelSource` and its sources (the bundled files, the server with a copy on the device, and both joined), `LevelRepository`, the level readers (one per game with levels) and the two factory providers |
+| `lib/src/http/` | `HexaApiClient` (the one place that talks HTTP, with token refresh), the three gateways, `ILeaderboardSubmission` with its three strategies, and the ledger of what was already sent |
+| `lib/src/offline/` | `OfflineServer`: the stand-in for the server when the app has no API address |
+| `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel`, `GameViewModel` and `GameUseCases` (`game/`), the view models of the home, level selection, result, settings, login and leaderboard screens, and `PresentationErrors` |
 | `lib/src/decorators/` | The aspects (AOP), `UseCaseAspects` that wires them, and the formatter of a game for the log |
 | `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens |
 | `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
-| `lib/src/dtos/` | Progress, saved game, level and leaderboard result as simple values, ready to become JSON |
+| `lib/src/dtos/` | Progress, saved game, level, leaderboard entry and leaderboard result as simple values, ready to become JSON |
 | `lib/src/storage/` | `IKeyValueStore`: where the repositories save, whatever the library is. `ISecureKeyValueStore`: one that encrypts, for the tokens |
 | `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart. `JsonMap` |
 
@@ -34,7 +37,12 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `IGameSessionRepository` | `LocalGameSessionRepository` | Saves through `IKeyValueStore`. `ListeningGameSessionRepository` wraps it and attaches the game event listeners once per game |
 | `IProgressRepository` | `LocalProgressRepository` | `load`, `save`, `loadAll` and `delete` |
 | `ISettingsRepository` | `LocalSettingsRepository` | |
-| `IAuthTokenRepository` | `SecureAuthTokenRepository` | Asks for an `ISecureKeyValueStore` |
+| `IAuthTokenRepository` | `SecureAuthTokenRepository` | Asks for an `ISecureKeyValueStore`. It also implements `IAuthTokenSource`, which `HexaApiClient` uses to read and replace the tokens |
+| `ILevelRepository` | `LevelRepository` | Lists the levels of a source in play order; the level's data is read when the game starts |
+| `IGameFactoryProvider` | `LevelGameFactoryProvider`, `EndlessGameFactoryProvider` | The first finds a level in the source, reads it and builds the factory; the second gives the one factory of a game without levels |
+| `IRemoteProgressGateway` | `HttpProgressGateway`, `OfflineServer` | |
+| `ILeaderboardGateway` | `HttpLeaderboardGateway`, `OfflineServer` | |
+| `IAuthGateway` | `HttpAuthGateway`, `OfflineServer` | |
 | `IAudioControl` | `AudioFacade` | Plays through `ISoundPlayer` |
 | `IGameEventListener` (engine) | `AudioEventListener` | Looks up the sound by `GameEvent.name()` |
 
@@ -45,13 +53,57 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `IKeyValueStore` | the preferences of the device | Layer 4 |
 | `ISecureKeyValueStore` | the keychain or keystore | Layer 4 |
 | `ISoundPlayer` | an audio plugin | Layer 4 |
+| `IAssetReader` | the app's asset bundle | Layer 4 |
 | `IStateSerializer<TState>` | `LinesStateSerializer`, `SortStateSerializer`, `FitStateSerializer`, `MergeStateSerializer` | Here |
+| `ILevelSource` | `AssetLevelSource`, `CachedRemoteLevelSource`, `CompositeLevelSource` | Here |
+| `ILevelReader<TLevel>` | `SortLevelReader`, `FitLevelReader` | Here |
+| `ILeaderboardSubmission` | `EndlessScoreSubmission`, `LevelScoreSubmission`, `LevelStarsSubmission` | Here |
+| `IAuthTokenSource` | `SecureAuthTokenRepository` | Here |
+| `ICellViewMapper`, `IGestureToMoveMapper`, `IGamePanelMapper` | four implementations of each, one per variant (for example `SortCellViewMapper`, `FitGestureMapper`, `MergePanelMapper`) | Here |
+| `IVariantModule` | `HexaLinesModule`, `HexaSortModule`, `HexaFitModule`, `HexaMergeModule` | Here |
+| `IPlayableVariant` | `PlayableVariant` | Here |
+| `IGameViewModel` | `GameViewModel` | Here |
 | `IObservable` | `ObservableViewModel` | Here. Layer 4 adapts it to the framework's change notifier |
-| `ILevelSource`, `ILeaderboardSubmission` | nothing yet | |
-| `ICellViewMapper`, `IGestureToMoveMapper`, `IGamePanelMapper` | nothing yet | |
-| `IVariantModule`, `IPlayableVariant`, `IGameViewModel` | nothing yet | |
 
-**Ports of layer 2 with no implementation in this package yet:** `ILevelRepository`, `IGameFactoryProvider`, `IRemoteProgressGateway`, `ILeaderboardGateway` and `IAuthGateway`. `IClock` and `ILogger` are ports of layer 2 that layer 4 implements.
+`IClock` and `ILogger` are ports of layer 2 that layer 4 implements.
+
+## Levels
+
+- **Where levels come from.** `ILevelSource` answers the levels of a game as `LevelDto` values (an id, the game, the order, a schema version and a `section` with the game's own data) and can refresh itself.
+  - `AssetLevelSource`: the JSON files bundled with the app, one file per level. A file that is not valid, or that belongs to another game, fails the whole list: a mistake in a bundled file must be seen.
+  - `CachedRemoteLevelSource`: the server's levels, kept on the device. `refresh` asks the server and saves the answer; `levelsOf` only reads what was saved, so the game never waits for the network to list its levels. The `ETag` of the server is saved with the levels and sent back, so an unchanged list costs a `304`. A refresh waits 3 seconds at most. A refresh that fails changes nothing, and levels written in a schema version this app does not read are left out.
+  - `CompositeLevelSource`: joins several sources. A level that is in more than one is taken from the last, so the sources are given from the least to the most trusted (the bundled ones first, the server's last). If one source fails, the others still answer: an unreachable server does not hide the bundled levels.
+- **Readers.** `ILevelReader<TLevel>` turns the `section` of a `LevelDto` into the level of one game (Strategy). `SortLevelReader` and `FitLevelReader` read the data and leave the checks to `SortLevelBuilder` and `FitLevelBuilder` of layer 1. Hexa Sort also limits the board radius, so a bad file from the server cannot build a giant board.
+- **Starting a game.** `LevelGameFactoryProvider` finds the level in the source, reads it and builds the variant's factory. It is the same class for every game with levels; only the reader and the build function change.
+
+## Server
+
+- **`HexaApiClient`** is the only class that sees HTTP. It builds the request, sends it and answers a `Result`: the gateways never see a status code, an exception or a token. A failed status becomes an `AppError` with the server's own code (or `http-<status>`), and any failure to get an answer becomes `network-unavailable`. A request that needs the account carries the access token. When the server answers 401, the client asks once for a new pair of tokens, saves it and sends the request again; requests that fail at the same time share that single refresh. If the refresh token is refused too, the tokens are deleted and the answer is `unauthenticated`. Tokens never reach a log or an error.
+- **Gateways.** `HttpAuthGateway` (login and register), `HttpProgressGateway` (pull and push the progress) and `HttpLeaderboardGateway` (read a leaderboard and send results) implement the three gateway ports of layer 2 over the client. A push only writes values inside the limits the API accepts, because the server refuses the whole push if one entry is wrong.
+- **Which results each game sends** is an `ILeaderboardSubmission` (Strategy), because each game's leaderboard accepts different fields:
+
+  | Strategy | Used by | What it sends |
+  | --- | --- | --- |
+  | `EndlessScoreSubmission` | Hexa Lines, Hexa Merge | The best score, as a finished game with no level |
+  | `LevelScoreSubmission` | Hexa Sort | The best score of each completed level, as a victory |
+  | `LevelStarsSubmission` | Hexa Fit | The stars of each completed level, as a victory, and never a score: the API refuses any number there |
+
+- **Sent only once.** The API keeps every result it receives, so `HttpLeaderboardGateway` remembers in `SentResultsLedger` the best value sent for each game and level, and sends a result only when it beats that value. A result is recorded only after the server accepted it, so a failed send is tried again by the next sync. A result the server refuses for its content (it would be refused again) is skipped and the others still go. Any other failure (no connection, no session, a server error) stops and is answered.
+- **No server.** `OfflineServer` (Null Object) implements the three gateway ports and answers `offline` to every call at once, without waiting. The composition root can pick it when the app is built without an API address, and no use case notices.
+
+## View models
+
+The screens of layer 4 code against these, which are pure Dart and tested without widgets. All of them extend `ObservableViewModel`; each call answers a `Result`.
+
+| View model | Screen | What it does |
+| --- | --- | --- |
+| `GameViewModel` (behind `IGameViewModel`) | The game screen, the same for every variant | Starts, continues, plays gestures, undoes, redoes, pauses. One action runs at a time. It knows no variant: the mappers and the use cases come in from the module |
+| `HomeViewModel` | Home | One card per variant of the catalog, with its saved game, then a best-effort sync of progress and leaderboard |
+| `LevelSelectViewModel` | Level selection | The levels of a game with what the player won in each. An answer that arrives after a newer request is ignored |
+| `ResultViewModel` | Result | Finds the next level, plays it or retries, and, when given a publisher, sends the result to the leaderboards (best effort) |
+| `SettingsViewModel` | Settings | Language, the two mute switches and the reset of one game's progress on this device |
+| `LoginViewModel` | Login and register | Checks the form, calls the use case, and merges the progress after logging in |
+| `LeaderboardViewModel` | Leaderboard | The best entries of a game or level, in the unit of the variant (points or stars) |
 
 ## Aspects (AOP)
 
@@ -68,21 +120,23 @@ Both ports have the same `execute`, so one class implements the two. The wrapped
 
 **`UseCaseAspects` is the one place that wraps a use case.** `UseCaseAspects(logger, clock).command(inner, networkRetries: n)` (or `.query`) returns the use case wrapped from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry, and also the failure that error handling made out of an exception. It is meant for the composition root of layer 4, which does not exist yet: wrapping every use case there with it means no decorator is wired by hand.
 
-**Retries are opt-in.** `networkRetries` is `0` by default. `ErrorHandlingDecorator` retries only when the answer is `AdapterErrors.networkUnavailable`, and only that many times; any other failure is returned at once. So a command that is not safe to repeat is never sent twice unless the caller asks. The intended use is `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard` and `Login`; `RegisterUser` stays at `0`, because if the first request arrived, a second one would fail with "email already used".
+**Retries are opt-in.** `networkRetries` is `0` by default. `ErrorHandlingDecorator` retries only when the answer is `AdapterErrors.networkUnavailable`, and only that many times; any other failure is returned at once. So a command that is not safe to repeat is never sent twice unless the caller asks. The intended use is `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard` and `Login`; `RegisterUser` stays at `0`, because if the first request arrived, a second one would fail with "email already used". `offline` is not retried: repeating cannot change it.
 
 Metrics, authentication and the leaderboard cache are aspects of the backend only:
 - the duration that the logging aspect writes already covers the performance of the engine;
-- a gateway without a token does not send anything, so a session check in the client would repeat that, and the real check is on the server;
+- the session lives in `HexaApiClient`, not in a decorator, because refreshing the token needs the HTTP exchange. A request that needs the account is not sent when there is no token (the client answers `unauthenticated`), so a session check in the client would repeat that, and the real check is on the server;
 - the leaderboard is expensive for the server, which caches it for every player.
 
 ## Storage
 
-| Repository | Store it receives | Key | What cannot be read is… |
+| Store user | Store it receives | Key | What cannot be read is… |
 | --- | --- | --- | --- |
 | `LocalProgressRepository` | Preferences | `progress.<game>` | a failure, so saving never replaces it with an empty progress. `delete(gameId)` does not read it, so it removes unreadable progress too: the way out used by the `ResetProgress` command. It resets this device only: the account is not changed, so for a logged-in player the next sync brings the account's progress back, and the saved game of that variant is kept |
 | `LocalGameSessionRepository` | Preferences | `saved-game.<game>` | a failure: there is a game, but it cannot be continued. Starting a new one replaces it |
 | `LocalSettingsRepository` | Preferences | `settings` | the default settings |
 | `SecureAuthTokenRepository` | Keychain or Keystore | `auth-tokens` | not logged in |
+| `SentResultsLedger` (inside `HttpLeaderboardGateway`) | Preferences | `submitted.<game>` | an empty ledger: the results are sent again, which is safe because a leaderboard keeps each player's best, while losing a result is not |
+| `CachedRemoteLevelSource` | Preferences | `levels.<game>` and `levels-etag.<game>` | no saved levels (an empty list, so the bundled ones still show). The `ETag` is sent only when the saved levels can be read, and the next refresh replaces the damaged copy |
 
 - **The tokens can only go to the secure store.** `SecureAuthTokenRepository` asks for an `ISecureKeyValueStore`, which the preferences are not, so wiring it wrong in the composition root does not compile.
 - **Writing fails as a value.** When the device cannot write, the store answers `AppError.storageUnavailable`, and what was saved before stays.
@@ -93,8 +147,17 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `AdapterErrors` | Code | When |
 | --- | --- | --- |
 | `networkUnavailable` | `network-unavailable` | The server could not be reached. `ErrorHandlingDecorator` retries it where configured |
+| `offline` | `offline` | The app has no server (built without an API address). Answered at once by `OfflineServer`, never retried |
+| `invalidResponse` | `invalid-response` | The server answered, but with data the app cannot read. Not retried |
+| `invalidRequest` | `invalid-request` | The route cannot be written as a URL (a part such as `..`), so nothing was sent. A mistake in the app |
+| `unauthenticated` | `unauthenticated` | The request needs an account and there is no valid session: nobody is logged in, or the refresh token was refused |
 | `unexpected` | `unexpected` | An adapter threw an `Exception`. An `Error` is a programming error and is not caught |
 | `unreadableData` | `unreadable-data` | What is saved on the device cannot be read, or is not what this version writes |
+| `levelNotFound` | `level-not-found` | There is no level with that id. An endless game gives it too when asked for a level |
+| `invalidLevel(message)` | `invalid-level` | A level file or a server answer is not a valid level. The message says what is wrong, for the log |
+| `levelRequired` | `level-required` | A game with levels was asked to start without choosing a level |
+
+The view models add their own in `PresentationErrors`: `busy`, `gesture-ignored`, `invalid-form`, `unsupported-language`, `unknown-game` and `no-next-level`.
 
 ## Bounded type parameters
 
@@ -104,6 +167,9 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `TState` of `ActiveGameLogFormatter` | `extends IGameState<TCell>` | The formatter reads the board from the state |
 | `TCell`, `TState` and `TPiece` of `LocalGameSessionRepository` | the same as `IGameSessionRepository` and `GameVariantFactory` | It only passes them along |
 | `TCell` and `TState` of `ListeningGameSessionRepository` | the same as `IGameSessionRepository` | It only passes them along. `TMove` has none |
+| `TCell`, `TState` and `TPiece` of `LevelGameFactoryProvider` and `EndlessGameFactoryProvider` | the same as `IGameFactoryProvider`: `TCell` and `TPiece` extend `Object`, `TState` extends `IGameState<TCell>` | They build and hand out a `GameVariantFactory`, which requires those bounds |
+| `TMove` of `LevelGameFactoryProvider`, `EndlessGameFactoryProvider` and `IGameFactoryProvider` | none | The factory only passes the move type along |
+| `TLevel` of `ILevelReader` and `LevelGameFactoryProvider` | `extends Object` | A level read from a file is never null: a bad file is an `InvalidLevel`, not a null |
 | `TIn`, `TOut` of `UseCaseAspects.command` and `.query` | none | The same as the decorators it builds |
 | `TCell` of `BoardSerializer` | `extends Object` | The engine's bound |
 | `TState` of `IStateSerializer` | none | It is only written and read as a whole |
@@ -112,6 +178,8 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `TMove` of `IGestureToMoveMapper` | `extends Object` | `toMove` answers an `Optional<TMove>`, which never holds null |
 | `TState` of `IGestureToMoveMapper` and `IGamePanelMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |
 | `TMove`, `TState` of `GameUseCases` | none | The same as the use cases it holds |
+| `TCell`, `TMove` of `GameViewModel` and `PlayableVariant` | `extends Object` | They match the mappers they use, which have those bounds |
+| `TState` of `GameViewModel` and `PlayableVariant` | `extends IGameState<TCell>` | The view model draws the board of any state, and reads it from `IGameState` |
 | `TCell`, `TState`, `TPiece` of `IVariantModule` | the same as `IGameFactoryProvider` | It hands out the variant's factory provider |
 | `TMove` of `IVariantModule` | `extends Object` | It hands out an `IGestureToMoveMapper<TMove, TState>` |
 
@@ -121,9 +189,10 @@ A new variant is new classes, never an edit to the engine, the generic use cases
 
 1. **State serializer.** Implement `IStateSerializer<TState>` (reuse `BoardSerializer` for the board), so a saved game of the variant can be continued.
 2. **Mappers.** Implement `ICellViewMapper<TCell>`, `IGestureToMoveMapper<TMove, TState>` and `IGamePanelMapper<TState>`, so the generic game screen can draw the variant and play its moves.
-3. **Leaderboard submission.** Implement `ILeaderboardSubmission`: which results of this game are sent, and with which fields.
-4. **Sounds.** Choose a sound id for each event of the variant (`GameEvent.name()`).
-5. **Module.** Gather the parts in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
-6. **Register it.** Add the module to the composition root of layer 4: one line. No use case, decorator or screen changes.
-7. **Tests.** Round-trip the serializer, check that a continued game plays like one that was never closed, and test each mapper with the variant's own cells and gestures.
-8. **Docs.** Update `docs/EXTENSIBILITY.md` and the tables in this file if a port or a bound changes.
+3. **Levels.** If the variant has levels, implement an `ILevelReader<TLevel>` for its section and build its provider with `LevelGameFactoryProvider`. If not, use `EndlessGameFactoryProvider`.
+4. **Leaderboard submission.** Reuse one of the three strategies, or implement `ILeaderboardSubmission`: which results of this game are sent, and with which fields.
+5. **Sounds.** Choose a sound id for each event of the variant (`GameEvent.name()`), next to the sounds every variant has.
+6. **Module.** Gather the parts in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
+7. **Register it.** Add the module to the composition root of layer 4: one line. No use case, decorator or screen changes.
+8. **Tests.** Round-trip the serializer, check that a continued game plays like one that was never closed, and test each mapper with the variant's own cells and gestures.
+9. **Docs.** Update `docs/EXTENSIBILITY.md` and the tables in this file if a port or a bound changes.

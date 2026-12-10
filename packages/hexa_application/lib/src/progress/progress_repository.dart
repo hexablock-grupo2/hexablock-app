@@ -19,7 +19,8 @@ abstract interface class IProgressRepository {
 
   /// Deletes the progress of [gameId] only, so the game starts from zero
   /// again. It works also when the saved progress cannot be read, and when
-  /// there is none. It fails with [AppError.storageUnavailable] when the
+  /// there is none. It changes this device only, not the player's account,
+  /// and it leaves the saved game alone. It fails with [AppError.storageUnavailable] when the
   /// device cannot write.
   @useResult
   Future<Result<void, AppError>> delete(GameId gameId);

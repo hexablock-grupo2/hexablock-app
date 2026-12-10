@@ -11,6 +11,11 @@ import 'reset_progress.dart';
 /// game of that variant fails to record its result until the progress is
 /// deleted. It never reads the progress, so it works on unreadable data.
 /// Resetting twice changes nothing, so it is safe to repeat.
+///
+/// It changes this device only: the account is not touched (the next sync of
+/// a logged-in player brings its progress back) and the saved game of the
+/// variant is kept. Do not run it while a game is being saved or a sync is
+/// running: both load the progress and then save it, and would write it back.
 final class ResetProgressUseCase
     implements ICommandService<ResetProgress, void> {
   ResetProgressUseCase(this._progress);

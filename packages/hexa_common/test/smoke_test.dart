@@ -4,16 +4,13 @@ import 'package:test/test.dart';
 void main() {
   test('should_expose_the_error_when_result_is_a_failure', () {
     // Arrange
-    const Result<int, String> result = Failure('not-found');
+    const result = Failure<int, String>('not-found');
 
     // Act
-    final text = switch (result) {
-      Success(:final value) => 'value $value',
-      Failure(:final error) => 'error $error',
-    };
+    final error = result.error;
 
     // Assert
     expect(result.isSuccess, isFalse);
-    expect(text, 'error not-found');
+    expect(error, 'not-found');
   });
 }

@@ -12,7 +12,7 @@ Problems the team already knows about, so nobody has to rediscover them. Each on
 | --- | --- | --- |
 | Q1 | May immutable domain values (board, score, ids) reach the view models, or must every use case response be a DTO? | A5: today responses carry domain values (`ActiveGameResponse`) and the view models turn them into view values; with strict DTOs, each variant needs extra classes in layer 2 |
 | Q2 | Should the class diagram draw the composition root (`main.dart`)? | The diagram draws it now, as one box (`lib/main.dart` and `lib/frameworks/di/`). This only confirms it |
-| Q3 | Hexa Merge: victory on the target tile (§1.4) or an endless game (§5.1)? | R1: today it is endless (`SCORING.md`); the change only touches `MergeRules.evaluate` |
+| Q3 | Hexa Merge: victory on the target tile (§1.4) or an endless game (§5.1)? | R1: today it is endless (`SCORING.md`); a target is a new rules class wrapping `MergeRules` plus a new factory and one registration (`docs/EXTENSIBILITY.md`) |
 | Q4 | The team put a pure Dart interface in layer 3 for what needs a plugin (F4, ADR-0002), instead of the one-hop design on the whiteboard. Does the professor accept that? | F4: the team has decided; this only confirms it for the defense |
 
 ## 2. Disagreements to settle between branches
@@ -38,7 +38,7 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 Things that work as the team decided, but that a player or the jury could take for bugs.
 
 - "Reset progress" clears this device only, and only for the current account. If the player is logged in, the next sync brings it back from the account, because the API has no delete. The list of results already sent is kept, so the leaderboard does not get them twice. A sync that is already running when the player resets can write the progress back: reset and sync should not run at the same time.
-- Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit (ADR-0002).
+- Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit; it is written in ADR-0002, which is still Proposed.
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
 - The app has not been run on a real phone yet. The tests run the widgets and the whole app with fake plugins, and CI builds a debug APK, but nobody has played a release build on a device.
 - The online features (login, sync, leaderboards) were only tested against a fake server. There is no hosted API, so the app has never talked to a real one.

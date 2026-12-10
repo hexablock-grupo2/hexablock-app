@@ -75,7 +75,7 @@ export const views = [
     short: 'modules',
     label: 'L3 · Variant modules',
     title: 'Layer 3: variant modules and mappers',
-    subtitle: 'packages/hexa_adapters: each variant ships one module that supplies its factory, mappers, serializer and submission. Layer 4 registers it with one line.',
+    subtitle: 'packages/hexa_adapters: each variant ships one module that supplies its factory, mappers, serializer and submission. One line in layer 4 registers it; its texts and the rest are listed in docs/EXTENSIBILITY.md.',
     groups: [
       'p-modules',
       'p-mappers',

@@ -28,7 +28,7 @@ The game uses the existing cell type `TileColor` as its cell and as its piece, s
 
 ### Step 1: layer 1, the game itself
 
-Create a folder `packages/hexa_variants/lib/src/hexa_fill/`. It may import `hexa_engine`, `hexa_common` and the shared `TileColor`, and nothing else (an architecture test checks it). Its files:
+Create a folder `packages/hexa_variants/lib/src/hexa_fill/`. It may import `hexa_engine`, `hexa_common`, `meta` and the shared `TileColor`, and nothing else (an architecture test checks it). Its files:
 
 | File | Class | Implements or extends |
 | --- | --- | --- |
@@ -58,6 +58,8 @@ final class HexaFillFactory
   // createRules and createScoring build FillRules and FillScoring
 }
 ```
+
+The snippet is abridged. The real class also has a constructor with the radius and the scoring policy, `gameId()`, `levelId()` (empty: no levels), the `@protected` annotations and the colour list `_palette`.
 
 Then add six `export` lines to the barrel `packages/hexa_variants/lib/hexa_variants.dart`, one per file. A test fails if a file of `src/` is not exported there.
 
@@ -105,7 +107,7 @@ One more edit in layer 3 is forced by a test: `AudioEventListener.defaultSounds`
 
 ### Step 3: layer 4, the registration
 
-1. **The registration line.** In `lib/frameworks/di/variants.dart`, add one line in `registerVariants`. The order of the lines is the order of the cards on the home screen:
+1. **The registration line.** In `lib/frameworks/di/variants.dart`, add one line in `registerVariants`. This line registers the game. The order of the lines is the order of the cards on the home screen:
 
    ```dart
    wiring.register(const HexaFillModule());
@@ -181,7 +183,7 @@ After the steps, these commands passed on the trial branch: `dart test` in `hexa
 
 What the trial showed:
 
-- Every non-test edit outside the new files is **a line or a few lines of registration**: the barrel exports, one line in `variants.dart`, the keys of the texts, and one row in the audio table.
+- One line registers the game, but it is not the only edit. Every non-test edit outside the new files is **a line or a few lines of registration**: the barrel exports, that line in `variants.dart`, the keys of the texts, and one row in the audio table. The rest is listed in the steps above.
 - **The engine, the use cases, the decorators, the repositories, the screens and the painter did not change.**
 - The most error-prone part is **the tests that list the games by hand** (the table in step 5). The compiler does not find them, but a test fails when one is missing.
 
@@ -217,9 +219,10 @@ wiring.register(HexaLinesModule(
 | Hexa Lines: the cleared-cell bonus or the streak cap | `LinesScoring(clearedCellBonus: 20, maxStreakBonus: 2)`, given to `HexaLinesFactory(scoring: …)` | `lines_scoring_test.dart` builds `LinesScoring(clearedCellBonus: 20, maxStreakBonus: 1)` |
 | Hexa Lines: other piece shapes | `HexaLinesFactory(catalog: Optional.of([Piece([HexCoord(0, 0), HexCoord(1, 0)])]))`. The default list is `HexaLinesFactory.standardCatalog()` | `should_draw_only_catalog_shapes_when_catalog_is_configured` |
 | Hexa Merge: how many undos | `LimitedUndo(moves: 1, uses: 1)` in `HexaMergeFactory.capabilities()`. `descriptor().hasUndo` in `HexaMergeModule` stays true | Tried with `uses: 3`: only `should_allow_one_undo_per_game_when_playing_merge` (`hexa_merge_factory_test.dart`) fails, because it says "one". Update it |
-| Hexa Merge: a target tile (victory) | `MergeRules.evaluate` in `packages/hexa_variants/lib/src/hexa_merge/merge_rules.dart`: return `GameOutcome.victory` when a tile reaches the target. It is `final` (it cannot be subclassed), so the change is in the method | Tried with a target of 8: a slide that makes an 8 gives `GameOutcome.victory`. Four existing tests that expect an endless game then fail and must be updated: three in the `evaluate` group of `merge_rules_test.dart` (for example `should_stay_in_progress_when_a_2048_tile_is_made`) and `should_lose_and_record_the_score_when_no_slide_is_left` in `hexa_merge_factory_test.dart`. The result view model already has a `victory` flag. The leaderboard rule still sends an endless game as a finished game with a score |
-| A new Hexa Sort level | A file `assets/levels/hexa-sort/hexa-sort-11.json` (`id`, `gameId`, `order`, `schemaVersion: 1` and a `section` with `radius`, `goals` and `colors`). The folder is already in `pubspec.yaml` | Tried: the new level is listed and builds into a game with no code change. The tests that count the shipped levels then fail and must say 11 (these four were the only failures in the full test runs of the app and of `hexa_adapters`): `should_build_every_shipped_level_when_level_files_are_read` and `should_list_levels_from_one_in_play_order_when_files_are_read` (`shipped_levels_test.dart`), and two in `test/frameworks/platform/bundled_assets_test.dart` (the "25 level files" test and the one that reads every level) |
-| A new Hexa Fit level | A file `assets/levels/hexa-fit/hexa-fit-16.json`: a `figure` (cells), the `pieces` (their total area must equal the figure's) and the `thresholds` (`maxMoves`, `maxTimeMs`). `FitLevelBuilder` refuses a level with a wrong area, a repeated piece id or no limits, but it does not check that the pieces can really cover the figure: that is for the level designer. The tests that count levels change like Hexa Sort's. Not tried | `shipped_levels_test.dart` |
+| Hexa Merge: a target tile (victory) | A new rules class that wraps `MergeRules`, and a new factory that uses it. See [a target tile in Hexa Merge](#a-target-tile-in-hexa-merge) | `target_merge_test.dart` (new) |
+| A new Hexa Sort level | One new JSON file, no code. See [a new level](#a-new-level) | `shipped_levels_test.dart`, `bundled_assets_test.dart` (counts) |
+| A new Hexa Fit level | One new JSON file, no code. See [a new level](#a-new-level) | `shipped_levels_test.dart` |
+| A new text in the HUD, the tray or a message | A key such as `stat.streak`, `tray.pieces` or `message.pointsGained`: the new entry in both ARB files (`app_en.arb` keeps the `@key` description) and one line in `lib/frameworks/l10n/keyed_texts.dart`. Then `flutter gen-l10n`. No screen changes. Until the line exists, the screen shows the key itself | `keyed_texts_test.dart` |
 | Stars of Hexa Fit | The points of each star are `FitScoring.starLimits` (1000, 1500, 2000). The two goals of a level are its `thresholds` in the level file | `fit_scoring_test.dart` |
 | Which results go to the leaderboard | The `submission:` argument of the module: `EndlessScoreSubmission`, `LevelScoreSubmission` or `LevelStarsSubmission`, or a new `ILeaderboardSubmission` | `variant_modules_test.dart` |
 | A sound for an event | The module's `sounds()` map (`'line-cleared': 'clear'`), and the file `assets/audio/sfx/<id>.wav`. A new event name also needs its row in `AudioEventListener.defaultSounds` | `audio_event_listener_test.dart` |
@@ -228,6 +231,32 @@ wiring.register(HexaLinesModule(
 | The server address | The build flag `--dart-define=API_BASE_URL=https://…` (see the README). No code changes | `app_start_test.dart` |
 
 A game saved with the old board size is restored by the factory of the new one. We did not try this, so clear the app data of the phone when you test a size change.
+
+### A target tile in Hexa Merge
+
+Hexa Merge is endless today. To win at a target tile, add two classes in `packages/hexa_variants/lib/src/hexa_merge/` and register them. `MergeRules` is `final`, so it cannot be subclassed, and its turn steps are `@protected`. The answer is to wrap it, not to edit it:
+
+- `TargetMergeRules` implements `IGameRules<NumberTile, Slide, MergeState>`. It holds a `MergeRules`, plays the turn with it, and when a tile reaches the target it returns the same turn with `GameOutcome.victory`.
+- `HexaMergeTargetFactory` is a `GameVariantFactory` like `HexaMergeFactory`. Its `createRules` returns `TargetMergeRules(MergeRules(...), target)`; the rest is the same as in `HexaMergeFactory`.
+- Two `export` lines in `packages/hexa_variants/lib/hexa_variants.dart`.
+- The registration, in `lib/frameworks/di/variants.dart`, through the `factories` argument of the module:
+
+  ```dart
+  wiring.register(HexaMergeModule(
+    factories: (_) => const EndlessGameFactoryProvider(
+      HexaMergeTargetFactory(target: 4096),
+    ),
+  ));
+  ```
+
+We tried it on the throwaway branch. The new tests pass (a slide that makes the target wins, a smaller tile goes on, and a whole game with a target of 8 ends in victory), `flutter analyze --fatal-infos` is clean, the other tests of `hexa_variants` and of the whole app still pass, and `HexaMergeFactory` and its tests did not change. The registration above plays the target game in the app. The result view model already has a `victory` flag. The leaderboard rule is not changed: it still sends the game as an endless one with a score.
+
+### A new level
+
+- A Hexa Sort level is a file `assets/levels/hexa-sort/hexa-sort-11.json` with `id`, `gameId`, `order`, `schemaVersion: 1` and a `section` with `radius`, `goals` and `colors`. The folder is already in `pubspec.yaml`.
+- A Hexa Fit level is a file `assets/levels/hexa-fit/hexa-fit-16.json` with a `figure` (cells), the `pieces` and the `thresholds` (`maxMoves`, `maxTimeMs`). The total area of the pieces must equal the area of the figure. `FitLevelBuilder` also refuses a repeated piece id or no limits. It does not check that the pieces can really cover the figure: that is for the level designer.
+- We tried the Sort level. It is listed and builds into a game with no code change. Four tests that count the shipped levels then fail and must say 11: two in `packages/hexa_adapters/test/levels/shipped_levels_test.dart` (`should_build_every_shipped_level_when_level_files_are_read` and `should_list_levels_from_one_in_play_order_when_files_are_read`) and two in `test/frameworks/platform/bundled_assets_test.dart` (the "25 level files" test and the one that reads every level). Nothing else failed in the full runs of the app and of `hexa_adapters`.
+- We did not try the Fit level. Its count tests change in the same way.
 
 ## 4. Swapping an infrastructure piece
 

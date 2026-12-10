@@ -15,12 +15,12 @@ Claude must use exactly these commands. The Flutter SDK is at `/root/HexaBlock/.
 
 - Language / framework: Dart 3.14 / Flutter 3.50.2 stable. Material comes from `package:material_ui`, not `package:flutter/material.dart`. The app is at the repo root; the five pure Dart packages are under `packages/` as path dependencies.
 - Install deps: `/root/HexaBlock/.tools/flutter/bin/flutter pub get` (also regenerates l10n from `l10n.yaml`). CI uses `--enforce-lockfile`, so commit `pubspec.lock` when dependencies change.
-- Run app / server: `/root/HexaBlock/.tools/flutter/bin/flutter run -d <device-id>` (`flutter devices` lists them). Web: `-d chrome`. From APP-23 on, the API base URL comes from `--dart-define=API_BASE_URL=<url>`; without it the app runs offline.
+- Run app / server: `/root/HexaBlock/.tools/flutter/bin/flutter run -d <device-id>` (`flutter devices` lists them). Web: `-d chrome`. The API base URL comes from `--dart-define=API_BASE_URL=<url>`; without it the app runs offline.
 - Run all tests: `/root/HexaBlock/.tools/flutter/bin/flutter test`
 - Run a single test file: `/root/HexaBlock/.tools/flutter/bin/flutter test test/path/to/file_test.dart`
 - Lint / static analysis: `/root/HexaBlock/.tools/flutter/bin/flutter analyze --fatal-infos`
 - Format: `/root/HexaBlock/.tools/flutter/bin/dart format .` (CI checks it with `--output=none --set-exit-if-changed`)
-- Web build: `/root/HexaBlock/.tools/flutter/bin/flutter build web`. The Android SDK is not installed here, so the APK is built only in CI (`flutter build apk --debug` in the `flutter-app` job).
+- Web build: `/root/HexaBlock/.tools/flutter/bin/flutter build web`. The Android SDK is not installed here, so the APK is built only in CI: a debug APK in the `flutter-app` job (`flutter build apk --debug`) and the release APK in `release.yml` (`flutter build apk --release`, when a `v*` tag is pushed).
 - Regenerate translations after editing an ARB: `/root/HexaBlock/.tools/flutter/bin/flutter gen-l10n` (generated files are committed).
 - Packages (`packages/<name>`), all with `/root/HexaBlock/.tools/flutter/bin/dart`: `pub get --directory=<abs path>`, `analyze <abs path>`, and `test` after a `cd` into the package.
 

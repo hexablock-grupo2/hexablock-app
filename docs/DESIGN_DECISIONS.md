@@ -79,7 +79,7 @@ The statement grades one generic engine, not four games (§2). When time is shor
 
 | ID | Variant | Decision | § | Status |
 | --- | --- | --- | --- | --- |
-| R1 | Merge | Endless for now: no target tile and no victory. The game ends when no slide changes the board. Changing this later only touches `MergeRules.evaluate`. | §1.4, §5.1 | Decided (question Q3 to the professor) |
+| R1 | Merge | Endless for now: no target tile and no victory. The game ends when no slide changes the board. Adding a target later is new code, not an edit of the engine: a rules class that wraps `MergeRules` (it is `final`), a factory that uses it, and one registration in `variants.dart` (see `docs/EXTENSIBILITY.md`). | §1.4, §5.1 | Decided (question Q3 to the professor) |
 | R2 | Merge | A tile merges at most once per slide, resolved from the destination edge. | §1.4 | Proposed |
 | R3 | Sort | When a stack holds 10 tiles of the same colour, those 10 tiles are removed and count as one goal. | §1.3 | Decided |
 | R4 | Sort | Tiles move to the neighbouring stack with the most tiles of that colour on top; on a tie, to the first cell by (q, r). The cascade repeats until nothing changes. | §1.3 | Proposed |

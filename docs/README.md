@@ -2,21 +2,23 @@
 
 | Path | Content | Required by the statement? |
 | --- | --- | --- |
-| `adr/` | Architecture Decision Records (one file per decision, numbered) | No (strongly recommended) |
+| `adr/` | Architecture Decision Records (one file per decision, numbered). All are still Proposed: the team has not reviewed them yet | No (strongly recommended) |
 | `DESIGN_DECISIONS.md` | Current client design: every decision with its reason, statement section and status | No (base for the README and the defense) |
-| `KNOWN_ISSUES.md` | Known problems, open questions for the professor and missing deliverables | No |
-| `EXTENSIBILITY.md` | How to add a fifth variant and swap an infrastructure adapter | Yes (§3.1) |
+| `KNOWN_ISSUES.md` | Known problems and limits, open questions for the professor and what is not done | No |
+| `EXTENSIBILITY.md` | How to add a fifth game, change a rule and swap an infrastructure piece | Yes (§3.1) |
 | `SCORING.md` | Scoring criteria per variant | Yes (§5.1.6) |
-| `diagrams/src/` | Editable diagram sources (`.puml` / `.drawio`; the class diagram's source is `class-model.mjs`) | Yes (§4) |
-| `diagrams/img/` | Exported high-resolution images, embedded in the README | Yes (§4) |
+| `THIRD_PARTY_NOTICES.md` | Licences of the assets and of the direct dependencies | No |
+| `diagrams/img/` | The drawings as SVG: the layers, the extensibility diagram and the class diagram in 16 sheets. They are embedded in the README | Yes (§4) |
 | `diagrams/viewer.html` | Interactive viewer: click a class to highlight its relations | No |
-| `diagrams/tools/` | Generator for the class diagram and the viewer (see `diagrams/README.md`) | No |
-| `specs/` | Behaviour specs / use cases that drive implementation and tests | No (recommended, see class material on Spec-Driven Development) |
+| `diagrams/src/` | Sources of the drawings: two hand-written SVG files, the class model `class-model.mjs` and its generated PlantUML copy | Yes (§4) |
+| `diagrams/tools/` | Generator and check for the class diagram and the viewer (see `diagrams/README.md`) | No |
+| `specs/` | Empty for now. It is for behaviour specs or use cases | No |
 
-Expected diagrams: `class-diagram`, `clean-architecture-layers`, `extensibility-diagram`.
+The diagrams are `clean-architecture-layers`, `extensibility-diagram` and the class diagram sheets `class-<sheet>`. How to read them and how to change the class diagram is in [`diagrams/README.md`](diagrams/README.md).
 
 Diagram conventions:
 
-- Prefer **PlantUML** (`.puml`): plain text, diff-able in PRs, readable by AI tools, supports generic/template classes (`class HexBoard<TCell>`).
-- Every diagram has the same base name in `src/` and `img/` (e.g. `src/class-diagram.puml` → `img/class-diagram.png`).
-- Mark the Clean Architecture layer of each class with a stereotype or colour and include a legend.
+- The class diagram is written once, as a model in `src/class-model.mjs`. Its images, its PlantUML copy and the viewer are generated from it, and a check compares the model with the Dart code.
+- The layers drawing and the extensibility drawing are edited by hand in `src/`, and the build copies them to `img/`.
+- Commit the source together with the regenerated files, so the pictures and their source never drift apart.
+- Every class is coloured by its Clean Architecture layer, and each sheet has a legend.

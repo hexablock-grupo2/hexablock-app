@@ -5,7 +5,7 @@ import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/views/panel_view.dart';
 import '../shared/shape_view.dart';
 
-/// Shows the three coloured pieces of the Hexa Lines tray and the streak.
+/// Shows the coloured pieces still in the tray (up to three) and the streak.
 final class LinesPanelMapper implements IGamePanelMapper<LinesState> {
   const LinesPanelMapper();
 

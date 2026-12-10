@@ -292,17 +292,85 @@ void main() {
       },
     );
 
-    test('should_fail_when_the_owner_record_is_damaged', () async {
+    test(
+      'should_repair_the_owner_record_when_a_login_follows_damage',
+      () async {
+        // Arrange
+        await anaPlaysAndLeaves();
+        phone.device.texts['progress-owner'] = '{broken';
+        expectUnreadable(await phone.progress.loadAll());
+
+        // Act
+        await phone.logIn('bob');
+        await phone.play(linesGame, 90);
+
+        // Assert
+        expect(await phone.scores(), {linesGame: 90});
+        await mustSucceed(phone.reset.execute(const ResetProgress(linesGame)));
+        expect(await phone.scores(), isEmpty);
+      },
+    );
+
+    test(
+      'should_hand_nothing_old_to_anyone_when_the_record_was_repaired',
+      () async {
+        // Arrange
+        await anaPlaysAndLeaves();
+        phone.device.texts['progress-owner'] = '{broken';
+        await phone.logIn('bob');
+        await phone.logOut();
+
+        // Act
+        await phone.logIn('ana');
+
+        // Assert
+        expect(await phone.scores(), isEmpty);
+      },
+    );
+
+    test(
+      'should_fail_and_keep_the_record_when_the_device_cannot_read_it',
+      () async {
+        // Arrange
+        await anaPlaysAndLeaves();
+        final record = phone.device.texts['progress-owner'];
+        phone.device.failReads = true;
+
+        // Act
+        final result = await phone.tryLogIn('bob');
+
+        // Assert
+        expectUnreadable(result);
+        expect(phone.device.texts['progress-owner'], record);
+      },
+    );
+  });
+
+  group('Tokens and progress from a build that had no owner record', () {
+    test('should_act_as_guest_until_the_next_login_and_then_inherit', () async {
       // Arrange
-      await anaPlaysAndLeaves();
-      phone.device.texts['progress-owner'] = '{broken';
+      await phone.logIn('ana');
+      await phone.play(linesGame, 70);
+      phone.device.texts.remove('progress-owner');
+      final updated = phone.restarted();
+      final callsBefore = server.calls.length;
 
       // Act
-      final result = await phone.tryLogIn('bob');
+      final beforeLogin = await updated.trySync();
+      final sentBeforeLogin = server.calls.length - callsBefore;
+      final authenticated = await updated.session.isAuthenticated();
+      final scoresBeforeLogin = await updated.scores();
+      await updated.logIn('ana');
+      await updated.sync();
 
       // Assert
-      expectUnreadable(result);
-      expectUnreadable(await phone.progress.loadAll());
+      expect(errorOf(beforeLogin), AdapterErrors.unauthenticated);
+      expect(sentBeforeLogin, 0);
+      expect(authenticated, isFalse);
+      expect(scoresBeforeLogin, {linesGame: 70});
+      expect(server.progress[FakeApi.idOf('ana')], {'hexa-lines': 70});
+      await updated.logIn('bob');
+      expect(await updated.scores(), isEmpty);
     });
   });
 

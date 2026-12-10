@@ -1,0 +1,225 @@
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/error_texts.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../theme/hexa_theme.dart';
+import '../widgets/hexa_app_bar.dart';
+import '../widgets/observed_builder.dart';
+
+/// Which form the screen shows.
+enum _Mode { login, register }
+
+/// Sign in and register, in one screen with two modes.
+///
+/// A field error comes from the view model's form rules and is translated
+/// here. A failure from the server is shown by its code, never by the
+/// server's own message.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({
+    super.key,
+    required this.viewModel,
+    required this.onSignedIn,
+  });
+
+  final LoginViewModel viewModel;
+
+  /// Called once the player is signed in.
+  final VoidCallback onSignedIn;
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _email = TextEditingController();
+  final _username = TextEditingController();
+  final _password = TextEditingController();
+  _Mode _mode = _Mode.login;
+
+  /// The last failure of the server or the device, if any.
+  AppError? _failure;
+
+  /// Whether the field errors in the view model belong to the form on screen.
+  /// They do not after a switch of mode, until the next submit.
+  bool _showFieldErrors = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _setMode(_Mode mode) => setState(() {
+    _mode = mode;
+    _failure = null;
+    _showFieldErrors = false;
+  });
+
+  Future<void> _submit() async {
+    final viewModel = widget.viewModel;
+    final answer = _mode == _Mode.register
+        ? await viewModel.register(
+            RegisterForm(
+              email: _email.text,
+              username: _username.text,
+              password: _password.text,
+            ),
+          )
+        : await viewModel.login(
+            LoginForm(email: _email.text, password: _password.text),
+          );
+    if (!mounted) {
+      return;
+    }
+    switch (answer) {
+      case Success():
+        setState(() => _failure = null);
+        widget.onSignedIn();
+      case Failure(:final error):
+        setState(() {
+          _showFieldErrors = true;
+          _failure =
+              error == PresentationErrors.invalidForm ||
+                  error == PresentationErrors.busy
+              ? null
+              : error;
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: HexaAppBar(title: l10n.authTitle),
+      body: ObservedBuilder(
+        viewModel: widget.viewModel,
+        builder: (context) => _form(context, l10n),
+      ),
+    );
+  }
+
+  Widget _form(BuildContext context, AppLocalizations l10n) {
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final state = widget.viewModel.state;
+    final errors = _showFieldErrors ? state.formErrors : FormErrors.none;
+    final registering = _mode == _Mode.register;
+    final failure = _failure;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        SegmentedButton<_Mode>(
+          segments: [
+            ButtonSegment(value: _Mode.login, label: Text(l10n.authLogin)),
+            ButtonSegment(
+              value: _Mode.register,
+              label: Text(l10n.authRegister),
+            ),
+          ],
+          selected: {_mode},
+          showSelectedIcon: false,
+          onSelectionChanged: (selection) => _setMode(selection.single),
+        ),
+        const SizedBox(height: 24),
+        TextField(
+          key: const ValueKey('auth-email'),
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l10n.authEmail,
+            errorText: _fieldText(l10n, errors.email),
+            errorMaxLines: 2,
+          ),
+        ),
+        if (registering) ...[
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('auth-username'),
+            controller: _username,
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.authUsername,
+              errorText: _fieldText(l10n, errors.username),
+              errorMaxLines: 2,
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        TextField(
+          key: const ValueKey('auth-password'),
+          controller: _password,
+          obscureText: true,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l10n.authPassword,
+            errorText: _fieldText(l10n, errors.password),
+            errorMaxLines: 2,
+          ),
+          onSubmitted: (_) => state.busy ? null : _submit(),
+        ),
+        if (failure != null) ...[
+          const SizedBox(height: 16),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              errorText(l10n, failure),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: tokens.colorFor('red')),
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        FilledButton(
+          key: const ValueKey('auth-submit'),
+          onPressed: state.busy ? null : _submit,
+          style: FilledButton.styleFrom(
+            backgroundColor: tokens.accent,
+            foregroundColor: tokens.onAccent,
+            minimumSize: const Size.fromHeight(52),
+          ),
+          child: state.busy
+              ? SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: tokens.onAccent,
+                    semanticsLabel: l10n.commonLoading,
+                  ),
+                )
+              : Text(
+                  registering ? l10n.authSubmitRegister : l10n.authSubmitLogin,
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+        ),
+      ],
+    );
+  }
+
+  static String? _fieldText(
+    AppLocalizations l10n,
+    Optional<FieldError> error,
+  ) => switch (error) {
+    Empty() => null,
+    Present(value: final field) => switch (field) {
+      FieldError.required => l10n.errorRequired,
+      FieldError.invalidEmail => l10n.errorInvalidEmail,
+      FieldError.usernameLength => l10n.errorUsernameLength(
+        AccountFormRules.usernameMin,
+        AccountFormRules.usernameMax,
+      ),
+      FieldError.usernameCharacters => l10n.errorUsernameCharacters,
+      FieldError.passwordLength => l10n.errorPasswordLength(
+        AccountFormRules.passwordMinBytes,
+        AccountFormRules.passwordMaxBytes,
+      ),
+    },
+  };
+}

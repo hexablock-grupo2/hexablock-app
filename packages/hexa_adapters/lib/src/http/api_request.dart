@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 final class ApiRequest {
   const ApiRequest({
     required this.method,
-    required this.path,
+    required this.segments,
     this.query = const {},
     this.body = const Optional.empty(),
     this.authenticated = false,
@@ -19,9 +19,11 @@ final class ApiRequest {
   /// The HTTP method, such as `GET` or `POST`.
   final String method;
 
-  /// The route, such as `/progress`. It is added to the base URL of the
-  /// client.
-  final String path;
+  /// The parts of the route, without encoding: `['games', gameId, 'levels']`.
+  /// The client encodes each one, so an id with a `/`, a space or an accent
+  /// stays one segment. `.`, `..` and an empty part cannot be sent, because
+  /// a URL resolves them: the client answers `invalid-request`.
+  final List<String> segments;
 
   /// The query parameters, without encoding.
   final Map<String, String> query;
@@ -38,5 +40,5 @@ final class ApiRequest {
   final Map<String, String> headers;
 
   @override
-  String toString() => 'ApiRequest($method $path)';
+  String toString() => 'ApiRequest($method /${segments.join('/')})';
 }

@@ -52,19 +52,57 @@ void main() {
       expect(levels, isEmpty);
     });
 
-    test('should_fail_with_the_first_failure_when_a_source_fails', () async {
-      // Arrange
-      final composite = CompositeLevelSource([
-        StubLevelSource([levelDto('hexa-fit-01')]),
-        StubLevelSource(const [], error: down),
-      ]);
+    test(
+      'should_keep_the_levels_that_answered_when_one_source_fails',
+      () async {
+        // Arrange
+        final composite = CompositeLevelSource([
+          StubLevelSource([levelDto('hexa-fit-01')]),
+          StubLevelSource(const [], error: down),
+        ]);
 
-      // Act
-      final result = await composite.levelsOf(fit);
+        // Act
+        final levels = valueOf(await composite.levelsOf(fit));
 
-      // Assert
-      expect(errorOf(result), down);
-    });
+        // Assert
+        expect(levels.map((level) => level.id), ['hexa-fit-01']);
+      },
+    );
+
+    test(
+      'should_fail_with_the_first_failure_when_every_source_fails',
+      () async {
+        // Arrange
+        const other = AppError('other', 'Another failure.');
+        final composite = CompositeLevelSource([
+          StubLevelSource(const [], error: down),
+          StubLevelSource(const [], error: other),
+        ]);
+
+        // Act
+        final result = await composite.levelsOf(fit);
+
+        // Assert
+        expect(errorOf(result), down);
+      },
+    );
+
+    test(
+      'should_fail_when_one_source_fails_and_the_others_have_no_levels',
+      () async {
+        // Arrange
+        final composite = CompositeLevelSource([
+          StubLevelSource(const []),
+          StubLevelSource(const [], error: down),
+        ]);
+
+        // Act
+        final result = await composite.levelsOf(fit);
+
+        // Assert
+        expect(errorOf(result), down);
+      },
+    );
 
     test('should_refresh_every_source_when_the_first_one_fails', () async {
       // Arrange

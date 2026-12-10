@@ -6,6 +6,9 @@
 /// never imports a screen, a widget or anything in the app's `lib/`.
 library;
 
+export 'src/audio/audio_event_listener.dart';
+export 'src/audio/audio_facade.dart';
+export 'src/audio/sound_player.dart';
 export 'src/catalog/playable_variant_contract.dart';
 export 'src/catalog/variant_descriptor.dart';
 export 'src/catalog/variant_module.dart';
@@ -34,6 +37,7 @@ export 'src/presentation/views/forms.dart';
 export 'src/presentation/views/game_message_view.dart';
 export 'src/presentation/views/game_screen_state.dart';
 export 'src/presentation/views/panel_view.dart';
+export 'src/repositories/listening_game_session_repository.dart';
 export 'src/repositories/local_game_session_repository.dart';
 export 'src/repositories/local_progress_repository.dart';
 export 'src/repositories/local_settings_repository.dart';

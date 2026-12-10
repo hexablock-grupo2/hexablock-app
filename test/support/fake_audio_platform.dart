@@ -34,6 +34,9 @@ class FakeAudioPlatform {
   /// While it is set, `method` calls wait for it before they answer.
   final Map<String, Completer<void>> _gates = {};
 
+  /// Methods whose next call fails.
+  final Set<String> _failing = {};
+
   /// Starts answering. Call [uninstall] in a tear-down.
   void install() {
     _temp = Directory.systemTemp.createTempSync('hexablock_audio_');
@@ -97,6 +100,10 @@ class FakeAudioPlatform {
     };
   }
 
+  /// Makes the next call of [method] fail the way a device error does. The
+  /// call is still recorded.
+  void failNext(String method) => _failing.add(method);
+
   /// Completes when the plugin has sent a call of [method].
   Future<void> untilCalled(String method) async {
     while (callsOf(method).isEmpty) {
@@ -109,6 +116,9 @@ class FakeAudioPlatform {
     final playerId = arguments['playerId']! as String;
     calls.add(AudioCall(call.method, playerId, arguments));
     await _gates[call.method]?.future;
+    if (_failing.remove(call.method)) {
+      throw PlatformException(code: 'fake-failure', message: call.method);
+    }
     switch (call.method) {
       case 'create':
         _created.add(playerId);

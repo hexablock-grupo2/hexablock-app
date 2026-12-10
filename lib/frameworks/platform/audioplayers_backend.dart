@@ -98,8 +98,9 @@ final class AudioplayersBackend implements AudioBackend {
   @override
   Future<void> resume() async {
     if (_suspended) {
-      _suspended = false;
+      // Cleared only after the plugin answered, so a failed resume is retried.
       await _looping?.resume();
+      _suspended = false;
     }
   }
 

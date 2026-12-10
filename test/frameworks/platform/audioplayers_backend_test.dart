@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/platform/audioplayers_backend.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
@@ -210,6 +211,40 @@ void main() {
 
         // Assert
         expect(platform.callsOf('resume'), hasLength(1));
+      },
+    );
+
+    test('should_resume_again_when_the_first_resume_failed', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      await backend.pause();
+      platform.failNext('resume');
+      await expectLater(backend.resume(), throwsA(isA<PlatformException>()));
+
+      // Act
+      await backend.resume();
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(3));
+    });
+
+    test(
+      'should_stay_silent_when_the_loop_is_stopped_after_a_failed_resume',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend();
+        await backend.playLooped(music);
+        await backend.pause();
+        platform.failNext('resume');
+        await expectLater(backend.resume(), throwsA(isA<PlatformException>()));
+        await backend.stop();
+
+        // Act
+        await backend.resume();
+
+        // Assert
+        expect(platform.callsOf('resume'), hasLength(2));
       },
     );
 

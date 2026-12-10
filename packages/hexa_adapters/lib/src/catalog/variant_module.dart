@@ -38,9 +38,9 @@ abstract interface class IVariantModule<
   ILeaderboardSubmission submission();
 
   /// The sounds of this variant's events: event name (`GameEvent.name()`)
-  /// to sound id. The composition root merges the sounds of every module
-  /// into the table of the audio event listener, so a new variant brings its
-  /// sounds without any change to the audio code.
+  /// to sound id. The composition root gives them to the audio event listener
+  /// of this variant's games, so a new variant brings its sounds without any
+  /// change to the audio code.
   Map<String, String> sounds();
 
   /// The factory of each game, reading the levels from [levels] when the

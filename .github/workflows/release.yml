@@ -5,12 +5,18 @@
 #                  runs on the team's devices, so there is no keystore and no secret.
 # 3. publish:      GitHub release with the APK and SHA256SUMS. A tag with a hyphen
 #                  (v1.0.0-rc.1) is a prerelease.
-# 4. build-web and deploy-pages: the web app (PWA) on GitHub Pages. They do not
-#                  block the APK release: if Pages is not enabled, only the
-#                  deploy step is reported as a warning.
+# 4. build-web and deploy-pages: the web app (PWA) on GitHub Pages. They start only
+#                  after publish succeeded, so the web app never goes live for a tag
+#                  whose APK failed. A Pages problem never affects the APK release.
 #
 # The API address comes from the repository variable API_BASE_URL. When it is
-# not set, the app is built without an address and runs offline.
+# not set, the app is built without an address and runs offline. When it is set,
+# it must start with https://.
+#
+# Signing: every runner creates its own debug key, so each APK is signed with a
+# different key. No keystore is created or committed. Consequence: a newer APK
+# does not install over an older one. Uninstall the old app first; that deletes
+# the games saved on that phone.
 name: release
 
 on:
@@ -34,12 +40,21 @@ jobs:
       contents: read
     env:
       TAG: ${{ github.ref_name }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
       # The tag text is only read from the environment, never put in the script.
       - name: Check the tag name
         run: |
           if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Tag is not a version like v1.0.0 or v1.0.0-rc.1."
+            exit 1
+          fi
+
+      # Empty is allowed (offline build). Anything else must be an https address.
+      - name: Check the API address
+        run: |
+          if [ -n "$API_BASE_URL" ] && [[ "$API_BASE_URL" != https://* ]]; then
+            echo "::error::The repository variable API_BASE_URL must start with https:// or be empty."
             exit 1
           fi
 
@@ -104,7 +119,8 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.2
-          cache: true
+          # No cache is restored into a release build.
+          cache: false
 
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
@@ -169,7 +185,8 @@ jobs:
 
   build-web:
     name: build-web
-    needs: verify
+    # Only after the APK release succeeded.
+    needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -185,7 +202,7 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.2
-          cache: true
+          cache: false
 
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile

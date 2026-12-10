@@ -58,6 +58,14 @@ jobs:
         run: flutter build web
 
       # The Android SDK is only available in CI, so this is the only place
-      # where the Android project is built.
+      # where the Android project is built. Gradle downloads its plugins from
+      # Maven Central, which sometimes answers 429 (too many requests) to the
+      # shared runner addresses, so the build is retried before it fails.
       - name: Build debug APK (smoke test)
-        run: flutter build apk --debug
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --debug && exit 0
+            echo "Attempt $attempt failed, retrying in 60 seconds"
+            sleep 60
+          done
+          exit 1

@@ -1,13 +1,13 @@
 # hexa_adapters
 
-Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that wrap the generic use cases, and the adapters that implement the ports of layer 2 (repositories, gateways, serializers, level sources).
+Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that wrap the generic use cases, the adapters that implement the ports of layer 2 (repositories, gateways, serializers, level sources), and the **presentation contracts** that the screens of layer 4 code against: view values, view models, the mappers of each variant and the variant catalog (`IVariantModule`).
 
 ## Rules
 
 - **Only the inner layers and the libraries it adapts.** `pubspec.yaml` is the dependency rule of the layer: a package it does not declare cannot be imported (`depend_on_referenced_packages` is an error). It never imports the app's `lib/` (screens, widgets, composition root). **Pure Dart**, like layers 1 and 2: no Flutter and no plugin.
 - **What needs Flutter or the device stays in layer 4.** The repositories are here, where the statement puts them, but they save through a small interface of this layer, `IKeyValueStore`; layer 4 implements it with `shared_preferences` or `flutter_secure_storage`. The source code dependency points inwards (Dependency Inversion), and the library can change without touching a repository. A pure Dart library needs no interface in between.
 - **Failures in the type.** Every adapter answers `Result` or `Optional`. A library's exception is caught at the edge and becomes an `AppError`. No `?` in a public signature.
-- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, level readers) are separate classes, chosen in the composition root.
+- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, level readers, cell, gesture and panel mappers, leaderboard submissions, the sounds of its events) are separate classes, gathered in one `IVariantModule` per variant and registered in the composition root. A new variant is a new module (Open/Closed): its sounds, for example, come from its module's `sounds()`, which the composition root merges into the audio listener's table, so the audio code does not change.
 
 ## Folders
 

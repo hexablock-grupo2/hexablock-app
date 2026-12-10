@@ -2,6 +2,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:meta/meta.dart';
 
 import 'board_view.dart';
+import 'value_equality.dart';
 
 /// One value of the HUD, such as `PIECES 2/5`.
 ///
@@ -18,6 +19,16 @@ final class StatView {
 
   /// Shown as `value/total` when present.
   final Optional<int> total;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StatView &&
+      other.key == key &&
+      other.value == value &&
+      other.total == total;
+
+  @override
+  int get hashCode => Object.hash(key, value, total);
 }
 
 /// One piece or stack offered in the tray.
@@ -29,6 +40,9 @@ final class TrayItemView {
     this.rotatable = false,
   });
 
+  /// The cells of the item as offsets from its anchor, which is (0, 0), as
+  /// in the engine's `Piece`. Placing the item puts the anchor on the cell
+  /// given by `PlaceTrayItem`.
   final BoardView shape;
 
   /// Whether the player picked it to place it next.
@@ -36,12 +50,24 @@ final class TrayItemView {
 
   /// Whether the screen offers to rotate it.
   final bool rotatable;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrayItemView &&
+      other.shape == shape &&
+      other.selected == selected &&
+      other.rotatable == rotatable;
+
+  @override
+  int get hashCode => Object.hash(shape, selected, rotatable);
 }
 
 /// What the tray under the board offers.
 ///
 /// [key] names the tray for its title (`tray.pieces`, `tray.nextStack`, or
 /// `tray.none` when the game has no tray), looked up like [StatView.key].
+/// [items] is not copied, so whoever builds the tray must not change the
+/// list afterwards.
 @immutable
 final class TrayView {
   const TrayView(this.key, this.items);
@@ -51,10 +77,20 @@ final class TrayView {
 
   final String key;
   final List<TrayItemView> items;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrayView && other.key == key && sameElements(other.items, items);
+
+  @override
+  int get hashCode => Object.hash(key, Object.hashAll(items));
 }
 
 /// Everything around the board that changes between variants: the tray and
 /// the HUD values.
+///
+/// [stats] is not copied, so whoever builds the panel must not change the
+/// list afterwards.
 @immutable
 final class PanelView {
   const PanelView({required this.tray, required this.stats});
@@ -64,4 +100,13 @@ final class PanelView {
 
   final TrayView tray;
   final List<StatView> stats;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PanelView &&
+      other.tray == tray &&
+      sameElements(other.stats, stats);
+
+  @override
+  int get hashCode => Object.hash(tray, Object.hashAll(stats));
 }

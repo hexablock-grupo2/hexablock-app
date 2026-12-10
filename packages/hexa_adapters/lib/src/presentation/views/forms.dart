@@ -8,6 +8,13 @@ final class LoginForm {
 
   final String email;
   final String password;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LoginForm && other.email == email && other.password == password;
+
+  @override
+  int get hashCode => Object.hash(email, password);
 }
 
 /// What the player typed to create an account.
@@ -22,6 +29,16 @@ final class RegisterForm {
   final String email;
   final String username;
   final String password;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RegisterForm &&
+      other.email == email &&
+      other.username == username &&
+      other.password == password;
+
+  @override
+  int get hashCode => Object.hash(email, username, password);
 }
 
 /// Why a form field is not valid. The screen translates it.
@@ -51,4 +68,14 @@ final class FormErrors {
 
   bool get hasErrors =>
       email.isPresent || username.isPresent || password.isPresent;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FormErrors &&
+      other.email == email &&
+      other.username == username &&
+      other.password == password;
+
+  @override
+  int get hashCode => Object.hash(email, username, password);
 }

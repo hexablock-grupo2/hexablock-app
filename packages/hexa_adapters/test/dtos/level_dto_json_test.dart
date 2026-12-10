@@ -64,6 +64,19 @@ void main() {
       expect(errorOf(result).code, 'invalid-level');
     });
 
+    for (final order in [0, -1]) {
+      test('should_fail_invalid_level_when_order_is_$order', () {
+        // Arrange
+        final json = validJson()..['order'] = order;
+
+        // Act
+        final result = LevelDtoJson.fromJson(json);
+
+        // Assert
+        expect(errorOf(result).code, 'invalid-level');
+      });
+    }
+
     test('should_fail_invalid_level_when_section_is_not_an_object', () {
       // Arrange
       final json = validJson()..['section'] = <dynamic>[];

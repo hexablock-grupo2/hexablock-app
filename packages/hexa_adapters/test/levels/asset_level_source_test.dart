@@ -152,6 +152,24 @@ void main() {
       },
     );
 
+    test('should_fail_invalid_level_when_two_files_share_an_id', () async {
+      // Arrange
+      addFile(
+        'assets/levels/hexa-fit/hexa-fit-01.json',
+        levelDto('hexa-fit-01'),
+      );
+      addFile(
+        'assets/levels/hexa-fit/hexa-fit-01-copy.json',
+        levelDto('hexa-fit-01', order: 2),
+      );
+
+      // Act
+      final result = await source.levelsOf(fit);
+
+      // Assert
+      expect(errorOf(result).code, 'invalid-level');
+    });
+
     test('should_fail_when_the_bundle_cannot_list_the_folder', () async {
       // Arrange
       assets.failLists = true;

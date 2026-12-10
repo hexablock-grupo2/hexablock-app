@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../shared/adapter_errors.dart';
 import '../shared/json_support.dart';
+import 'account_id.dart';
 import 'api_request.dart';
 import 'api_response.dart';
 import 'auth_token_source.dart';
@@ -34,6 +35,9 @@ import 'auth_token_source.dart';
 ///   [AdapterErrors.unauthenticated]: the player has to log in again. If the
 ///   player logged out or in again while the refresh was running, the tokens
 ///   are left as they are and the answer is the same.
+/// - **One account.** A request that names its account is never sent with the
+///   tokens of another one, not even after a refresh: the answer is
+///   [AdapterErrors.unauthenticated].
 ///
 /// Tokens are never written to a log or to an error.
 final class HexaApiClient {
@@ -84,10 +88,16 @@ final class HexaApiClient {
       case Success(value: Present(:final value)):
         tokens = value;
     }
+    if (!_belongs(request, tokens)) {
+      return const Failure(AdapterErrors.unauthenticated);
+    }
     final first = await _exchange(request, accessToken: tokens.accessToken);
     if (first case Success(value: _Reply(status: 401))) {
       return switch (await _renewed(tokens.accessToken)) {
         Failure(:final error) => Failure(error),
+        Success(:final value) when !_belongs(request, value) => const Failure(
+          AdapterErrors.unauthenticated,
+        ),
         Success(:final value) => _answerOf(
           await _exchange(request, accessToken: value.accessToken),
         ),
@@ -100,6 +110,14 @@ final class HexaApiClient {
   /// sent as one segment.
   static bool _cannotBeSent(String segment) =>
       segment.isEmpty || segment == '.' || segment == '..';
+
+  /// Whether [tokens] are of the account that [request] names, if any.
+  static bool _belongs(ApiRequest request, AuthTokens tokens) =>
+      switch (request.account) {
+        Empty() => true,
+        Present(value: final id) =>
+          accountIdOf(tokens.accessToken) == Optional.of(id),
+      };
 
   /// The new tokens, asked for once however many requests need them.
   Future<Result<AuthTokens, AppError>> _renewed(String usedAccessToken) =>

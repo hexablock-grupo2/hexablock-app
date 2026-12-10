@@ -13,6 +13,9 @@ class InMemoryKeyValueStore implements IKeyValueStore {
   bool failWrites = false;
   bool failReads = false;
 
+  /// The keys that cannot be written, even when the others can.
+  final Set<String> failWritesOf = {};
+
   /// Replaces every saved text with [text], as a damaged device would.
   void corruptAll(String text) {
     for (final key in texts.keys.toList()) {
@@ -31,7 +34,7 @@ class InMemoryKeyValueStore implements IKeyValueStore {
 
   @override
   Future<Result<void, AppError>> write(String key, String text) async {
-    if (failWrites) {
+    if (failWrites || failWritesOf.contains(key)) {
       return const Failure(AppError.storageUnavailable());
     }
     texts[key] = text;

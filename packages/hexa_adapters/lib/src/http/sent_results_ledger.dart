@@ -14,6 +14,9 @@ import '../storage/key_value_store.dart';
 /// The API keeps every result it receives, so without this every sync would
 /// send them all again. A result is sent only when its value beats the one
 /// recorded here, and it is recorded only after the server accepted it.
+///
+/// "Reset progress" does not clear it: the leaderboard still has those
+/// results, and the next sync would only send them again.
 final class SentResultsLedger {
   SentResultsLedger(this._store);
 

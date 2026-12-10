@@ -64,6 +64,7 @@ void main() {
     Map<GameId, ILeaderboardSubmission>? submissions,
   }) => HttpLeaderboardGateway(
     api: rig.api,
+    owner: ApiRig.owner,
     submissions: submissions ?? _submissions,
     store: device,
   );
@@ -89,7 +90,10 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(rig.sent.single.method, 'POST');
       expect(rig.sent.single.url.path, '/leaderboards/hexa-fit/results');
-      expect(rig.sent.single.headers['authorization'], 'Bearer access-1');
+      expect(
+        rig.sent.single.headers['authorization'],
+        'Bearer ${ApiRig.accessToken}',
+      );
       expect(bodyOf(rig.sent.single), {
         'gameId': 'hexa-fit',
         'levelId': 'hexa-fit-01',

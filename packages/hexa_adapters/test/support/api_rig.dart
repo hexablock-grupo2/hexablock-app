@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'expect_unreadable.dart';
+import 'fake_jwt.dart';
 import 'in_memory_key_value_store.dart';
 
 /// A JSON answer, as the API sends it.
@@ -56,10 +57,19 @@ final class ApiRig {
   );
   late final HexaApiClient api;
 
+  /// The account that [logIn] logs in, the first one on this device.
+  static const ProgressOwner owner = ProgressOwner.account(
+    'id-ana',
+    isFirst: true,
+  );
+
+  /// The access token that [logIn] saves.
+  static final String accessToken = fakeJwt({'userId': owner.id});
+
   /// Saves a pair of tokens, as a logged-in player has.
   Future<void> logIn() => mustSucceed(
     tokens.store(
-      const AuthTokens(accessToken: 'access-1', refreshToken: 'refresh-1'),
+      AuthTokens(accessToken: accessToken, refreshToken: 'refresh-1'),
     ),
   );
 }

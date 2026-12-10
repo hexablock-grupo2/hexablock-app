@@ -9,6 +9,8 @@ import '../shared/adapter_errors.dart';
 import '../shared/json_map.dart';
 import '../shared/serial_queue.dart';
 import '../storage/key_value_store.dart';
+import '../storage/owned_key_value_store.dart';
+import '../storage/progress_owner.dart';
 import 'api_limits.dart';
 import 'api_request.dart';
 import 'hexa_api_client.dart';
@@ -20,13 +22,17 @@ import 'sent_results_ledger.dart';
 /// What each game sends comes from the [ILeaderboardSubmission] given for it,
 /// so this class never asks which game it serves. A game with no submission
 /// sends nothing.
+///
+/// [submit] serves one owner: its ledger is the owner's, and it sends nothing
+/// while another account is logged in. [top] is public and serves anyone.
 final class HttpLeaderboardGateway implements ILeaderboardGateway {
   HttpLeaderboardGateway({
     required this._api,
+    required this._owner,
     required Map<GameId, ILeaderboardSubmission> submissions,
     required IKeyValueStore store,
   }) : _submissions = Map.unmodifiable(submissions),
-       _ledger = SentResultsLedger(store);
+       _ledger = SentResultsLedger(OwnedKeyValueStore.of(store, _owner));
 
   /// The API refuses a `limit` outside this range.
   static const int maxLimit = 100;
@@ -41,6 +47,7 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
   };
 
   final HexaApiClient _api;
+  final ProgressOwner _owner;
   final Map<GameId, ILeaderboardSubmission> _submissions;
   final SentResultsLedger _ledger;
   final SerialQueue _submits = SerialQueue();
@@ -158,6 +165,7 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
         method: 'POST',
         segments: ['leaderboards', result.gameId, 'results'],
         authenticated: true,
+        account: Optional.of(_owner.id),
         body: Optional.of(_bodyOf(result)),
       ),
     );

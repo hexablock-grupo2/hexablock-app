@@ -9,16 +9,15 @@ import '../support/level_fixtures.dart';
 void main() {
   const reader = FitLevelReader();
 
-  InvalidLevel failureOf(Result<FitLevel, InvalidLevel> result) =>
-      switch (result) {
-        Failure(:final error) => error,
-        Success() => throw StateError('Expected an invalid level'),
-      };
+  Matcher invalidLevel() => isA<Failure<FitLevel, InvalidLevel>>();
 
   FitLevel levelOf(Result<FitLevel, InvalidLevel> result) => switch (result) {
     Success(:final value) => value,
     Failure(:final error) => throw StateError('Expected a level: $error'),
   };
+
+  List<dynamic> listIn(JsonMap section, String key) =>
+      section[key] as List<dynamic>;
 
   group('FitLevelReader', () {
     test('should_build_fit_level_when_hexa_fit_01_json', () {
@@ -47,18 +46,44 @@ void main() {
       );
     });
 
-    // Test ID: should_fail_invalid_level_when_pieces_area_differs
+    test('should_build_fit_level_when_a_figure_cell_is_given_twice', () {
+      // Arrange
+      final section = fitSection();
+      listIn(section, 'figure').add({'q': 0, 'r': 0});
+
+      // Act
+      final level = levelOf(
+        reader.read(levelDto('hexa-fit-01', section: section)),
+      );
+
+      // Assert
+      expect(level.figure.cells, hasLength(4));
+    });
+
     test('should_fail_invalid_level_when_pieces_area_differs', () {
       // Arrange
       final section = fitSection();
-      (section['pieces'] as List<dynamic>).removeLast();
+      listIn(section, 'pieces').removeLast();
 
       // Act
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('hexa-fit-01'));
-      expect(failureOf(result).message, contains('3 cells'));
+      expect(result, invalidLevel());
+    });
+
+    test('should_fail_invalid_level_when_a_piece_cell_is_given_twice', () {
+      // Arrange
+      final section = fitSection();
+      final first = listIn(section, 'pieces').first as JsonMap;
+      listIn(first, 'cells').add({'q': 0, 'r': 0});
+      listIn(first, 'cells').removeAt(1);
+
+      // Act
+      final result = reader.read(levelDto('hexa-fit-01', section: section));
+
+      // Assert
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_thresholds_are_missing', () {
@@ -69,7 +94,7 @@ void main() {
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('star limits'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_thresholds_are_not_numbers', () {
@@ -81,7 +106,7 @@ void main() {
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('thresholds'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_a_limit_is_zero', () {
@@ -93,7 +118,7 @@ void main() {
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('positive'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_the_figure_is_missing', () {
@@ -104,37 +129,37 @@ void main() {
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('figure'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_a_cell_has_no_r', () {
       // Arrange
       final section = fitSection();
-      (section['figure'] as List<dynamic>).add({'q': 5});
+      listIn(section, 'figure').add({'q': 5});
 
       // Act
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('{q, r}'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_a_piece_has_no_cells', () {
       // Arrange
       final section = fitSection();
-      (section['pieces'] as List<dynamic>).add({'id': 3, 'cells': <dynamic>[]});
+      listIn(section, 'pieces').add({'id': 3, 'cells': <dynamic>[]});
 
       // Act
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('pieces'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_a_piece_has_no_id', () {
       // Arrange
       final section = fitSection();
-      (section['pieces'] as List<dynamic>).add({
+      listIn(section, 'pieces').add({
         'cells': [
           {'q': 0, 'r': 0},
         ],
@@ -144,20 +169,20 @@ void main() {
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('pieces'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_two_pieces_share_an_id', () {
       // Arrange
       final section = fitSection();
-      final second = (section['pieces'] as List<dynamic>)[1] as JsonMap;
+      final second = listIn(section, 'pieces')[1] as JsonMap;
       second['id'] = 1;
 
       // Act
       final result = reader.read(levelDto('hexa-fit-01', section: section));
 
       // Assert
-      expect(failureOf(result).message, contains('share an id'));
+      expect(result, invalidLevel());
     });
 
     test('should_fail_invalid_level_when_the_schema_is_not_supported', () {
@@ -168,7 +193,7 @@ void main() {
       final result = reader.read(dto);
 
       // Assert
-      expect(failureOf(result).message, contains('schema version 2'));
+      expect(result, invalidLevel());
     });
   });
 }

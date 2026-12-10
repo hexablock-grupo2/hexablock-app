@@ -21,32 +21,27 @@ void main() {
     audio = AudioFacade(music: RecordingSoundPlayer(), effects: effects);
   });
 
-  // Every event of every variant, plus the two the engine shares.
-  final events = <String, GameEvent>{
-    'hexa-lines piece-placed': const PiecePlaced(3),
-    'hexa-lines line-cleared': LineCleared(const [], 4),
-    'hexa-merge tile-merged': const TileMerged(HexCoord(0, 0), 4),
-    'hexa-merge tile-spawned': const TileSpawned(HexCoord(1, 0), 2),
-    'hexa-sort stack-merged': const StackMerged(
-      HexCoord(0, 0),
-      HexCoord(1, 0),
-      TileColor.red,
-      3,
+  // Every event of every variant, plus the two the engine shares, with the
+  // sound id each one must play.
+  final expected = <(GameEvent, String)>[
+    (const PiecePlaced(3), 'place'),
+    (LineCleared(const [], 4), 'clear'),
+    (const TileMerged(HexCoord(0, 0), 4), 'merge'),
+    (const TileSpawned(HexCoord(1, 0), 2), 'spawn'),
+    (
+      const StackMerged(HexCoord(0, 0), HexCoord(1, 0), TileColor.red, 3),
+      'stack-merge',
     ),
-    'hexa-sort stack-completed': const StackCompleted(
-      HexCoord(0, 0),
-      TileColor.blue,
-    ),
-    'hexa-fit fit-piece-placed': const FitPiecePlaced(PieceId(1)),
-    'hexa-fit fit-piece-removed': const FitPieceRemoved(PieceId(1)),
-    'shared move-rejected': const MoveWasRejected(RejectionReason('blocked')),
-    'shared game-over': const GameOver(GameOutcome.defeat),
-  };
+    (const StackCompleted(HexCoord(0, 0), TileColor.blue), 'complete'),
+    (const FitPiecePlaced(PieceId(1)), 'fit-place'),
+    (const FitPieceRemoved(PieceId(1)), 'fit-remove'),
+    (const MoveWasRejected(RejectionReason('blocked')), 'rejected'),
+    (const GameOver(GameOutcome.defeat), 'game-over'),
+  ];
 
   group('default sounds', () {
-    for (final MapEntry(key: label, value: event) in events.entries) {
-      // should_play_sound_when_<event>_happens
-      test('should_play_sound_when_${label.split(' ').last}_happens', () async {
+    for (final (event, sound) in expected) {
+      test('should_play_${sound}_sound_when_${event.name()}_happens', () async {
         // Arrange
         final listener = AudioEventListener(audio);
 
@@ -55,18 +50,15 @@ void main() {
         await Future<void>.value();
 
         // Assert
-        final sound = AudioEventListener.defaultSounds[event.name()];
-        expect(sound, isNotNull);
         expect(effects.calls, ['play:$sound']);
       });
     }
 
-    // should_have_a_sound_for_every_event_when_default_sounds_are_read
     test(
       'should_have_a_sound_for_every_event_when_default_sounds_are_read',
       () {
         // Arrange
-        final names = events.values.map((event) => event.name()).toSet();
+        final names = expected.map((row) => row.$1.name()).toSet();
 
         // Act
         final mapped = AudioEventListener.defaultSounds.keys.toSet();
@@ -78,7 +70,6 @@ void main() {
   });
 
   group('mapping', () {
-    // should_play_nothing_when_event_has_no_sound
     test('should_play_nothing_when_event_has_no_sound', () async {
       // Arrange
       final listener = AudioEventListener(audio);
@@ -91,7 +82,6 @@ void main() {
       expect(effects.calls, isEmpty);
     });
 
-    // should_play_configured_sound_when_table_is_given
     test('should_play_configured_sound_when_table_is_given', () async {
       // Arrange
       final listener = AudioEventListener(audio, const {
@@ -106,22 +96,19 @@ void main() {
       expect(effects.calls, ['play:boom']);
     });
 
-    // should_play_nothing_when_sound_muted_and_event_happens
     test('should_play_nothing_when_sound_muted_and_event_happens', () async {
       // Arrange
       final listener = AudioEventListener(audio);
       await audio.setSoundMuted(true);
-      effects.calls.clear();
 
       // Act
       listener.onEvent(LineCleared(const [], 1));
       await Future<void>.value();
 
       // Assert
-      expect(effects.calls, isEmpty);
+      expect(effects.calls.where((call) => call.startsWith('play')), isEmpty);
     });
 
-    // should_not_throw_when_player_fails
     test('should_not_throw_when_player_fails', () async {
       // Arrange
       final failing = AudioFacade(

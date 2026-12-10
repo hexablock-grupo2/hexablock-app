@@ -8,6 +8,10 @@ import 'sound_player.dart';
 /// Muting stops what is playing. Unmuting the music starts it again only if
 /// the music was started, so unmuting before the app asked for music is
 /// silent.
+///
+/// A player that fails never stops the game or the settings: the failure is
+/// swallowed here, the only place that does it. Layer 4 can observe failures
+/// with a decorator over [ISoundPlayer], so no logging is needed here.
 final class AudioFacade implements IAudioControl {
   AudioFacade({
     required this._music,
@@ -27,36 +31,53 @@ final class AudioFacade implements IAudioControl {
   bool _musicStarted = false;
 
   /// Starts the music in a loop, unless it is muted. If it is, it starts
-  /// when it is unmuted.
+  /// when it is unmuted. Starting music that already started does nothing.
   Future<void> startMusic() async {
+    if (_musicStarted) {
+      return;
+    }
     _musicStarted = true;
     if (!_musicMuted) {
-      await _music.loop(_musicSound);
+      await _safely(() => _music.loop(_musicSound));
     }
   }
 
   /// Plays [sound] as an effect. Plays nothing while the effects are muted.
   Future<void> playEffect(String sound) async {
     if (!_soundMuted) {
-      await _effects.play(sound);
+      await _safely(() => _effects.play(sound));
     }
   }
 
   @override
   Future<void> setSoundMuted(bool muted) async {
+    if (muted == _soundMuted) {
+      return;
+    }
     _soundMuted = muted;
     if (muted) {
-      await _effects.stop();
+      await _safely(_effects.stop);
     }
   }
 
   @override
   Future<void> setMusicMuted(bool muted) async {
+    if (muted == _musicMuted) {
+      return;
+    }
     _musicMuted = muted;
     if (muted) {
-      await _music.stop();
+      await _safely(_music.stop);
     } else if (_musicStarted) {
-      await _music.loop(_musicSound);
+      await _safely(() => _music.loop(_musicSound));
+    }
+  }
+
+  Future<void> _safely(Future<void> Function() call) async {
+    try {
+      await call();
+    } on Object {
+      // A sound that cannot play is not worth failing for.
     }
   }
 }

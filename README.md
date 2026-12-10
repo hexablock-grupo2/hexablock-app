@@ -42,7 +42,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 ## Demo / Screenshots
 
 - **Android phone (main target):** install the APK from the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases). See [Install the APK](#install-the-apk-on-an-android-phone).
-- **Web (PWA):** the release workflow also publishes a web version to GitHub Pages (`https://hexablock-grupo2.github.io/hexablock-app/`) when Pages is enabled for the repository.
+- **Web:** optional and not published. The app builds for the web (CI checks it), and `flutter run -d chrome` runs it, but the target is an Android phone.
 - **Screenshots:** planned. There is no `docs/img/` folder yet.
 
 ## Architecture
@@ -239,7 +239,7 @@ This is the main way to try the app.
 3. Open the file on the phone and allow "install unknown apps" for your browser or file manager when Android asks.
 4. Start **HexaBlock**.
 
-Offline or online: a release talks to the server only if it was built with an `API_BASE_URL`. A build without it is an offline build: all four games work, the progress stays on the phone, the account and the leaderboard are not opened (the home screen gets no action for them), and Settings says "This is an offline build".
+Offline or online: a release talks to the server only if it was built with an `API_BASE_URL`. A build without it is an offline build: all four games work, the progress stays on the phone, the account and the leaderboard buttons are not shown on the home screen, and Settings says "This is an offline build".
 
 ### Run from the source
 
@@ -311,7 +311,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 
 - `main` is protected. Work on a short-lived branch named `<type>/<short-description>` and open a pull request.
 - Commits follow Conventional Commits in English (`feat(engine): add generic HexBoard`), checked by `commitlint` in CI.
-- A pull request needs one approval, resolved conversations and green CI, and is merged with **rebase and merge** only (linear history).
+- `main` needs one approval and is merged with **rebase and merge** only (linear history). The team also asks for resolved conversations and green CI before a merge.
 - Every code change comes with its tests, and AI help is recorded in `AI_USAGE.md`.
 
 ## License

@@ -7,7 +7,9 @@ import '../dtos/leaderboard_entry_dto.dart';
 import '../dtos/result_submission_dto.dart';
 import '../shared/adapter_errors.dart';
 import '../shared/json_map.dart';
+import '../shared/serial_queue.dart';
 import '../storage/key_value_store.dart';
+import 'api_limits.dart';
 import 'api_request.dart';
 import 'hexa_api_client.dart';
 import 'leaderboard_submission.dart';
@@ -41,6 +43,7 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
   final HexaApiClient _api;
   final Map<GameId, ILeaderboardSubmission> _submissions;
   final SentResultsLedger _ledger;
+  final SerialQueue _submits = SerialQueue();
 
   /// `GET /leaderboards/{gameId}`: public, so it sends no token. The value of
   /// each entry is its score, or its stars when it has no score (Hexa Fit).
@@ -91,15 +94,20 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
   ///   games from syncing. It is not recorded.
   /// - Any other failure (no connection, no session, a server error) stops
   ///   and is answered. What was sent before it stays recorded.
+  /// - Calls that overlap run one after the other, so a result is not sent
+  ///   twice.
   @override
   @useResult
-  Future<Result<void, AppError>> submit(PlayerProgress progress) async {
+  Future<Result<void, AppError>> submit(PlayerProgress progress) =>
+      _submits.add(() => _submit(progress));
+
+  Future<Result<void, AppError>> _submit(PlayerProgress progress) async {
     final submission = _submissions[progress.gameId];
     if (submission == null) {
       return const Success(null);
     }
     final sent = await _ledger.read(progress.gameId);
-    for (final result in submission.resultsOf(progress)) {
+    for (final result in submission.resultsOf(progress).map(_inRange)) {
       final key = switch (result.levelId) {
         Present(:final value) => value,
         Empty() => SentResultsLedger.endlessKey,
@@ -128,6 +136,21 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
     }
     return const Success(null);
   }
+
+  static ResultSubmissionDto _inRange(ResultSubmissionDto result) =>
+      ResultSubmissionDto(
+        gameId: result.gameId,
+        levelId: result.levelId,
+        outcome: result.outcome,
+        score: switch (result.score) {
+          Present(:final value) => Optional.of(ApiLimits.points(value)),
+          Empty() => const Optional.empty(),
+        },
+        stars: switch (result.stars) {
+          Present(:final value) => Optional.of(ApiLimits.stars(value)),
+          Empty() => const Optional.empty(),
+        },
+      );
 
   Future<Result<void, AppError>> _post(ResultSubmissionDto result) async {
     final answer = await _api.send(

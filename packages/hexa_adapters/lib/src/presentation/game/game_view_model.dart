@@ -103,6 +103,7 @@ final class GameViewModel<
         return _perform(
           () => _useCases.applyMove.execute(ApplyMove<TMove>(move)),
           showsGain: true,
+          keepSelection: _isTurnOfSelected(gesture),
         );
     }
   }
@@ -160,6 +161,12 @@ final class GameViewModel<
     }
   }
 
+  /// Whether [gesture] turns the tray item that is selected. Turning does not
+  /// use up the piece, so the player can turn it and then place it.
+  bool _isTurnOfSelected(BoardGesture gesture) =>
+      gesture is RotateTrayItem &&
+      _state.selectedTray == Optional.of(gesture.trayIndex);
+
   /// A tap while a tray item is selected means placing that item there.
   BoardGesture _withSelectedItem(BoardGesture gesture) {
     if (gesture is TapCell) {
@@ -175,15 +182,22 @@ final class GameViewModel<
   /// [showsGain] says whether the points the action won are reported:
   /// moves and redo do, starting, loading, undo and pausing do not.
   ///
+  /// [keepSelection] keeps the tray selection after the action, as long as
+  /// the tray still has an item at that place.
+  ///
   /// If a pause came in meanwhile, the game is paused before this returns,
   /// whatever the action answered.
   Future<Result<GameScreenState, AppError>> _perform(
     Future<Result<ActiveGameResponse<TState>, AppError>> Function() action, {
     required bool showsGain,
+    bool keepSelection = false,
   }) async {
     if (_state.busy) {
       return const Failure(PresentationErrors.busy);
     }
+    final selected = keepSelection
+        ? _state.selectedTray
+        : const Optional<int>.empty();
     _state = _state.copyWith(busy: true);
     notifyListeners();
     final Result<ActiveGameResponse<TState>, AppError> answer;
@@ -207,7 +221,7 @@ final class GameViewModel<
           Empty() => response,
         };
         _gameState = Optional.of(shown.snapshot.state);
-        _state = _describe(shown, gained > 0 ? gained : 0);
+        _state = _describe(shown, gained > 0 ? gained : 0, selected);
         notifyListeners();
         return Success(_state);
     }
@@ -233,7 +247,7 @@ final class GameViewModel<
     switch (paused) {
       case Present(value: final response):
         _gameState = Optional.of(response.snapshot.state);
-        _state = _describe(response, 0);
+        _state = _describe(response, 0, _state.selectedTray);
       case Empty():
         _state = _state.copyWith(busy: false);
     }
@@ -241,16 +255,29 @@ final class GameViewModel<
   }
 
   /// The screen state for [response]. The tray selection is cleared,
-  /// because the tray changed.
-  GameScreenState _describe(ActiveGameResponse<TState> response, int gained) {
+  /// because the tray changed, unless [selected] names an item the new tray
+  /// still has.
+  GameScreenState _describe(
+    ActiveGameResponse<TState> response,
+    int gained,
+    Optional<int> selected,
+  ) {
     final snapshot = response.snapshot;
     final finished = snapshot.outcome != GameOutcome.inProgress;
+    final plain = _panel.toPanel(snapshot.state, const Optional.empty());
+    final kept = switch (selected) {
+      Present(value: final index) =>
+        index >= 0 && index < plain.tray.items.length
+            ? selected
+            : const Optional<int>.empty(),
+      Empty() => const Optional<int>.empty(),
+    };
     return GameScreenState(
       gameId: _variant.gameId,
       levelId: response.levelId,
       board: _board.map(snapshot.state.board()),
-      panel: _panel.toPanel(snapshot.state, const Optional.empty()),
-      selectedTray: const Optional.empty(),
+      panel: kept.isPresent ? _panel.toPanel(snapshot.state, kept) : plain,
+      selectedTray: kept,
       score: snapshot.score.points,
       scoreGained: gained,
       moves: snapshot.moves,

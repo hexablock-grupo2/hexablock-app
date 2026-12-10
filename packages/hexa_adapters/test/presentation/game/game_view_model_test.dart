@@ -441,6 +441,103 @@ void main() {
       expect(state.panel.tray.items.any((item) => item.selected), isFalse);
     });
 
+    test('should_keep_selection_when_the_selected_item_is_turned', () async {
+      // Arrange
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 3)),
+        applyMove: _answering(fakeResponse(trayCount: 3, moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      viewModel.selectTrayItem(const Optional.of(1));
+
+      // Act
+      final state = valueOf(
+        await viewModel.play(const RotateTrayItem(1, clockwise: true)),
+      );
+
+      // Assert
+      expect(state.selectedTray, const Optional.of(1));
+      expect(state.panel.tray.items.map((i) => i.selected), [
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    test('should_keep_selection_when_turning_counterclockwise', () async {
+      // Arrange
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 3)),
+        applyMove: _answering(fakeResponse(trayCount: 3, moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      viewModel.selectTrayItem(const Optional.of(2));
+
+      // Act
+      await viewModel.play(const RotateTrayItem(2, clockwise: false));
+
+      // Assert
+      expect(viewModel.state.selectedTray, const Optional.of(2));
+    });
+
+    test('should_clear_selection_when_another_item_is_turned', () async {
+      // Arrange
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 3)),
+        applyMove: _answering(fakeResponse(trayCount: 3, moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      viewModel.selectTrayItem(const Optional.of(1));
+
+      // Act
+      await viewModel.play(const RotateTrayItem(0, clockwise: true));
+
+      // Assert
+      expect(viewModel.state.selectedTray.isPresent, isFalse);
+    });
+
+    test('should_clear_selection_when_the_tray_loses_that_place', () async {
+      // Arrange
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 3)),
+        applyMove: _answering(fakeResponse(trayCount: 1, moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      viewModel.selectTrayItem(const Optional.of(2));
+
+      // Act
+      await viewModel.play(const RotateTrayItem(2, clockwise: true));
+
+      // Assert
+      expect(viewModel.state.selectedTray.isPresent, isFalse);
+      expect(viewModel.state.panel.tray.items.any((i) => i.selected), isFalse);
+    });
+
+    test('should_place_the_turned_item_when_a_cell_is_tapped_after', () async {
+      // Arrange
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 3)),
+        applyMove: _answering(fakeResponse(trayCount: 3, moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      viewModel.selectTrayItem(const Optional.of(1));
+      await viewModel.play(const RotateTrayItem(1, clockwise: true));
+
+      // Act
+      await viewModel.play(const TapCell(1, 0));
+
+      // Assert
+      expect(
+        game.applyMove.requests.last.move,
+        const FakeMove(1, 0, fromTray: 1),
+      );
+    });
+
     test('should_keep_selection_when_move_is_rejected', () async {
       // Arrange
       final game = FakeGame(

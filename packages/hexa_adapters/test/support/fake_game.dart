@@ -11,24 +11,26 @@ import 'scripted_command.dart';
 const fakeGameId = GameId('fake-game');
 
 /// A move of the fake game: aim at the cell (q, r), with the tray item
-/// [fromTray] when it comes from the tray. It has no rules: the use cases
-/// are scripted.
+/// [fromTray] when it comes from the tray, or turn that tray item when
+/// [clockwise] is set. It has no rules: the use cases are scripted.
 final class FakeMove {
-  const FakeMove(this.q, this.r, {this.fromTray});
+  const FakeMove(this.q, this.r, {this.fromTray, this.clockwise});
 
   final int q;
   final int r;
   final int? fromTray;
+  final bool? clockwise;
 
   @override
   bool operator ==(Object other) =>
       other is FakeMove &&
       other.q == q &&
       other.r == r &&
-      other.fromTray == fromTray;
+      other.fromTray == fromTray &&
+      other.clockwise == clockwise;
 
   @override
-  int get hashCode => Object.hash(q, r, fromTray);
+  int get hashCode => Object.hash(q, r, fromTray, clockwise);
 }
 
 /// The state of the fake game: a board and how many pieces the tray holds.
@@ -50,8 +52,8 @@ final class FakeCellMapper implements ICellViewMapper<FakeCell> {
       CellView(q: at.q, r: at.r, color: Optional.of(cell.name));
 }
 
-/// Turns a tap into a move, a tray drop into a tray move, and ignores the
-/// rest.
+/// Turns a tap into a move, a tray drop into a tray move, a turn into a turn
+/// move, and ignores the rest.
 final class FakeGestureMapper
     implements IGestureToMoveMapper<FakeMove, FakeState> {
   @override
@@ -60,6 +62,9 @@ final class FakeGestureMapper
         TapCell(:final q, :final r) => Optional.of(FakeMove(q, r)),
         PlaceTrayItem(:final trayIndex, :final q, :final r) => Optional.of(
           FakeMove(q, r, fromTray: trayIndex),
+        ),
+        RotateTrayItem(:final trayIndex, :final clockwise) => Optional.of(
+          FakeMove(0, 0, fromTray: trayIndex, clockwise: clockwise),
         ),
         _ => const Optional.empty(),
       };

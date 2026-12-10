@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -45,6 +47,13 @@ ResultViewModel _viewModel(
   levels: levels,
   publish: publish == null ? const Optional.empty() : Optional.of(publish),
 );
+
+/// A server that never answers.
+final class _SilentPublisher implements ICommandService<SyncLeaderboard, void> {
+  @override
+  Future<Result<void, AppError>> execute(SyncLeaderboard command) =>
+      Completer<Result<void, AppError>>().future;
+}
 
 void main() {
   group('ResultViewModel open', () {
@@ -194,6 +203,22 @@ void main() {
       // Assert
       expect(result.isSuccess, isTrue);
       expect(viewModel.state.hasNextLevel, isTrue);
+    });
+
+    test('should_not_wait_when_the_publisher_never_answers', () async {
+      // Arrange
+      final viewModel = ResultViewModel(
+        game: RecordingGame(),
+        result: _result(),
+        levels: _levels([_slot(1), _slot(2)]),
+        publish: Optional.of(_SilentPublisher()),
+      );
+
+      // Act
+      final result = await viewModel.open().timeout(const Duration(seconds: 1));
+
+      // Assert
+      expect(valueOf(result).hasNextLevel, isTrue);
     });
 
     test('should_notify_before_publishing_when_opened', () async {

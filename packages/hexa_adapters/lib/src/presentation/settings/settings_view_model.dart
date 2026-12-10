@@ -3,6 +3,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:meta/meta.dart';
 
+import '../../shared/serial_queue.dart';
 import '../observable_view_model.dart';
 import '../presentation_errors.dart';
 
@@ -65,7 +66,9 @@ final class SettingsView {
 /// game's progress.
 ///
 /// Only one action runs at a time: while one is in flight, every other action
-/// answers `busy` and does nothing.
+/// answers `busy` and does nothing. The mute switches are the exception: they
+/// move at once and their commands wait in a queue, so however fast the player
+/// taps, the last tap wins.
 final class SettingsViewModel extends ObservableViewModel {
   SettingsViewModel({
     required this._getSettings,
@@ -89,7 +92,14 @@ final class SettingsViewModel extends ObservableViewModel {
   final ICommandService<ResetProgress, void> _resetProgress;
 
   SettingsView _state = SettingsView.defaults;
+
+  /// The settings that are really saved. [_state] is ahead of them while a
+  /// mute command is in flight.
+  SettingsView _saved = SettingsView.defaults;
+
   bool _running = false;
+  final SerialQueue _mutes = SerialQueue();
+  int _mutesInFlight = 0;
 
   SettingsView get state => _state;
 
@@ -98,11 +108,12 @@ final class SettingsViewModel extends ObservableViewModel {
       case Failure(:final error):
         return Failure(error);
       case Success(value: final settings):
-        _state = SettingsView(
+        _saved = SettingsView(
           language: settings.language,
           soundMuted: settings.soundMuted,
           musicMuted: settings.musicMuted,
         );
+        _state = _saved;
         notifyListeners();
         return Success(_state);
     }
@@ -116,20 +127,24 @@ final class SettingsViewModel extends ObservableViewModel {
         return const Failure(PresentationErrors.unsupportedLanguage);
       }
     }
-    return _apply(
-      () => _changeLanguage.execute(ChangeLanguage(code)),
-      () => _state.withLanguage(code),
-    );
+    return _run(() async {
+      final answer = await _changeLanguage.execute(ChangeLanguage(code));
+      if (answer.isSuccess) {
+        _saved = _saved.withLanguage(code);
+        _show(_saved);
+      }
+      return answer;
+    });
   }
 
-  Future<Result<void, AppError>> setSoundMuted(bool muted) => _apply(
+  Future<Result<void, AppError>> setSoundMuted(bool muted) => _mute(
     () => _setSoundMuted.execute(SetSoundMuted(muted)),
-    () => _state.withSoundMuted(muted),
+    (view) => view.withSoundMuted(muted),
   );
 
-  Future<Result<void, AppError>> setMusicMuted(bool muted) => _apply(
+  Future<Result<void, AppError>> setMusicMuted(bool muted) => _mute(
     () => _setMusicMuted.execute(SetMusicMuted(muted)),
-    () => _state.withMusicMuted(muted),
+    (view) => view.withMusicMuted(muted),
   );
 
   /// Deletes the progress of [gameId] on this device. The settings do not
@@ -139,25 +154,45 @@ final class SettingsViewModel extends ObservableViewModel {
   Future<Result<void, AppError>> resetProgress(GameId gameId) =>
       _run(() => _resetProgress.execute(ResetProgress(gameId)));
 
-  /// Shows the new settings only when the command worked.
-  Future<Result<void, AppError>> _apply(
+  /// Moves the switch at once, then runs [command] after the mute commands
+  /// before it. When the last one ends, the switches show what was really
+  /// saved, so a command that failed moves its switch back.
+  Future<Result<void, AppError>> _mute(
     Future<Result<void, AppError>> Function() command,
-    SettingsView Function() changed,
-  ) => _run(() async {
-    final answer = await command();
-    if (answer.isSuccess) {
-      _state = changed();
+    SettingsView Function(SettingsView view) change,
+  ) async {
+    if (_running) {
+      return const Failure(PresentationErrors.busy);
+    }
+    _mutesInFlight++;
+    _show(change(_state));
+    try {
+      final answer = await _mutes.add(command);
+      if (answer.isSuccess) {
+        _saved = change(_saved);
+      }
+      return answer;
+    } finally {
+      _mutesInFlight--;
+      if (_mutesInFlight == 0) {
+        _show(_saved);
+      }
+    }
+  }
+
+  void _show(SettingsView view) {
+    if (view != _state) {
+      _state = view;
       notifyListeners();
     }
-    return answer;
-  });
+  }
 
   /// Runs one action, or answers `busy` without running it when another
   /// action is in flight.
   Future<Result<void, AppError>> _run(
     Future<Result<void, AppError>> Function() action,
   ) async {
-    if (_running) {
+    if (_running || _mutesInFlight > 0) {
       return const Failure(PresentationErrors.busy);
     }
     _running = true;

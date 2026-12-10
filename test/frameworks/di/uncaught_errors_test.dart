@@ -8,13 +8,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late MemoryLogger logger;
+  late List<FlutterErrorDetails> shown;
 
   setUp(() {
     logger = MemoryLogger();
+    shown = [];
     final flutterHandler = FlutterError.onError;
+    final presenter = FlutterError.presentError;
+    FlutterError.presentError = shown.add;
     final platformHandler = PlatformDispatcher.instance.onError;
     addTearDown(() {
       FlutterError.onError = flutterHandler;
+      FlutterError.presentError = presenter;
       PlatformDispatcher.instance.onError = platformHandler;
     });
     logUncaughtErrors(logger);
@@ -35,6 +40,17 @@ void main() {
       'Uncaught StateError: unexpected',
       'where it happened',
     ]);
+  });
+
+  test('should_show_the_whole_error_when_the_build_is_for_debugging', () {
+    // Arrange
+    final details = FlutterErrorDetails(exception: StateError('broken'));
+
+    // Act
+    FlutterError.onError!(details);
+
+    // Assert
+    expect(shown, [details]);
   });
 
   test('should_log_only_the_type_when_nobody_catches_an_error', () {

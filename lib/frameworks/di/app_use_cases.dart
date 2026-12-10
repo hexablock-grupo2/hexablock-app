@@ -24,6 +24,11 @@ final class AppUseCases {
   /// How many times a use case that is safe to repeat is sent again.
   static const int _networkRetries = 1;
 
+  /// A level opens when the one before it is completed. It is the same in every
+  /// game with levels, and the stars do not count.
+  static const ILevelUnlockPolicy _unlockRule =
+      LevelsProgressModel.withoutStars();
+
   final AppStorage _storage;
   final IServerGateways _server;
   final ILevelSource _levels;
@@ -81,7 +86,7 @@ final class AppUseCases {
         GetLevelSelectionUseCase(
           LevelRepository(_levels),
           _storage.progress,
-          const LevelsProgressModel.withoutStars(),
+          _unlockRule,
         ),
         describeResponse: Optional.of((slots) => '${slots.length} levels'),
       );

@@ -1,5 +1,6 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_variants.dart';
@@ -77,6 +78,38 @@ void main() {
         expect(errorOf(result), unreadable);
       },
     );
+
+    test('should_answer_the_level_when_a_saved_level_game_exists', () async {
+      // Arrange
+      final rig = PebbleRig(
+        factory: const PebbleFactory(level: Optional.of(LevelId('pebble-02'))),
+      )..withSavedGame();
+
+      // Act
+      final result = await rig.getActiveGame.execute(const GetActiveGame());
+
+      // Assert
+      final response = switch (valueOf(result)) {
+        Present(:final value) => value,
+        Empty() => throw StateError('Expected an active game.'),
+      };
+      expect(response.levelId, const Optional.of(LevelId('pebble-02')));
+    });
+
+    test('should_answer_no_level_when_a_saved_endless_game_exists', () async {
+      // Arrange
+      final rig = PebbleRig()..withSavedGame();
+
+      // Act
+      final result = await rig.getActiveGame.execute(const GetActiveGame());
+
+      // Assert
+      final response = switch (valueOf(result)) {
+        Present(:final value) => value,
+        Empty() => throw StateError('Expected an active game.'),
+      };
+      expect(response.levelId.isPresent, isFalse);
+    });
 
     test('should_not_change_the_saved_game_when_it_is_read', () async {
       // Arrange

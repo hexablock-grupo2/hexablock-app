@@ -104,7 +104,9 @@ ActiveGameResponse<FakeState> fakeResponse({
   bool canUndo = false,
   bool canRedo = false,
   Optional<GameResult> result = const Optional.empty(),
+  Optional<LevelId> levelId = const Optional.empty(),
 }) => ActiveGameResponse(
+  levelId: levelId,
   snapshot: GameSnapshot(
     state: FakeState(
       trayCount: trayCount,

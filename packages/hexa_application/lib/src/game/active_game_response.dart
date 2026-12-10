@@ -10,6 +10,7 @@ import 'package:meta/meta.dart';
 @immutable
 final class ActiveGameResponse<TState> {
   const ActiveGameResponse({
+    required this.levelId,
     required this.snapshot,
     required this.paused,
     required this.playedTime,
@@ -17,6 +18,9 @@ final class ActiveGameResponse<TState> {
     required this.canRedo,
     required this.result,
   });
+
+  /// The level being played, or empty for the endless variants.
+  final Optional<LevelId> levelId;
 
   /// The board, score, outcome, moves and undos after the last command.
   final GameSnapshot<TState> snapshot;

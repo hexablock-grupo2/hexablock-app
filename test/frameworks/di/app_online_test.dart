@@ -5,21 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/app_rig.dart';
 import '../../support/game_scripts.dart';
 
-/// Wins the first level of Hexa Fit and comes back to the home screen.
-Future<void> _winFirstFitLevel(AppRig rig) async {
-  await hexaFit.start(rig);
-  await finishFirstFitLevel(rig);
-  await rig.tap(find.text('Back to home'));
-}
-
-/// How many levels of a game are locked, seen from the home screen.
-Future<int> _lockedLevels(AppRig rig, String title) async {
-  await rig.tap(rig.cardButton(title, 'Play'));
-  final locked = find.byIcon(Icons.lock_rounded).evaluate().length;
-  await rig.goBack();
-  return locked;
-}
-
 void main() {
   group('login', () {
     appTest('should_send_what_the_guest_won_when_a_player_logs_in', (
@@ -27,7 +12,7 @@ void main() {
     ) async {
       // Arrange
       await rig.openOnline();
-      await _winFirstFitLevel(rig);
+      await winFirstFitLevel(rig);
 
       // Act
       await rig.logIn('ana');
@@ -91,16 +76,16 @@ void main() {
     ) async {
       // Arrange
       await rig.openOnline();
-      await _winFirstFitLevel(rig);
+      await winFirstFitLevel(rig);
       await rig.logIn('ana');
-      final lockedForAna = await _lockedLevels(rig, 'HEXA FIT');
+      final lockedForAna = await lockedLevels(rig, 'HEXA FIT');
 
       // Act
       await rig.logIn('bea');
 
       // Assert
       expect(lockedForAna, 13);
-      expect(await _lockedLevels(rig, 'HEXA FIT'), 14);
+      expect(await lockedLevels(rig, 'HEXA FIT'), 14);
       expect(rig.server.progress['bea'], isEmpty);
       expect(rig.server.results.map((sent) => sent.account), ['ana']);
     });
@@ -126,7 +111,7 @@ void main() {
     ) async {
       // Arrange
       await rig.openOnline();
-      await _winFirstFitLevel(rig);
+      await winFirstFitLevel(rig);
       await rig.logIn('ana');
       await rig.logIn('bea');
 
@@ -134,7 +119,7 @@ void main() {
       await rig.logIn('ana');
 
       // Assert
-      expect(await _lockedLevels(rig, 'HEXA FIT'), 13);
+      expect(await lockedLevels(rig, 'HEXA FIT'), 13);
       expect(rig.server.results, hasLength(1));
     });
   });
@@ -145,7 +130,7 @@ void main() {
     ) async {
       // Arrange
       await rig.openOnline();
-      await _winFirstFitLevel(rig);
+      await winFirstFitLevel(rig);
       await rig.logIn('ana');
 
       // Act
@@ -162,7 +147,7 @@ void main() {
     ) async {
       // Arrange
       await rig.openOnline();
-      await _winFirstFitLevel(rig);
+      await winFirstFitLevel(rig);
       await rig.logIn('ana');
 
       // Act
@@ -198,7 +183,7 @@ void main() {
       await rig.openOnline();
 
       // Assert
-      expect(await _lockedLevels(rig, 'HEXA SORT'), 10);
+      expect(await lockedLevels(rig, 'HEXA SORT'), 10);
     });
   });
 
@@ -218,7 +203,60 @@ void main() {
 
       // Assert
       expect(find.byType(VariantCard), findsNWidgets(4));
-      expect(await _lockedLevels(rig, 'HEXA FIT'), 14);
+      expect(await lockedLevels(rig, 'HEXA FIT'), 14);
+    });
+
+    appTest('should_play_at_once_when_the_server_never_answers', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      await rig.close();
+      rig.server.silent = true;
+
+      // Act
+      await rig.openOnline();
+      await hexaLines.start(rig);
+      await hexaLines.firstMove(rig);
+
+      // Assert
+      expect(rig.game.moves, 1);
+    });
+
+    appTest('should_stop_syncing_when_the_server_never_answers', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await winFirstFitLevel(rig);
+      await rig.logIn('ana');
+      await rig.close();
+      rig.server.silent = true;
+      await rig.openOnline();
+      final syncing = find.byType(LinearProgressIndicator).evaluate().length;
+
+      // Act
+      await rig.waitForTimeouts();
+
+      // Assert
+      expect(syncing, 1);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    appTest('should_go_to_the_next_level_when_the_server_never_answers', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      await hexaFit.start(rig);
+      rig.server.silent = true;
+      await finishFirstFitLevel(rig);
+      await rig.waitForLevels();
+
+      // Act
+      await rig.tap(find.text('Next level'));
+      await rig.waitForLevels();
+
+      // Assert
+      expect('${rig.game.levelId}', contains('hexa-fit-02'));
     });
 
     appTest('should_ask_again_once_when_a_login_gets_no_answer', (rig) async {

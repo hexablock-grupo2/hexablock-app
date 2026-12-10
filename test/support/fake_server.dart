@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -27,6 +28,9 @@ class FakeServer {
   /// While it is true, nothing reaches the server.
   bool unreachable = false;
 
+  /// While it is true, the server takes the requests and never answers.
+  bool silent = false;
+
   /// Whether the app closed its connection.
   bool closed = false;
 
@@ -36,6 +40,9 @@ class FakeServer {
     requests.add('${request.method} ${request.url.path}');
     if (unreachable) {
       throw http.ClientException('no network', request.url);
+    }
+    if (silent) {
+      return Completer<http.Response>().future;
     }
     return switch ((request.method, request.url.pathSegments)) {
       ('POST', ['auth', 'login']) => _logIn(request),

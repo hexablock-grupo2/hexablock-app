@@ -6,11 +6,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/di/app_composition.dart';
 import 'package:hexablock_app/frameworks/di/app_drivers.dart';
 import 'package:hexablock_app/frameworks/di/app_launcher.dart';
+import 'package:hexablock_app/frameworks/di/app_storage.dart';
 import 'package:hexablock_app/frameworks/platform/app_config.dart';
 import 'package:hexablock_app/frameworks/platform/preferences_key_value_store.dart';
+import 'package:hexablock_app/frameworks/platform/secure_storage_key_value_store.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_hud.dart';
 import 'package:hexablock_app/frameworks/presentation/home/variant_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +34,9 @@ void appTest(String name, Future<void> Function(AppRig rig) body) =>
         await body(rig);
       } finally {
         await rig.close();
-        await rig.waitForRetries();
+        await (rig.server.silent
+            ? rig.waitForTimeouts()
+            : rig.waitForRetries());
       }
     });
 
@@ -47,6 +53,7 @@ class AppRig {
 
   final WidgetTester tester;
   final FakeAudioPlatform _audio;
+  late AppComposition _app;
 
   /// What is saved on the phone. It survives [close].
   final SavedData preferences = SavedData();
@@ -68,12 +75,10 @@ class AppRig {
       AppLauncher(
         key: UniqueKey(),
         logger: logger,
-        compose: () => AppComposition(
+        compose: () => _app = AppComposition(
           config: AppConfig.fromApiBaseUrl(apiBaseUrl),
           drivers: AppDrivers(
-            preferences: PreferencesKeyValueStore(
-              _FakePreferences(preferences),
-            ),
+            preferences: _openPreferences(),
             httpClient: server.connect,
             clock: const _FixedClock(),
             logger: logger,
@@ -84,6 +89,9 @@ class AppRig {
     );
     await settle();
   }
+
+  IKeyValueStore _openPreferences() =>
+      PreferencesKeyValueStore(_FakePreferences(preferences));
 
   /// Opens the app with the fake [server].
   Future<void> openOnline() => open(apiBaseUrl: FakeServer.url);
@@ -112,6 +120,21 @@ class AppRig {
   Future<void> waitForRetries() async {
     for (var i = 0; i < 2; i++) {
       await tester.pump(const Duration(seconds: 3));
+      await settle();
+    }
+  }
+
+  /// Lets the app give up on the levels of a server that does not answer.
+  Future<void> waitForLevels() async {
+    await tester.pump(const Duration(seconds: 3));
+    await settle();
+  }
+
+  /// Lets the app give up on every request that gets no answer: each one is
+  /// sent twice and waits for seconds, and opening the home screen sends two.
+  Future<void> waitForTimeouts() async {
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 13));
       await settle();
     }
   }
@@ -164,6 +187,21 @@ class AppRig {
 
   Future<void> fillIn(String field, String text) =>
       tester.enterText(find.byKey(ValueKey('auth-$field')), text);
+
+  /// The games of the open app.
+  VariantCatalog get games => _app.dependencies.catalog;
+
+  /// The guest's progress in a game, as it is saved on the phone.
+  Future<PlayerProgress> savedProgress(GameId game) async {
+    final storage = AppStorage(
+      device: _openPreferences(),
+      secrets: const SecureStorageKeyValueStore(),
+    );
+    return switch (await storage.progress.load(game)) {
+      Success(:final value) => value,
+      Failure(:final error) => throw StateError(error.code),
+    };
+  }
 
   /// The game on the screen.
   GameScreenState get game =>

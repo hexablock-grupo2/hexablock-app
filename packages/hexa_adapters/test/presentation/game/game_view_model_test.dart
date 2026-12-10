@@ -988,6 +988,29 @@ void main() {
       expect(game.setPaused.calls, 1);
     });
 
+    test('should_pause_once_when_pause_is_asked_again_while_pausing', () async {
+      // Arrange
+      final game = FakeGame();
+      final gate = GatedCommand<SetPaused, FakeResponse>();
+      final viewModel = _viewModel(
+        game,
+        useCases: game.useCases(pausesBy: gate),
+      );
+      await viewModel.start(const Optional.empty());
+      final first = viewModel.pause();
+
+      // Act
+      final second = await viewModel.pause();
+      gate.release(Success(fakeResponse(paused: true)));
+      final state = valueOf(await first);
+
+      // Assert
+      expect(errorOf(second), PresentationErrors.busy);
+      expect(gate.calls, 1);
+      expect(state.paused, isTrue);
+      expect(viewModel.state.busy, isFalse);
+    });
+
     test('should_not_pause_when_resume_cancels_the_pending_pause', () async {
       // Arrange
       final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));

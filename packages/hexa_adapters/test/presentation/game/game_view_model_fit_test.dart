@@ -17,9 +17,29 @@ final class _NoSubmission implements ILeaderboardSubmission {
 
 typedef _FitViewModel = GameViewModel<PieceId, FitMove, FitState>;
 
+/// A pause command that counts how many times the game is paused.
+final class _CountingPause
+    implements ICommandService<SetPaused, ActiveGameResponse<FitState>> {
+  _CountingPause(this._inner);
+
+  final ICommandService<SetPaused, ActiveGameResponse<FitState>> _inner;
+  int pauses = 0;
+
+  @override
+  Future<Result<ActiveGameResponse<FitState>, AppError>> execute(
+    SetPaused request,
+  ) {
+    if (request.paused) {
+      pauses++;
+    }
+    return _inner.execute(request);
+  }
+}
+
 /// The real game view model with the real Hexa Fit module, real use cases
-/// and an in-memory device: no scripted answers.
-_FitViewModel _realFit() {
+/// and an in-memory device: no scripted answers. [pauseCounter], when given,
+/// receives the counting wrapper of the pause use case.
+_FitViewModel _realFit({void Function(_CountingPause counter)? pauseCounter}) {
   final store = InMemoryKeyValueStore();
   final clock = FixedClock(DateTime.utc(2026, 12, 10));
   final factories = FixedFactoryProvider(HexaFitFactory(fitLevel()));
@@ -39,6 +59,8 @@ _FitViewModel _realFit() {
     LocalProgressRepository(store),
     module.progressModel(),
   );
+  final pause = _CountingPause(SetPausedUseCase(sessions, clock));
+  pauseCounter?.call(pause);
   return GameViewModel(
     variant: module.descriptor(),
     useCases: GameUseCases(
@@ -46,7 +68,7 @@ _FitViewModel _realFit() {
       applyMove: ApplyMoveUseCase(sessions, recorder, clock),
       undo: UndoMoveUseCase(sessions, clock),
       redo: RedoMoveUseCase(sessions, clock),
-      setPaused: SetPausedUseCase(sessions, clock),
+      setPaused: pause,
       getActive: GetActiveGameUseCase(sessions, clock),
     ),
     board: BoardViewMapper<PieceId>(module.cells()),
@@ -115,6 +137,26 @@ void main() {
       expect(afterCounter, const Optional.of(2));
       expect(viewModel.state.panel.tray.items[2].selected, isTrue);
     });
+
+    test(
+      'should_pause_only_once_when_hide_and_pause_arrive_together',
+      () async {
+        // Arrange
+        late _CountingPause counter;
+        final viewModel = _realFit(pauseCounter: (c) => counter = c);
+        await viewModel.start(const Optional.empty());
+
+        // Act
+        final first = viewModel.pause();
+        final second = viewModel.pause();
+        await Future.wait([first, second]);
+
+        // Assert
+        expect(counter.pauses, 1);
+        expect(viewModel.state.paused, isTrue);
+        expect(viewModel.state.busy, isFalse);
+      },
+    );
 
     test(
       'should_not_place_anything_when_tapping_an_empty_cell_unselected',

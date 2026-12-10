@@ -99,6 +99,9 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   /// When set, [pause] waits for it before it answers.
   Future<void>? pauseGate;
 
+  /// When set, [start] and [continueGame] wait for it before they answer.
+  Future<void>? startGate;
+
   /// The state after a successful [play], when the test wants one.
   GameScreenState Function(BoardGesture gesture)? onPlay;
 
@@ -115,14 +118,18 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
       failure == null ? Success(_state) : Failure(failure);
 
   @override
-  Future<Result<GameScreenState, AppError>> start(Optional<LevelId> level) {
+  Future<Result<GameScreenState, AppError>> start(
+    Optional<LevelId> level,
+  ) async {
     started.add(level);
+    await startGate;
     return _answer(startFailure);
   }
 
   @override
-  Future<Result<GameScreenState, AppError>> continueGame() {
+  Future<Result<GameScreenState, AppError>> continueGame() async {
     continued++;
+    await startGate;
     return _answer(continueFailure);
   }
 

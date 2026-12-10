@@ -65,6 +65,10 @@ class _GameScreenState extends State<GameScreen> {
 
   bool _finishReported = false;
 
+  /// Whether the app was hidden before the game was loaded: it is paused as
+  /// soon as it is.
+  bool _pauseWhenLoaded = false;
+
   /// Whether a pause started by the screen is still running. The app can
   /// hide and pause one after the other, and the game is paused only once.
   bool _pausing = false;
@@ -99,6 +103,10 @@ class _GameScreenState extends State<GameScreen> {
       _ready && !state.busy && !state.paused && !state.finished;
 
   void _pauseIfPlaying() {
+    if (!_ready) {
+      _pauseWhenLoaded = true;
+      return;
+    }
     if (_isPlaying && !_pausing) {
       _pausing = true;
       unawaited(_pauseQuietly());
@@ -139,6 +147,10 @@ class _GameScreenState extends State<GameScreen> {
       }
     });
     _reportFinish();
+    if (_ready && _pauseWhenLoaded) {
+      _pauseWhenLoaded = false;
+      _pauseIfPlaying();
+    }
   }
 
   void _reportFinish() {
@@ -240,8 +252,8 @@ class _GameScreenState extends State<GameScreen> {
   bool _canRetry(AppError error) {
     final saved = widget.launch is ContinueSavedGame;
     final hopeless =
-        error == AdapterErrors.unreadableData ||
-        error == const AppError.noActiveGame();
+        error.code == AdapterErrors.unreadableData.code ||
+        error.code == const AppError.noActiveGame().code;
     return !(saved && hopeless);
   }
 

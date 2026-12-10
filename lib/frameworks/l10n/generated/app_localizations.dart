@@ -606,11 +606,23 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get authSubmitRegister;
 
-  /// Message shown after signing in or registering.
+  /// Message shown after signing in or registering, and on the account screen while an account is signed in.
   ///
   /// In en, this message translates to:
   /// **'You are signed in.'**
   String get authSignedIn;
+
+  /// Button that signs the account out of this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get authLogout;
+
+  /// Note under the log out button.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out keeps your progress on this device.'**
+  String get authLogoutNote;
 
   /// Shown when the server rejects the sign-in.
   ///

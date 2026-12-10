@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -26,6 +28,7 @@ class _World {
     settingsQuery = StubQuery.success(const UserSettings.defaults());
     levelsQuery = StubQuery.success(_levelSlots());
     syncProgress = StubCommand<SyncProgress, void>.success(null);
+    loginCommand = StubCommand<Login, void>.success(null);
     dependencies = AppDependencies(
       catalog: catalog,
       home: HomeViewModel(
@@ -42,9 +45,11 @@ class _World {
         supportedLanguages: const ['es', 'en'],
       ),
       login: LoginViewModel(
-        login: StubCommand<Login, void>.success(null),
+        login: loginCommand,
         register: StubCommand<RegisterUser, void>.success(null),
         syncProgress: syncProgress,
+        logout: StubCommand<Logout, void>.success(null),
+        getAuthStatus: StubQuery<GetAuthStatus, bool>.success(false),
       ),
       leaderboard: LeaderboardViewModel(
         leaderboard: StubQuery<GetLeaderboard, List<LeaderboardEntry>>.success(
@@ -71,6 +76,7 @@ class _World {
   final merge = FakeVariant('hexa-merge');
   late final VariantCatalog catalog;
   late final StubCommand<SyncProgress, void> syncProgress;
+  late final StubCommand<Login, void> loginCommand;
   late final StubQuery<GetUserSettings, UserSettings> settingsQuery;
   late final StubQuery<GetLevelSelection, List<LevelSlot>> levelsQuery;
   late final AppDependencies dependencies;
@@ -1040,6 +1046,40 @@ void main() {
       expect(find.byKey(const ValueKey('auth-email')), findsNothing);
       expect(find.text('You are signed in.'), findsOneWidget);
     });
+
+    testWidgets(
+      'should_keep_the_home_screen_when_back_is_pressed_as_login_ends',
+      (tester) async {
+        // Arrange
+        final world = _World();
+        final answer = Completer<Result<void, AppError>>();
+        world.loginCommand.handler = (_) => answer.future;
+        await _start(tester, world);
+        await tester.tap(find.byTooltip('Account'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('auth-email')),
+          'ana@hexablock.dev',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('auth-password')),
+          'secret-123',
+        );
+        await tester.tap(find.byKey(const ValueKey('auth-submit')));
+        await tester.pump();
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Act
+        answer.complete(const Success(null));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(find.byKey(const ValueKey('auth-email')), findsNothing);
+        expect(find.text('You are signed in.'), findsNothing);
+      },
+    );
 
     testWidgets(
       'should_hide_leaderboard_and_account_when_the_build_is_offline',

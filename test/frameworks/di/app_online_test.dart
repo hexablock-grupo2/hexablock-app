@@ -70,6 +70,158 @@ void main() {
     });
   });
 
+  group('logout', () {
+    /// Opens the account of a logged in player.
+    Future<void> openAccount(AppRig rig) => rig.tap(find.byTooltip('Account'));
+
+    /// Logs out from the account screen and comes back to the home screen.
+    Future<void> logOut(AppRig rig) async {
+      await openAccount(rig);
+      await rig.tap(find.byKey(const ValueKey('auth-logout')));
+      await rig.goBack();
+    }
+
+    appTest('should_offer_log_out_when_a_logged_in_player_opens_the_account', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+
+      // Act
+      await openAccount(rig);
+
+      // Assert
+      expect(find.text('You are signed in.'), findsWidgets);
+      expect(find.text('Log out'), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-email')), findsNothing);
+    });
+
+    appTest('should_offer_log_out_when_the_app_is_opened_again', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      await rig.close();
+      await rig.openOnline();
+
+      // Act
+      await openAccount(rig);
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-logout')), findsOneWidget);
+    });
+
+    appTest('should_show_the_login_form_when_the_player_logs_out', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      await openAccount(rig);
+
+      // Act
+      await rig.tap(find.byKey(const ValueKey('auth-logout')));
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-email')), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-logout')), findsNothing);
+    });
+
+    appTest('should_stay_logged_out_when_the_app_is_opened_again', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      await logOut(rig);
+      await rig.close();
+
+      // Act
+      await rig.openOnline();
+      await openAccount(rig);
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-email')), findsOneWidget);
+    });
+
+    appTest('should_send_no_token_when_the_player_has_logged_out', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      rig.server.requests.clear();
+      rig.server.authorized.clear();
+
+      // Act: coming back to the home screen syncs, as it does when logged in.
+      await logOut(rig);
+
+      // Assert
+      expect(rig.server.requests, isNot(contains('GET /progress')));
+      expect(rig.server.authorized, isEmpty);
+    });
+
+    appTest('should_log_out_when_the_server_cannot_be_reached', (rig) async {
+      // Arrange
+      await rig.openOnline();
+      await rig.logIn('ana');
+      rig.server.unreachable = true;
+      rig.server.requests.clear();
+      await openAccount(rig);
+
+      // Act
+      await rig.tap(find.byKey(const ValueKey('auth-logout')));
+
+      // Assert
+      expect(find.byKey(const ValueKey('auth-email')), findsOneWidget);
+      expect(rig.server.requests, isEmpty);
+    });
+
+    appTest('should_keep_the_progress_visible_when_the_player_logs_out', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.openOnline();
+      await winFirstFitLevel(rig);
+      await rig.logIn('ana');
+
+      // Act
+      await logOut(rig);
+
+      // Assert
+      expect(await lockedLevels(rig, 'HEXA FIT'), 13);
+    });
+
+    appTest('should_hide_the_progress_of_the_first_when_another_logs_in', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.openOnline();
+      await winFirstFitLevel(rig);
+      await rig.logIn('ana');
+      await logOut(rig);
+
+      // Act
+      await rig.logIn('bea');
+
+      // Assert
+      expect(await lockedLevels(rig, 'HEXA FIT'), 14);
+      expect(rig.server.progress['bea'], isEmpty);
+    });
+
+    appTest('should_show_the_progress_again_when_the_first_logs_back_in', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.openOnline();
+      await winFirstFitLevel(rig);
+      await rig.logIn('ana');
+      await logOut(rig);
+      await rig.logIn('bea');
+      await logOut(rig);
+
+      // Act
+      await rig.logIn('ana');
+
+      // Assert
+      expect(await lockedLevels(rig, 'HEXA FIT'), 13);
+    });
+  });
+
   group('two accounts on one phone', () {
     appTest('should_hide_the_progress_of_the_first_when_the_second_logs_in', (
       rig,

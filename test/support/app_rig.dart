@@ -174,9 +174,14 @@ class AppRig {
     await goBack();
   }
 
-  /// Logs in from the home screen and comes back to it.
+  /// Logs in from the home screen and comes back to it. Another player who is
+  /// logged in is logged out first.
   Future<void> logIn(String player) async {
     await tap(find.byTooltip('Account'));
+    final logOut = find.byKey(const ValueKey('auth-logout'));
+    if (logOut.evaluate().isNotEmpty) {
+      await tap(logOut);
+    }
     await fillIn('email', '$player@example.com');
     await fillIn('password', password);
     await tap(find.byKey(const ValueKey('auth-submit')));

@@ -11,20 +11,26 @@ import '../../../support/pump_screen.dart';
 import '../../../support/stub_services.dart';
 
 class _Setup {
-  _Setup()
+  _Setup({bool loggedIn = false})
     : login = StubCommand<Login, void>.success(null),
       register = StubCommand<RegisterUser, void>.success(null),
-      sync = StubCommand<SyncProgress, void>.success(null) {
+      sync = StubCommand<SyncProgress, void>.success(null),
+      logout = StubCommand<Logout, void>.success(null),
+      status = StubQuery<GetAuthStatus, bool>.success(loggedIn) {
     viewModel = LoginViewModel(
       login: login,
       register: register,
       syncProgress: sync,
+      logout: logout,
+      getAuthStatus: status,
     );
   }
 
   final StubCommand<Login, void> login;
   final StubCommand<RegisterUser, void> register;
   final StubCommand<SyncProgress, void> sync;
+  final StubCommand<Logout, void> logout;
+  final StubQuery<GetAuthStatus, bool> status;
   late final LoginViewModel viewModel;
   int signedIn = 0;
 
@@ -36,6 +42,7 @@ const _email = ValueKey('auth-email');
 const _username = ValueKey('auth-username');
 const _password = ValueKey('auth-password');
 const _submit = ValueKey('auth-submit');
+const _logout = ValueKey('auth-logout');
 
 Future<void> _type(WidgetTester tester, Key key, String text) async {
   await tester.enterText(find.byKey(key), text);
@@ -159,6 +166,142 @@ void main() {
       // Assert
       expect(find.text('Wrong email or password.'), findsOneWidget);
       expect(setup.signedIn, 0);
+    });
+  });
+
+  group('logged in', () {
+    testWidgets('should_offer_log_out_instead_of_the_form_when_signed_in', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+
+      // Act
+      await pumpScreen(tester, setup.screen());
+
+      // Assert
+      expect(find.text('You are signed in.'), findsOneWidget);
+      expect(find.byKey(_logout), findsOneWidget);
+      expect(find.byKey(_email), findsNothing);
+      expect(find.byKey(_submit), findsNothing);
+    });
+
+    testWidgets('should_show_the_form_when_nobody_is_signed_in', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+
+      // Act
+      await pumpScreen(tester, setup.screen());
+
+      // Assert
+      expect(find.byKey(_email), findsOneWidget);
+      expect(find.byKey(_logout), findsNothing);
+    });
+
+    testWidgets('should_wait_for_the_device_when_it_has_not_answered_yet', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+      final gate = Completer<Result<bool, AppError>>();
+      setup.status.handler = (_) => gate.future;
+
+      // Act
+      await pumpScreen(tester, setup.screen(), settle: false);
+
+      // Assert
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byKey(_email), findsNothing);
+      expect(find.byKey(_logout), findsNothing);
+      gate.complete(const Success(true));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_show_the_form_when_log_out_is_tapped', (tester) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+      await pumpScreen(tester, setup.screen());
+
+      // Act
+      await tester.tap(find.byKey(_logout));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(setup.logout.calls, hasLength(1));
+      expect(find.byKey(_email), findsOneWidget);
+      expect(find.byKey(_logout), findsNothing);
+    });
+
+    testWidgets('should_stay_on_the_account_when_log_out_fails', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+      setup.logout.handler = (_) async =>
+          const Failure(AppError.storageUnavailable());
+      await pumpScreen(tester, setup.screen());
+
+      // Act
+      await tester.tap(find.byKey(_logout));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(_logout), findsOneWidget);
+      expect(find.text('You are signed in.'), findsOneWidget);
+      expect(find.textContaining('could not save'), findsOneWidget);
+    });
+
+    testWidgets('should_disable_the_button_when_a_log_out_is_running', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+      final gate = Completer<Result<void, AppError>>();
+      setup.logout.handler = (_) => gate.future;
+      await pumpScreen(tester, setup.screen());
+
+      // Act
+      await tester.tap(find.byKey(_logout));
+      await tester.pump();
+
+      // Assert
+      final button = tester.widget<FilledButton>(find.byKey(_logout));
+      expect(button.onPressed, isNull);
+      gate.complete(const Success(null));
+      await tester.pumpAndSettle();
+      expect(setup.logout.calls, hasLength(1));
+    });
+
+    testWidgets('should_show_spanish_texts_when_the_language_is_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(loggedIn: true);
+
+      // Act
+      await pumpScreen(tester, setup.screen(), locale: const Locale('es'));
+
+      // Assert
+      expect(find.text('Has iniciado sesión.'), findsOneWidget);
+      expect(find.text('Cerrar sesión'), findsOneWidget);
+    });
+
+    testWidgets('should_meet_the_touch_target_size_when_signed_in', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      final setup = _Setup(loggedIn: true);
+
+      // Act
+      await pumpScreen(tester, setup.screen());
+
+      // Assert
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
     });
   });
 

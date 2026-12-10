@@ -18,7 +18,7 @@ Layer 2 (Use Cases) of HexaBlock Suite: the generic use cases and the **ports** 
 | `lib/src/shared/` | `AppError`, the two input ports and the ports every feature uses (`IClock`, `ILogger`) |
 | `lib/src/game/` | Playing a game: start, move, undo, redo, pause and the active game |
 | `lib/src/progress/` | Progress, levels and leaderboards |
-| `lib/src/account/` | Login, registration and settings |
+| `lib/src/account/` | Login, logout, registration and settings |
 
 ## Input ports
 
@@ -54,7 +54,7 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 | --- | --- | --- | --- |
 | Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame` | `ActiveGameResponse<TState>` |
 | Progress | `SyncProgress`, `SyncLeaderboard`, `ResetProgress` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
-| Account | `Login`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | `GetUserSettings` | `AuthTokens`, `UserSettings` |
+| Account | `Login`, `Logout`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | `GetAuthStatus`, `GetUserSettings` | `AuthTokens`, `UserSettings` |
 
 `Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
 
@@ -83,6 +83,8 @@ A request the game refuses (a move against the rules, a paused or finished game,
 | `GetLeaderboardUseCase` | `GetLeaderboard` | The best entries of a game, or of one of its levels |
 | `GetLevelSelectionUseCase` | `GetLevelSelection` | Downloads new levels (best effort: offline, the saved ones are shown), then lists them in play order with the variant's unlock policy and what the player won in each |
 | `LoginUseCase` | `Login` | Logs in and keeps the tokens on the device; nothing is saved if the login fails |
+| `LogoutUseCase` | `Logout` | Deletes the tokens on this device. The server is not asked, so it works without a network; the progress on the device is not touched |
+| `GetAuthStatusUseCase` | `GetAuthStatus` | Whether an account is logged in on this device, for the account screen. Reads only the device |
 | `RegisterUserUseCase` | `RegisterUser` | Creates an account. Logging in is a separate step |
 | `GetUserSettingsUseCase` | `GetUserSettings` | The saved settings, or the defaults: for the settings screen and for applying them when the app opens |
 | `ChangeLanguageUseCase` | `ChangeLanguage` | Saves the language and keeps the other settings |

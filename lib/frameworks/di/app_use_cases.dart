@@ -45,6 +45,15 @@ final class AppUseCases {
     RegisterUserUseCase(_server.auth()),
   );
 
+  /// Only the device is asked and changed, so it works without a network.
+  late final ICommandService<Logout, void> logout = _aspects.command(
+    LogoutUseCase(_storage.session),
+  );
+
+  late final IQueryService<GetAuthStatus, bool> getAuthStatus = _aspects.query(
+    GetAuthStatusUseCase(_storage.session),
+  );
+
   late final ICommandService<SyncProgress, void> syncProgress = _aspects
       .command(
         PerOwnerCommand(

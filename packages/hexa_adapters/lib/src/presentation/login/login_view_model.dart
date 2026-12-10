@@ -14,13 +14,15 @@ final class LoginState {
     required this.formErrors,
     required this.busy,
     required this.signedIn,
+    required this.checked,
   });
 
-  /// Nothing typed, nobody signed in.
+  /// Nothing typed, nobody signed in, and not yet asked whether anybody is.
   static const LoginState initial = LoginState(
     formErrors: FormErrors.none,
     busy: false,
     signedIn: false,
+    checked: false,
   );
 
   final FormErrors formErrors;
@@ -28,30 +30,41 @@ final class LoginState {
   /// Whether a request is running.
   final bool busy;
 
-  /// Whether the player logged in or registered in this session.
+  /// Whether an account is logged in on this device. Only meaningful once
+  /// [checked] is true.
   final bool signedIn;
+
+  /// Whether [signedIn] was read from the device since the screen opened.
+  final bool checked;
 
   /// A copy with the given values changed. A value left out keeps the
   /// current one.
-  LoginState copyWith({FormErrors? formErrors, bool? busy, bool? signedIn}) =>
-      LoginState(
-        formErrors: formErrors ?? this.formErrors,
-        busy: busy ?? this.busy,
-        signedIn: signedIn ?? this.signedIn,
-      );
+  LoginState copyWith({
+    FormErrors? formErrors,
+    bool? busy,
+    bool? signedIn,
+    bool? checked,
+  }) => LoginState(
+    formErrors: formErrors ?? this.formErrors,
+    busy: busy ?? this.busy,
+    signedIn: signedIn ?? this.signedIn,
+    checked: checked ?? this.checked,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is LoginState &&
       other.formErrors == formErrors &&
       other.busy == busy &&
-      other.signedIn == signedIn;
+      other.signedIn == signedIn &&
+      other.checked == checked;
 
   @override
-  int get hashCode => Object.hash(formErrors, busy, signedIn);
+  int get hashCode => Object.hash(formErrors, busy, signedIn, checked);
 }
 
-/// The login and register screen.
+/// The account screen: the login and register form, or, when an account is
+/// logged in, the way to log out.
 ///
 /// A form with errors is not sent: the errors go to [state] and the action
 /// fails with `invalid-form`. Server errors are answered as they come, for
@@ -61,15 +74,56 @@ final class LoginViewModel extends ObservableViewModel {
     required this._login,
     required this._register,
     required this._syncProgress,
+    required this._logout,
+    required this._getAuthStatus,
   });
 
   final ICommandService<Login, void> _login;
   final ICommandService<RegisterUser, void> _register;
   final ICommandService<SyncProgress, void> _syncProgress;
+  final ICommandService<Logout, void> _logout;
+  final IQueryService<GetAuthStatus, bool> _getAuthStatus;
 
   LoginState _state = LoginState.initial;
 
   LoginState get state => _state;
+
+  /// Reads from the device whether an account is logged in. The screen waits
+  /// for it ([LoginState.checked]) before it offers a form or a logout. If
+  /// the device cannot answer, nobody is taken to be logged in.
+  Future<void> open() async {
+    _state = _state.copyWith(checked: false);
+    notifyListeners();
+    final answer = await _getAuthStatus.execute(const GetAuthStatus());
+    _state = _state.copyWith(
+      checked: true,
+      signedIn: switch (answer) {
+        Success(:final value) => value,
+        Failure() => false,
+      },
+    );
+    notifyListeners();
+  }
+
+  /// Deletes this device's tokens. It does not touch the network, so it works
+  /// offline, and the progress on the device stays.
+  Future<Result<void, AppError>> logout() async {
+    if (_state.busy) {
+      return const Failure(PresentationErrors.busy);
+    }
+    _state = _state.copyWith(busy: true);
+    notifyListeners();
+    try {
+      final answer = await _logout.execute(const Logout());
+      if (answer.isSuccess) {
+        _state = _state.copyWith(signedIn: false);
+      }
+      return answer;
+    } finally {
+      _state = _state.copyWith(busy: false);
+      notifyListeners();
+    }
+  }
 
   /// Logs in, then merges the progress of the device with the account's.
   Future<Result<void, AppError>> login(LoginForm form) {

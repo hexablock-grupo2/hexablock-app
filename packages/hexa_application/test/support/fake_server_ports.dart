@@ -134,6 +134,7 @@ final class StubAuthGateway implements IAuthGateway {
 final class InMemoryAuthTokenRepository implements IAuthTokenRepository {
   Optional<AuthTokens> stored = const Optional.empty();
   AppError? storeFailure;
+  AppError? clearFailure;
 
   @override
   Future<bool> isAuthenticated() async => stored.isPresent;
@@ -149,6 +150,9 @@ final class InMemoryAuthTokenRepository implements IAuthTokenRepository {
 
   @override
   Future<Result<void, AppError>> clear() async {
+    if (clearFailure case final error?) {
+      return Failure(error);
+    }
     stored = const Optional.empty();
     return const Success(null);
   }

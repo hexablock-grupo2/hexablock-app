@@ -316,6 +316,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignedIn => 'You are signed in.';
 
   @override
+  String get authLogout => 'Log out';
+
+  @override
+  String get authLogoutNote =>
+      'Logging out keeps your progress on this device.';
+
+  @override
   String get authInvalidCredentials => 'Wrong email or password.';
 
   @override

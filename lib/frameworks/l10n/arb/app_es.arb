@@ -86,6 +86,8 @@
   "authSubmitLogin": "Iniciar sesión",
   "authSubmitRegister": "Crear cuenta",
   "authSignedIn": "Has iniciado sesión.",
+  "authLogout": "Cerrar sesión",
+  "authLogoutNote": "Al cerrar sesión, tu progreso se queda en este dispositivo.",
   "authInvalidCredentials": "Correo o contraseña incorrectos.",
   "authEmailTaken": "Ese correo ya está registrado.",
   "authUsernameTaken": "Ese nombre de usuario ya está en uso.",

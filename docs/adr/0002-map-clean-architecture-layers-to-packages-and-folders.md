@@ -55,7 +55,7 @@ The cost: for the repositories and the sound there are two hops (layer 3 interfa
 - Easier: in the defense, "show me that the domain does not know Flutter" is answered by the `pubspec.yaml` files, not by a promise.
 - Easier: swapping an adapter (`docs/EXTENSIBILITY.md`) touches only layer 4 and the composition root, except the HTTP library, which layer 3 uses directly.
 - Harder: more `pubspec.yaml` files, and an interface in layer 3 for every device capability.
-- Planned: the layer 4 implementations of `IKeyValueStore`, `ISecureKeyValueStore`, `ISoundPlayer` and `IAssetReader` (with `shared_preferences`, `flutter_secure_storage`, `audioplayers` and the asset bundle), the `http.Client` given to `HexaApiClient`, `lib/frameworks/di/` with the composition root, and an architecture test for layer 4. Until then `lib/frameworks/` holds only the app shell, the theme, the translations and a placeholder home screen.
+- Layer 4 implements those interfaces in `lib/frameworks/platform/`: `PreferencesKeyValueStore` (`shared_preferences`), `SecureStorageKeyValueStore` (`flutter_secure_storage`), `PluginSoundPlayer` (`audioplayers`) and `BundleAssetReader` (the asset bundle). The `http.Client` given to `HexaApiClient` is created in `lib/frameworks/di/`, which holds the composition root, and `test/architecture/app_dependency_rule_test.dart` guards layer 4.
 - The class diagram and `docs/DESIGN_DECISIONS.md` still describe `lib/adapters/` and repositories that hold `SharedPreferences`. They must be updated (see ADR-0003).
 
 ## AI assistance

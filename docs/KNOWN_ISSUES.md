@@ -31,7 +31,7 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 
 | ID | Severity | Issue | Proposed fix |
 | --- | --- | --- | --- |
-| M-07 | Low | The `main` ruleset requires only the `commitlint` check. `dart-packages` and `flutter-app` are not required yet. | Add them to the ruleset. |
+| M-07 | Low | The `main` ruleset (read with `gh api repos/hexablock-grupo2/hexablock-app/rules/branches/main`) requires one approval, resolved conversations, linear history, rebase merge only, an up-to-date branch and the `commitlint` check. It does not require `dart-packages` or `flutter-app`. | Add them to the ruleset. |
 
 ## 5. Known limits
 
@@ -43,6 +43,7 @@ Things that work as the team decided, but that a player or the jury could take f
 - The app has not been run on a real phone yet. The tests run the widgets and the whole app with fake plugins, and CI builds a debug APK, but nobody has played a release build on a device.
 - The online features (login, sync, leaderboards) were only tested against a fake server. There is no hosted API, so the app has never talked to a real one.
 - The Pact tests against the API are not written.
+- Log out only deletes the tokens on this device. The server is not told, so the session is not closed there. The tokens hold only an account id, so the account screen says that someone is logged in but not which account.
 - The web build is not a delivery target (P5). The target is an Android phone.
 - Hexa Lines caps the streak bonus at 4, not the multiplier, by team decision: the multiplier is the lines of the turn plus a streak bonus of at most 4, so it can go above 4.
 

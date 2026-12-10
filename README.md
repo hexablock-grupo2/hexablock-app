@@ -35,7 +35,7 @@ HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It i
 
 The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
 
-Features: offline play with progress saved on the device; sound effects and music with separate mute switches; Spanish and English; an optional account, progress sync and leaderboards when the app is built with an API address.
+Features: offline play with progress saved on the device; sound effects and music with separate mute switches; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
 
 Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
@@ -314,7 +314,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 
 - `main` is protected. Work on a short-lived branch named `<type>/<short-description>` and open a pull request.
 - Commits follow Conventional Commits in English (`feat(engine): add generic HexBoard`), checked by `commitlint` in CI.
-- `main` needs one approval and is merged with **rebase and merge** only (linear history). The team also asks for resolved conversations and green CI before a merge.
+- `main` needs one approval and is merged with **rebase and merge** only (linear history). The rules of `main` (checked with the GitHub API) also require resolved conversations, dismiss an approval when new commits are pushed, require the branch to be up to date, and require the `commitlint` check. Green `dart-packages` and `flutter-app` checks are the team's own rule, not enforced by GitHub (see M-07 in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)).
 - Every code change comes with its tests, and AI help is recorded in `AI_USAGE.md`.
 
 ## License

@@ -200,16 +200,17 @@ final class FakeGame {
   final ScriptedCommand<SetPaused, FakeResponse> setPaused;
   final ScriptedCommand<GetActiveGame, Optional<FakeResponse>> getActive;
 
-  /// The use cases, with [movesBy] in place of the scripted move command
-  /// when given.
+  /// The use cases, with [movesBy] and [pausesBy] in place of the scripted
+  /// move and pause commands when given.
   GameUseCases<FakeMove, FakeState> useCases({
     ICommandService<ApplyMove<FakeMove>, FakeResponse>? movesBy,
+    ICommandService<SetPaused, FakeResponse>? pausesBy,
   }) => GameUseCases(
     start: start,
     applyMove: movesBy ?? applyMove,
     undo: undo,
     redo: redo,
-    setPaused: setPaused,
+    setPaused: pausesBy ?? setPaused,
     getActive: getActive,
   );
 

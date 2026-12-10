@@ -58,6 +58,9 @@ final class GameViewModel<
   /// Whether a pause came in while an action was running.
   bool _pauseRequested = false;
 
+  /// Whether the action running is a pause.
+  bool _pauseRunning = false;
+
   @override
   GameScreenState get state => _state;
 
@@ -120,16 +123,25 @@ final class GameViewModel<
 
   /// While another action runs it answers `busy`, but remembers the request:
   /// the game is paused once that action ends, so a pause from the app
-  /// lifecycle is never lost.
+  /// lifecycle is never lost. When that action is a pause itself, asking
+  /// again changes nothing, so the game is paused only once.
   @override
-  Future<Result<GameScreenState, AppError>> pause() {
+  Future<Result<GameScreenState, AppError>> pause() async {
     if (_state.busy) {
-      _pauseRequested = true;
+      if (!_pauseRunning) {
+        _pauseRequested = true;
+      }
+      return const Failure(PresentationErrors.busy);
     }
-    return _perform(
-      () => _useCases.setPaused.execute(const SetPaused(true)),
-      showsGain: false,
-    );
+    _pauseRunning = true;
+    try {
+      return await _perform(
+        () => _useCases.setPaused.execute(const SetPaused(true)),
+        showsGain: false,
+      );
+    } finally {
+      _pauseRunning = false;
+    }
   }
 
   /// Also cancels a pause that was waiting for the running action to end.

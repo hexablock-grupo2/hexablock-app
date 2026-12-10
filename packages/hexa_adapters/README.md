@@ -13,12 +13,14 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 
 | Folder | What it holds |
 | --- | --- |
-| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data) and `IPlayableVariant` |
+| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IPlayableVariant` and `IVariantModule` (everything particular to one variant, registered with one line) |
+| `lib/src/levels/` | `ILevelSource`: where the levels of a game come from |
+| `lib/src/http/` | `ILeaderboardSubmission`: which results of a game go to its leaderboard |
 | `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel` and `GameUseCases` (`game/`), `PresentationErrors` |
 | `lib/src/decorators/` | The aspects (AOP) and the formatter of a game for the log |
 | `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens |
 | `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
-| `lib/src/dtos/` | Progress and saved game as simple values, ready to become JSON |
+| `lib/src/dtos/` | Progress, saved game, level and leaderboard result as simple values, ready to become JSON |
 | `lib/src/storage/` | `IKeyValueStore`: where the repositories save, whatever the library is. `ISecureKeyValueStore`: one that encrypts, for the tokens |
 | `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart. `JsonMap` |
 
@@ -77,3 +79,5 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `TMove` of `IGestureToMoveMapper` | `extends Object` | `toMove` answers an `Optional<TMove>`, which never holds null |
 | `TState` of `IGestureToMoveMapper` and `IGamePanelMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |
 | `TMove`, `TState` of `GameUseCases` | none | The same as the use cases it holds |
+| `TCell`, `TState`, `TPiece` of `IVariantModule` | the same as `IGameFactoryProvider` | It hands out the variant's factory provider |
+| `TMove` of `IVariantModule` | `extends Object` | It hands out an `IGestureToMoveMapper<TMove, TState>` |

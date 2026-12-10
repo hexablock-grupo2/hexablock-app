@@ -105,7 +105,9 @@ final class GameScreenState {
   /// Whether an action is still running.
   final bool busy;
 
-  /// The message above the board, if any.
+  /// The message above the board, if any. Only the generic game view model
+  /// fills it, from the difference between the previous state and this one
+  /// (for example `message.pointsGained`); the variant's mappers never do.
   final Optional<GameMessageView> message;
 
   /// How the game ended, once it has.

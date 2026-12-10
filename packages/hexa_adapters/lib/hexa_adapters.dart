@@ -8,12 +8,17 @@ library;
 
 export 'src/catalog/playable_variant_contract.dart';
 export 'src/catalog/variant_descriptor.dart';
+export 'src/catalog/variant_module.dart';
 export 'src/decorators/active_game_log_formatter.dart';
 export 'src/decorators/error_handling_decorator.dart';
 export 'src/decorators/logging_decorator.dart';
+export 'src/dtos/level_dto.dart';
 export 'src/dtos/level_progress_dto.dart';
 export 'src/dtos/progress_dto.dart';
+export 'src/dtos/result_submission_dto.dart';
 export 'src/dtos/saved_game_dto.dart';
+export 'src/http/leaderboard_submission.dart';
+export 'src/levels/level_source.dart';
 export 'src/presentation/game/game_use_cases.dart';
 export 'src/presentation/game/game_view_model_contract.dart';
 export 'src/presentation/mappers/board_view_mapper.dart';

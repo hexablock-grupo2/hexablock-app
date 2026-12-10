@@ -39,6 +39,7 @@ export 'src/http/level_stars_submission.dart';
 export 'src/http/sent_results_ledger.dart';
 export 'src/levels/asset_level_source.dart';
 export 'src/levels/asset_reader.dart';
+export 'src/levels/cached_remote_level_source.dart';
 export 'src/levels/composite_level_source.dart';
 export 'src/levels/endless_game_factory_provider.dart';
 export 'src/levels/fit_level_reader.dart';

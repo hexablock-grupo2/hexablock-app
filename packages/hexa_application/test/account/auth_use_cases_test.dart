@@ -86,6 +86,74 @@ void main() {
     });
   });
 
+  group('LogoutUseCase', () {
+    test('should_delete_the_tokens_when_the_player_logs_out', () async {
+      // Arrange
+      await mustSucceed(tokens.store(gateway.tokens));
+      final logout = LogoutUseCase(tokens);
+
+      // Act
+      final result = await logout.execute(const Logout());
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(await tokens.isAuthenticated(), isFalse);
+    });
+
+    test('should_succeed_when_nobody_is_logged_in', () async {
+      // Arrange
+      final logout = LogoutUseCase(tokens);
+
+      // Act
+      final result = await logout.execute(const Logout());
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+    });
+
+    test(
+      'should_fail_and_keep_the_session_when_tokens_cannot_be_deleted',
+      () async {
+        // Arrange
+        await mustSucceed(tokens.store(gateway.tokens));
+        tokens.clearFailure = const AppError.storageUnavailable();
+        final logout = LogoutUseCase(tokens);
+
+        // Act
+        final result = await logout.execute(const Logout());
+
+        // Assert
+        expect(errorOf(result), const AppError.storageUnavailable());
+        expect(await tokens.isAuthenticated(), isTrue);
+      },
+    );
+  });
+
+  group('GetAuthStatusUseCase', () {
+    test('should_answer_false_when_nobody_is_logged_in', () async {
+      // Arrange
+      final status = GetAuthStatusUseCase(tokens);
+
+      // Act
+      final result = await status.execute(const GetAuthStatus());
+
+      // Assert
+      expect(valueOf(result), isFalse);
+    });
+
+    test('should_answer_true_when_a_player_is_logged_in', () async {
+      // Arrange
+      await mustSucceed(tokens.store(gateway.tokens));
+      final status = GetAuthStatusUseCase(tokens);
+
+      // Act
+      final result = await status.execute(const GetAuthStatus());
+
+      // Assert
+      expect(valueOf(result), isTrue);
+    });
+  });
+
   group('RegisterUserUseCase', () {
     test('should_register_the_account_when_data_is_accepted', () async {
       // Arrange

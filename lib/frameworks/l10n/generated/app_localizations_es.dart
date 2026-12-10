@@ -318,6 +318,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authSignedIn => 'Has iniciado sesión.';
 
   @override
+  String get authLogout => 'Cerrar sesión';
+
+  @override
+  String get authLogoutNote =>
+      'Al cerrar sesión, tu progreso se queda en este dispositivo.';
+
+  @override
   String get authInvalidCredentials => 'Correo o contraseña incorrectos.';
 
   @override

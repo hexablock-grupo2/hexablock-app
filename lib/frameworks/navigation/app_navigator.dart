@@ -160,9 +160,14 @@ class AppNavigator {
   void openAccount() {
     if (_homeIsCurrent) {
       _push(
-        (_) => LoginScreen(
+        (isCurrent) => LoginScreen(
           viewModel: dependencies.login,
           onSignedIn: () {
+            // The answer can arrive after the player pressed Back: popping
+            // again would close the home screen.
+            if (!isCurrent()) {
+              return;
+            }
             _navigator.pop();
             final context = navigatorKey.currentContext;
             if (context != null) {

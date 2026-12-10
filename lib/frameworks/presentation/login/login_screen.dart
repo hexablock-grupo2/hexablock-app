@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -12,7 +14,8 @@ import '../widgets/observed_builder.dart';
 /// Which form the screen shows.
 enum _Mode { login, register }
 
-/// Sign in and register, in one screen with two modes.
+/// The account screen. Nobody logged in: sign in and register, in one form with
+/// two modes. An account logged in: a note and the button to log out.
 ///
 /// A field error comes from the view model's form rules and is translated
 /// here. A failure from the server is shown by its code, never by the
@@ -45,6 +48,12 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Whether the field errors in the view model belong to the form on screen.
   /// They do not after a switch of mode, until the next submit.
   bool _showFieldErrors = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.viewModel.open());
+  }
 
   @override
   void dispose() {
@@ -92,6 +101,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _logout() async {
+    final answer = await widget.viewModel.logout();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _failure = switch (answer) {
+        Failure(:final error) when error != PresentationErrors.busy => error,
+        _ => null,
+      };
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -101,9 +123,90 @@ class _LoginScreenState extends State<LoginScreen> {
         top: false,
         child: ObservedBuilder(
           viewModel: widget.viewModel,
-          builder: (context) => _form(context, l10n),
+          builder: (context) {
+            final state = widget.viewModel.state;
+            if (!state.checked) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return state.signedIn
+                ? _account(context, l10n)
+                : _form(context, l10n);
+          },
         ),
       ),
+    );
+  }
+
+  Widget _account(BuildContext context, AppLocalizations l10n) {
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final failure = _failure;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          l10n.authSignedIn,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.authLogoutNote, textAlign: TextAlign.center),
+        if (failure != null) ...[
+          const SizedBox(height: 16),
+          _failureText(tokens, l10n, failure),
+        ],
+        const SizedBox(height: 24),
+        _submitButton(
+          key: const ValueKey('auth-logout'),
+          tokens: tokens,
+          l10n: l10n,
+          onPressed: _logout,
+          label: l10n.authLogout,
+        ),
+      ],
+    );
+  }
+
+  Widget _failureText(
+    HexaTheme tokens,
+    AppLocalizations l10n,
+    AppError failure,
+  ) => Semantics(
+    liveRegion: true,
+    child: Text(
+      errorText(l10n, failure),
+      textAlign: TextAlign.center,
+      style: TextStyle(color: tokens.colorFor('red')),
+    ),
+  );
+
+  /// The big button of the screen. It is disabled, with a spinner, while a
+  /// request is running.
+  Widget _submitButton({
+    required Key key,
+    required HexaTheme tokens,
+    required AppLocalizations l10n,
+    required VoidCallback onPressed,
+    required String label,
+  }) {
+    final busy = widget.viewModel.state.busy;
+    return FilledButton(
+      key: key,
+      onPressed: busy ? null : onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: tokens.accent,
+        foregroundColor: tokens.onAccent,
+        minimumSize: const Size.fromHeight(52),
+      ),
+      child: busy
+          ? SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: tokens.onAccent,
+                semanticsLabel: l10n.commonLoading,
+              ),
+            )
+          : Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
     );
   }
 
@@ -170,37 +273,15 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         if (failure != null) ...[
           const SizedBox(height: 16),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              errorText(l10n, failure),
-              textAlign: TextAlign.center,
-              style: TextStyle(color: tokens.colorFor('red')),
-            ),
-          ),
+          _failureText(tokens, l10n, failure),
         ],
         const SizedBox(height: 24),
-        FilledButton(
+        _submitButton(
           key: const ValueKey('auth-submit'),
-          onPressed: state.busy ? null : _submit,
-          style: FilledButton.styleFrom(
-            backgroundColor: tokens.accent,
-            foregroundColor: tokens.onAccent,
-            minimumSize: const Size.fromHeight(52),
-          ),
-          child: state.busy
-              ? SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: tokens.onAccent,
-                    semanticsLabel: l10n.commonLoading,
-                  ),
-                )
-              : Text(
-                  registering ? l10n.authSubmitRegister : l10n.authSubmitLogin,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
+          tokens: tokens,
+          l10n: l10n,
+          onPressed: _submit,
+          label: registering ? l10n.authSubmitRegister : l10n.authSubmitLogin,
         ),
       ],
     );

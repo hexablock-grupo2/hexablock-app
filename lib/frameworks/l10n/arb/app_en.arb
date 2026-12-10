@@ -412,7 +412,15 @@
   },
   "authSignedIn": "You are signed in.",
   "@authSignedIn": {
-    "description": "Message shown after signing in or registering."
+    "description": "Message shown after signing in or registering, and on the account screen while an account is signed in."
+  },
+  "authLogout": "Log out",
+  "@authLogout": {
+    "description": "Button that signs the account out of this device."
+  },
+  "authLogoutNote": "Logging out keeps your progress on this device.",
+  "@authLogoutNote": {
+    "description": "Note under the log out button."
   },
   "authInvalidCredentials": "Wrong email or password.",
   "@authInvalidCredentials": {

@@ -32,6 +32,8 @@ AppDependencies composeScreens({
     login: useCases.login,
     register: useCases.register,
     syncProgress: useCases.syncProgress,
+    logout: useCases.logout,
+    getAuthStatus: useCases.getAuthStatus,
   ),
   leaderboard: LeaderboardViewModel(
     leaderboard: useCases.getLeaderboard,

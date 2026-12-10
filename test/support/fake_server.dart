@@ -22,6 +22,9 @@ class FakeServer {
   /// The requests received, as `METHOD /path`.
   final List<String> requests = [];
 
+  /// The requests that carried a token, as `METHOD /path`.
+  final List<String> authorized = [];
+
   /// Every token given to a player.
   final List<String> tokens = [];
 
@@ -38,6 +41,9 @@ class FakeServer {
 
   Future<http.Response> _respond(http.Request request) async {
     requests.add('${request.method} ${request.url.path}');
+    if (request.headers.containsKey('authorization')) {
+      authorized.add('${request.method} ${request.url.path}');
+    }
     if (unreachable) {
       throw http.ClientException('no network', request.url);
     }

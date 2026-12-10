@@ -13,23 +13,37 @@ ScriptedCommand<T, void> _ok<T>() =>
 ScriptedCommand<T, void> _fails<T>(AppError error) =>
     ScriptedCommand<T, void>.answering(Failure(error));
 
-/// The three use cases of the login screen.
+/// The use cases of the account screen.
 final class _Rig {
   _Rig({
     ScriptedCommand<Login, void>? login,
     ScriptedCommand<RegisterUser, void>? register,
     ScriptedCommand<SyncProgress, void>? sync,
+    ScriptedCommand<Logout, void>? logout,
+    ScriptedCommand<GetAuthStatus, bool>? status,
   }) : login = login ?? _ok(),
        register = register ?? _ok(),
-       sync = sync ?? _ok();
+       sync = sync ?? _ok(),
+       logout = logout ?? _ok(),
+       status = status ?? _says(false);
 
   final ScriptedCommand<Login, void> login;
   final ScriptedCommand<RegisterUser, void> register;
   final ScriptedCommand<SyncProgress, void> sync;
+  final ScriptedCommand<Logout, void> logout;
+  final ScriptedCommand<GetAuthStatus, bool> status;
 
-  LoginViewModel viewModel() =>
-      LoginViewModel(login: login, register: register, syncProgress: sync);
+  LoginViewModel viewModel() => LoginViewModel(
+    login: login,
+    register: register,
+    syncProgress: sync,
+    logout: logout,
+    getAuthStatus: status,
+  );
 }
+
+ScriptedCommand<GetAuthStatus, bool> _says(bool signedIn) =>
+    ScriptedCommand<GetAuthStatus, bool>.answering(Success(signedIn));
 
 RegisterForm _registration({
   String email = 'ana@example.com',
@@ -269,6 +283,147 @@ void main() {
     );
   });
 
+  group('LoginViewModel open', () {
+    test('should_say_signed_in_when_an_account_is_logged_in', () async {
+      // Arrange
+      final viewModel = _Rig(status: _says(true)).viewModel();
+
+      // Act
+      await viewModel.open();
+
+      // Assert
+      expect(viewModel.state.checked, isTrue);
+      expect(viewModel.state.signedIn, isTrue);
+    });
+
+    test('should_say_signed_out_when_nobody_is_logged_in', () async {
+      // Arrange
+      final viewModel = _Rig().viewModel();
+
+      // Act
+      await viewModel.open();
+
+      // Assert
+      expect(viewModel.state.checked, isTrue);
+      expect(viewModel.state.signedIn, isFalse);
+    });
+
+    test('should_say_signed_out_when_the_device_cannot_answer', () async {
+      // Arrange
+      final viewModel = _Rig(
+        status: ScriptedCommand<GetAuthStatus, bool>.answering(
+          const Failure(AppError.storageUnavailable()),
+        ),
+      ).viewModel();
+
+      // Act
+      await viewModel.open();
+
+      // Assert
+      expect(viewModel.state.checked, isTrue);
+      expect(viewModel.state.signedIn, isFalse);
+    });
+
+    test('should_not_be_checked_when_it_has_not_been_opened', () {
+      // Arrange
+      final viewModel = _Rig(status: _says(true)).viewModel();
+
+      // Act
+      final state = viewModel.state;
+
+      // Assert
+      expect(state.checked, isFalse);
+      expect(state.signedIn, isFalse);
+    });
+  });
+
+  group('LoginViewModel logout', () {
+    test('should_log_out_and_show_signed_out_when_it_works', () async {
+      // Arrange
+      final rig = _Rig(status: _says(true));
+      final viewModel = rig.viewModel();
+      await viewModel.open();
+
+      // Act
+      final result = await viewModel.logout();
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.logout.calls, 1);
+      expect(viewModel.state.signedIn, isFalse);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_stay_signed_in_when_the_tokens_cannot_be_deleted', () async {
+      // Arrange
+      final rig = _Rig(
+        status: _says(true),
+        logout: _fails(const AppError.storageUnavailable()),
+      );
+      final viewModel = rig.viewModel();
+      await viewModel.open();
+
+      // Act
+      final result = await viewModel.logout();
+
+      // Assert
+      expect(errorOf(result), const AppError.storageUnavailable());
+      expect(viewModel.state.signedIn, isTrue);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_answer_busy_when_a_logout_is_in_flight', () async {
+      // Arrange
+      final gate = GatedCommand<Logout, void>();
+      final viewModel = LoginViewModel(
+        login: _ok(),
+        register: _ok(),
+        syncProgress: _ok(),
+        logout: gate,
+        getAuthStatus: _says(true),
+      );
+      await viewModel.open();
+      final inFlight = viewModel.logout();
+
+      // Act
+      final second = await viewModel.logout();
+      gate.release(const Success(null));
+      await inFlight;
+
+      // Assert
+      expect(errorOf(second), PresentationErrors.busy);
+      expect(gate.calls, 1);
+      expect(viewModel.state.signedIn, isFalse);
+    });
+
+    test('should_free_busy_and_rethrow_when_logout_throws', () async {
+      // Arrange
+      final viewModel = _Rig(
+        logout: ScriptedCommand<Logout, void>.throwing(StateError('boom')),
+      ).viewModel();
+
+      // Act
+      final logout = viewModel.logout();
+
+      // Assert
+      await expectLater(logout, throwsStateError);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_not_log_in_or_sync_when_the_player_logs_out', () async {
+      // Arrange
+      final rig = _Rig(status: _says(true));
+      final viewModel = rig.viewModel();
+
+      // Act
+      await viewModel.logout();
+
+      // Assert
+      expect(rig.login.calls, 0);
+      expect(rig.sync.calls, 0);
+    });
+  });
+
   group('LoginViewModel login', () {
     test('should_sign_in_and_sync_when_credentials_are_accepted', () async {
       // Arrange
@@ -377,6 +532,8 @@ void main() {
         login: gate,
         register: _ok(),
         syncProgress: _ok(),
+        logout: _ok(),
+        getAuthStatus: _says(false),
       );
       const form = LoginForm(email: 'ana@example.com', password: 'secret');
       final inFlight = viewModel.login(form);
@@ -394,11 +551,9 @@ void main() {
 
     test('should_free_busy_and_rethrow_when_use_case_throws', () async {
       // Arrange
-      final viewModel = LoginViewModel(
+      final viewModel = _Rig(
         login: ScriptedCommand<Login, void>.throwing(StateError('boom')),
-        register: _ok(),
-        syncProgress: _ok(),
-      );
+      ).viewModel();
 
       // Act
       final login = viewModel.login(

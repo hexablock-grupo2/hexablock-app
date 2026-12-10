@@ -106,7 +106,7 @@ The screens of layer 4 code against these, which are pure Dart and tested withou
 | `LevelSelectViewModel` | Level selection | The levels of a game with what the player won in each. An answer that arrives after a newer request is ignored |
 | `ResultViewModel` | Result | Finds the next level, plays it or retries, and, when given a publisher, sends the result to the leaderboards (best effort) |
 | `SettingsViewModel` | Settings | Language, the two mute switches and the reset of one game's progress on this device. The mute switches move at once and their commands wait in a queue (`SerialQueue`), so the last tap wins; if a command fails, the switch goes back to what is saved |
-| `LoginViewModel` | Login and register | Checks the form, calls the use case, and merges the progress after logging in |
+| `LoginViewModel` | Account | Asks whether an account is logged in. If not, checks the form, calls the use case, and merges the progress after logging in. If so, offers logging out. It does not know which account: the screen only says that one is signed in |
 | `LeaderboardViewModel` | Leaderboard | The best entries of a game or level, in the unit of the variant (points or stars) |
 
 ## Aspects (AOP)

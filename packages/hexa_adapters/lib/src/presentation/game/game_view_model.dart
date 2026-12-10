@@ -10,7 +10,6 @@ import '../presentation_errors.dart';
 import '../views/board_gesture.dart';
 import '../views/game_message_view.dart';
 import '../views/game_screen_state.dart';
-import '../views/panel_view.dart';
 import '../../catalog/variant_descriptor.dart';
 import 'game_use_cases.dart';
 import 'game_view_model_contract.dart';
@@ -56,6 +55,9 @@ final class GameViewModel<
   /// mapper reads. Empty until a game is loaded.
   Optional<TState> _gameState = const Optional.empty();
 
+  /// Whether a pause came in while an action was running.
+  bool _pauseRequested = false;
+
   @override
   GameScreenState get state => _state;
 
@@ -63,26 +65,21 @@ final class GameViewModel<
   Future<Result<GameScreenState, AppError>> start(Optional<LevelId> level) =>
       _perform(
         () => _useCases.start.execute(StartGame(level)),
-        level: level,
         showsGain: false,
       );
 
   @override
-  Future<Result<GameScreenState, AppError>> continueGame() => _perform(
-    () async {
-      switch (await _useCases.getActive.execute(const GetActiveGame())) {
-        case Failure(:final error):
-          return Failure(error);
-        case Success(value: Present(value: final response)):
-          return Success(response);
-        case Success(value: Empty()):
-          return const Failure(AppError.noActiveGame());
-      }
-    },
-    // The saved game does not say which level it is.
-    level: const Optional.empty(),
-    showsGain: false,
-  );
+  Future<Result<GameScreenState, AppError>> continueGame() =>
+      _perform(() async {
+        switch (await _useCases.getActive.execute(const GetActiveGame())) {
+          case Failure(:final error):
+            return Failure(error);
+          case Success(value: Present(value: final response)):
+            return Success(response);
+          case Success(value: Empty()):
+            return const Failure(AppError.noActiveGame());
+        }
+      }, showsGain: false);
 
   @override
   Future<Result<GameScreenState, AppError>> play(BoardGesture gesture) {
@@ -105,7 +102,6 @@ final class GameViewModel<
       case Present(value: final move):
         return _perform(
           () => _useCases.applyMove.execute(ApplyMove<TMove>(move)),
-          level: _state.levelId,
           showsGain: true,
         );
     }
@@ -114,30 +110,36 @@ final class GameViewModel<
   @override
   Future<Result<GameScreenState, AppError>> undo() => _perform(
     () => _useCases.undo.execute(const UndoMove()),
-    level: _state.levelId,
     showsGain: false,
   );
 
   @override
-  Future<Result<GameScreenState, AppError>> redo() => _perform(
-    () => _useCases.redo.execute(const RedoMove()),
-    level: _state.levelId,
-    showsGain: true,
-  );
+  Future<Result<GameScreenState, AppError>> redo() =>
+      _perform(() => _useCases.redo.execute(const RedoMove()), showsGain: true);
 
+  /// While another action runs it answers `busy`, but remembers the request:
+  /// the game is paused once that action ends, so a pause from the app
+  /// lifecycle is never lost.
   @override
-  Future<Result<GameScreenState, AppError>> pause() => _perform(
-    () => _useCases.setPaused.execute(const SetPaused(true)),
-    level: _state.levelId,
-    showsGain: false,
-  );
+  Future<Result<GameScreenState, AppError>> pause() {
+    if (_state.busy) {
+      _pauseRequested = true;
+    }
+    return _perform(
+      () => _useCases.setPaused.execute(const SetPaused(true)),
+      showsGain: false,
+    );
+  }
 
+  /// Also cancels a pause that was waiting for the running action to end.
   @override
-  Future<Result<GameScreenState, AppError>> resume() => _perform(
-    () => _useCases.setPaused.execute(const SetPaused(false)),
-    level: _state.levelId,
-    showsGain: false,
-  );
+  Future<Result<GameScreenState, AppError>> resume() {
+    _pauseRequested = false;
+    return _perform(
+      () => _useCases.setPaused.execute(const SetPaused(false)),
+      showsGain: false,
+    );
+  }
 
   @override
   void selectTrayItem(Optional<int> index) {
@@ -150,7 +152,7 @@ final class GameViewModel<
       }
     }
     if (_gameState case Present(value: final current)) {
-      _state = _rebuild(
+      _state = _state.copyWith(
         selectedTray: index,
         panel: _panel.toPanel(current, index),
       );
@@ -172,57 +174,80 @@ final class GameViewModel<
   ///
   /// [showsGain] says whether the points the action won are reported:
   /// moves and redo do, starting, loading, undo and pausing do not.
+  ///
+  /// If a pause came in meanwhile, the game is paused before this returns,
+  /// whatever the action answered.
   Future<Result<GameScreenState, AppError>> _perform(
     Future<Result<ActiveGameResponse<TState>, AppError>> Function() action, {
-    required Optional<LevelId> level,
     required bool showsGain,
   }) async {
     if (_state.busy) {
       return const Failure(PresentationErrors.busy);
     }
-    _state = _rebuild(busy: true);
+    _state = _state.copyWith(busy: true);
     notifyListeners();
     final Result<ActiveGameResponse<TState>, AppError> answer;
     try {
       answer = await action();
     } catch (_) {
-      _state = _rebuild(busy: false);
-      notifyListeners();
+      _showWithoutAnswer(await _pauseIfRequested());
       rethrow;
     }
+    final paused = await _pauseIfRequested();
     switch (answer) {
       case Failure(:final error):
-        _state = _rebuild(busy: false);
-        notifyListeners();
+        _showWithoutAnswer(paused);
         return Failure(error);
       case Success(value: final response):
         final gained = showsGain
             ? response.snapshot.score.points - _state.score
             : 0;
-        _gameState = Optional.of(response.snapshot.state);
-        _state = _describe(response, level, gained > 0 ? gained : 0);
+        final shown = switch (paused) {
+          Present(value: final afterPause) => afterPause,
+          Empty() => response,
+        };
+        _gameState = Optional.of(shown.snapshot.state);
+        _state = _describe(shown, gained > 0 ? gained : 0);
         notifyListeners();
         return Success(_state);
     }
   }
 
+  /// Pauses the game when a pause was asked for during the action. Its
+  /// failure is ignored: when the action ended the game there is nothing
+  /// left to pause.
+  Future<Optional<ActiveGameResponse<TState>>> _pauseIfRequested() async {
+    if (!_pauseRequested) {
+      return const Optional.empty();
+    }
+    _pauseRequested = false;
+    return switch (await _useCases.setPaused.execute(const SetPaused(true))) {
+      Success(value: final response) => Optional.of(response),
+      Failure() => const Optional.empty(),
+    };
+  }
+
+  /// Ends an action that gave no new game: the screen keeps what it shows,
+  /// except that it is paused when [paused] says so.
+  void _showWithoutAnswer(Optional<ActiveGameResponse<TState>> paused) {
+    switch (paused) {
+      case Present(value: final response):
+        _gameState = Optional.of(response.snapshot.state);
+        _state = _describe(response, 0);
+      case Empty():
+        _state = _state.copyWith(busy: false);
+    }
+    notifyListeners();
+  }
+
   /// The screen state for [response]. The tray selection is cleared,
   /// because the tray changed.
-  GameScreenState _describe(
-    ActiveGameResponse<TState> response,
-    Optional<LevelId> level,
-    int gained,
-  ) {
+  GameScreenState _describe(ActiveGameResponse<TState> response, int gained) {
     final snapshot = response.snapshot;
     final finished = snapshot.outcome != GameOutcome.inProgress;
     return GameScreenState(
       gameId: _variant.gameId,
-      levelId: switch (response.result) {
-        Present(value: GameResult(levelId: final finishedLevel))
-            when finishedLevel.isPresent =>
-          finishedLevel,
-        _ => level,
-      },
+      levelId: response.levelId,
       board: _board.map(snapshot.state.board()),
       panel: _panel.toPanel(snapshot.state, const Optional.empty()),
       selectedTray: const Optional.empty(),
@@ -248,32 +273,4 @@ final class GameViewModel<
       result: response.result,
     );
   }
-
-  /// The current state with only [busy], [selectedTray] or [panel] changed.
-  GameScreenState _rebuild({
-    bool? busy,
-    Optional<int>? selectedTray,
-    PanelView? panel,
-  }) => GameScreenState(
-    gameId: _state.gameId,
-    levelId: _state.levelId,
-    board: _state.board,
-    panel: panel ?? _state.panel,
-    selectedTray: selectedTray ?? _state.selectedTray,
-    score: _state.score,
-    scoreGained: _state.scoreGained,
-    moves: _state.moves,
-    playedTime: _state.playedTime,
-    capturedAt: _state.capturedAt,
-    timerRunning: _state.timerRunning,
-    paused: _state.paused,
-    outcome: _state.outcome,
-    canUndo: _state.canUndo,
-    canRedo: _state.canRedo,
-    showUndo: _state.showUndo,
-    showRedo: _state.showRedo,
-    busy: busy ?? _state.busy,
-    message: _state.message,
-    result: _state.result,
-  );
 }

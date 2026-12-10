@@ -7,7 +7,7 @@ description: >-
 publish_to: none
 
 environment:
-  # Same constraint as the Flutter app (Flutter 3.50.1 ships Dart 3.14).
+  # Same constraint as the Flutter app (Flutter 3.50.2 ships Dart 3.14.2).
   sdk: ^3.14.0
 
 # Layer 3 depends only on the inner layers and on the libraries it adapts.

@@ -513,10 +513,9 @@ void main() {
         );
 
         // Act
-        final opening = viewModel.open();
+        await viewModel.open();
 
         // Assert
-        await expectLater(opening, throwsStateError);
         expect(viewModel.state.checked, isTrue);
         expect(viewModel.state.signedIn, isFalse);
       },

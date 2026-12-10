@@ -96,7 +96,8 @@ final class LoginViewModel extends ObservableViewModel {
 
   /// Reads from the device whether an account is logged in. The screen waits
   /// for it ([LoginState.checked]) before it offers a form or a logout. If
-  /// the device cannot answer, nobody is taken to be logged in.
+  /// the device cannot answer, or the query fails, nobody is taken to be
+  /// logged in. It never throws.
   Future<void> open() async {
     final version = ++_statusVersion;
     _state = _state.copyWith(checked: false);
@@ -107,12 +108,14 @@ final class LoginViewModel extends ObservableViewModel {
       if (answer case Success(:final value)) {
         signedIn = value;
       }
-    } finally {
-      // Whatever happened, the screen must not wait for ever.
-      if (version == _statusVersion) {
-        _state = _state.copyWith(checked: true, signedIn: signedIn);
-        notifyListeners();
-      }
+    } on Object {
+      // A failing query is taken as signed out: the screen must not wait for
+      // ever, and a form is a safe thing to show.
+      signedIn = false;
+    }
+    if (version == _statusVersion) {
+      _state = _state.copyWith(checked: true, signedIn: signedIn);
+      notifyListeners();
     }
   }
 

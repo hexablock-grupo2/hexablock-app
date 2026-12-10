@@ -32,9 +32,9 @@ The mapping of every layer to its package is in ADR-0002.
 
 - Easier: "the domain imports no framework" is enforced by the compiler, not only by review. That is a strong argument for the oral defense.
 - Easier: tests of layers 1 to 3 run with `dart test`: fast, no device or emulator.
-- Harder: six `pubspec.yaml` files (five packages and the app). `CLAUDE.md` lists the commands for both kinds, and CI has one job for the packages (`dart-packages.yml`) and one for the app (`flutter-app.yml`).
+- Harder: six `pubspec.yaml` files (five packages and the app). `CLAUDE.md` lists the commands for both kinds, and CI has one workflow for the packages (`dart-packages.yml`) and one for the app (`flutter-app.yml`).
 - Dart `int` cannot implement interfaces, so a cell type that needs a capability wraps it in a value object (`NumberTile` implements `IMergeable` for Hexa Merge).
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code on `main`. The team decides. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the code in this pull request. The team decides. `AI_USAGE.md` entry: pending.

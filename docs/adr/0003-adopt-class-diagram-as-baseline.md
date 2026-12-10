@@ -18,7 +18,7 @@ The design started as an off-repository draft of the class model (the "v0"). Its
 
 ## Decision
 
-Option 1. The class diagram on `main` is the baseline. Its notation is translated to Dart as follows:
+Option 1. The class diagram in `docs/diagrams` is the baseline. Its notation is translated to Dart as follows:
 
 | # | Diagram | In the code | Why |
 | --- | --- | --- | --- |
@@ -38,11 +38,10 @@ Option 1. The class diagram on `main` is the baseline. Its notation is translate
   - layer 3 is drawn as `lib/adapters/`, and the code has `packages/hexa_adapters`;
   - the repositories are drawn as `SharedPrefs*Repository` holding `SharedPreferences`, and the code has `Local*Repository` over `IKeyValueStore`;
   - `AudioFacade` is drawn holding an `AudioPlayer`, and the code uses `ISoundPlayer`;
-  - the decorators are drawn as `LoggingCommandDecorator`, `AuthorizationCommandDecorator` and `CachingQueryDecorator`; the code has `LoggingDecorator` and `ErrorHandlingDecorator`, which wrap both ports;
-  - `IObservable`, `ObservableViewModel`, `IVariantModule`, `ISoundPlayer` and `ISecureKeyValueStore` are not drawn;
-  - `VariantCatalog` is drawn but not in the code yet.
+  - the decorators are drawn as `LoggingCommandDecorator`, `AuthorizationCommandDecorator` and `CachingQueryDecorator`; the code has `LoggingDecorator` and `ErrorHandlingDecorator`, which wrap both ports. `UseCaseAspects` wires them in a fixed order: logging outside, error handling inside. The token and its refresh live in `HexaApiClient`, not in a decorator, because the refresh needs the HTTP exchange. There is no caching decorator;
+  - the types added in layer 3 since version 4 are not drawn, for example `IObservable`, `ObservableViewModel`, `IVariantModule` with the four variant modules, `ISoundPlayer`, `ISecureKeyValueStore`, `IAssetReader`, `HexaApiClient` and `UseCaseAspects`.
 - To do: update the model with these changes, rebuild the diagram, and draw the layers and extensibility diagrams. Any later change to an engine contract needs an amendment to this ADR.
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code on `main`. The team decided to use the diagram as the base (2026-11-28) and must review each deviation. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the code in this pull request. The team decided to use the diagram as the base (2026-11-28) and must review each deviation. `AI_USAGE.md` entry: pending.

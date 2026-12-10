@@ -35,7 +35,7 @@
 <text x="790" y="678.525" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Variants</text>
 <text x="790" y="693.025" font-size="11.5" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Lines, Fit, Sort, Merge:</text>
 <text x="790" y="707.525" font-size="11.5" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">rules, state, scoring</text>
-<text x="655" y="770" font-size="11.5" text-anchor="middle" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Imports only hexa_common. No Flutter, no I/O,</text>
+<text x="655" y="770" font-size="11.5" text-anchor="middle" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Imports only hexa_common and meta. No Flutter, no I/O,</text>
 <text x="655" y="786" font-size="11.5" text-anchor="middle" fill="#4a5368" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">no logging: those arrive through ports.</text>
 <text x="300" y="456" font-size="11.5" text-anchor="start" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Use cases: StartGame, ApplyMove, UndoMove, RedoMove, SetPaused, GetActiveGame,</text>
 <text x="300" y="472" font-size="11.5" text-anchor="start" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">SyncProgress, SyncLeaderboard, GetLeaderboard, GetLevelSelection, Login, ...</text>
@@ -119,7 +119,7 @@
 <rect x="480" y="298" width="280" height="42" rx="6" fill="#DCE8F8" stroke="#6E9BD3" stroke-width="1.2"/>
 <text x="620" y="315.85" font-size="11" font-weight="700" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Decorators (AOP, no library)</text>
 <text x="620" y="329.85" font-size="11" text-anchor="middle" fill="#1d2330" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">LoggingDecorator, ErrorHandlingDecorator</text>
-<line x1="440" y1="319" x2="478" y2="319" stroke="#3a4254" stroke-width="1.5" marker-end="url(#open)"/>
+<line x1="400" y1="340" x2="504" y2="378" stroke="#3a4254" stroke-width="1.5" marker-end="url(#open)"/>
 <line x1="570" y1="340" x2="570" y2="366" stroke="#3a4254" stroke-width="1.5" marker-end="url(#open)"/>
 <line x1="720" y1="340" x2="720" y2="366" stroke="#3a4254" stroke-width="1.5" marker-end="url(#open)"/>
 <rect x="158" y="452" width="104" height="96" rx="6" fill="#DCE8F8" stroke="#6E9BD3" stroke-width="1.2"/>

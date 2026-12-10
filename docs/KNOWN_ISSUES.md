@@ -40,6 +40,10 @@ Things that work as the team decided, but that a player or the jury could take f
 - "Reset progress" clears this device only, and only for the current account. If the player is logged in, the next sync brings it back from the account, because the API has no delete. The list of results already sent is kept, so the leaderboard does not get them twice. A sync that is already running when the player resets can write the progress back: reset and sync should not run at the same time.
 - Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit (ADR-0002).
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
+- The app has not been run on a real phone yet. The tests run the widgets and the whole app with fake plugins, and CI builds a debug APK, but nobody has played a release build on a device.
+- The online features (login, sync, leaderboards) were only tested against a fake server. There is no hosted API, so the app has never talked to a real one.
+- The Pact tests against the API are not written.
+- The web build is not a delivery target (P5). The target is an Android phone.
 - Hexa Lines caps the streak bonus at 4, not the multiplier, by team decision: the multiplier is the lines of the turn plus a streak bonus of at most 4, so it can go above 4.
 
 ## 6. Recently resolved
@@ -70,7 +74,7 @@ Things that work as the team decided, but that a player or the jury could take f
 | The statement's `IGameRules` was missing from the class diagram | Added; `GameRulesTemplate` implements it (D4, diagram v3) |
 | Hexa Merge victory on the target tile versus an endless game | Endless for now (R1, diagram v3); the professor still has to confirm (Q3) |
 | The PlantUML copy said "generated", but the generator was not in the repository | Model, generator and viewer are in `docs/diagrams` (N4) |
-| Release format | An APK for an Android phone; the web build is optional and not published (P5) |
+| Release format | An APK for an Android phone. The web build is not a delivery target: the release workflow tries to publish it, may fail there without blocking the APK, and has never run (P5) |
 | Hexa Sort: what is removed when a stack reaches 10 tiles of the same colour | The 10 tiles; decided by the team (R3) |
 | Where the tests go | Backend first, as the professor asked, and every client package has tests and a coverage gate (P4) |
 | `Optional` and `Result` lived in the domain, so the app had to import the domain to use them | They moved to `packages/hexa_common`, which every layer may use (D14) |

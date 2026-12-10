@@ -11,4 +11,18 @@
 The project has no licensed sound pack, so no third-party audio is included. If one is added
 later, list every file here with its author, source and licence.
 
-Code dependencies are declared in each package's `pubspec.yaml` and keep their own licences.
+## Code dependencies
+
+The direct dependencies of the app and the packages keep their own licences. We read the `LICENSE` file of each one in the pub cache (versions of the lockfile at the time):
+
+| Package | Version | Used for | Licence |
+| --- | --- | --- | --- |
+| `audioplayers` | 6.8.1 | Sound effects and music | MIT |
+| `flutter_secure_storage` | 11.2.0 | Login tokens | BSD 3-Clause |
+| `shared_preferences` | 2.5.6 | Local data | BSD 3-Clause |
+| `http` | 1.6.0 | The API client | BSD 3-Clause |
+| `material_ui`, `cupertino_ui` | 1.13.0, 1.1.8 | Widgets and theme | BSD 3-Clause |
+| `intl` | 0.20.3 | Translations | BSD 3-Clause |
+| `meta` | 1.19.0 | Analyzer annotations | BSD 3-Clause |
+
+Flutter and the Dart SDK have their own BSD-style licences. We did not check the transitive dependencies (the platform packages of each plugin) one by one. The development tools (`test`, `lints`, `flutter_lints`) are not part of the app.

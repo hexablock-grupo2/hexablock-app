@@ -35,8 +35,12 @@ final class AudioplayersBackend implements AudioBackend {
   /// Finds the files of the app bundle. Files are given as in `pubspec.yaml`
   /// (`assets/...`), so it adds no prefix: the plugin's default prefix is
   /// `assets/`, which would look for `assets/assets/...`.
+  ///
+  /// The plugin copies each file to a folder of the device named after the id.
+  /// The id is fixed, because the plugin's own is new every time the app is
+  /// opened and would leave one more copy behind.
   @visibleForTesting
-  final AudioCache cache = AudioCache(prefix: '');
+  final AudioCache cache = AudioCache(prefix: '', cacheId: 'hexablock');
 
   final AudioContext _context;
   final Map<String, Future<AudioPool>> _pools = {};
@@ -73,7 +77,7 @@ final class AudioplayersBackend implements AudioBackend {
     final generation = _generation;
     _loopRequested = true;
     _suspended = false;
-    final player = _looping ??= AudioPlayer()..audioCache = cache;
+    final player = _looping ??= _createLoopingPlayer();
     await player.setReleaseMode(ReleaseMode.loop);
     if (generation != _generation) {
       return;
@@ -119,6 +123,13 @@ final class AudioplayersBackend implements AudioBackend {
       }
     }
   }
+
+  /// Without a position updater: the plugin's asks for a new frame, and for
+  /// the position, on every frame while the player plays. Music never ends, so
+  /// the app would draw all the time. Nothing here reads the position.
+  AudioPlayer _createLoopingPlayer() => AudioPlayer()
+    ..audioCache = cache
+    ..positionUpdater = null;
 
   /// One pool per file keeps its players loaded, so an effect starts without
   /// delay, and creates more players when the same effect overlaps itself.

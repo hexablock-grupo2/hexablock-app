@@ -94,14 +94,16 @@ class AppRig {
     await settle();
   }
 
-  /// Lets plugins, files and animations finish. It does not wait for the last
-  /// frame, because the audio plugin asks for frames while it plays.
+  /// Lets plugins and animations finish, and every sound load. It does not
+  /// wait for the last frame, because an effect asks for frames while it plays.
   Future<void> settle() async {
-    for (var i = 0; i < 15; i++) {
+    var quiet = 0;
+    for (var i = 0; quiet < 15 && i < 1000; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 2)),
       );
       await tester.pump(const Duration(milliseconds: 60));
+      quiet = _audio.isLoading ? 0 : quiet + 1;
     }
   }
 

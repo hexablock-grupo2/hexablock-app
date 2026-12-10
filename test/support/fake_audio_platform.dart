@@ -90,6 +90,19 @@ class FakeAudioPlatform {
       if (call.method == 'create') call.playerId,
   ];
 
+  /// Whether a player that was created is still getting its file, which is
+  /// read and written for real.
+  bool get isLoading {
+    const ready = {'setSourceUrl', 'stop', 'dispose'};
+    final pending = playerIds.toSet();
+    for (final call in calls) {
+      if (ready.contains(call.method)) {
+        pending.remove(call.playerId);
+      }
+    }
+    return pending.isNotEmpty;
+  }
+
   /// Makes every call of [method] wait until the returned function is called.
   void Function() hold(String method) {
     final gate = Completer<void>();

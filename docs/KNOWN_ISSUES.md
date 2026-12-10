@@ -45,7 +45,8 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 
 Things that work as the team decided, but that a player or the jury could take for bugs.
 
-- "Reset progress" clears this device only. If the player is logged in, the next sync brings it back from the account, because the API has no delete.
+- "Reset progress" clears this device only, and only for the current account. If the player is logged in, the next sync brings it back from the account, because the API has no delete. The list of results already sent is kept, so the leaderboard does not get them twice. A sync that is already running when the player resets can write the progress back: reset and sync should not run at the same time.
+- Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit (ADR-0002).
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
 - Hexa Lines caps the streak bonus at 4, not the multiplier, by team decision: the multiplier is the lines of the turn plus a streak bonus of at most 4, so it can go above 4.
 

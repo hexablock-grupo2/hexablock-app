@@ -38,6 +38,12 @@ Supporting rules:
 - **Where the shared types live:** `Optional` and `Result` in `hexa_common`, `AppError` in `hexa_application`, `IObservable` in `hexa_adapters` (ADR-0004).
 - **Architecture tests** read the source files and add no dependency: `test/architecture/dependency_rule_test.dart` in `hexa_engine`, `hexa_application` and `hexa_adapters`, `no_variant_conditionals_test.dart` in `hexa_engine`, and `variant_isolation_test.dart` in `hexa_variants`.
 
+### Progress belongs to an account
+
+The progress and the list of results already sent belong to an account, not to the phone. Without this, a second player who logs in on the same phone would get the progress of the first one and would send it to the server as their own. Layer 3 keeps them apart with `OwnedKeyValueStore`, an `IKeyValueStore` that puts the prefix of the owner in front of every key, so the repositories stay as they were and know nothing about accounts. `ProgressOwners` remembers on the device which account owns the progress, and only a login changes it. After a logout the last account is still the owner, so its progress stays visible and the player can go on offline. Progress played before anyone logged in is inherited by the first account that logs in. Details and key names are in the README of `hexa_adapters`.
+
+Accepted limit: a game left half played is not part of this. The saved game belongs to the phone, not to the account, so a player who logs in as another account can continue it, and its result goes to the account that finishes it. The same goes for the settings.
+
 ### Superseded: layer 3 using `shared_preferences` directly
 
 An earlier version of this ADR (update of 2026-12-02), and ADR-0003 (deviation D6), let the repositories of layer 3 import `shared_preferences` directly ("one hop") and had no `IKeyValueStore`. The team reversed it on 2026-12-10. With a Flutter plugin inside layer 3, the compiler could no longer guarantee that layer 3 has no Flutter, the repository tests would need `flutter test`, and changing the library would mean editing the repositories. With `IKeyValueStore`, layer 3 stays pure Dart and a repository is tested with an in-memory store. That version must not be used.

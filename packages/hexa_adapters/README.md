@@ -18,14 +18,14 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IVariantModule` (everything particular to one variant, registered with one line), `IPlayableVariant` with its one implementation `PlayableVariant`, and `VariantCatalog` (the variants the app offers) |
 | `lib/src/variants/<variant>/` | One folder per variant: its module, its cell, gesture and panel mappers (and the Hexa Fit tray). `shared/` has what several variants use: the sounds every variant has and the shape drawn for a piece |
 | `lib/src/levels/` | `ILevelSource` and its sources (the bundled files, the server with a copy on the device, and both joined), `LevelRepository`, the level readers (one per game with levels) and the two factory providers |
-| `lib/src/http/` | `HexaApiClient` (the one place that talks HTTP, with token refresh), the three gateways, `ILeaderboardSubmission` with its three strategies, and the ledger of what was already sent |
+| `lib/src/http/` | `HexaApiClient` (the one place that talks HTTP, with token refresh), the three gateways, `ILeaderboardSubmission` with its three strategies, the ledger of what was already sent, `ApiLimits` (the ranges the API accepts) and `accountIdOf` (the account id inside an access token) |
 | `lib/src/offline/` | `OfflineServer`: the stand-in for the server when the app has no API address |
 | `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel`, `GameViewModel` and `GameUseCases` (`game/`), the view models of the home, level selection, result, settings, login and leaderboard screens, and `PresentationErrors` |
-| `lib/src/decorators/` | The aspects (AOP), `UseCaseAspects` that wires them, and the formatter of a game for the log |
-| `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens |
+| `lib/src/decorators/` | The aspects (AOP), `UseCaseAspects` that wires them, the formatter of a game for the log, and `PerOwnerCommand` (runs a command for the account that owns the progress) |
+| `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens. `OwnerAuthTokenRepository` is the login's view of the tokens |
 | `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
 | `lib/src/dtos/` | Progress, saved game, level, leaderboard entry and leaderboard result as simple values, ready to become JSON |
-| `lib/src/storage/` | `IKeyValueStore`: where the repositories save, whatever the library is. `ISecureKeyValueStore`: one that encrypts, for the tokens |
+| `lib/src/storage/` | `IKeyValueStore`: where the repositories save, whatever the library is. `ISecureKeyValueStore`: one that encrypts, for the tokens. `ProgressOwner` and `ProgressOwners`: whose progress is on the device. `OwnedKeyValueStore`: the part of the device of one owner |
 | `lib/src/shared/` | `AdapterErrors`: the failures that only layer 3 can tell apart. `JsonMap` |
 
 ## Ports and who implements them
@@ -35,9 +35,10 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | Port (layer 2) | Implemented here by | Notes |
 | --- | --- | --- |
 | `IGameSessionRepository` | `LocalGameSessionRepository` | Saves through `IKeyValueStore`. `ListeningGameSessionRepository` wraps it and attaches the game event listeners once per game |
-| `IProgressRepository` | `LocalProgressRepository` | `load`, `save`, `loadAll` and `delete` |
+| `IProgressRepository` | `LocalProgressRepository` | `load`, `save`, `loadAll` and `delete`. The composition root gives it an `OwnedKeyValueStore`, so each account has its own progress (see "Accounts on one device") |
 | `ISettingsRepository` | `LocalSettingsRepository` | |
-| `IAuthTokenRepository` | `SecureAuthTokenRepository` | Asks for an `ISecureKeyValueStore`. It also implements `IAuthTokenSource`, which `HexaApiClient` uses to read and replace the tokens |
+| `IAuthTokenRepository` | `SecureAuthTokenRepository`, `OwnerAuthTokenRepository` | The first asks for an `ISecureKeyValueStore`. It also implements `IAuthTokenSource`, which `HexaApiClient` uses to read and replace the tokens. The second wraps the first for the login (Decorator): saving the tokens of an account also makes it the owner of the progress |
+| `ICommandService` (decorator) | `PerOwnerCommand` | Runs a command with the use case of the account that owns the progress when it starts (see "Accounts on one device") |
 | `ILevelRepository` | `LevelRepository` | Lists the levels of a source in play order; the level's data is read when the game starts |
 | `IGameFactoryProvider` | `LevelGameFactoryProvider`, `EndlessGameFactoryProvider` | The first finds a level in the source, reads it and builds the factory; the second gives the one factory of a game without levels |
 | `IRemoteProgressGateway` | `HttpProgressGateway`, `OfflineServer` | |
@@ -51,6 +52,7 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | Port (layer 3) | Implemented by | Where |
 | --- | --- | --- |
 | `IKeyValueStore` | the preferences of the device | Layer 4 |
+| `IKeyValueStore` (second implementation) | `OwnedKeyValueStore` | Here. It wraps another store and puts the owner's prefix in front of every key (Decorator) |
 | `ISecureKeyValueStore` | the keychain or keystore | Layer 4 |
 | `ISoundPlayer` | an audio plugin | Layer 4 |
 | `IAssetReader` | the app's asset bundle | Layer 4 |
@@ -71,15 +73,17 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 
 - **Where levels come from.** `ILevelSource` answers the levels of a game as `LevelDto` values (an id, the game, the order, a schema version and a `section` with the game's own data) and can refresh itself.
   - `AssetLevelSource`: the JSON files bundled with the app, one file per level. A file that is not valid, or that belongs to another game, fails the whole list: a mistake in a bundled file must be seen.
-  - `CachedRemoteLevelSource`: the server's levels, kept on the device. `refresh` asks the server and saves the answer; `levelsOf` only reads what was saved, so the game never waits for the network to list its levels. The `ETag` of the server is saved with the levels and sent back, so an unchanged list costs a `304`. A refresh waits 3 seconds at most. A refresh that fails changes nothing, and levels written in a schema version this app does not read are left out.
+  - `CachedRemoteLevelSource`: the server's levels, kept on the device. `refresh` asks the server and saves the answer; `levelsOf` only reads what was saved, so the game never waits for the network to list its levels. The `ETag` of the server is saved with the levels and sent back, so an unchanged list costs a `304`. A refresh waits 3 seconds at most. A refresh that fails changes nothing, and levels written in a schema version this app does not read are left out. When one is left out, the `ETag` is not saved either, so an updated app asks again and gets the level instead of a `304`.
   - `CompositeLevelSource`: joins several sources. A level that is in more than one is taken from the last, so the sources are given from the least to the most trusted (the bundled ones first, the server's last). If one source fails, the others still answer: an unreachable server does not hide the bundled levels.
 - **Readers.** `ILevelReader<TLevel>` turns the `section` of a `LevelDto` into the level of one game (Strategy). `SortLevelReader` and `FitLevelReader` read the data and leave the checks to `SortLevelBuilder` and `FitLevelBuilder` of layer 1. Hexa Sort also limits the board radius, so a bad file from the server cannot build a giant board.
 - **Starting a game.** `LevelGameFactoryProvider` finds the level in the source, reads it and builds the variant's factory. It is the same class for every game with levels; only the reader and the build function change.
 
 ## Server
 
-- **`HexaApiClient`** is the only class that sees HTTP. It builds the request, sends it and answers a `Result`: the gateways never see a status code, an exception or a token. A failed status becomes an `AppError` with the server's own code (or `http-<status>`), and any failure to get an answer becomes `network-unavailable`. A request that needs the account carries the access token. When the server answers 401, the client asks once for a new pair of tokens, saves it and sends the request again; requests that fail at the same time share that single refresh. If the refresh token is refused too, the tokens are deleted and the answer is `unauthenticated`. Tokens never reach a log or an error.
-- **Gateways.** `HttpAuthGateway` (login and register), `HttpProgressGateway` (pull and push the progress) and `HttpLeaderboardGateway` (read a leaderboard and send results) implement the three gateway ports of layer 2 over the client. A push only writes values inside the limits the API accepts, because the server refuses the whole push if one entry is wrong.
+- **`HexaApiClient`** is the only class that sees HTTP. It builds the request, sends it and answers a `Result`: the gateways never see a status code, an exception or a token. A failed status becomes an `AppError` with the server's own code (or `http-<status>`), and any failure to get an answer becomes `network-unavailable`. A request that needs the account carries the access token. When the server answers 401, the client asks once for a new pair of tokens, saves it and sends the request again; requests that fail at the same time share that single refresh. If the refresh token is refused too, the tokens are deleted and the answer is `unauthenticated`. Tokens never reach a log or an error. A request can name the account whose data it carries (`ApiRequest.account`); the client never sends it with the tokens of another account, not even after a refresh, and answers `unauthenticated`. It reads the account from the access token with `accountIdOf`, which does not check the signature (that is the server's job; here the id only chooses where to save).
+- **Gateways.** `HttpAuthGateway` (login and register), `HttpProgressGateway` (pull and push the progress) and `HttpLeaderboardGateway` (read a leaderboard and send results) implement the three gateway ports of layer 2 over the client. A push only writes values inside the limits the API accepts (`ApiLimits`), because the server refuses the whole push if one entry is wrong.
+- **A gateway serves one owner.** `HttpProgressGateway` and the sending side of `HttpLeaderboardGateway` (`submit`) are built for a `ProgressOwner`. If another account is logged in, or nobody is, they send nothing and answer `unauthenticated`. Reading a leaderboard (`top`) is public and serves anyone.
+- **Progress is sent in parts when the server refuses it.** If the server refuses a push (`validation-failed` or `unknown-game`), the games are sent one by one, and then the levels of a refused game one by one, so only what is really refused is left out. Sending in parts is safe because the server keeps the best of what it has and what it gets. If nothing was accepted, the push fails with the refusal; any other failure stops at once.
 - **Which results each game sends** is an `ILeaderboardSubmission` (Strategy), because each game's leaderboard accepts different fields:
 
   | Strategy | Used by | What it sends |
@@ -88,7 +92,7 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
   | `LevelScoreSubmission` | Hexa Sort | The best score of each completed level, as a victory |
   | `LevelStarsSubmission` | Hexa Fit | The stars of each completed level, as a victory, and never a score: the API refuses any number there |
 
-- **Sent only once.** The API keeps every result it receives, so `HttpLeaderboardGateway` remembers in `SentResultsLedger` the best value sent for each game and level, and sends a result only when it beats that value. A result is recorded only after the server accepted it, so a failed send is tried again by the next sync. A result the server refuses for its content (it would be refused again) is skipped and the others still go. Any other failure (no connection, no session, a server error) stops and is answered.
+- **Sent only once.** The API keeps every result it receives, so `HttpLeaderboardGateway` remembers in `SentResultsLedger` the best value sent for each game and level, and sends a result only when it beats that value. A result is recorded only after the server accepted it, so a failed send is tried again by the next sync. A result the server refuses for its content (it would be refused again) is skipped and the others still go. Any other failure (no connection, no session, a server error) stops and is answered. Calls to `submit` that overlap run one after the other, so a result is not sent twice, and scores and stars are brought inside the API's range before they are sent.
 - **No server.** `OfflineServer` (Null Object) implements the three gateway ports and answers `offline` to every call at once, without waiting. The composition root can pick it when the app is built without an API address, and no use case notices.
 
 ## View models
@@ -101,7 +105,7 @@ The screens of layer 4 code against these, which are pure Dart and tested withou
 | `HomeViewModel` | Home | One card per variant of the catalog, with its saved game, then a best-effort sync of progress and leaderboard |
 | `LevelSelectViewModel` | Level selection | The levels of a game with what the player won in each. An answer that arrives after a newer request is ignored |
 | `ResultViewModel` | Result | Finds the next level, plays it or retries, and, when given a publisher, sends the result to the leaderboards (best effort) |
-| `SettingsViewModel` | Settings | Language, the two mute switches and the reset of one game's progress on this device |
+| `SettingsViewModel` | Settings | Language, the two mute switches and the reset of one game's progress on this device. The mute switches move at once and their commands wait in a queue (`SerialQueue`), so the last tap wins; if a command fails, the switch goes back to what is saved |
 | `LoginViewModel` | Login and register | Checks the form, calls the use case, and merges the progress after logging in |
 | `LeaderboardViewModel` | Leaderboard | The best entries of a game or level, in the unit of the variant (points or stars) |
 
@@ -131,16 +135,51 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 
 | Store user | Store it receives | Key | What cannot be read is… |
 | --- | --- | --- | --- |
-| `LocalProgressRepository` | Preferences | `progress.<game>` | a failure, so saving never replaces it with an empty progress. `delete(gameId)` does not read it, so it removes unreadable progress too: the way out used by the `ResetProgress` command. It resets this device only: the account is not changed, so for a logged-in player the next sync brings the account's progress back, and the saved game of that variant is kept |
+| `LocalProgressRepository` | `OwnedKeyValueStore` over the preferences | `progress.<game>` (`account.<id>.progress.<game>` for an account that is not the first) | a failure, so saving never replaces it with an empty progress. `delete(gameId)` does not read it, so it removes unreadable progress too: the way out used by the `ResetProgress` command. It resets the current account on this device only: the other accounts are not touched, the server is not changed (so for a logged-in player the next sync brings the account's progress back), the ledger of sent results is kept, and the saved game of that variant is kept |
 | `LocalGameSessionRepository` | Preferences | `saved-game.<game>` | a failure: there is a game, but it cannot be continued. Starting a new one replaces it |
 | `LocalSettingsRepository` | Preferences | `settings` | the default settings |
 | `SecureAuthTokenRepository` | Keychain or Keystore | `auth-tokens` | not logged in |
-| `SentResultsLedger` (inside `HttpLeaderboardGateway`) | Preferences | `submitted.<game>` | an empty ledger: the results are sent again, which is safe because a leaderboard keeps each player's best, while losing a result is not |
+| `ProgressOwners` | Preferences (without prefix) | `progress-owner` | a failure, never the guest: it could give the progress of one player to another |
+| `SentResultsLedger` (inside `HttpLeaderboardGateway`) | `OwnedKeyValueStore` over the preferences | `submitted.<game>` (`account.<id>.submitted.<game>` for an account that is not the first) | an empty ledger: the results are sent again, which is safe because a leaderboard keeps each player's best, while losing a result is not |
 | `CachedRemoteLevelSource` | Preferences | `levels.<game>` and `levels-etag.<game>` | no saved levels (an empty list, so the bundled ones still show). The `ETag` is sent only when the saved levels can be read, and the next refresh replaces the damaged copy |
 
 - **The tokens can only go to the secure store.** `SecureAuthTokenRepository` asks for an `ISecureKeyValueStore`, which the preferences are not, so wiring it wrong in the composition root does not compile.
 - **Writing fails as a value.** When the device cannot write, the store answers `AppError.storageUnavailable`, and what was saved before stays.
 - **Continuing a game.** One generic `LocalGameSessionRepository` serves the four variants. It saves the snapshot (with the undos already used), the seed to go on, the played time and the level. To restore, it asks the variant's `IGameFactoryProvider` for the factory of that level, and the variant's `IStateSerializer` for the state. The same moves then give the same game as if the app had never been closed.
+
+## Accounts on one device
+
+The progress belongs to an account, not to the phone: a second account that logs in on the same device must not get the progress and the sent results of the first.
+
+| Class | What it does |
+| --- | --- |
+| `ProgressOwner` | Whose progress it is: an account (`ProgressOwner.account`) or the guest (`ProgressOwner.guest`), who is nobody who has ever logged in. It gives the `keyPrefix` of its keys. It does not override `toString`, so an account id never reaches a log |
+| `ProgressOwners` | Keeps the owner on the device, under `progress-owner`, as the current account and the first account that ever logged in. `current()` reads it and `changeTo(id)` writes it |
+| `OwnedKeyValueStore` | An `IKeyValueStore` (Decorator) that puts the owner's prefix in front of every key. `ofCurrent` uses whoever owns the progress at each call; `of` keeps one owner, even after another account logs in. A repository that uses it knows nothing about accounts |
+| `OwnerAuthTokenRepository` | The login's `IAuthTokenRepository` (Decorator over the token repository). `store` saves the tokens first and then makes their account the owner; it fails with `invalid-response`, saving nothing, if the token does not say which account it is. `isAuthenticated` is true only if the tokens belong to the owner. Only the login uses it: `HexaApiClient` keeps the plain repository, because renewing a session never changes the owner |
+| `PerOwnerCommand<TIn, TOut>` | Runs a command with the use case of the owner when the command starts (Proxy). It builds one use case per owner, over that owner's part of the device and that owner's gateways. If another account logs in while the command runs, the command goes on with the owner it started with. It is meant for `SyncProgress` and `SyncLeaderboard` |
+
+Which keys each owner uses:
+
+| Owner | Key prefix | Example |
+| --- | --- | --- |
+| Guest (nobody has ever logged in) | none | `progress.<game>` |
+| First account that logged in | none, the same keys as the guest | `progress.<game>` |
+| Any other account | `account.<id>.` | `account.<id>.progress.<game>` |
+
+The same prefix goes in front of `submitted.<game>`. The record `progress-owner` is never prefixed.
+
+How it works:
+
+- **The first account inherits the guest's progress.** Nothing is copied: the record only says that the keys without prefix are now that account's, which is one write, so it cannot be left half done or happen twice.
+- **Only a login changes the owner.** After a logout, or when the session expires, the last account is still the owner: its progress stays visible and the player can go on offline. What is played while logged out counts for that last account, and the next login of the same account sends it. The server is not asked and the next login of another account does not delete anything.
+- **Data from an older build.** If the device has tokens or progress but no `progress-owner` record, the owner is the guest: the progress is shown, but the tokens belong to an account that is not the owner, so nothing is sent and the player has to log in again. That login makes the account the first one, and it inherits the progress.
+- **A damaged record.** If `progress-owner` cannot be read as a record, everything that asks for the owner fails (the progress screens, reset and sync), so the progress of one player is never given to another. The next login repairs it: it writes a record with no first account (`first` is empty, which is never an id), so every account, the one that logs in included, uses its own prefix and nobody inherits the keys without prefix. If the device cannot read at all, the login fails and nothing is overwritten.
+- **Tokens and owner can disagree for a moment.** A login saves the tokens first and the owner second. In between (or if the app dies there) they disagree, `HexaApiClient` sends nothing, and the player has to log in again.
+- **Reset.** `ResetProgress` deletes the progress of one game of the current account only, and keeps the ledger of sent results: the leaderboard still has them, and the next sync would only send them again.
+- **Not per account.** The saved game, the settings and the levels are not under an owner: a game left half played belongs to the phone.
+
+The wiring is in the composition root of layer 4, which does not exist yet. `test/support/fake_phone.dart` shows it.
 
 ## Failures added by this layer
 
@@ -173,7 +212,7 @@ The view models add their own in `PresentationErrors`: `busy`, `gesture-ignored`
 | `TIn`, `TOut` of `UseCaseAspects.command` and `.query` | none | The same as the decorators it builds |
 | `TCell` of `BoardSerializer` | `extends Object` | The engine's bound |
 | `TState` of `IStateSerializer` | none | It is only written and read as a whole |
-| `TIn`, `TOut` of the decorators | none | They only pass them along. `TOut` may be `void` |
+| `TIn`, `TOut` of the decorators and of `PerOwnerCommand` | none | They only pass them along. `TOut` may be `void` |
 | `TCell` of `ICellViewMapper` and `BoardViewMapper` | `extends Object` | The engine's bound: they read cells from a `HexBoard<TCell>` |
 | `TMove` of `IGestureToMoveMapper` | `extends Object` | `toMove` answers an `Optional<TMove>`, which never holds null |
 | `TState` of `IGestureToMoveMapper` and `IGamePanelMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |

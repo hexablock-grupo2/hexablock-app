@@ -1,0 +1,103 @@
+import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+import 'app_storage.dart';
+import 'server_gateways.dart';
+
+/// The use cases that belong to no game: account, sync, leaderboard, levels
+/// and settings. Every one is wrapped by the aspects (logging and errors).
+///
+/// Only what is safe to repeat is sent again when the network fails: logging
+/// in, syncing and reading a leaderboard. Registering is not.
+final class AppUseCases {
+  AppUseCases({
+    required this._storage,
+    required this._server,
+    required this._levels,
+    required this._audio,
+    required this._submissions,
+    required this._aspects,
+  });
+
+  /// How many times a use case that is safe to repeat is sent again.
+  static const int _networkRetries = 1;
+
+  final AppStorage _storage;
+  final IServerGateways _server;
+  final ILevelSource _levels;
+  final IAudioControl _audio;
+  final Map<GameId, ILeaderboardSubmission> _submissions;
+  final UseCaseAspects _aspects;
+
+  late final ICommandService<Login, void> login = _aspects.command(
+    LoginUseCase(_server.auth(), _storage.session),
+    networkRetries: _networkRetries,
+  );
+
+  late final ICommandService<RegisterUser, void> register = _aspects.command(
+    RegisterUserUseCase(_server.auth()),
+  );
+
+  late final ICommandService<SyncProgress, void> syncProgress = _aspects
+      .command(
+        PerOwnerCommand(
+          _storage.owners,
+          (owner) => SyncProgressUseCase(
+            _storage.progressOf(owner),
+            _server.progressOf(owner),
+          ),
+        ),
+        networkRetries: _networkRetries,
+      );
+
+  /// One for the whole app: two of them would send the same result twice.
+  late final ICommandService<SyncLeaderboard, void> syncLeaderboard = _aspects
+      .command(
+        PerOwnerCommand(
+          _storage.owners,
+          (owner) => SyncLeaderboardUseCase(
+            _storage.progressOf(owner),
+            _server.leaderboardOf(owner, _submissions),
+          ),
+        ),
+        networkRetries: _networkRetries,
+      );
+
+  /// Reading a leaderboard is public, so it is the same for every owner. The
+  /// log gets no player name.
+  late final IQueryService<GetLeaderboard, List<LeaderboardEntry>>
+  getLeaderboard = _aspects.query(
+    GetLeaderboardUseCase(
+      _server.leaderboardOf(const ProgressOwner.guest(), _submissions),
+    ),
+    networkRetries: _networkRetries,
+    describeResponse: Optional.of((entries) => '${entries.length} entries'),
+  );
+
+  late final IQueryService<GetLevelSelection, List<LevelSlot>> getLevels =
+      _aspects.query(
+        GetLevelSelectionUseCase(
+          LevelRepository(_levels),
+          _storage.progress,
+          const LevelsProgressModel.withoutStars(),
+        ),
+        describeResponse: Optional.of((slots) => '${slots.length} levels'),
+      );
+
+  late final IQueryService<GetUserSettings, UserSettings> getSettings = _aspects
+      .query(GetUserSettingsUseCase(_storage.settings));
+
+  late final ICommandService<ChangeLanguage, void> changeLanguage = _aspects
+      .command(ChangeLanguageUseCase(_storage.settings));
+
+  late final ICommandService<SetSoundMuted, void> setSoundMuted = _aspects
+      .command(SetSoundMutedUseCase(_storage.settings, _audio));
+
+  late final ICommandService<SetMusicMuted, void> setMusicMuted = _aspects
+      .command(SetMusicMutedUseCase(_storage.settings, _audio));
+
+  late final ICommandService<ResetProgress, void> resetProgress = _aspects
+      .command(ResetProgressUseCase(_storage.progress));
+}

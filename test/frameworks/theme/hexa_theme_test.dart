@@ -11,7 +11,8 @@ void main() {
     final color = tokens.colorFor('blue');
 
     // Assert
-    expect(color, tokens.pieceColors['blue']);
+    expect(color, const Color(0xFF4AA8FF));
+    expect(color, isNot(tokens.emptyCell));
   });
 
   test('should_return_empty_cell_colour_when_token_is_unknown_or_missing', () {
@@ -41,6 +42,53 @@ void main() {
     // Assert
     expect(result.accent, target.accent);
     expect(result.cardRadius, 32);
+  });
+
+  test('should_return_start_theme_when_lerp_is_at_zero', () {
+    // Arrange
+    const start = HexaTheme.dark;
+    final target = HexaTheme.dark.copyWith(
+      accent: const Color(0xFF00FF00),
+      cardRadius: 32,
+    );
+
+    // Act
+    final result = start.lerp(target, 0);
+
+    // Assert
+    expect(result.accent, start.accent);
+    expect(result.cardRadius, start.cardRadius);
+  });
+
+  test('should_return_halfway_values_when_lerp_is_at_one_half', () {
+    // Arrange
+    const start = HexaTheme.dark;
+    final target = HexaTheme.dark.copyWith(
+      accent: const Color(0xFF00FF00),
+      cardRadius: 32,
+    );
+
+    // Act
+    final result = start.lerp(target, 0.5);
+
+    // Assert
+    expect(result.cardRadius, 24);
+    expect(result.accent, Color.lerp(start.accent, target.accent, 0.5));
+  });
+
+  test('should_keep_start_colour_when_other_theme_lacks_the_piece_key', () {
+    // Arrange
+    const start = HexaTheme.dark;
+    final target = HexaTheme.dark.copyWith(
+      pieceColors: const {'red': Color(0xFF000000)},
+    );
+
+    // Act
+    final result = start.lerp(target, 1);
+
+    // Assert
+    expect(result.pieceColors['red'], const Color(0xFF000000));
+    expect(result.pieceColors['blue'], start.pieceColors['blue']);
   });
 
   testWidgets('should_expose_hexa_theme_when_app_uses_hexa_theme_data', (

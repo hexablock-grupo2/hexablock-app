@@ -53,7 +53,7 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 | Feature | Commands | Queries | Responses and data |
 | --- | --- | --- | --- |
 | Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame` | `ActiveGameResponse<TState>` |
-| Progress | `SyncProgress`, `SyncLeaderboard` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
+| Progress | `SyncProgress`, `SyncLeaderboard`, `ResetProgress` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
 | Account | `Login`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | `GetUserSettings` | `AuthTokens`, `UserSettings` |
 
 `Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
@@ -79,6 +79,7 @@ A request the game refuses (a move against the rules, a paused or finished game,
 | --- | --- | --- |
 | `SyncProgressUseCase` | `SyncProgress` | Merges the progress on the device with the account's, keeping the best of both, saves it on the device first and then sends it. Safe to repeat |
 | `SyncLeaderboardUseCase` | `SyncLeaderboard` | Sends each game's progress to the leaderboards; the gateway leaves out what has no points. Stops at the first failure; sending again is safe |
+| `ResetProgressUseCase` | `ResetProgress` | Deletes the progress of one game on this device, without reading it, so it works when the saved progress is unreadable. The account and the saved game are not touched, so a sync brings the account's progress back. Safe to repeat, but not while a game is being saved or a sync is running |
 | `GetLeaderboardUseCase` | `GetLeaderboard` | The best entries of a game, or of one of its levels |
 | `GetLevelSelectionUseCase` | `GetLevelSelection` | Downloads new levels (best effort: offline, the saved ones are shown), then lists them in play order with the variant's unlock policy and what the player won in each |
 | `LoginUseCase` | `Login` | Logs in and keeps the tokens on the device; nothing is saved if the login fails |

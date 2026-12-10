@@ -86,18 +86,40 @@ void main() {
       expect(progress.saved.keys, isNot(contains(lines)));
     });
 
-    test('should_compare_by_game_when_commands_are_equal', () {
+    test('should_be_equal_when_commands_have_the_same_game', () {
       // Arrange
       const first = ResetProgress(lines);
       const same = ResetProgress(lines);
 
       // Act
-      final equal = first == same && first.hashCode == same.hashCode;
+      final equal = first == same;
 
       // Assert
       expect(equal, isTrue);
-      expect(first, isNot(const ResetProgress(fit)));
-      expect(first.toString(), 'ResetProgress(hexa-lines)');
+      expect(first.hashCode, same.hashCode);
+    });
+
+    test('should_not_be_equal_when_commands_have_other_games', () {
+      // Arrange
+      const first = ResetProgress(lines);
+      const other = ResetProgress(fit);
+
+      // Act
+      final equal = first == other;
+
+      // Assert
+      expect(equal, isFalse);
+    });
+
+    test('should_write_the_game_id_when_command_is_printed', () {
+      // Arrange
+      const command = ResetProgress(lines);
+
+      // Act
+      final text = command.toString();
+
+      // Assert
+      expect(text, 'ResetProgress(hexa-lines)');
     });
   });
 }

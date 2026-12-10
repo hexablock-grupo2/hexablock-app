@@ -271,7 +271,6 @@ void main() {
 
       // Act
       final deleted = await repository.delete(fit);
-      store.failReads = false;
 
       // Assert
       expect(deleted.isSuccess, isTrue);
@@ -295,12 +294,10 @@ void main() {
 
       // Act
       final deleted = await repository.delete(fit);
-      store.failWrites = false;
-      final loaded = await repository.load(fit);
 
       // Assert
       expect(errorOf(deleted), const AppError.storageUnavailable());
-      expect(valueOf(loaded).levels(), fitProgress().levels());
+      expect(store.texts.keys, ['progress.hexa-fit']);
     });
 
     test('should_answer_an_empty_list_when_no_game_was_played', () async {

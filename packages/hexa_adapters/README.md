@@ -51,7 +51,7 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `ICellViewMapper`, `IGestureToMoveMapper`, `IGamePanelMapper` | nothing yet | |
 | `IVariantModule`, `IPlayableVariant`, `IGameViewModel` | nothing yet | |
 
-**Ports of layer 2 with no implementation in this package yet:** `ILevelRepository`, `IGameFactoryProvider`, `IRemoteProgressGateway`, `ILeaderboardGateway` and `IAuthGateway`. `IClock` and `ILogger` belong to layer 4.
+**Ports of layer 2 with no implementation in this package yet:** `ILevelRepository`, `IGameFactoryProvider`, `IRemoteProgressGateway`, `ILeaderboardGateway` and `IAuthGateway`. `IClock` and `ILogger` are ports of layer 2 that layer 4 implements.
 
 ## Aspects (AOP)
 
@@ -66,7 +66,7 @@ The client has the two aspects that do a real job on the device, with the same n
 
 Both ports have the same `execute`, so one class implements the two. The wrapped use case comes in through `.command(inner)` or `.query(inner)`.
 
-**`UseCaseAspects` is the one place that wraps a use case.** `UseCaseAspects(logger, clock).command(inner, networkRetries: n)` (or `.query`) returns the use case wrapped from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry, and also the failure that error handling made out of an exception. The composition root of layer 4 uses it for every use case, so no decorator is wired by hand.
+**`UseCaseAspects` is the one place that wraps a use case.** `UseCaseAspects(logger, clock).command(inner, networkRetries: n)` (or `.query`) returns the use case wrapped from the outside in: **Logging → ErrorHandling → use case**. The log then shows the final result, after any retry, and also the failure that error handling made out of an exception. It is meant for the composition root of layer 4, which does not exist yet: wrapping every use case there with it means no decorator is wired by hand.
 
 **Retries are opt-in.** `networkRetries` is `0` by default. `ErrorHandlingDecorator` retries only when the answer is `AdapterErrors.networkUnavailable`, and only that many times; any other failure is returned at once. So a command that is not safe to repeat is never sent twice unless the caller asks. The intended use is `SyncProgress`, `SyncLeaderboard`, `GetLeaderboard` and `Login`; `RegisterUser` stays at `0`, because if the first request arrived, a second one would fail with "email already used".
 
@@ -79,7 +79,7 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 
 | Repository | Store it receives | Key | What cannot be read is… |
 | --- | --- | --- | --- |
-| `LocalProgressRepository` | Preferences | `progress.<game>` | a failure, so saving never replaces it with an empty progress. `delete(gameId)` does not read it, so it removes unreadable progress too: the way out used by the `ResetProgress` command |
+| `LocalProgressRepository` | Preferences | `progress.<game>` | a failure, so saving never replaces it with an empty progress. `delete(gameId)` does not read it, so it removes unreadable progress too: the way out used by the `ResetProgress` command. It resets this device only: the account is not changed, so for a logged-in player the next sync brings the account's progress back, and the saved game of that variant is kept |
 | `LocalGameSessionRepository` | Preferences | `saved-game.<game>` | a failure: there is a game, but it cannot be continued. Starting a new one replaces it |
 | `LocalSettingsRepository` | Preferences | `settings` | the default settings |
 | `SecureAuthTokenRepository` | Keychain or Keystore | `auth-tokens` | not logged in |

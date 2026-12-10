@@ -86,7 +86,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **The board is the only record of what is placed:** `FitState.isPlaced` asks the board instead of keeping a second list.
 - **Scoring** (`FitScoring`, team formula R5), all at once when the figure is covered: 1000 points for finishing, and for each goal reached (the level's moves and its time, `StarThresholds`) 500 more plus up to 400 for what was left of it. Placing, taking off, turning, undoing and redoing are moves; paused time does not count. The formula and an example are in [`docs/SCORING.md`](../../docs/SCORING.md).
 - **Stars** (`ScoreStarRating`, from the engine): they come from the points, at 1000, 1500 and 2000 (`FitScoring.starLimits`). The extra points never add up to a whole goal, so it is always one star for finishing and one for each goal.
-- **Levels** (`FitLevel`, built only by `FitLevelBuilder`): the figure, the pieces and the star limits. The builder checks that the pieces add up to the figure's size (§1.2), not that they can really be arranged: that is the level designer's job.
+- **Levels** (`FitLevel`, built only by `FitLevelBuilder`): the figure, the pieces and the star limits. The builder checks that the pieces add up to the figure's size (§1.2). The level readers of `hexa_adapters` build a level only through it.
 - **Undo without limit, redo and a stopwatch.** The pieces come from a `FixedPieceSource`: no randomness.
 
 ## Commands

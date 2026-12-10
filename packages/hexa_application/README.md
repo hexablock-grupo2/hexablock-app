@@ -27,22 +27,22 @@ Layer 2 (Use Cases) of HexaBlock Suite: the generic use cases and the **ports** 
 | `ICommandService<TCommand, TResponse>` | Use cases that change something | `Result<TResponse, AppError>` |
 | `IQueryService<TQuery, TResult>` | Use cases that only read | `Result<TResult, AppError>` |
 
-Every use case implements one of the two, so one decorator per cross-cutting concern (logging, errors, authentication, cache) wraps all of them: AOP without libraries. The game commands answer with the game as it is afterwards (`ActiveGameResponse`), because the move that ends a game also deletes the saved game, and the screen could not ask for it later. The other commands answer `void`. The active game is never cached: it changes with every move.
+Every use case implements one of the two, so one decorator per cross-cutting concern (the client has logging and error handling, in `hexa_adapters`) wraps all of them: AOP without libraries. The game commands answer with the game as it is afterwards (`ActiveGameResponse`), because the move that ends a game also deletes the saved game, and the screen could not ask for it later. The other commands answer `void`. The active game is never cached: it changes with every move.
 
 ## Output ports
 
 | Port | Kind | Implemented in |
 | --- | --- | --- |
 | `IGameSessionRepository<TCell, TMove, TState>` | Repository | Layer 3 |
-| `IGameFactoryProvider<TCell, TMove, TState, TPiece>` | Abstract Factory provider | Layer 3 |
+| `IGameFactoryProvider<TCell, TMove, TState, TPiece>` | Abstract Factory provider | Layer 3 (`LevelGameFactoryProvider`, `EndlessGameFactoryProvider`) |
 | `IProgressRepository` | Repository | Layer 3 |
-| `ILevelRepository` | Repository | Layer 3 |
+| `ILevelRepository` | Repository | Layer 3 (`LevelRepository`) |
 | `ISettingsRepository` | Repository | Layer 3 |
 | `IAuthTokenRepository` | Repository | Layer 3 |
-| `IRemoteProgressGateway` | Gateway | Layer 3 |
-| `ILeaderboardGateway` | Gateway | Layer 3 |
-| `IAuthGateway` | Gateway | Layer 3 |
-| `IAudioControl` | Facade over the sound effects and the music, each muted on its own | Layer 3 or 4 |
+| `IRemoteProgressGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
+| `ILeaderboardGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
+| `IAuthGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
+| `IAudioControl` | Facade over the sound effects and the music, each muted on its own | Layer 3 (`AudioFacade`) |
 | `IClock` | System clock | Layer 4 |
 | `ILogger` | Log | Layer 4 |
 
@@ -78,7 +78,7 @@ A request the game refuses (a move against the rules, a paused or finished game,
 | Use case | Command or query | What it does |
 | --- | --- | --- |
 | `SyncProgressUseCase` | `SyncProgress` | Merges the progress on the device with the account's, keeping the best of both, saves it on the device first and then sends it. Safe to repeat |
-| `SyncLeaderboardUseCase` | `SyncLeaderboard` | Sends each game's progress to the leaderboards; the gateway leaves out what has no points. Stops at the first failure; sending again is safe |
+| `SyncLeaderboardUseCase` | `SyncLeaderboard` | Sends each game's progress to the leaderboards; the gateway chooses what each game sends (its score or its stars) and sends only what improved since it was last sent. Stops at the first failure; sending again is safe |
 | `ResetProgressUseCase` | `ResetProgress` | Deletes the progress of one game on this device, without reading it, so it works when the saved progress is unreadable. The account and the saved game are not touched, so a sync brings the account's progress back. Safe to repeat, but not while a game is being saved or a sync is running |
 | `GetLeaderboardUseCase` | `GetLeaderboard` | The best entries of a game, or of one of its levels |
 | `GetLevelSelectionUseCase` | `GetLevelSelection` | Downloads new levels (best effort: offline, the saved ones are shown), then lists them in play order with the variant's unlock policy and what the player won in each |

@@ -33,12 +33,18 @@ abstract class ObservableViewModel implements IObservable {
 
   /// Tells every listener that the state changed.
   ///
-  /// It walks a copy of the listeners, so a listener may remove itself while
-  /// it is called.
+  /// It walks a copy of the listeners, so a listener may add or remove
+  /// listeners while it is called. A listener removed during the walk is not
+  /// called, and the walk stops when a listener disposes the view model.
   @protected
   void notifyListeners() {
     for (final listener in List.of(_listeners)) {
-      listener();
+      if (_disposed) {
+        return;
+      }
+      if (_listeners.contains(listener)) {
+        listener();
+      }
     }
   }
 

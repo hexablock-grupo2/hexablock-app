@@ -142,10 +142,6 @@ void main() {
         // Assert
         expect(valueOf(result), settings);
       },
-      skip:
-          'BUG: readOptionalField answers Empty<Never> and Optional equality '
-          'is not symmetric, so defaults != loaded settings '
-          '(fix: branch fix/optional-empty-equality)',
     );
   });
 }

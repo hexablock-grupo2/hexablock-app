@@ -13,6 +13,8 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 
 | Folder | What it holds |
 | --- | --- |
+| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data) and `IPlayableVariant` |
+| `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel` and `GameUseCases` (`game/`), `PresentationErrors` |
 | `lib/src/decorators/` | The aspects (AOP) and the formatter of a game for the log |
 | `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens |
 | `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
@@ -71,3 +73,7 @@ Metrics, authentication and the leaderboard cache are aspects of the backend onl
 | `TCell` of `BoardSerializer` | `extends Object` | The engine's bound |
 | `TState` of `IStateSerializer` | none | It is only written and read as a whole |
 | `TIn`, `TOut` of the decorators | none | They only pass them along. `TOut` may be `void` |
+| `TCell` of `ICellViewMapper` and `BoardViewMapper` | `extends Object` | The engine's bound: they read cells from a `HexBoard<TCell>` |
+| `TMove` of `IGestureToMoveMapper` | `extends Object` | `toMove` answers an `Optional<TMove>`, which never holds null |
+| `TState` of `IGestureToMoveMapper` and `IGamePanelMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |
+| `TMove`, `TState` of `GameUseCases` | none | The same as the use cases it holds |

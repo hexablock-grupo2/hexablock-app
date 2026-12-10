@@ -1,0 +1,116 @@
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:meta/meta.dart';
+
+import '../../catalog/variant_descriptor.dart';
+import 'board_view.dart';
+import 'game_message_view.dart';
+import 'panel_view.dart';
+
+/// Everything the single game screen draws, for any variant.
+///
+/// The view model has no timer. While [timerRunning], the screen shows
+/// `playedTime + (now - capturedAt)` with its own ticker.
+@immutable
+final class GameScreenState {
+  const GameScreenState({
+    required this.gameId,
+    required this.levelId,
+    required this.board,
+    required this.panel,
+    required this.selectedTray,
+    required this.score,
+    required this.scoreGained,
+    required this.moves,
+    required this.playedTime,
+    required this.capturedAt,
+    required this.timerRunning,
+    required this.paused,
+    required this.outcome,
+    required this.canUndo,
+    required this.canRedo,
+    required this.showUndo,
+    required this.showRedo,
+    required this.busy,
+    required this.message,
+    required this.result,
+  });
+
+  /// The screen of [variant] before any game is loaded, at [now].
+  factory GameScreenState.initial(VariantDescriptor variant, DateTime now) =>
+      GameScreenState(
+        gameId: variant.gameId,
+        levelId: const Optional.empty(),
+        board: BoardView.empty,
+        panel: PanelView.empty,
+        selectedTray: const Optional.empty(),
+        score: 0,
+        scoreGained: 0,
+        moves: 0,
+        playedTime: variant.timed
+            ? const Optional.of(Duration.zero)
+            : const Optional.empty(),
+        capturedAt: now,
+        timerRunning: false,
+        paused: false,
+        outcome: GameOutcome.inProgress,
+        canUndo: false,
+        canRedo: false,
+        showUndo: variant.hasUndo,
+        showRedo: variant.hasRedo,
+        busy: false,
+        message: const Optional.empty(),
+        result: const Optional.empty(),
+      );
+
+  final GameId gameId;
+
+  /// The level being played, or empty for the endless variants.
+  final Optional<LevelId> levelId;
+
+  final BoardView board;
+
+  /// The tray and the HUD values.
+  final PanelView panel;
+
+  /// The index of the tray item the player picked, if any.
+  final Optional<int> selectedTray;
+
+  final int score;
+
+  /// Points won by the last move.
+  final int scoreGained;
+
+  final int moves;
+
+  /// Time played when the state was taken, or empty when the variant has no
+  /// stopwatch.
+  final Optional<Duration> playedTime;
+
+  /// When [playedTime] was taken.
+  final DateTime capturedAt;
+
+  final bool timerRunning;
+  final bool paused;
+  final GameOutcome outcome;
+
+  /// Whether undo or redo would do something now.
+  final bool canUndo;
+  final bool canRedo;
+
+  /// Whether the variant has undo or redo at all.
+  final bool showUndo;
+  final bool showRedo;
+
+  /// Whether an action is still running.
+  final bool busy;
+
+  /// The message above the board, if any.
+  final Optional<GameMessageView> message;
+
+  /// How the game ended, once it has.
+  final Optional<GameResult> result;
+
+  /// Whether the game ended in a victory or a defeat.
+  bool get finished => outcome != GameOutcome.inProgress;
+}

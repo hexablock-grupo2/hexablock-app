@@ -117,7 +117,7 @@ Other patterns that appear: Repository, DTO, command/query handlers (CQS) and Co
 | ID | Decision | Status |
 | --- | --- | --- |
 | N1 | Class names say what the class does. The `I` prefix is only for interfaces, and a pattern suffix is allowed when it helps (`GameRulesTemplate`, `LoggingCommandDecorator`). | Decided |
-| N2 | The class diagram follows the professor's whiteboard notation. Boxes show the kind (interface, abstract, enum), the name with its generics, attributes and methods, with no pattern labels. Relations are inheritance, implementation, «uses», and aggregation or composition with multiplicity. | Decided |
+| N2 | The class diagram follows the professor's whiteboard notation. Boxes show the kind (interface, abstract, enum), the name with its generics, attributes and methods, and, above a box, a yellow tag that names the design pattern the class plays (the table at the bottom of each sheet lists the tags). Relations are inheritance, implementation, «uses», and aggregation or composition with multiplicity. | Decided |
 | N3 | The diagram writes `Promise<T>`, as in the course material; the Dart code uses `Future<T>`. | Decided |
 | N4 | The class diagram's source is [`diagrams/src/class-model.mjs`](diagrams/src/class-model.mjs). The SVG, the PlantUML copy and the viewer are rebuilt from it (see [`diagrams/README.md`](diagrams/README.md)). | Decided |
 
@@ -125,7 +125,7 @@ Other patterns that appear: Repository, DTO, command/query handlers (CQS) and Co
 
 | ID | Decision | § | Status |
 | --- | --- | --- | --- |
-| P1 | Everything goes through a branch and a pull request. `main` is protected: one approval, the `commitlint` check, linear history, and *rebase and merge* only. | §6.2, §8 | Decided |
+| P1 | Everything goes through a branch and a pull request. `main` is protected: one approval, resolved conversations, the `commitlint` check, linear history, and *rebase and merge* only. | §6.2, §8 | Decided |
 | P2 | Conventional Commits, in English. | §6.2 | Decided |
 | P3 | Every pull request with AI-assisted logic, architecture, structure or tests adds its entry to `AI_USAGE.md`. The prompt is a faithful paraphrase; "Modifications" and "Lessons" are written by the team. | §7.2 | Decided |
 | P4 | The professor asked for tests above all on the backend, which keeps as much coverage as possible. The client has them too: every package has tests, CI fails a package without tests or below its coverage gate (`dart-packages.yml`), and every code change comes with its tests. This reverses the earlier "in the client, only packages that have a `test/` folder". | §3.6 | Decided |

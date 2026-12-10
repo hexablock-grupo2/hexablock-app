@@ -321,8 +321,12 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     - _login: ICommandService<Login, void>
     - _register: ICommandService<RegisterUser, void>
     - _syncProgress: ICommandService<SyncProgress, void>
+    - _logout: ICommandService<Logout, void>
+    - _getAuthStatus: IQueryService<GetAuthStatus, bool>
     - _state: LoginState
     + state: LoginState
+    + open(): Promise<void>
+    + logout(): Promise<Result<void, AppError>>
     + login(form: LoginForm): Promise<Result<void, AppError>>
     + register(form: RegisterForm): Promise<Result<void, AppError>>
   }
@@ -646,7 +650,8 @@ package "Layer 3 · Interface Adapters / States of the other screens" #C4DAF5 {
     + formErrors: FormErrors
     + busy: bool
     + signedIn: bool
-    + copyWith(formErrors: FormErrors?, busy: bool?, signedIn: bool?): LoginState
+    + checked: bool
+    + copyWith(formErrors: FormErrors?, busy: bool?, signedIn: bool?, checked: bool?): LoginState
   }
 }
 package "Layer 3 · Interface Adapters / Forms" #C4DAF5 {
@@ -1193,6 +1198,14 @@ package "Layer 2 · Use Cases (Application) / Use cases · account and settings"
     - _auth: IAuthGateway
     + execute(command: RegisterUser): Promise<Result<void, AppError>>
   }
+  class "LogoutUseCase" as LogoutUseCase {
+    - _tokens: IAuthTokenRepository
+    + execute(command: Logout): Promise<Result<void, AppError>>
+  }
+  class "GetAuthStatusUseCase" as GetAuthStatusUseCase {
+    - _tokens: IAuthTokenRepository
+    + execute(query: GetAuthStatus): Promise<Result<bool, AppError>>
+  }
   class "ChangeLanguageUseCase" as ChangeLanguageUseCase {
     - _settings: ISettingsRepository
     + execute(command: ChangeLanguage): Promise<Result<void, AppError>>
@@ -1226,11 +1239,13 @@ package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C
     + GetLevelSelection(gameId: GameId)
     + ResetProgress(gameId: GameId)
     + Login(email: String, password: String)
+    + Logout()
     + RegisterUser(email: String, username: String, password: String)
     + ChangeLanguage(language: Optional<String>)
     + SetSoundMuted(muted: bool)
     + SetMusicMuted(muted: bool)
     + GetUserSettings()
+    + GetAuthStatus()
   }
   class "ActiveGameResponse<TState>" as ActiveGameResponse {
     + levelId: Optional<LevelId>
@@ -2052,6 +2067,8 @@ GetLevelSelectionUseCase ..|> IQueryService
 ResetProgressUseCase ..|> ICommandService
 LoginUseCase ..|> ICommandService
 RegisterUserUseCase ..|> ICommandService
+LogoutUseCase ..|> ICommandService
+GetAuthStatusUseCase ..|> IQueryService
 ChangeLanguageUseCase ..|> ICommandService
 SetSoundMutedUseCase ..|> ICommandService
 SetMusicMutedUseCase ..|> ICommandService
@@ -2238,6 +2255,8 @@ ResetProgressUseCase --> IProgressRepository
 LoginUseCase --> IAuthGateway
 LoginUseCase --> IAuthTokenRepository
 RegisterUserUseCase --> IAuthGateway
+LogoutUseCase --> IAuthTokenRepository
+GetAuthStatusUseCase --> IAuthTokenRepository
 ChangeLanguageUseCase --> ISettingsRepository
 SetSoundMutedUseCase --> ISettingsRepository
 SetSoundMutedUseCase --> IAudioControl

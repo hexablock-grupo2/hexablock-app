@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
@@ -6,6 +8,31 @@ import 'package:test/test.dart';
 import '../support/fake_game_ports.dart';
 import '../support/fake_server_ports.dart';
 import '../support/result_reading.dart';
+
+/// A gateway whose pull waits until the test answers it, to play a result
+/// recorded while the network is slow.
+final class _PendingPullGateway implements IRemoteProgressGateway {
+  final Completer<Result<List<PlayerProgress>, AppError>> _answer = Completer();
+  final Completer<void> pullRequested = Completer();
+  List<PlayerProgress> pushed = [];
+
+  void answer(List<PlayerProgress> progress) =>
+      _answer.complete(Success(progress));
+
+  void fail(AppError error) => _answer.complete(Failure(error));
+
+  @override
+  Future<Result<List<PlayerProgress>, AppError>> pull() {
+    pullRequested.complete();
+    return _answer.future;
+  }
+
+  @override
+  Future<Result<void, AppError>> push(List<PlayerProgress> progress) async {
+    pushed = progress;
+    return const Success(null);
+  }
+}
 
 void main() {
   const lines = GameId('lines');
@@ -164,6 +191,54 @@ void main() {
         // Assert
         expect(errorOf(result), broken);
         expect(remote.pushed, isEmpty);
+      },
+    );
+
+    // A result recorded while the pull waits for the network is kept.
+    test(
+      'should_keep_and_send_result_when_it_is_recorded_during_the_pull',
+      () async {
+        // Arrange
+        final slow = _PendingPullGateway();
+        final slowSync = SyncProgressUseCase(local, slow);
+        local.saved[fit] = withBest(fit, 50);
+
+        // Act
+        final running = slowSync.execute(const SyncProgress());
+        await slow.pullRequested.future;
+        local.saved[lines] = withBest(lines, 900);
+        local.saved[fit] = withBest(fit, 80);
+        slow.answer([withBest(lines, 300), withBest(fit, 60)]);
+        final result = await running;
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(local.saved[lines]!.bestScore, const Optional.of(Score(900)));
+        expect(local.saved[fit]!.bestScore, const Optional.of(Score(80)));
+        final sent = {for (final p in slow.pushed) p.gameId: p.bestScore};
+        expect(sent[lines], const Optional.of(Score(900)));
+        expect(sent[fit], const Optional.of(Score(80)));
+      },
+    );
+
+    test(
+      'should_keep_result_recorded_during_the_pull_when_the_pull_fails',
+      () async {
+        // Arrange
+        final slow = _PendingPullGateway();
+        final slowSync = SyncProgressUseCase(local, slow);
+
+        // Act
+        final running = slowSync.execute(const SyncProgress());
+        await slow.pullRequested.future;
+        local.saved[lines] = withBest(lines, 900);
+        slow.fail(offline);
+        final result = await running;
+
+        // Assert
+        expect(errorOf(result), offline);
+        expect(local.saved[lines]!.bestScore, const Optional.of(Score(900)));
+        expect(slow.pushed, isEmpty);
       },
     );
 

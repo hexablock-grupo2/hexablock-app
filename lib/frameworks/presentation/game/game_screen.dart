@@ -277,65 +277,137 @@ class _GameBody extends StatelessWidget {
     required this.onRotate,
   });
 
+  /// In portrait, the most of the height that the values above the board and
+  /// the tray may take (each scrolls when it needs more), so the board always
+  /// keeps the rest.
+  static const double _topShare = 0.28;
+  static const double _trayShare = 0.32;
+
+  /// In landscape, the share of the width taken by the side panel, and its
+  /// limits.
+  static const double _panelShare = 0.4;
+  static const double _panelMin = 220;
+  static const double _panelMax = 340;
+
   final GameScreenState state;
   final DateTime Function() now;
   final void Function(BoardGesture gesture) onGesture;
   final void Function(Optional<int> index) onSelect;
   final void Function(int index, {required bool clockwise}) onRotate;
 
-  @override
-  Widget build(BuildContext context) {
+  bool get _acting => !state.busy && !state.paused && !state.finished;
+
+  Widget _board() =>
+      HexBoardView(board: state.board, enabled: _acting, onGesture: onGesture);
+
+  Widget _values(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<HexaTheme>()!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GameHud(state: state, now: now),
-          SizedBox(
-            height: 28,
-            child: Center(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  switch (state.message) {
-                    Present(value: final message) => keyedText(
-                      l10n,
-                      message.key,
-                      args: message.args,
-                    ),
-                    Empty() => '',
-                  },
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: tokens.accent,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GameHud(state: state, now: now),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 28),
+          child: Center(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                switch (state.message) {
+                  Present(value: final message) => keyedText(
+                    l10n,
+                    message.key,
+                    args: message.args,
                   ),
+                  Empty() => '',
+                },
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: tokens.accent,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
                 ),
               ),
             ),
           ),
-          Expanded(
-            child: HexBoardView(
-              board: state.board,
-              enabled: !state.busy && !state.paused && !state.finished,
-              onGesture: onGesture,
+        ),
+      ],
+    );
+  }
+
+  Widget _tray() => GameTray(
+    tray: state.panel.tray,
+    enabled: _acting,
+    onSelect: onSelect,
+    onRotate: onRotate,
+  );
+
+  bool get _hasTray => state.panel.tray.items.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth > constraints.maxHeight
+            ? _landscape(context, constraints)
+            : _portrait(context, constraints),
+      ),
+    );
+  }
+
+  /// Values on top, the board in the middle, the tray below.
+  Widget _portrait(BuildContext context, BoxConstraints constraints) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: constraints.maxHeight * _topShare,
+          ),
+          child: SingleChildScrollView(child: _values(context)),
+        ),
+        Expanded(child: _board()),
+        if (_hasTray) ...[
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: constraints.maxHeight * _trayShare,
+            ),
+            child: SingleChildScrollView(child: _tray()),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The board on the left, using the whole height, and the values and the
+  /// tray in a panel on the right that scrolls.
+  Widget _landscape(BuildContext context, BoxConstraints constraints) {
+    final panelWidth = (constraints.maxWidth * _panelShare).clamp(
+      _panelMin,
+      _panelMax,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _board()),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: panelWidth,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _values(context),
+                if (_hasTray) ...[const SizedBox(height: 8), _tray()],
+              ],
             ),
           ),
-          if (state.panel.tray.items.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            GameTray(
-              tray: state.panel.tray,
-              enabled: !state.busy && !state.paused && !state.finished,
-              onSelect: onSelect,
-              onRotate: onRotate,
-            ),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

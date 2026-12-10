@@ -81,4 +81,34 @@ void main() {
     expect(find.text('Reiniciar'), findsOneWidget);
     expect(find.text('Salir al menú'), findsOneWidget);
   });
+
+  for (final size in const [Size(360, 640), Size(640, 360)]) {
+    for (final scale in const [1.0, 2.0]) {
+      final name = '${size.width.toInt()}x${size.height.toInt()}_text_$scale';
+
+      testWidgets('should_reach_every_button_at_$name', (tester) async {
+        // Arrange
+        var exits = 0;
+        await pumpScreen(
+          tester,
+          _menu(
+            onExit: () => exits++,
+            hint: 'Slide the tiles in any of the six directions',
+          ),
+          size: size,
+          textScale: scale,
+          locale: const Locale('es'),
+        );
+
+        // Act
+        await tester.ensureVisible(find.text('Salir al menú'));
+        await tester.pump();
+        await tester.tap(find.text('Salir al menú'));
+
+        // Assert
+        expect(exits, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

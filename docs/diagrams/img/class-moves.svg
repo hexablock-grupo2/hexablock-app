@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2598" height="1038" viewBox="0 0 2598 1038" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 1: variant states, moves and events</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">packages/hexa_variants: the state each variant keeps, the moves it accepts and the events it raises.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<rect x="12" y="190" width="2574" height="818" rx="10" fill="#FDF7E3" stroke="#C9A227" stroke-width="1.5"/>
+<rect x="12" y="190" width="2574" height="34" rx="10" fill="#F6E2A0"/><rect x="12" y="214" width="2574" height="10" fill="#F6E2A0"/>
+<text class="band-title" x="28" y="213">Layer 1 · Entities (Domain)</text><text class="band-pkg" x="323" y="212">packages/hexa_engine · packages/hexa_variants</text>
+<rect x="22" y="238" width="2554" height="258" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="253">Variants · states and moves</text>
+<rect x="22" y="548" width="2554" height="106" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="563">Variants · states and moves (continued)</text>
+<rect x="22" y="706" width="2554" height="148" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="721">Variants · events</text>
+<rect x="22" y="914" width="2554" height="88" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="929">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<g id="edges">
+<g class="edge" data-s="LinesState" data-t="IGameState" data-k="implements"><path d="M181.0,488.0 L181.0,511.0 L440.0,511.0 L440.0,860.0 L552.0,860.0 L552.0,942.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="FitState" data-t="IGameState" data-k="implements"><path d="M877.0,488.0 L877.0,502.0 L684.0,502.0 L684.0,860.0 L595.0,860.0 L595.0,942.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="586" y="614.5">«bind» &lt;PieceId&gt;</text>
+</g>
+<g class="edge" data-s="PlaceFitPiece" data-t="FitMove" data-k="inherits"><path d="M2103.0,320.0 L2103.0,334.0 L2226.0,334.0 L2226.0,387.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="RemoveFitPiece" data-t="FitMove" data-k="inherits"><path d="M2257.0,320.0 L2257.0,387.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="RotateFitPiece" data-t="FitMove" data-k="inherits"><path d="M2415.0,320.0 L2415.0,334.0 L2289.0,334.0 L2289.0,387.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="SortState" data-t="IGameState" data-k="implements"><path d="M573.0,488.0 L573.0,942.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="458" y="614.5">«bind» &lt;ColorStack&gt;</text>
+</g>
+<g class="edge" data-s="MergeState" data-t="IGameState" data-k="implements"><path d="M1867.0,646.0 L1867.0,660.0 L817.0,660.0 L817.0,869.0 L616.0,869.0 L616.0,942.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="702" y="793.5">«bind» &lt;NumberTile&gt;</text>
+</g>
+<g class="edge" data-s="PiecePlaced" data-t="GameEvent" data-k="inherits"><path d="M1400.0,846.0 L1400.0,860.0 L1543.0,860.0 L1543.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="LineCleared" data-t="GameEvent" data-k="inherits"><path d="M1081.0,846.0 L1081.0,878.0 L1522.0,878.0 L1522.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="FitPiecePlaced" data-t="GameEvent" data-k="inherits"><path d="M2149.0,846.0 L2149.0,887.0 L1596.0,887.0 L1596.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="FitPieceRemoved" data-t="GameEvent" data-k="inherits"><path d="M1995.0,846.0 L1995.0,878.0 L1586.0,878.0 L1586.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="StackPlaced" data-t="GameEvent" data-k="inherits"><path d="M1708.0,846.0 L1708.0,860.0 L1565.0,860.0 L1565.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="StackMerged" data-t="GameEvent" data-k="inherits"><path d="M912.0,846.0 L912.0,887.0 L1512.0,887.0 L1512.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="StackCompleted" data-t="GameEvent" data-k="inherits"><path d="M1554.0,846.0 L1554.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="TileMerged" data-t="GameEvent" data-k="inherits"><path d="M1248.0,846.0 L1248.0,869.0 L1533.0,869.0 L1533.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="TileSpawned" data-t="GameEvent" data-k="inherits"><path d="M1860.0,846.0 L1860.0,869.0 L1575.0,869.0 L1575.0,942.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="LinesState" data-t="ColoredPiece" data-k="aggregation"><path d="M113.0,488.0 L113.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="119.0" y="924.0">0..*</text>
+</g>
+<g class="edge" data-s="FitState" data-t="PieceId" data-k="aggregation"><path d="M986.0,488.0 L986.0,502.0 L2247.0,502.0 L2247.0,860.0 L2236.0,860.0 L2236.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2242.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="FitState" data-t="FitPiece" data-k="aggregation"><path d="M932.0,488.0 L932.0,511.0 L832.0,511.0 L832.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="838.0" y="924.0">0..*</text>
+</g>
+<g class="edge" data-s="FitMove" data-t="PieceId" data-k="aggregation"><path d="M2257.0,455.0 L2257.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2293.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="SortState" data-t="ColorStack" data-k="aggregation"><path d="M503.0,488.0 L503.0,502.0 L430.0,502.0 L430.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="436.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="MergeState" data-t="NumberTile" data-k="aggregation"><path d="M1937.0,646.0 L1937.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="1943.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="FitPiecePlaced" data-t="PieceId" data-k="aggregation"><path d="M2191.0,846.0 L2191.0,860.0 L2214.0,860.0 L2214.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2340.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="FitPieceRemoved" data-t="PieceId" data-k="aggregation"><path d="M2038.0,846.0 L2038.0,896.0 L2193.0,896.0 L2193.0,942.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2199.0" y="924.0">1</text>
+</g>
+<g class="edge" data-s="RotateFitPiece" data-t="RotationDirection" data-k="uses"><path d="M2483.0,320.0 L2483.0,376.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+</g>
+<g id="nodes">
+<g class="cls node" data-id="LinesState" transform="translate(44.0,390.0)"><title>LinesState</title><g transform="translate(0,0)"><rect class="box" width="206" height="98" rx="3"/><rect width="206" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="103" y="20" text-anchor="middle">LinesState</text><line x1="0" y1="26" x2="206" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _board: HexBoard&lt;TileColor&gt;</text><text class="mem" x="8" y="55">+ tray: List&lt;ColoredPiece&gt;</text><text class="mem" x="8" y="69">+ streak: int</text><line x1="0" y1="76" x2="206" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ board(): HexBoard&lt;TileColor&gt;</text></g></g>
+<g class="cls node" data-id="PlacePiece" transform="translate(276.0,398.0)"><title>PlacePiece</title><g transform="translate(0,0)"><rect class="box" width="130" height="68" rx="3"/><rect width="130" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="65" y="20" text-anchor="middle">PlacePiece</text><line x1="0" y1="26" x2="130" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ trayIndex: int</text><text class="mem" x="8" y="55">+ anchor: HexCoord</text><line x1="0" y1="62" x2="130" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="FitState" transform="translate(822.0,390.0)"><title>FitState</title><g transform="translate(0,0)"><rect class="box" width="219" height="98" rx="3"/><rect width="219" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="109.5" y="20" text-anchor="middle">FitState</text><line x1="0" y1="26" x2="219" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _board: HexBoard&lt;PieceId&gt;</text><text class="mem" x="8" y="55">+ pieces: List&lt;FitPiece&gt;</text><line x1="0" y1="62" x2="219" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ board(): HexBoard&lt;PieceId&gt;</text><text class="mem" x="8" y="91">+ isPlaced(piece: PieceId): bool</text></g></g>
+<g class="cls node" data-id="FitMove" transform="translate(2194.0,387.0)"><title>FitMove</title><g transform="translate(0,0)"><rect class="box" width="126" height="68" rx="3"/><rect width="126" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="63" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="63" y="31" text-anchor="middle">FitMove</text><line x1="0" y1="40" x2="126" y2="40" stroke="#5b5b5b"/><text class="mem" x="8" y="55">+ piece: PieceId</text><line x1="0" y1="62" x2="126" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="PlaceFitPiece" transform="translate(2038.0,266.0)"><title>PlaceFitPiece</title><g transform="translate(0,0)"><rect class="box" width="130" height="54" rx="3"/><rect width="130" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="65" y="20" text-anchor="middle">PlaceFitPiece</text><line x1="0" y1="26" x2="130" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ anchor: HexCoord</text><line x1="0" y1="48" x2="130" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="RemoveFitPiece" transform="translate(2194.0,282.0)"><title>RemoveFitPiece</title><g transform="translate(0,0)"><rect class="box" width="126" height="38" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">RemoveFitPiece</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="126" y2="32" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="RotateFitPiece" transform="translate(2346.0,266.0)"><title>RotateFitPiece</title><g transform="translate(0,0)"><rect class="box" width="206" height="54" rx="3"/><rect width="206" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="103" y="20" text-anchor="middle">RotateFitPiece</text><line x1="0" y1="26" x2="206" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ direction: RotationDirection</text><line x1="0" y1="48" x2="206" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="RotationDirection" transform="translate(2411.0,376.0)"><title>RotationDirection</title><g transform="translate(0,0)"><rect class="box" width="143" height="82" rx="3"/><rect width="143" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="71.5" y="17" text-anchor="middle">«enum»</text><text class="nm" x="71.5" y="31" text-anchor="middle">RotationDirection</text><line x1="0" y1="40" x2="143" y2="40" stroke="#5b5b5b"/><text class="mem" x="8" y="55">clockwise</text><text class="mem" x="8" y="69">counterclockwise</text><line x1="0" y1="76" x2="143" y2="76" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="SortState" transform="translate(432.0,376.0)"><title>SortState</title><g transform="translate(0,0)"><rect class="box" width="212" height="112" rx="3"/><rect width="212" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="106" y="20" text-anchor="middle">SortState</text><line x1="0" y1="26" x2="212" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _board: HexBoard&lt;ColorStack&gt;</text><text class="mem" x="8" y="55">+ next: ColorStack</text><text class="mem" x="8" y="69">+ goalsDone: int</text><text class="mem" x="8" y="83">+ goalsTarget: int</text><line x1="0" y1="90" x2="212" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ board(): HexBoard&lt;ColorStack&gt;</text></g></g>
+<g class="cls node" data-id="PlaceStack" transform="translate(670.0,405.0)"><title>PlaceStack</title><g transform="translate(0,0)"><rect class="box" width="126" height="54" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">PlaceStack</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="MergeState" transform="translate(1796.0,576.0)"><title>MergeState</title><g transform="translate(0,0)"><rect class="box" width="212" height="70" rx="3"/><rect width="212" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="106" y="20" text-anchor="middle">MergeState</text><line x1="0" y1="26" x2="212" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _board: HexBoard&lt;NumberTile&gt;</text><line x1="0" y1="48" x2="212" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ board(): HexBoard&lt;NumberTile&gt;</text></g></g>
+<g class="cls node" data-id="Slide" transform="translate(2058.0,584.0)"><title>Slide</title><g transform="translate(0,0)"><rect class="box" width="175" height="54" rx="3"/><rect width="175" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="87.5" y="20" text-anchor="middle">Slide</text><line x1="0" y1="26" x2="175" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ direction: HexDirection</text><line x1="0" y1="48" x2="175" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="stub" data-id="ColoredPiece" data-view="variants" transform="translate(59.0,942.0)"><title>ColoredPiece</title><g transform="translate(0,0)"><rect class="box" width="107" height="38" rx="3"/><rect width="107" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53.5" y="20" text-anchor="middle">ColoredPiece</text><text class="cap" x="53.5" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="PieceId" data-view="variants" transform="translate(2172.0,942.0)"><title>PieceId</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">PieceId</text><text class="cap" x="53" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="FitPiece" data-view="variants" transform="translate(779.0,942.0)"><title>FitPiece</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">FitPiece</text><text class="cap" x="53" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="ColorStack" data-view="variants" transform="translate(377.0,942.0)"><title>ColorStack</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">ColorStack</text><text class="cap" x="53" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="stub" data-id="NumberTile" data-view="variants" transform="translate(1884.0,942.0)"><title>NumberTile</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">NumberTile</text><text class="cap" x="53" y="32" text-anchor="middle">[variants]</text></g></g>
+<g class="cls node" data-id="PiecePlaced" transform="translate(1337.0,776.0)"><title>PiecePlaced</title><g transform="translate(0,0)"><rect class="box" width="126" height="70" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">PiecePlaced</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ cells: int</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ name(): String</text></g></g>
+<g class="cls node" data-id="LineCleared" transform="translate(1003.0,762.0)"><title>LineCleared</title><g transform="translate(0,0)"><rect class="box" width="156" height="84" rx="3"/><rect width="156" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="78" y="20" text-anchor="middle">LineCleared</text><line x1="0" y1="26" x2="156" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ lines: List&lt;HexLine&gt;</text><text class="mem" x="8" y="55">+ clearedCells: int</text><line x1="0" y1="62" x2="156" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ name(): String</text></g></g>
+<g class="cls node" data-id="FitPiecePlaced" transform="translate(2107.0,776.0)"><title>FitPiecePlaced</title><g transform="translate(0,0)"><rect class="box" width="126" height="70" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">FitPiecePlaced</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ piece: PieceId</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ name(): String</text></g></g>
+<g class="cls node" data-id="FitPieceRemoved" transform="translate(1952.0,776.0)"><title>FitPieceRemoved</title><g transform="translate(0,0)"><rect class="box" width="129" height="70" rx="3"/><rect width="129" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="64.5" y="20" text-anchor="middle">FitPieceRemoved</text><line x1="0" y1="26" x2="129" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ piece: PieceId</text><line x1="0" y1="48" x2="129" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ name(): String</text></g></g>
+<g class="cls node" data-id="StackPlaced" transform="translate(1645.0,776.0)"><title>StackPlaced</title><g transform="translate(0,0)"><rect class="box" width="126" height="70" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">StackPlaced</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ name(): String</text></g></g>
+<g class="cls node" data-id="StackMerged" transform="translate(847.0,734.0)"><title>StackMerged</title><g transform="translate(0,0)"><rect class="box" width="130" height="112" rx="3"/><rect width="130" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="65" y="20" text-anchor="middle">StackMerged</text><line x1="0" y1="26" x2="130" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ from: HexCoord</text><text class="mem" x="8" y="55">+ into: HexCoord</text><text class="mem" x="8" y="69">+ color: TileColor</text><text class="mem" x="8" y="83">+ count: int</text><line x1="0" y1="90" x2="130" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ name(): String</text></g></g>
+<g class="cls node" data-id="StackCompleted" transform="translate(1489.0,762.0)"><title>StackCompleted</title><g transform="translate(0,0)"><rect class="box" width="130" height="84" rx="3"/><rect width="130" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="65" y="20" text-anchor="middle">StackCompleted</text><line x1="0" y1="26" x2="130" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><text class="mem" x="8" y="55">+ color: TileColor</text><line x1="0" y1="62" x2="130" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ name(): String</text></g></g>
+<g class="cls node" data-id="TileMerged" transform="translate(1185.0,762.0)"><title>TileMerged</title><g transform="translate(0,0)"><rect class="box" width="126" height="84" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">TileMerged</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><text class="mem" x="8" y="55">+ value: int</text><line x1="0" y1="62" x2="126" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ name(): String</text></g></g>
+<g class="cls node" data-id="TileSpawned" transform="translate(1797.0,762.0)"><title>TileSpawned</title><g transform="translate(0,0)"><rect class="box" width="126" height="84" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">TileSpawned</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><text class="mem" x="8" y="55">+ value: int</text><line x1="0" y1="62" x2="126" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ name(): String</text></g></g>
+<g class="stub" data-id="IGameState" data-view="contracts" transform="translate(531.0,942.0)"><title>IGameState</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">IGameState</text><text class="cap" x="53" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="GameEvent" data-view="session" transform="translate(1501.0,942.0)"><title>GameEvent</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="53" y="31" text-anchor="middle">GameEvent</text><text class="cap" x="53" y="43" text-anchor="middle">[session]</text></g></g>
+</g>
+</svg>

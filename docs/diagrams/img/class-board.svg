@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1411" height="2280" viewBox="0 0 1411 2280" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 1: board and geometry</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">packages/hexa_engine: HexBoard&lt;TCell&gt;, axial coordinates, shapes and iterators.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<rect x="12" y="190" width="1387" height="1944" rx="10" fill="#FDF7E3" stroke="#C9A227" stroke-width="1.5"/>
+<rect x="12" y="190" width="1387" height="34" rx="10" fill="#F6E2A0"/><rect x="12" y="214" width="1387" height="10" fill="#F6E2A0"/>
+<text class="band-title" x="28" y="213">Layer 1 · Entities (Domain)</text><text class="band-pkg" x="323" y="212">packages/hexa_engine · packages/hexa_variants</text>
+<rect x="22" y="238" width="1367" height="685" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="253">Board and its iterators</text>
+<rect x="22" y="975" width="1367" height="526" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="990">Geometry</text>
+<rect x="22" y="1553" width="1367" height="435" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1568">Reusable board helpers</text>
+<rect x="22" y="2040" width="1367" height="88" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2055">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<g id="edges">
+<g class="edge" data-s="CellIterator" data-t="IHexIterator" data-k="implements"><path d="M173.0,688.3 L173.0,716.0 L312.0,716.0 L312.0,776.0 L381.0,776.0 L381.0,833.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="208" y="759">«bind» &lt;HexCoord&gt;</text>
+</g>
+<g class="edge" data-s="AxisLineIterator" data-t="IHexIterator" data-k="implements"><path d="M748.0,693.0 L748.0,707.0 L657.0,707.0 L657.0,785.0 L524.0,785.0 L524.0,833.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="559" y="759">«bind» &lt;HexLine&gt;</text>
+</g>
+<g class="edge" data-s="NeighborIterator" data-t="IHexIterator" data-k="implements"><path d="M392.0,688.3 L392.0,707.0 L429.0,707.0 L429.0,833.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="325" y="759">«bind» &lt;HexCoord&gt;</text>
+</g>
+<g class="edge" data-s="RingIterator" data-t="IHexIterator" data-k="implements"><path d="M546.0,693.0 L546.0,776.0 L476.0,776.0 L476.0,833.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="442" y="759">«bind» &lt;HexCoord&gt;</text>
+</g>
+<g class="edge" data-s="HexagonShape" data-t="IBoardShape" data-k="implements"><path d="M167.0,1087.0 L167.0,1101.0 L264.0,1101.0 L264.0,1158.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="FigureShape" data-t="IBoardShape" data-k="implements"><path d="M421.0,1087.0 L421.0,1101.0 L321.0,1101.0 L321.0,1158.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+</g>
+<g class="edge" data-s="HexBoard" data-t="IBoardShape" data-k="uses"><path d="M649.0,448.0 L649.0,471.0 L29.0,471.0 L29.0,1119.0 L208.0,1119.0 L208.0,1158.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="CellIterator" data-t="IBoardShape" data-k="uses"><path d="M108.0,688.3 L108.0,707.0 L39.0,707.0 L39.0,1110.0 L236.0,1110.0 L236.0,1158.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="AxisLineIterator" data-t="IBoardShape" data-k="uses"><path d="M795.0,693.0 L795.0,716.0 L682.0,716.0 L682.0,1119.0 L377.0,1119.0 L377.0,1158.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="AxisLineIterator" data-t="HexLine" data-k="aggregation"><path d="M841.0,693.0 L841.0,725.0 L751.0,725.0 L751.0,1008.3" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="757.0" y="990.3">0..*</text>
+</g>
+<g class="edge" data-s="NeighborIterator" data-t="IBoardShape" data-k="uses"><path d="M327.0,688.3 L327.0,707.0 L190.0,707.0 L190.0,929.0 L293.0,929.0 L293.0,1158.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="RingIterator" data-t="IBoardShape" data-k="uses"><path d="M611.0,693.0 L611.0,716.0 L672.0,716.0 L672.0,1110.0 L349.0,1110.0 L349.0,1158.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="SlideOutcome" data-t="HexBoard" data-k="aggregation"><path d="M613.0,448.0 L613.0,462.0 L19.0,462.0 L19.0,1732.0 L721.0,1732.0 L721.0,1774.0" stroke="#8a6a00"   marker-end="url(#odia-C1)"/>
+<text class="mult" x="619.0" y="474.0">1</text>
+</g>
+<g class="edge" data-s="SlideOutcome" data-t="CellMerge" data-k="composition"><path d="M765.0,1856.0 L765.0,1912.0" stroke="#8a6a00"  marker-start="url(#dia-C1)" />
+<text class="mult" x="771.0" y="1894.0">0..*</text>
+</g>
+<g class="edge" data-s="HexBoard" data-t="CellIterator" data-k="uses"><path d="M686.0,448.0 L686.0,480.0 L141.0,480.0 L141.0,590.3" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="94" y="522">creates</text>
+</g>
+<g class="edge" data-s="HexBoard" data-t="AxisLineIterator" data-k="uses"><path d="M795.0,448.0 L795.0,581.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="748" y="522">creates</text>
+</g>
+<g class="edge" data-s="HexBoard" data-t="NeighborIterator" data-k="uses"><path d="M722.0,448.0 L722.0,489.0 L360.0,489.0 L360.0,590.3" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="313" y="522">creates</text>
+</g>
+<g class="edge" data-s="HexBoard" data-t="RingIterator" data-k="uses"><path d="M759.0,448.0 L759.0,498.0 L579.0,498.0 L579.0,581.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="532" y="522">creates</text>
+</g>
+<g class="edge" data-s="HexBoard" data-t="HexCoord" data-k="uses"><path d="M868.0,448.0 L868.0,480.0 L1194.0,480.0 L1194.0,1101.0 L1077.0,1101.0 L1077.0,1143.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexBoard" data-t="HexLine" data-k="uses"><path d="M832.0,448.0 L832.0,489.0 L902.0,489.0 L902.0,929.0 L805.0,929.0 L805.0,1008.3" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexLine" data-t="HexAxis" data-k="uses"><path d="M778.0,1076.3 L778.0,1101.0 L762.0,1101.0 L762.0,1143.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexCoord" data-t="HexDirection" data-k="uses"><path d="M1021.0,1283.0 L1021.0,1339.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="Piece" data-t="HexCoord" data-k="uses"><path d="M1033.0,1087.0 L1033.0,1101.0 L964.0,1101.0 L964.0,1143.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeSlider" data-t="HexBoard" data-k="uses"><path d="M905.0,448.0 L905.0,471.0 L1204.0,471.0 L1204.0,1507.0 L865.0,1507.0 L865.0,1581.0" stroke="#8a6a00"  marker-start="url(#arr-C1)" />
+</g>
+<g class="edge" data-s="MergeSlider" data-t="SlideOutcome" data-k="uses"><path d="M809.0,1649.0 L809.0,1774.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="762" y="1715">creates</text>
+</g>
+<g class="edge" data-s="MergeSlider" data-t="IMergeable" data-k="uses"><path d="M921.0,1649.0 L921.0,2068.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="RandomEmptyCellPicker" data-t="IRandomSource" data-k="uses"><path d="M1214.0,1649.0 L1214.0,2068.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="RandomEmptyCellPicker" data-t="HexBoard" data-k="uses"><path d="M941.0,448.0 L941.0,462.0 L1214.0,462.0 L1214.0,1581.0" stroke="#8a6a00"  marker-start="url(#arr-C1)" />
+</g>
+</g>
+<g id="nodes">
+<g class="stub" data-id="IMergeable" data-view="contracts" transform="translate(868.0,2068.0)"><title>IMergeable</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">IMergeable</text><text class="cap" x="53" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IRandomSource" data-view="contracts" transform="translate(1157.0,2068.0)"><title>IRandomSource</title><g transform="translate(0,0)"><rect class="box" width="114" height="52" rx="3"/><rect width="114" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="57" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="57" y="31" text-anchor="middle">IRandomSource</text><text class="cap" x="57" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="cls node" data-id="HexBoard" transform="translate(576.0,266.0)"><title>HexBoard&lt;TCell extends Object&gt;</title><g transform="translate(0,0)"><rect class="box" width="402" height="182" rx="3"/><rect width="402" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="201" y="20" text-anchor="middle">HexBoard&lt;TCell extends Object&gt;</text><line x1="0" y1="26" x2="402" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _shape: IBoardShape</text><text class="mem" x="8" y="55">- _cells: Map&lt;HexCoord, TCell&gt;</text><line x1="0" y1="62" x2="402" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ cellAt(coord: HexCoord): Optional&lt;TCell&gt;</text><text class="mem" x="8" y="91">+ isEmptyAt(coord: HexCoord): bool</text><text class="mem" x="8" y="105">+ cells(): IHexIterator&lt;HexCoord&gt;</text><text class="mem" x="8" y="119">+ neighborsOf(coord: HexCoord): IHexIterator&lt;HexCoord&gt;</text><text class="mem" x="8" y="133">+ linesAlong(axis: HexAxis): IHexIterator&lt;HexLine&gt;</text><text class="mem" x="8" y="147">+ ring(center: HexCoord, radius: int): IHexIterator&lt;HexCoord&gt;</text><text class="mem" x="8" y="161">+ put(coord: HexCoord, cell: TCell): HexBoard&lt;TCell&gt;</text><text class="mem" x="8" y="175">+ clear(coord: HexCoord): HexBoard&lt;TCell&gt;</text></g></g>
+<g class="cls node" data-id="IHexIterator" transform="translate(334.0,818.0)"><title>IHexIterator&lt;T extends Object&gt;</title><rect x="0" y="0" width="58" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Iterator</text><g transform="translate(0,15)"><rect class="box" width="237" height="82" rx="3"/><rect width="237" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="118.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="118.5" y="31" text-anchor="middle">IHexIterator&lt;T extends Object&gt;</text><line x1="0" y1="40" x2="237" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="237" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ hasNext(): bool</text><text class="mem" x="8" y="75">+ next(): Optional&lt;T&gt;</text></g></g>
+<g class="cls node" data-id="CellIterator" transform="translate(44.0,590.3)"><title>CellIterator</title><g transform="translate(0,0)"><rect class="box" width="193" height="98" rx="3"/><rect width="193" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="96.5" y="20" text-anchor="middle">CellIterator</text><line x1="0" y1="26" x2="193" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _shape: IBoardShape</text><text class="mem" x="8" y="55">- _cells: List&lt;HexCoord&gt;</text><line x1="0" y1="62" x2="193" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ hasNext(): bool</text><text class="mem" x="8" y="91">+ next(): Optional&lt;HexCoord&gt;</text></g></g>
+<g class="cls node" data-id="AxisLineIterator" transform="translate(701.0,581.0)"><title>AxisLineIterator</title><g transform="translate(0,0)"><rect class="box" width="187" height="112" rx="3"/><rect width="187" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="93.5" y="20" text-anchor="middle">AxisLineIterator</text><line x1="0" y1="26" x2="187" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _shape: IBoardShape</text><text class="mem" x="8" y="55">- _axis: HexAxis</text><text class="mem" x="8" y="69">- _lines: List&lt;HexLine&gt;</text><line x1="0" y1="76" x2="187" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ hasNext(): bool</text><text class="mem" x="8" y="105">+ next(): Optional&lt;HexLine&gt;</text></g></g>
+<g class="cls node" data-id="NeighborIterator" transform="translate(263.0,590.3)"><title>NeighborIterator</title><g transform="translate(0,0)"><rect class="box" width="193" height="98" rx="3"/><rect width="193" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="96.5" y="20" text-anchor="middle">NeighborIterator</text><line x1="0" y1="26" x2="193" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _shape: IBoardShape</text><text class="mem" x="8" y="55">- _center: HexCoord</text><line x1="0" y1="62" x2="193" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ hasNext(): bool</text><text class="mem" x="8" y="91">+ next(): Optional&lt;HexCoord&gt;</text></g></g>
+<g class="cls node" data-id="RingIterator" transform="translate(482.0,581.0)"><title>RingIterator</title><g transform="translate(0,0)"><rect class="box" width="193" height="112" rx="3"/><rect width="193" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="96.5" y="20" text-anchor="middle">RingIterator</text><line x1="0" y1="26" x2="193" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _shape: IBoardShape</text><text class="mem" x="8" y="55">- _center: HexCoord</text><text class="mem" x="8" y="69">- _cells: List&lt;HexCoord&gt;</text><line x1="0" y1="76" x2="193" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ hasNext(): bool</text><text class="mem" x="8" y="105">+ next(): Optional&lt;HexCoord&gt;</text></g></g>
+<g class="cls node" data-id="IBoardShape" transform="translate(180.0,1143.0)"><title>IBoardShape</title><rect x="0" y="0" width="58" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Strategy</text><g transform="translate(0,15)"><rect class="box" width="225" height="82" rx="3"/><rect width="225" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="112.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="112.5" y="31" text-anchor="middle">IBoardShape</text><line x1="0" y1="40" x2="225" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="225" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ cells: Set&lt;HexCoord&gt;</text><text class="mem" x="8" y="75">+ contains(coord: HexCoord): bool</text></g></g>
+<g class="cls node" data-id="HexagonShape" transform="translate(54.0,1017.0)"><title>HexagonShape</title><g transform="translate(0,0)"><rect class="box" width="225" height="70" rx="3"/><rect width="225" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="112.5" y="20" text-anchor="middle">HexagonShape</text><line x1="0" y1="26" x2="225" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ cells: Set&lt;HexCoord&gt;</text><line x1="0" y1="48" x2="225" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ contains(coord: HexCoord): bool</text></g></g>
+<g class="cls node" data-id="FigureShape" transform="translate(308.0,1003.0)"><title>FigureShape</title><g transform="translate(0,0)"><rect class="box" width="225" height="84" rx="3"/><rect width="225" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="112.5" y="20" text-anchor="middle">FigureShape</text><line x1="0" y1="26" x2="225" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _cells: Set&lt;HexCoord&gt;</text><line x1="0" y1="48" x2="225" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ cells: Set&lt;HexCoord&gt;</text><text class="mem" x="8" y="77">+ contains(coord: HexCoord): bool</text></g></g>
+<g class="cls node" data-id="HexCoord" transform="translate(851.0,1143.0)"><title>HexCoord</title><g transform="translate(0,0)"><rect class="box" width="339" height="140" rx="3"/><rect width="339" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="169.5" y="20" text-anchor="middle">HexCoord</text><line x1="0" y1="26" x2="339" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ origin: HexCoord {static}</text><text class="mem" x="8" y="55">+ q: int</text><text class="mem" x="8" y="69">+ r: int</text><line x1="0" y1="76" x2="339" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ s: int</text><text class="mem" x="8" y="105">+ neighbor(direction: HexDirection): HexCoord</text><text class="mem" x="8" y="119">+ distanceTo(other: HexCoord): int</text><text class="mem" x="8" y="133">+ rotated60(center: HexCoord, steps: int): HexCoord</text></g></g>
+<g class="cls node" data-id="HexLine" transform="translate(697.0,1008.3)"><title>HexLine</title><g transform="translate(0,0)"><rect class="box" width="162" height="68" rx="3"/><rect width="162" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="81" y="20" text-anchor="middle">HexLine</text><line x1="0" y1="26" x2="162" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ axis: HexAxis</text><text class="mem" x="8" y="55">+ cells: List&lt;HexCoord&gt;</text><line x1="0" y1="62" x2="162" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="HexDirection" transform="translate(937.0,1339.0)"><title>HexDirection</title><g transform="translate(0,0)"><rect class="box" width="168" height="154" rx="3"/><rect width="168" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="84" y="17" text-anchor="middle">«enum»</text><text class="nm" x="84" y="31" text-anchor="middle">HexDirection</text><line x1="0" y1="40" x2="168" y2="40" stroke="#5b5b5b"/><text class="mem" x="8" y="55">east</text><text class="mem" x="8" y="69">southEast</text><text class="mem" x="8" y="83">southWest</text><text class="mem" x="8" y="97">west</text><text class="mem" x="8" y="111">northWest</text><text class="mem" x="8" y="125">northEast</text><line x1="0" y1="132" x2="168" y2="132" stroke="#5b5b5b"/><text class="mem" x="8" y="147">+ opposite: HexDirection</text></g></g>
+<g class="cls node" data-id="HexAxis" transform="translate(699.0,1143.0)"><title>HexAxis</title><g transform="translate(0,0)"><rect class="box" width="126" height="96" rx="3"/><rect width="126" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="63" y="17" text-anchor="middle">«enum»</text><text class="nm" x="63" y="31" text-anchor="middle">HexAxis</text><line x1="0" y1="40" x2="126" y2="40" stroke="#5b5b5b"/><text class="mem" x="8" y="55">q</text><text class="mem" x="8" y="69">r</text><text class="mem" x="8" y="83">s</text><line x1="0" y1="90" x2="126" y2="90" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="Piece" transform="translate(885.0,1003.0)"><title>Piece</title><g transform="translate(0,0)"><rect class="box" width="295" height="84" rx="3"/><rect width="295" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="147.5" y="20" text-anchor="middle">Piece</text><line x1="0" y1="26" x2="295" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _offsets: Set&lt;HexCoord&gt;</text><line x1="0" y1="48" x2="295" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ rotated60(steps: int): Piece</text><text class="mem" x="8" y="77">+ placedAt(anchor: HexCoord): List&lt;HexCoord&gt;</text></g></g>
+<g class="cls node" data-id="MergeSlider" transform="translate(696.0,1581.0)"><title>MergeSlider&lt;TCell extends IMergeable&lt;TCell&gt;&gt;</title><g transform="translate(0,0)"><rect class="box" width="338" height="68" rx="3"/><rect width="338" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="169" y="20" text-anchor="middle">MergeSlider&lt;TCell extends IMergeable&lt;TCell&gt;&gt;</text><line x1="0" y1="26" x2="338" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="338" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ slide(board: HexBoard&lt;TCell&gt;,</text><text class="mem" x="8" y="61">    direction: HexDirection): SlideOutcome&lt;TCell&gt;</text></g></g>
+<g class="cls node" data-id="SlideOutcome" transform="translate(632.0,1774.0)"><title>SlideOutcome&lt;TCell extends Object&gt;</title><g transform="translate(0,0)"><rect class="box" width="266" height="82" rx="3"/><rect width="266" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="133" y="20" text-anchor="middle">SlideOutcome&lt;TCell extends Object&gt;</text><line x1="0" y1="26" x2="266" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ board: HexBoard&lt;TCell&gt;</text><text class="mem" x="8" y="55">+ merges: List&lt;CellMerge&lt;TCell&gt;&gt;</text><text class="mem" x="8" y="69">+ changed: bool</text><line x1="0" y1="76" x2="266" y2="76" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="CellMerge" transform="translate(643.0,1912.0)"><title>CellMerge&lt;TCell extends Object&gt;</title><g transform="translate(0,0)"><rect class="box" width="244" height="68" rx="3"/><rect width="244" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="122" y="20" text-anchor="middle">CellMerge&lt;TCell extends Object&gt;</text><line x1="0" y1="26" x2="244" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ at: HexCoord</text><text class="mem" x="8" y="55">+ cell: TCell</text><line x1="0" y1="62" x2="244" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="RandomEmptyCellPicker" transform="translate(1060.0,1581.0)"><title>RandomEmptyCellPicker</title><g transform="translate(0,0)"><rect class="box" width="307" height="68" rx="3"/><rect width="307" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="153.5" y="20" text-anchor="middle">RandomEmptyCellPicker</text><line x1="0" y1="26" x2="307" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="307" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ pick(board: HexBoard&lt;TCell&gt;,</text><text class="mem" x="8" y="61">    random: IRandomSource): Optional&lt;HexCoord&gt;</text></g></g>
+</g>
+<text x="30" y="2184" font-size="15" font-weight="700" fill="#1d2330">Design patterns on this sheet</text>
+<text x="30" y="2208" font-size="11" font-weight="700" fill="#1d2330">Pattern</text><text x="250" y="2208" font-size="11" font-weight="700" fill="#1d2330">Where</text>
+<line x1="30" y1="2214" x2="1381" y2="2214" stroke="#8A93A2"/>
+<text x="30" y="2230" font-size="11" fill="#1d2330">Iterator</text><text x="250" y="2230" font-size="11" fill="#1d2330">IHexIterator</text>
+<text x="30" y="2248" font-size="11" fill="#1d2330">Strategy</text><text x="250" y="2248" font-size="11" fill="#1d2330">IBoardShape</text>
+</svg>

@@ -1,65 +1,229 @@
 @startuml class-diagram
 ' GENERATED from docs/diagrams/src/class-model.mjs by docs/diagrams/tools/build.mjs.
 ' To change the diagram, edit the model and rebuild; changes made here are overwritten.
-' The official picture is docs/diagrams/img/class-diagram.svg (ELK layout); this file is a PlantUML copy of the same model.
+' The official pictures are docs/diagrams/img/class-*.svg (ELK layout, one per view); this file is a PlantUML copy of the same model.
 set separator none
 skinparam classAttributeIconSize 0
 hide empty members
-title HexaBlock Suite (client) · Class diagram v4
-package "Layer 4 · Frameworks & Drivers / Screens and board painter" #D5DAE1 {
-  class "HomeScreen" as HomeScreen {
-    - viewModel: HomeViewModel
+title HexaBlock Suite (client) · Class diagram
+package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
+  class "HexaBlockApp" as HexaBlockApp {
   }
-  class "LevelSelectScreen" as LevelSelectScreen {
-    - viewModel: LevelSelectViewModel
+  class "HexaBlockRoot" as HexaBlockRoot {
+    + dependencies: AppDependencies
   }
-  class "GameScreen" as GameScreen {
-    - viewModel: IGameViewModel
-    - painter: HexBoardPainter
+  class "AppNavigator" as AppNavigator {
+    + dependencies: AppDependencies
+    + navigatorKey: GlobalKey<NavigatorState>
+    + messengerKey: GlobalKey<ScaffoldMessengerState>
+    + observer: NavigatorObserver
+    + play(variant: IPlayableVariant): Promise<void>
+    + continueGame(variant: IPlayableVariant): void
+    + openSettings(): void
+    + openLeaderboard(): void
+    + openAccount(): void
   }
-  class "PauseMenuScreen" as PauseMenuScreen {
-    - viewModel: IGameViewModel
+  class "AppDependencies" as AppDependencies {
+    + catalog: VariantCatalog
+    + home: HomeViewModel
+    + settings: SettingsViewModel
+    + login: LoginViewModel
+    + leaderboard: LeaderboardViewModel
+    + levels: LevelSelectViewModel
+    + createResult: ResultViewModel Function
+    + online: bool
   }
-  class "ResultScreen" as ResultScreen {
-    - viewModel: ResultViewModel
+  abstract class "GameLaunch" as GameLaunch {
   }
-  class "SettingsScreen" as SettingsScreen {
-    - viewModel: SettingsViewModel
+  class "StartNewGame" as StartNewGame {
+    + level: Optional<LevelId>
   }
-  class "LoginScreen" as LoginScreen {
-    - viewModel: LoginViewModel
+  class "ContinueSavedGame" as ContinueSavedGame {
   }
-  class "LeaderboardScreen" as LeaderboardScreen {
-    - viewModel: LeaderboardViewModel
-  }
-  class "HexBoardPainter" as BoardPainter {
-    - board: BoardView
-    + paint(canvas: Canvas, size: Size): void
+  class "ShowRunningGame" as ShowRunningGame {
   }
 }
-package "Layer 4 · Frameworks & Drivers / Platform glue code" #D5DAE1 {
+package "Layer 4 · Frameworks & Drivers / Screens" #D5DAE1 {
+  class "HomeScreen" as HomeScreen {
+    + viewModel: HomeViewModel
+  }
+  class "LevelSelectScreen" as LevelSelectScreen {
+    + viewModel: LevelSelectViewModel
+    + gameId: GameId
+  }
+  class "GameScreen" as GameScreen {
+    + viewModel: IGameViewModel
+    + launch: GameLaunch
+  }
+  class "PauseMenuScreen" as PauseMenuScreen {
+  }
+  class "ResultScreen" as ResultScreen {
+    + viewModel: ResultViewModel
+  }
+  class "SettingsScreen" as SettingsScreen {
+    + viewModel: SettingsViewModel
+    + catalog: VariantCatalog
+  }
+  class "LoginScreen" as LoginScreen {
+    + viewModel: LoginViewModel
+  }
+  class "LeaderboardScreen" as LeaderboardScreen {
+    + viewModel: LeaderboardViewModel
+    + catalog: VariantCatalog
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
+  class "HexBoardPainter" as HexBoardPainter {
+    + board: BoardView
+    + theme: HexaTheme
+    + layout: HexLayout?
+    - _palette: CellPalette
+    + paint(canvas: Canvas, size: Size): void
+  }
+  class "HexLayout" as HexLayout {
+    + size: double
+    + origin: Offset
+    + centerOf(q: int, r: int): Offset
+    + hexAt(point: Offset): (int, int)
+    + cornersOf(q: int, r: int, {double inset: ): List<Offset>
+  }
+  class "CellPalette" as CellPalette {
+    - _scale: , 
+    - _theme: HexaTheme
+    - _named: Map<String, Color>
+    - _scale: List<Color>
+    + colorFor(token: String?): Color
+  }
+  class "HexaTheme" as HexaTheme {
+    + dark: HexaTheme {static}
+    + colorFor(token: String?): Color
+    + copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme
+    + lerp(other: HexaTheme?, t: double): HexaTheme
+  }
+  class "HexBoardView" as HexBoardView {
+    + board: BoardView
+  }
+  class "GameHud" as GameHud {
+    + state: GameScreenState
+  }
+  class "GameTray" as GameTray {
+    + tray: TrayView
+  }
+  class "VariantCard" as VariantCard {
+    + card: VariantCardView
+  }
+  class "ObservedBuilder" as ObservedBuilder {
+    + viewModel: IObservable
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Platform drivers: they implement the ports of layers 2 and 3 with the Flutter plugins" #D5DAE1 {
+  class "PreferencesKeyValueStore" as PreferencesKeyValueStore {
+    - _preferences: SharedPreferencesAsync
+    + read(key: String): Promise<Result<Optional<String>, AppError>>
+    + write(key: String, text: String): Promise<Result<void, AppError>>
+    + delete(key: String): Promise<Result<void, AppError>>
+    + keys(): Promise<Result<List<String>, AppError>>
+  }
+  class "SecureStorageKeyValueStore" as SecureStorageKeyValueStore {
+    - _storage: FlutterSecureStorage
+    + read(key: String): Promise<Result<Optional<String>, AppError>>
+    + write(key: String, text: String): Promise<Result<void, AppError>>
+    + delete(key: String): Promise<Result<void, AppError>>
+    + keys(): Promise<Result<List<String>, AppError>>
+  }
+  class "BundleAssetReader" as BundleAssetReader {
+    - _bundle: AssetBundle
+    + list(folder: String): Promise<Result<List<String>, AppError>>
+    + readText(path: String): Promise<Result<String, AppError>>
+  }
+  interface "AudioBackend" as AudioBackend {
+    + playOnce(file: String): Promise<void>
+    + playLooped(file: String): Promise<void>
+    + stop(): Promise<void>
+    + pause(): Promise<void>
+    + resume(): Promise<void>
+  }
+  class "AudioplayersBackend" as AudioplayersBackend {
+    + volume: double
+    + readyPlayers: int
+    + keptPlayers: int
+    + cache: AudioCache
+    - _context: AudioContext
+    - _pools: Map<String, Promise<AudioPool>>
+    - _looping: AudioPlayer?
+    + playOnce(file: String): Promise<void>
+    + playLooped(file: String): Promise<void>
+    + pause(): Promise<void>
+    + resume(): Promise<void>
+    + stop(): Promise<void>
+  }
+  class "PluginSoundPlayer" as PluginSoundPlayer {
+    + musicId: String {static}
+    - _backend: AudioBackend
+    - _fileOf: String Function
+    - _pendingLoop: String?
+    + effectFileOf(id: String): String {static}
+    + musicFileOf(id: String): String {static}
+    + play(sound: String): Promise<void>
+    + loop(sound: String): Promise<void>
+    + stop(): Promise<void>
+    + pause(): Promise<void>
+    + resume(): Promise<void>
+  }
+  interface "PausableSound" as PausableSound {
+    + pause(): Promise<void>
+    + resume(): Promise<void>
+  }
+  class "AudioLifecycleObserver" as AudioLifecycleObserver {
+    - _sounds: List<PausableSound>
+    + idle: Promise<void>
+    + start(): void
+  }
   class "SystemClock" as SystemClock {
     + now(): DateTime
   }
   class "ConsoleLogger" as ConsoleLogger {
+    + infoLevel: int {static}
+    + errorLevel: int {static}
+    - _sink: LogSink
     + info(message: String): void
     + error(message: String, error: AppError): void
   }
+  class "ViewModelNotifier" as ViewModelNotifier {
+    - _viewModel: IObservable
+  }
+  class "AppConfig" as AppConfig {
+    + apiBaseUrl: Optional<Uri>
+    + hasInvalidUrl: bool
+    + isOffline: bool
+  }
 }
-package "Layer 3 · Interface Adapters / Presentation, level reading and serialization interfaces; network and disk DTOs" #C4DAF5 {
-  interface "ICellViewMapper<TCell>" as ICellViewMapper {
-    + toCellView(cell: TCell): CellView
+package "Layer 4 · Frameworks & Drivers / Composition root" #D5DAE1 {
+  class "Composition root (lib/main.dart, lib/frameworks/di/)" as CompositionRoot {
+    lib/main.dart: main() runs AppLauncher
+    AppLauncher: builds AppComposition, shows its error
+    AppComposition: builds every object and connects them by hand
+    AppDrivers: the device and the network (plugins, http.Client)
+    AppStorage: what the device keeps, per owner
+    AppUseCases: the use cases of no game, wrapped by UseCaseAspects
+    VariantWiring: register(module) makes a variant playable
+    IServerGateways: HttpServerGateways or OfflineServerGateways
+    AppAudio: facade, sound players, lifecycle observer
   }
-  interface "IGestureToMoveMapper<TMove, TState>" as IGestureMapper {
-    + toMove(gesture: BoardGesture, state: TState): Optional<TMove>
+}
+package "Layer 3 · Interface Adapters / Presentation contracts" #C4DAF5 {
+  interface "IObservable" as IObservable {
+    + addListener(listener: void Function()): void
+    + removeListener(listener: void Function()): void
   }
-  interface "IPlayableVariant" as IPlayableVariant {
-    + gameId(): GameId
-    + hasLevels(): bool
-    + hasSavedGame(): Promise<bool>
-    + createGameViewModel(): IGameViewModel
+  abstract class "ObservableViewModel" as ObservableViewModel {
+    - _listeners: List<void Function()>
+    + addListener(listener: void Function()): void
+    + removeListener(listener: void Function()): void
+    # notifyListeners(): void
   }
-  interface "IGameViewModel" as IGameVM {
+  interface "IGameViewModel" as IGameViewModel {
+    + state: GameScreenState
     + start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>
     + continueGame(): Promise<Result<GameScreenState, AppError>>
     + play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>
@@ -67,53 +231,35 @@ package "Layer 3 · Interface Adapters / Presentation, level reading and seriali
     + redo(): Promise<Result<GameScreenState, AppError>>
     + pause(): Promise<Result<GameScreenState, AppError>>
     + resume(): Promise<Result<GameScreenState, AppError>>
+    + selectTrayItem(index: Optional<int>): void
   }
-  interface "ILevelSource" as ILevelSource {
-    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+  interface "IPlayableVariant" as IPlayableVariant {
+    + descriptor(): VariantDescriptor
+    + hasSavedGame(): Promise<Result<bool, AppError>>
+    + createGameViewModel(): IGameViewModel
   }
-  interface "ILevelReader<TLevel>" as ILevelReader {
-    + read(dto: LevelDto): Result<TLevel, InvalidLevel>
+  interface "ICellViewMapper<TCell>" as ICellViewMapper {
+    + toCellView(at: HexCoord, cell: TCell): CellView
   }
-  interface "IStateSerializer<TState>" as IStateSerializer {
-    + toJson(state: TState): JsonMap
-    + fromJson(json: JsonMap): Result<TState, AppError>
+  interface "IGestureToMoveMapper<TMove, TState>" as IGestureToMoveMapper {
+    + toMove(gesture: BoardGesture, state: TState): Optional<TMove>
   }
-  class "ProgressDto" as ProgressDto {
-    + gameId: String
-    + bestScore: Optional<int>
-    + levels: List<JsonMap>
-    + fromPlayerProgress(progress: PlayerProgress): ProgressDto
-    + toPlayerProgress(): PlayerProgress
-  }
-  class "LevelDto" as LevelDto {
-    + id: String
-    + gameId: String
-    + order: int
-    + schemaVersion: int
-    + section: JsonMap
-  }
-  class "SavedGameDto" as SavedGameDto {
-    + gameId: String
-    + levelId: Optional<String>
-    + seed: int
-    + score: Optional<int>
-    + moves: int
-    + undos: int
-    + playedMillis: int
-    + state: JsonMap
+  interface "IGamePanelMapper<TState>" as IGamePanelMapper {
+    + toPanel(state: TState, selectedTray: Optional<int>): PanelView
   }
 }
 package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
-  class "GameViewModel<TCell, TMove, TState>" as GameVM {
-    - startGame: ICommandService<StartGame>
-    - applyMove: ICommandService<ApplyMove<TMove>>
-    - undoMove: ICommandService<UndoMove>
-    - redoMove: ICommandService<RedoMove>
-    - setPaused: ICommandService<SetPaused>
-    - getActiveGame: IQueryService<GetActiveGame, ActiveGameResponse<TState>>
-    - saveProgress: ICommandService<SaveProgress>
-    - boardMapper: BoardViewMapper<TCell>
-    - gestures: IGestureToMoveMapper<TMove, TState>
+  class "GameViewModel<TCell, TMove, TState>" as GameViewModel {
+    + pointsGainedKey: String {static}
+    - _variant: VariantDescriptor
+    - _useCases: GameUseCases<TMove, TState>
+    - _board: BoardViewMapper<TCell>
+    - _gestures: IGestureToMoveMapper<TMove, TState>
+    - _panel: IGamePanelMapper<TState>
+    - _clock: IClock
+    - _state: GameScreenState
+    - _gameState: Optional<TState>
+    + state: GameScreenState
     + start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>
     + continueGame(): Promise<Result<GameScreenState, AppError>>
     + play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>
@@ -121,81 +267,389 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     + redo(): Promise<Result<GameScreenState, AppError>>
     + pause(): Promise<Result<GameScreenState, AppError>>
     + resume(): Promise<Result<GameScreenState, AppError>>
+    + selectTrayItem(index: Optional<int>): void
   }
-  class "BoardViewMapper<TCell>" as BoardMapper {
-    - cells: ICellViewMapper<TCell>
+  class "BoardViewMapper<TCell>" as BoardViewMapper {
+    - _cells: ICellViewMapper<TCell>
     + map(board: HexBoard<TCell>): BoardView
   }
-  class "HomeViewModel" as HomeVM {
-    - catalog: VariantCatalog
-    - syncProgress: ICommandService<SyncProgress>
-    - syncLeaderboard: ICommandService<SyncLeaderboard>
+  class "HomeViewModel" as HomeViewModel {
+    - _catalog: VariantCatalog
+    - _syncProgress: ICommandService<SyncProgress, void>
+    - _syncLeaderboard: ICommandService<SyncLeaderboard, void>
+    - _state: HomeState
+    + state: HomeState
     + games(): List<IPlayableVariant>
     + open(): Promise<Result<void, AppError>>
   }
-  class "SettingsViewModel" as SettingsVM {
-    - languageChange: ICommandService<ChangeLanguage>
-    - soundMute: ICommandService<SetSoundMuted>
-    + changeLanguage(code: String): Promise<Result<void, AppError>>
-    + setMuted(muted: bool): Promise<Result<void, AppError>>
+  class "LevelSelectViewModel" as LevelSelectViewModel {
+    - _levels: IQueryService<GetLevelSelection, List<LevelSlot>>
+    - _catalog: VariantCatalog
+    - _state: LevelSelectState
+    + state: LevelSelectState
+    + slots(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>
   }
-  class "LoginViewModel" as LoginVM {
-    - loginUser: ICommandService<Login>
-    - registerUser: ICommandService<RegisterUser>
+  class "ResultViewModel" as ResultViewModel {
+    - _game: IGameViewModel
+    - _levels: IQueryService<GetLevelSelection, List<LevelSlot>>
+    - _publish: Optional<ICommandService<SyncLeaderboard, void>>
+    - _state: ResultView
+    + state: ResultView
+    + open(): Promise<Result<ResultView, AppError>>
+    + nextLevel(): Promise<Result<GameScreenState, AppError>>
+    + retry(): Promise<Result<GameScreenState, AppError>>
+  }
+  class "SettingsViewModel" as SettingsViewModel {
+    - _supportedLanguages: List<String>
+    - _getSettings: IQueryService<GetUserSettings, UserSettings>
+    - _changeLanguage: ICommandService<ChangeLanguage, void>
+    - _setSoundMuted: ICommandService<SetSoundMuted, void>
+    - _setMusicMuted: ICommandService<SetMusicMuted, void>
+    - _resetProgress: ICommandService<ResetProgress, void>
+    - _state: SettingsView
+    - _saved: SettingsView
+    - _mutes: SerialQueue
+    + supportedLanguages: List<String>
+    + state: SettingsView
+    + load(): Promise<Result<SettingsView, AppError>>
+    + changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>
+    + setSoundMuted(muted: bool): Promise<Result<void, AppError>>
+    + setMusicMuted(muted: bool): Promise<Result<void, AppError>>
+    + resetProgress(gameId: GameId): Promise<Result<void, AppError>>
+  }
+  class "LoginViewModel" as LoginViewModel {
+    - _login: ICommandService<Login, void>
+    - _register: ICommandService<RegisterUser, void>
+    - _syncProgress: ICommandService<SyncProgress, void>
+    - _state: LoginState
+    + state: LoginState
     + login(form: LoginForm): Promise<Result<void, AppError>>
     + register(form: RegisterForm): Promise<Result<void, AppError>>
   }
-  class "ResultViewModel" as ResultVM {
-    - startGame: ICommandService<StartGame>
-    - result: GameResult
-    + summary(): ResultView
-    + nextLevel(): Promise<Result<void, AppError>>
-    + retry(): Promise<Result<void, AppError>>
-    + newGame(): Promise<Result<void, AppError>>
-  }
-  class "LevelSelectViewModel" as LevelSelectVM {
-    - levels: IQueryService<GetLevelSelection, List<LevelSlot>>
-    + slots(gameId: GameId): Promise<Result<List<LevelSlot>, AppError>>
-  }
-  class "LeaderboardViewModel" as LeaderboardVM {
-    - leaderboard: IQueryService<GetLeaderboard, List<LeaderboardEntry>>
-    + load(gameId: GameId, level: Optional<LevelId>): Promise<Result<List<LeaderboardEntry>, AppError>>
+  class "LeaderboardViewModel" as LeaderboardViewModel {
+    + maxLimit: int {static}
+    + defaultLimit: int {static}
+    - _leaderboard: IQueryService<GetLeaderboard, List<LeaderboardEntry>>
+    - _levels: IQueryService<GetLevelSelection, List<LevelSlot>>
+    - _catalog: VariantCatalog
+    - _state: LeaderboardState
+    + state: LeaderboardState
+    + load(gameId: GameId, level: Optional<LevelId>, { int limit: ): Promise<Result<List<LeaderboardRowView>, AppError>>
+    + levels(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>
   }
 }
-package "Layer 3 · Interface Adapters / View DTOs (what the screens receive and send)" #C4DAF5 {
+package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
+  class "VariantCatalog" as VariantCatalog {
+    - _variants: List<IPlayableVariant>
+    + register(variant: IPlayableVariant): void
+    + all(): List<IPlayableVariant>
+    + byId(id: GameId): Optional<IPlayableVariant>
+  }
+  class "PlayableVariant<TCell, TMove, TState>" as PlayableVariant {
+    - _descriptor: VariantDescriptor
+    - _useCases: GameUseCases<TMove, TState>
+    - _cells: ICellViewMapper<TCell>
+    - _gestures: IGestureToMoveMapper<TMove, TState>
+    - _panel: IGamePanelMapper<TState>
+    - _clock: IClock
+    + descriptor(): VariantDescriptor
+    + hasSavedGame(): Promise<Result<bool, AppError>>
+    + createGameViewModel(): IGameViewModel
+  }
+  class "VariantDescriptor" as VariantDescriptor {
+    + gameId: GameId
+    + hasLevels: bool
+    + hasUndo: bool
+    + hasRedo: bool
+    + timed: bool
+    + leaderboardUnit: LeaderboardUnit
+    + maxStars: Optional<int>
+  }
+  enum "LeaderboardUnit" as LeaderboardUnit {
+    points
+    stars
+  }
+  class "GameUseCases<TMove, TState>" as GameUseCases {
+    + start: ICommandService<StartGame, ActiveGameResponse<TState>>
+    + applyMove: ICommandService<ApplyMove<TMove>, ActiveGameResponse<TState>>
+    + undo: ICommandService<UndoMove, ActiveGameResponse<TState>>
+    + redo: ICommandService<RedoMove, ActiveGameResponse<TState>>
+    + setPaused: ICommandService<SetPaused, ActiveGameResponse<TState>>
+    + getActive: IQueryService<GetActiveGame, Optional<ActiveGameResponse<TState>>>
+  }
+  interface "IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>" as IVariantModule {
+    + descriptor(): VariantDescriptor
+    + progressModel(): IProgressModel
+    + serializer(): IStateSerializer<TState>
+    + cells(): ICellViewMapper<TCell>
+    + gestures(): IGestureToMoveMapper<TMove, TState>
+    + panel(): IGamePanelMapper<TState>
+    + submission(): ILeaderboardSubmission
+    + sounds(): Map<String, String>
+    + factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>
+  }
+}
+package "Layer 3 · Interface Adapters / Variant modules: one per variant, the only place that names a concrete variant" #C4DAF5 {
+  class "HexaLinesModule" as HexaLinesModule {
+    - _submission: ILeaderboardSubmission
+    - _factories: IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece> Function
+    + descriptor(): VariantDescriptor
+    + progressModel(): IProgressModel
+    + serializer(): IStateSerializer<LinesState>
+    + cells(): ICellViewMapper<TileColor>
+    + gestures(): IGestureToMoveMapper<PlacePiece, LinesState>
+    + panel(): IGamePanelMapper<LinesState>
+    + submission(): ILeaderboardSubmission
+    + sounds(): Map<String, String>
+    + factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>
+  }
+  class "HexaFitModule" as HexaFitModule {
+    - _submission: ILeaderboardSubmission
+    - _factories: IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> Function
+    + descriptor(): VariantDescriptor
+    + progressModel(): IProgressModel
+    + serializer(): IStateSerializer<FitState>
+    + cells(): ICellViewMapper<PieceId>
+    + gestures(): IGestureToMoveMapper<FitMove, FitState>
+    + panel(): IGamePanelMapper<FitState>
+    + submission(): ILeaderboardSubmission
+    + sounds(): Map<String, String>
+    + factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>
+  }
+  class "HexaSortModule" as HexaSortModule {
+    - _submission: ILeaderboardSubmission
+    - _factories: IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> Function
+    + descriptor(): VariantDescriptor
+    + progressModel(): IProgressModel
+    + serializer(): IStateSerializer<SortState>
+    + cells(): ICellViewMapper<ColorStack>
+    + gestures(): IGestureToMoveMapper<PlaceStack, SortState>
+    + panel(): IGamePanelMapper<SortState>
+    + submission(): ILeaderboardSubmission
+    + sounds(): Map<String, String>
+    + factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>
+  }
+  class "HexaMergeModule" as HexaMergeModule {
+    - _submission: ILeaderboardSubmission
+    - _factories: IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> Function
+    + descriptor(): VariantDescriptor
+    + progressModel(): IProgressModel
+    + serializer(): IStateSerializer<MergeState>
+    + cells(): ICellViewMapper<NumberTile>
+    + gestures(): IGestureToMoveMapper<Slide, MergeState>
+    + panel(): IGamePanelMapper<MergeState>
+    + submission(): ILeaderboardSubmission
+    + sounds(): Map<String, String>
+    + factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>
+  }
+}
+package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
+  class "LinesCellViewMapper" as LinesCellViewMapper {
+    + toCellView(at: HexCoord, cell: TileColor): CellView
+  }
+  class "LinesGestureMapper" as LinesGestureMapper {
+    + toMove(gesture: BoardGesture, state: LinesState): Optional<PlacePiece>
+  }
+  class "LinesPanelMapper" as LinesPanelMapper {
+    + toPanel(state: LinesState, selectedTray: Optional<int>): PanelView
+  }
+  class "FitCellViewMapper" as FitCellViewMapper {
+    + colorOf(id: PieceId): String {static}
+    + toCellView(at: HexCoord, cell: PieceId): CellView
+  }
+  class "FitGestureMapper" as FitGestureMapper {
+    + toMove(gesture: BoardGesture, state: FitState): Optional<FitMove>
+  }
+  class "FitPanelMapper" as FitPanelMapper {
+    + toPanel(state: FitState, selectedTray: Optional<int>): PanelView
+  }
+  class "SortCellViewMapper" as SortCellViewMapper {
+    + toCellView(at: HexCoord, cell: ColorStack): CellView
+  }
+  class "SortGestureMapper" as SortGestureMapper {
+    + toMove(gesture: BoardGesture, state: SortState): Optional<PlaceStack>
+  }
+  class "SortPanelMapper" as SortPanelMapper {
+    + toPanel(state: SortState, selectedTray: Optional<int>): PanelView
+  }
+  class "MergeCellViewMapper" as MergeCellViewMapper {
+    + toCellView(at: HexCoord, cell: NumberTile): CellView
+  }
+  class "MergeGestureMapper" as MergeGestureMapper {
+    + toMove(gesture: BoardGesture, state: MergeState): Optional<Slide>
+  }
+  class "MergePanelMapper" as MergePanelMapper {
+    + toPanel(state: MergeState, selectedTray: Optional<int>): PanelView
+  }
+}
+package "Layer 3 · Interface Adapters / Presentation helpers" #C4DAF5 {
+  class "AccountFormRules" as AccountFormRules {
+    + usernameMin: int {static}
+    + usernameMax: int {static}
+    + passwordMinBytes: int {static}
+    + passwordMaxBytes: int {static}
+    + email(value: String): Optional<FieldError> {static}
+    + username(value: String): Optional<FieldError> {static}
+    + newPassword(value: String): Optional<FieldError> {static}
+    + existingPassword(value: String): Optional<FieldError> {static}
+  }
+  class "PresentationErrors" as PresentationErrors {
+    + gestureIgnored: AppError {static}
+    + busy: AppError {static}
+    + invalidForm: AppError {static}
+    + unsupportedLanguage: AppError {static}
+    + unknownGame: AppError {static}
+    + noNextLevel: AppError {static}
+  }
+}
+package "Layer 3 · Interface Adapters / Game screen state, board and gestures" #C4DAF5 {
   class "GameScreenState" as GameScreenState {
+    + gameId: GameId
+    + levelId: Optional<LevelId>
     + board: BoardView
-    + score: Optional<int>
+    + panel: PanelView
+    + selectedTray: Optional<int>
+    + score: int
+    + scoreGained: int
     + moves: int
     + playedTime: Optional<Duration>
+    + capturedAt: DateTime
     + timerRunning: bool
     + paused: bool
-    + finished: bool
+    + outcome: GameOutcome
     + canUndo: bool
     + canRedo: bool
+    + showUndo: bool
+    + showRedo: bool
+    + busy: bool
+    + message: Optional<GameMessageView>
+    + result: Optional<GameResult>
+    + finished: bool
+    + copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?): GameScreenState
   }
   class "BoardView" as BoardView {
+    + empty: BoardView {static}
     + cells: List<CellView>
   }
   class "CellView" as CellView {
     + q: int
     + r: int
-    + color: String
-    + label: String
+    + color: Optional<String>
+    + label: Optional<String>
+    + layers: List<String>
   }
-  class "BoardGesture" as BoardGesture {
-    + kind: String
+  abstract class "BoardGesture" as BoardGesture {
+  }
+  class "TapCell" as TapCell {
     + q: int
     + r: int
-    + trayIndex: Optional<int>
-    + swipeAngle: Optional<double>
+  }
+  class "PlaceTrayItem" as PlaceTrayItem {
+    + trayIndex: int
+    + q: int
+    + r: int
+  }
+  class "Swipe" as Swipe {
+    + angleRadians: double
+  }
+  class "RotateTrayItem" as RotateTrayItem {
+    + trayIndex: int
+    + clockwise: bool
+  }
+}
+package "Layer 3 · Interface Adapters / Panel, tray and messages" #C4DAF5 {
+  class "PanelView" as PanelView {
+    + empty: PanelView {static}
+    + tray: TrayView
+    + stats: List<StatView>
+  }
+  class "StatView" as StatView {
+    + value: int
+    + total: Optional<int>
+  }
+  class "TrayView" as TrayView {
+    + none: TrayView {static}
+    + items: List<TrayItemView>
+  }
+  class "TrayItemView" as TrayItemView {
+    + shape: BoardView
+    + selected: bool
+    + rotatable: bool
+  }
+  class "GameMessageView" as GameMessageView {
+    + args: Map<String, int>
+  }
+}
+package "Layer 3 · Interface Adapters / States of the other screens" #C4DAF5 {
+  class "HomeState" as HomeState {
+    + empty: HomeState {static}
+    + cards: List<VariantCardView>
+    + syncing: bool
+  }
+  class "VariantCardView" as VariantCardView {
+    + gameId: GameId
+    + hasLevels: bool
+    + savedGame: SavedGameStatus
+    + canContinue: bool
+    + offersStartNew: bool
+  }
+  enum "SavedGameStatus" as SavedGameStatus {
+    none
+    available
+    unreadable
+  }
+  class "LevelSlotView" as LevelSlotView {
+    + levelId: LevelId
+    + order: int
+    + unlocked: bool
+    + completed: bool
+    + stars: int
+  }
+  class "LevelSelectState" as LevelSelectState {
+    + empty: LevelSelectState {static}
+    + slots: List<LevelSlotView>
+    + completed: int
+    + stars: int
+    + maxStars: Optional<int>
+  }
+  class "LeaderboardRowView" as LeaderboardRowView {
+    + rank: int
+    + player: String
+    + value: int
+    + unit: LeaderboardUnit
+  }
+  class "LeaderboardState" as LeaderboardState {
+    + empty: LeaderboardState {static}
+    + rows: List<LeaderboardRowView>
+    + unit: LeaderboardUnit
   }
   class "ResultView" as ResultView {
+    + gameId: GameId
+    + levelId: Optional<LevelId>
     + victory: bool
-    + score: Optional<int>
+    + score: int
     + stars: Optional<int>
     + hasNextLevel: bool
+    + withNextLevel(hasNextLevel: bool): ResultView
   }
+  class "SettingsView" as SettingsView {
+    + defaults: SettingsView {static}
+    + language: Optional<String>
+    + soundMuted: bool
+    + musicMuted: bool
+    + withLanguage(language: Optional<String>): SettingsView
+    + withSoundMuted(muted: bool): SettingsView
+    + withMusicMuted(muted: bool): SettingsView
+  }
+  class "LoginState" as LoginState {
+    + initial: LoginState {static}
+    + formErrors: FormErrors
+    + busy: bool
+    + signedIn: bool
+    + copyWith(formErrors: FormErrors?, busy: bool?, signedIn: bool?): LoginState
+  }
+}
+package "Layer 3 · Interface Adapters / Forms" #C4DAF5 {
   class "LoginForm" as LoginForm {
     + email: String
     + password: String
@@ -205,159 +659,399 @@ package "Layer 3 · Interface Adapters / View DTOs (what the screens receive and
     + username: String
     + password: String
   }
-}
-package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
-  class "VariantCatalog" as VariantCatalog {
-    - variants: List<IPlayableVariant>
-    + register(variant: IPlayableVariant): void
-    + all(): List<IPlayableVariant>
-    + byId(gameId: GameId): Optional<IPlayableVariant>
+  class "FormErrors" as FormErrors {
+    + none: FormErrors {static}
+    + email: Optional<FieldError>
+    + username: Optional<FieldError>
+    + password: Optional<FieldError>
+    + hasErrors: bool
   }
-  class "PlayableVariant<TCell, TMove, TState, TPiece>" as PlayableVariant {
-    - factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>
-    - progressModel: IProgressModel
-    - cellViews: ICellViewMapper<TCell>
-    - gestures: IGestureToMoveMapper<TMove, TState>
-    - getActiveGame: IQueryService<GetActiveGame, ActiveGameResponse<TState>>
-    + gameId(): GameId
-    + hasLevels(): bool
-    + hasSavedGame(): Promise<bool>
-    + createGameViewModel(): IGameViewModel
+  enum "FieldError" as FieldError {
+    required
+    invalidEmail
+    usernameLength
+    usernameCharacters
+    passwordLength
   }
 }
-package "Layer 3 · Interface Adapters / Use case decorators" #C4DAF5 {
-  class "LoggingCommandDecorator<TCommand>" as LogCmd {
-    - decoratee: ICommandService<TCommand>
-    - logger: ILogger
-    - clock: IClock
-    + execute(command: TCommand): Promise<Result<void, AppError>>
+package "Layer 3 · Interface Adapters / Key-value storage and account ownership" #C4DAF5 {
+  interface "IKeyValueStore" as IKeyValueStore {
+    + read(key: String): Promise<Result<Optional<String>, AppError>>
+    + write(key: String, text: String): Promise<Result<void, AppError>>
+    + delete(key: String): Promise<Result<void, AppError>>
+    + keys(): Promise<Result<List<String>, AppError>>
   }
-  class "AuthorizationCommandDecorator<TCommand>" as AuthCmd {
-    - decoratee: ICommandService<TCommand>
-    - tokens: IAuthTokenRepository
-    + execute(command: TCommand): Promise<Result<void, AppError>>
+  interface "ISecureKeyValueStore" as ISecureKeyValueStore {
   }
-  class "CachingQueryDecorator<TQuery, TResult>" as CacheQry {
-    - decoratee: IQueryService<TQuery, TResult>
-    - clock: IClock
-    - ttl: Duration
-    + execute(query: TQuery): Promise<Result<TResult, AppError>>
+  class "OwnedKeyValueStore" as OwnedKeyValueStore {
+    - _device: IKeyValueStore
+    - _owner: Promise<Result<ProgressOwner, AppError>> Function
+    + read(key: String): Promise<Result<Optional<String>, AppError>>
+    + write(key: String, text: String): Promise<Result<void, AppError>>
+    + delete(key: String): Promise<Result<void, AppError>>
+    + keys(): Promise<Result<List<String>, AppError>>
+  }
+  class "ProgressOwners" as ProgressOwners {
+    - _device: IKeyValueStore
+    + current(): Promise<Result<ProgressOwner, AppError>>
+    + changeTo(id: String): Promise<Result<void, AppError>>
+  }
+  class "ProgressOwner" as ProgressOwner {
+    + id: String
+    + keyPrefix: String
   }
 }
-package "Layer 3 · Interface Adapters / Repositories (they use the libraries directly)" #C4DAF5 {
-  class "SharedPrefsProgressRepository" as PrefsProgressRepo {
-    - prefs: SharedPreferences
+package "Layer 3 · Interface Adapters / Repositories" #C4DAF5 {
+  class "LocalProgressRepository" as LocalProgressRepository {
+    - _store: IKeyValueStore
     + load(gameId: GameId): Promise<Result<PlayerProgress, AppError>>
     + save(progress: PlayerProgress): Promise<Result<void, AppError>>
+    + delete(gameId: GameId): Promise<Result<void, AppError>>
     + loadAll(): Promise<Result<List<PlayerProgress>, AppError>>
   }
-  class "SharedPrefsSettingsRepository" as PrefsSettingsRepo {
-    - prefs: SharedPreferences
+  class "LocalSettingsRepository" as LocalSettingsRepository {
+    - _store: IKeyValueStore
     + load(): Promise<Result<UserSettings, AppError>>
     + save(settings: UserSettings): Promise<Result<void, AppError>>
   }
-  class "SharedPrefsGameSessionRepository<TCell, TMove, TState, TPiece>" as PrefsSessionRepo {
-    - prefs: SharedPreferences
-    - serializer: IStateSerializer<TState>
-    - factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>
-    - clock: IClock
-    - active: Optional<GameSession<TCell, TMove, TState>>
+  class "LocalGameSessionRepository<TCell, TMove, TState, TPiece>" as LocalGameSessionRepository {
+    - _store: IKeyValueStore
+    - _gameId: GameId
+    - _serializer: IStateSerializer<TState>
+    - _factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>
+    - _clock: IClock
+    - _active: Optional<GameSession<TCell, TMove, TState>>
     + save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>
-    + findActive(): Promise<Result<GameSession<TCell, TMove, TState>, AppError>>
+    + findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>
     + delete(): Promise<Result<void, AppError>>
   }
-  class "LevelRepository" as LevelRepo {
-    - source: ILevelSource
-    + levelsOf(gameId: GameId): Promise<Result<List<LevelRef>, AppError>>
-    + refreshFromRemote(gameId: GameId): Promise<Result<void, AppError>>
-  }
-  class "GameFactoryProvider<TCell, TMove, TState, TPiece, TLevel>" as FactoryProvider {
-    - source: ILevelSource
-    - reader: Optional<ILevelReader<TLevel>>
-    - build: (level: Optional<TLevel>) → GameVariantFactory<TCell, TMove, TState, TPiece>
-    + factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>
+  class "ListeningGameSessionRepository<TCell, TMove, TState>" as ListeningGameSessionRepository {
+    - _inner: IGameSessionRepository<TCell, TMove, TState>
+    - _listeners: List<IGameEventListener>
+    - _attached: Expando<bool>
+    + save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>
+    + findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>
+    + delete(): Promise<Result<void, AppError>>
   }
 }
-package "Layer 3 · Interface Adapters / State serializers of each variant (continue a saved game)" #C4DAF5 {
-  class "LinesStateSerializer" as LinesSerializer {
-    + toJson(state: LinesState): JsonMap
-    + fromJson(json: JsonMap): Result<LinesState, AppError>
+package "Layer 3 · Interface Adapters / Tokens" #C4DAF5 {
+  interface "IAuthTokenSource" as IAuthTokenSource {
+    + current(): Promise<Result<Optional<AuthTokens>, AppError>>
+    + store(tokens: AuthTokens): Promise<Result<void, AppError>>
+    + clear(): Promise<Result<void, AppError>>
   }
-  class "FitStateSerializer" as FitSerializer {
-    + toJson(state: FitState): JsonMap
-    + fromJson(json: JsonMap): Result<FitState, AppError>
+  class "SecureAuthTokenRepository" as SecureAuthTokenRepository {
+    - _store: ISecureKeyValueStore
+    + isAuthenticated(): Promise<bool>
+    + current(): Promise<Result<Optional<AuthTokens>, AppError>>
+    + store(tokens: AuthTokens): Promise<Result<void, AppError>>
+    + clear(): Promise<Result<void, AppError>>
   }
-  class "SortStateSerializer" as SortSerializer {
-    + toJson(state: SortState): JsonMap
-    + fromJson(json: JsonMap): Result<SortState, AppError>
-  }
-  class "MergeStateSerializer" as MergeSerializer {
-    + toJson(state: MergeState): JsonMap
-    + fromJson(json: JsonMap): Result<MergeState, AppError>
-  }
-}
-package "Layer 3 · Interface Adapters / HTTP gateways and tokens" #C4DAF5 {
-  class "HttpProgressGateway" as HttpProgressGw {
-    - client: Client
-    + pull(): Promise<Result<List<PlayerProgress>, AppError>>
-    + push(progress: List<PlayerProgress>): Promise<Result<void, AppError>>
-  }
-  class "HttpLeaderboardGateway" as HttpLeaderboardGw {
-    - client: Client
-    + top(gameId: GameId, level: Optional<LevelId>, limit: int): Promise<Result<List<LeaderboardEntry>, AppError>>
-    + submit(result: GameResult): Promise<Result<void, AppError>>
-  }
-  class "HttpAuthGateway" as HttpAuthGw {
-    - client: Client
-    + login(email: String, password: String): Promise<Result<AuthTokens, AppError>>
-    + register(email: String, username: String, password: String): Promise<Result<void, AppError>>
-  }
-  class "SecureAuthTokenRepository" as SecureTokenRepo {
-    - storage: FlutterSecureStorage
+  class "OwnerAuthTokenRepository" as OwnerAuthTokenRepository {
+    - _tokens: IAuthTokenSource
+    - _owners: ProgressOwners
     + isAuthenticated(): Promise<bool>
     + store(tokens: AuthTokens): Promise<Result<void, AppError>>
     + clear(): Promise<Result<void, AppError>>
   }
 }
-package "Layer 3 · Interface Adapters / Level sources and readers, audio" #C4DAF5 {
-  class "CompositeLevelSource" as CompositeLevelSource {
-    - children: List<ILevelSource>
-    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+package "Layer 3 · Interface Adapters / State serializers: one per variant, to continue a saved game" #C4DAF5 {
+  interface "IStateSerializer<TState>" as IStateSerializer {
+    + toJson(state: TState): JsonMap
+    + fromJson(json: JsonMap): Result<TState, AppError>
   }
-  class "AssetLevelSource" as AssetLevelSource {
-    - bundle: AssetBundle
-    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+  class "BoardSerializer<TCell>" as BoardSerializer {
+    - _cellToJson: Object Function
+    - _readCell: Optional<TCell> Function
+    + toJson(board: HexBoard<TCell>): List<JsonMap>
+    + read(json: Iterable<dynamic>): Optional<HexBoard<TCell>>
   }
-  class "CachedRemoteLevelSource" as RemoteLevelSource {
-    - client: Client
-    - prefs: SharedPreferences
+  class "LinesStateSerializer" as LinesStateSerializer {
+    + toJson(state: LinesState): JsonMap
+    + fromJson(json: JsonMap): Result<LinesState, AppError>
+  }
+  class "FitStateSerializer" as FitStateSerializer {
+    + toJson(state: FitState): JsonMap
+    + fromJson(json: JsonMap): Result<FitState, AppError>
+  }
+  class "SortStateSerializer" as SortStateSerializer {
+    + toJson(state: SortState): JsonMap
+    + fromJson(json: JsonMap): Result<SortState, AppError>
+  }
+  class "MergeStateSerializer" as MergeStateSerializer {
+    + toJson(state: MergeState): JsonMap
+    + fromJson(json: JsonMap): Result<MergeState, AppError>
+  }
+}
+package "Layer 3 · Interface Adapters / Disk DTOs and shared helpers" #C4DAF5 {
+  class "ProgressDto" as ProgressDto {
+    + gameId: String
+    + bestScore: Optional<int>
+    + levels: List<LevelProgressDto>
+    + fromJson(json: JsonMap): Result<ProgressDto, AppError> {static}
+    + toJson(): JsonMap
+    + toPlayerProgress(): PlayerProgress
+  }
+  class "LevelProgressDto" as LevelProgressDto {
+    + levelId: String
+    + completed: bool
+    + best: Optional<int>
+    + stars: int
+    + read(json: dynamic): Optional<LevelProgressDto> {static}
+    + toJson(): JsonMap
+    + toLevelProgress(): LevelProgress
+  }
+  class "SavedGameDto" as SavedGameDto {
+    + gameId: String
+    + levelId: Optional<String>
+    + seed: int
+    + score: int
+    + moves: int
+    + undos: int
+    + playedMillis: int
+    + state: JsonMap
+    + fromJson(json: JsonMap): Result<SavedGameDto, AppError> {static}
+    + toJson(): JsonMap
+  }
+  class "AdapterErrors" as AdapterErrors {
+    + networkUnavailable: AppError {static}
+    + offline: AppError {static}
+    + invalidResponse: AppError {static}
+    + invalidRequest: AppError {static}
+    + unauthenticated: AppError {static}
+    + unexpected: AppError {static}
+    + unreadableData: AppError {static}
+    + levelNotFound: AppError {static}
+    + levelRequired: AppError {static}
+    + invalidLevel(message: String): AppError {static}
+  }
+  class "SerialQueue" as SerialQueue {
+    - _last: Promise<void>
+    + add(action: Promise<T> Function()): Promise<T>
+  }
+}
+package "Layer 3 · Interface Adapters / HTTP client" #C4DAF5 {
+  class "HexaApiClient" as HexaApiClient {
+    + defaultTimeout: Duration {static}
+    - _client: http.Client
+    - _baseUrl: Uri
+    - _tokens: IAuthTokenSource
+    - _timeout: Duration
+    - _renewing: Promise<Result<AuthTokens, AppError>>?
+    + send(request: ApiRequest): Promise<Result<ApiResponse, AppError>>
+  }
+  class "ApiRequest" as ApiRequest {
+    + method: String
+    + segments: List<String>
+    + query: Map<String, String>
+    + body: Optional<Object>
+    + authenticated: bool
+    + account: Optional<String>
+    + headers: Map<String, String>
+  }
+  class "ApiResponse" as ApiResponse {
+    + status: int
+    + json: Optional<Object>
+    + headers: Map<String, String>
+  }
+  class "ApiLimits" as ApiLimits {
+    + maxStars: int {static}
+    + maxPoints: int {static}
+    + points(points: int): int {static}
+    + stars(stars: int): int {static}
+  }
+}
+package "Layer 3 · Interface Adapters / Gateways to the server, and the offline stand-in" #C4DAF5 {
+  class "HttpAuthGateway" as HttpAuthGateway {
+    - _api: HexaApiClient
+    + login(email: String, password: String): Promise<Result<AuthTokens, AppError>>
+    + register(email: String, username: String, password: String): Promise<Result<void, AppError>>
+  }
+  class "HttpProgressGateway" as HttpProgressGateway {
+    - _api: HexaApiClient
+    - _owner: ProgressOwner
+    + maxGames: int {static}
+    + maxLevels: int {static}
+    + pull(): Promise<Result<List<PlayerProgress>, AppError>>
+    + push(progress: List<PlayerProgress>): Promise<Result<void, AppError>>
+  }
+  class "HttpLeaderboardGateway" as HttpLeaderboardGateway {
+    + maxLimit: int {static}
+    - _api: HexaApiClient
+    - _owner: ProgressOwner
+    - _submissions: Map<GameId, ILeaderboardSubmission>
+    - _ledger: SentResultsLedger
+    - _submits: SerialQueue
+    + top(gameId: GameId, level: Optional<LevelId>, limit: int): Promise<Result<List<LeaderboardEntry>, AppError>>
+    + submit(progress: PlayerProgress): Promise<Result<void, AppError>>
+  }
+  class "OfflineServer" as OfflineServer {
+    + login(email: String, password: String): Promise<Result<AuthTokens, AppError>>
+    + register(email: String, username: String, password: String): Promise<Result<void, AppError>>
+    + pull(): Promise<Result<List<PlayerProgress>, AppError>>
+    + push(progress: List<PlayerProgress>): Promise<Result<void, AppError>>
+    + top(gameId: GameId, level: Optional<LevelId>, limit: int): Promise<Result<List<LeaderboardEntry>, AppError>>
+    + submit(progress: PlayerProgress): Promise<Result<void, AppError>>
+  }
+}
+package "Layer 3 · Interface Adapters / What is sent to the leaderboard, and what was already sent" #C4DAF5 {
+  interface "ILeaderboardSubmission" as ILeaderboardSubmission {
+    + resultsOf(progress: PlayerProgress): List<ResultSubmissionDto>
+  }
+  class "EndlessScoreSubmission" as EndlessScoreSubmission {
+    + resultsOf(progress: PlayerProgress): List<ResultSubmissionDto>
+  }
+  class "LevelScoreSubmission" as LevelScoreSubmission {
+    + resultsOf(progress: PlayerProgress): List<ResultSubmissionDto>
+  }
+  class "LevelStarsSubmission" as LevelStarsSubmission {
+    + resultsOf(progress: PlayerProgress): List<ResultSubmissionDto>
+  }
+  class "SentResultsLedger" as SentResultsLedger {
+    - _store: IKeyValueStore
+    + endlessKey: String {static}
+    + read(gameId: GameId): Promise<Map<String, int>>
+    + write(gameId: GameId, sent: Map<String, int>): Promise<Result<void, AppError>>
+  }
+  class "ResultSubmissionDto" as ResultSubmissionDto {
+    + gameId: String
+    + levelId: Optional<String>
+    + outcome: GameOutcome
+    + score: Optional<int>
+    + stars: Optional<int>
+  }
+  class "LeaderboardEntryDto" as LeaderboardEntryDto {
+    + rank: int
+    + player: String
+    + value: int
+    + read(json: dynamic): Optional<LeaderboardEntryDto> {static}
+    + toEntry(): LeaderboardEntry
+  }
+}
+package "Layer 3 · Interface Adapters / Levels from the server" #C4DAF5 {
+  class "CachedRemoteLevelSource" as CachedRemoteLevelSource {
+    + defaultTimeout: Duration {static}
+    - _api: HexaApiClient
+    - _cache: IKeyValueStore
+    - _timeout: Duration
     + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
     + refresh(gameId: GameId): Promise<Result<void, AppError>>
   }
-  class "FitLevelReader" as FitReader {
+}
+package "Layer 3 · Interface Adapters / Level sources" #C4DAF5 {
+  interface "ILevelSource" as ILevelSource {
+    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+    + refresh(gameId: GameId): Promise<Result<void, AppError>>
+  }
+  class "AssetLevelSource" as AssetLevelSource {
+    - _assets: IAssetReader
+    - _root: String
+    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+    + refresh(gameId: GameId): Promise<Result<void, AppError>>
+  }
+  class "CompositeLevelSource" as CompositeLevelSource {
+    - _children: List<ILevelSource>
+    + levelsOf(gameId: GameId): Promise<Result<List<LevelDto>, AppError>>
+    + refresh(gameId: GameId): Promise<Result<void, AppError>>
+  }
+  interface "IAssetReader" as IAssetReader {
+    + list(folder: String): Promise<Result<List<String>, AppError>>
+    + readText(path: String): Promise<Result<String, AppError>>
+  }
+  class "LevelDto" as LevelDto {
+    + id: String
+    + gameId: String
+    + order: int
+    + schemaVersion: int
+    + section: JsonMap
+  }
+  class "LevelRepository" as LevelRepository {
+    - _source: ILevelSource
+    + levelsOf(gameId: GameId): Promise<Result<List<LevelRef>, AppError>>
+    + refreshFromRemote(gameId: GameId): Promise<Result<void, AppError>>
+  }
+}
+package "Layer 3 · Interface Adapters / Level readers and factory providers" #C4DAF5 {
+  interface "ILevelReader<TLevel>" as ILevelReader {
+    + read(dto: LevelDto): Result<TLevel, InvalidLevel>
+  }
+  class "FitLevelReader" as FitLevelReader {
     + read(dto: LevelDto): Result<FitLevel, InvalidLevel>
   }
-  class "SortLevelReader" as SortReader {
+  class "SortLevelReader" as SortLevelReader {
     + read(dto: LevelDto): Result<SortLevel, InvalidLevel>
   }
-  class "AudioFacade" as AudioFacade {
-    - music: AudioPlayer
-    - effects: AudioPlayer
-    - muted: bool
-    + playEffect(id: String): Promise<void>
-    + startMusic(): Promise<void>
-    + stopMusic(): Promise<void>
-    + setMuted(muted: bool): Promise<void>
+  class "LevelGameFactoryProvider<TCell, TMove, TState, TPiece, TLevel>" as LevelGameFactoryProvider {
+    - _gameId: GameId
+    - _source: ILevelSource
+    - _reader: ILevelReader<TLevel>
+    - _build: GameVariantFactory<TCell, TMove, TState, TPiece> Function
+    + factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>
   }
-  class "AudioEventListener" as AudioListener {
-    - audio: AudioFacade
-    - sounds: Map<String, String>
+  class "EndlessGameFactoryProvider<TCell, TMove, TState, TPiece>" as EndlessGameFactoryProvider {
+    - _factory: GameVariantFactory<TCell, TMove, TState, TPiece>
+    + factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>
+  }
+}
+package "Layer 3 · Interface Adapters / Audio" #C4DAF5 {
+  interface "ISoundPlayer" as ISoundPlayer {
+    + play(sound: String): Promise<void>
+    + loop(sound: String): Promise<void>
+    + stop(): Promise<void>
+  }
+  class "AudioFacade" as AudioFacade {
+    + defaultMusicSound: String {static}
+    - _music: ISoundPlayer
+    - _effects: ISoundPlayer
+    - _musicSound: String
+    + startMusic(): Promise<void>
+    + playEffect(sound: String): Promise<void>
+    + setSoundMuted(muted: bool): Promise<void>
+    + setMusicMuted(muted: bool): Promise<void>
+  }
+  class "AudioEventListener" as AudioEventListener {
+    + defaultSounds: Map<String, String> {static}
+    - _audio: AudioFacade
+    - _sounds: Map<String, String>
     + onEvent(event: GameEvent): void
   }
 }
-package "Layer 2 · Use Cases (Application) / Input ports and application error" #D9C9EF {
-  interface "ICommandService<TCommand>" as ICommandService {
-    + execute(command: TCommand): Promise<Result<void, AppError>>
+package "Layer 3 · Interface Adapters / Aspects: logging, error handling and per-account routing around the use cases" #C4DAF5 {
+  class "LoggingDecorator<TIn, TOut>" as LoggingDecorator {
+    - _inner: Promise<Result<TOut, AppError>> Function
+    - _logger: ILogger
+    - _clock: IClock
+    - _describeRequest: Optional<String Function(TIn request)>
+    - _describeResponse: Optional<String Function(TOut response)>
+    + execute(request: TIn): Promise<Result<TOut, AppError>>
+  }
+  class "ErrorHandlingDecorator<TIn, TOut>" as ErrorHandlingDecorator {
+    + defaultRetryDelay: Duration {static}
+    - _inner: Promise<Result<TOut, AppError>> Function
+    - _logger: ILogger
+    - _retryDelay: Duration
+    + execute(request: TIn): Promise<Result<TOut, AppError>>
+  }
+  class "PerOwnerCommand<TIn, TOut>" as PerOwnerCommand {
+    - _owners: ProgressOwners
+    - _useCaseOf: ICommandService<TIn, TOut> Function
+    - _useCases: Map<ProgressOwner, ICommandService<TIn, TOut>>
+    + execute(command: TIn): Promise<Result<TOut, AppError>>
+  }
+  class "UseCaseAspects" as UseCaseAspects {
+    - _logger: ILogger
+    - _clock: IClock
+    - _retryDelay: Duration
+    + command(inner: ICommandService<TIn, TOut>, { int networkRetries: ): ICommandService<TIn, TOut>
+    + query(inner: IQueryService<TIn, TOut>, { int networkRetries: ): IQueryService<TIn, TOut>
+  }
+  class "ActiveGameLogFormatter<TCell, TState>" as ActiveGameLogFormatter {
+    + format(response: ActiveGameResponse<TState>): String
+  }
+}
+package "Layer 2 · Use Cases (Application) / Driving ports and application error" #D9C9EF {
+  interface "ICommandService<TCommand, TResponse>" as ICommandService {
+    + execute(command: TCommand): Promise<Result<TResponse, AppError>>
   }
   interface "IQueryService<TQuery, TResult>" as IQueryService {
     + execute(query: TQuery): Promise<Result<TResult, AppError>>
@@ -367,17 +1061,21 @@ package "Layer 2 · Use Cases (Application) / Input ports and application error"
     + message: String
   }
 }
-package "Layer 2 · Use Cases (Application) / Output ports · game, clock, levels, settings and logging" #D9C9EF {
-  interface "IGameSessionRepository<TCell, TMove, TState>" as ISessionRepo {
+package "Layer 2 · Use Cases (Application) / Driven ports · game, time, levels, settings, audio and logging" #D9C9EF {
+  interface "IGameSessionRepository<TCell, TMove, TState>" as IGameSessionRepository {
     + save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>
-    + findActive(): Promise<Result<GameSession<TCell, TMove, TState>, AppError>>
+    + findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>
     + delete(): Promise<Result<void, AppError>>
   }
-  interface "IGameFactoryProvider<TCell, TMove, TState, TPiece>" as IFactoryProvider {
+  interface "IGameFactoryProvider<TCell, TMove, TState, TPiece>" as IGameFactoryProvider {
     + factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>
   }
   interface "IClock" as IClock {
     + now(): DateTime
+  }
+  interface "ILogger" as ILogger {
+    + info(message: String): void
+    + error(message: String, error: AppError): void
   }
   interface "ILevelRepository" as ILevelRepository {
     + levelsOf(gameId: GameId): Promise<Result<List<LevelRef>, AppError>>
@@ -388,122 +1086,160 @@ package "Layer 2 · Use Cases (Application) / Output ports · game, clock, level
     + save(settings: UserSettings): Promise<Result<void, AppError>>
   }
   interface "IAudioControl" as IAudioControl {
-    + setMuted(muted: bool): Promise<void>
-  }
-  interface "ILogger" as ILogger {
-    + info(message: String): void
-    + error(message: String, error: AppError): void
+    + setSoundMuted(muted: bool): Promise<void>
+    + setMusicMuted(muted: bool): Promise<void>
   }
 }
-package "Layer 2 · Use Cases (Application) / Output ports · progress, leaderboard and account" #D9C9EF {
+package "Layer 2 · Use Cases (Application) / Driven ports · progress, leaderboard and account" #D9C9EF {
   interface "IProgressRepository" as IProgressRepository {
     + load(gameId: GameId): Promise<Result<PlayerProgress, AppError>>
     + save(progress: PlayerProgress): Promise<Result<void, AppError>>
+    + delete(gameId: GameId): Promise<Result<void, AppError>>
     + loadAll(): Promise<Result<List<PlayerProgress>, AppError>>
   }
-  interface "IRemoteProgressGateway" as IRemoteProgressGw {
+  interface "IRemoteProgressGateway" as IRemoteProgressGateway {
     + pull(): Promise<Result<List<PlayerProgress>, AppError>>
     + push(progress: List<PlayerProgress>): Promise<Result<void, AppError>>
   }
-  interface "ILeaderboardGateway" as ILeaderboardGw {
+  interface "ILeaderboardGateway" as ILeaderboardGateway {
     + top(gameId: GameId, level: Optional<LevelId>, limit: int): Promise<Result<List<LeaderboardEntry>, AppError>>
-    + submit(result: GameResult): Promise<Result<void, AppError>>
+    + submit(progress: PlayerProgress): Promise<Result<void, AppError>>
   }
   interface "IAuthGateway" as IAuthGateway {
     + login(email: String, password: String): Promise<Result<AuthTokens, AppError>>
     + register(email: String, username: String, password: String): Promise<Result<void, AppError>>
   }
-  interface "IAuthTokenRepository" as IAuthTokenRepo {
+  interface "IAuthTokenRepository" as IAuthTokenRepository {
     + isAuthenticated(): Promise<bool>
     + store(tokens: AuthTokens): Promise<Result<void, AppError>>
     + clear(): Promise<Result<void, AppError>>
   }
 }
 package "Layer 2 · Use Cases (Application) / Use cases · game" #D9C9EF {
-  class "StartGameUseCase<TCell, TMove, TState, TPiece>" as StartUC {
-    - factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    - clock: IClock
-    + execute(command: StartGame): Promise<Result<void, AppError>>
+  class "StartGameUseCase<TCell, TMove, TState, TPiece>" as StartGameUseCase {
+    - _factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _clock: IClock
+    + execute(command: StartGame): Promise<Result<ActiveGameResponse<TState>, AppError>>
   }
-  class "ApplyMoveUseCase<TCell, TMove, TState>" as ApplyUC {
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    - clock: IClock
-    + execute(command: ApplyMove<TMove>): Promise<Result<void, AppError>>
+  class "ApplyMoveUseCase<TCell, TMove, TState>" as ApplyMoveUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _recorder: FinishedGameRecorder<TCell, TMove, TState>
+    - _clock: IClock
+    + execute(command: ApplyMove<TMove>): Promise<Result<ActiveGameResponse<TState>, AppError>>
   }
-  class "UndoMoveUseCase<TCell, TMove, TState>" as UndoUC {
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    + execute(command: UndoMove): Promise<Result<void, AppError>>
+  class "FinishedGameRecorder<TCell, TMove, TState>" as FinishedGameRecorder {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _progress: IProgressRepository
+    - _model: IProgressModel
+    + persist(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>
   }
-  class "RedoMoveUseCase<TCell, TMove, TState>" as RedoUC {
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    + execute(command: RedoMove): Promise<Result<void, AppError>>
+  class "UndoMoveUseCase<TCell, TMove, TState>" as UndoMoveUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _clock: IClock
+    + unavailable: AppError {static}
+    + execute(command: UndoMove): Promise<Result<ActiveGameResponse<TState>, AppError>>
   }
-  class "SetPausedUseCase<TCell, TMove, TState>" as SetPausedUC {
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    - clock: IClock
-    + execute(command: SetPaused): Promise<Result<void, AppError>>
+  class "RedoMoveUseCase<TCell, TMove, TState>" as RedoMoveUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _clock: IClock
+    + unavailable: AppError {static}
+    + execute(command: RedoMove): Promise<Result<ActiveGameResponse<TState>, AppError>>
   }
-  class "GetActiveGameUseCase<TCell, TMove, TState>" as ActiveGameUC {
-    - sessions: IGameSessionRepository<TCell, TMove, TState>
-    - clock: IClock
-    + execute(query: GetActiveGame): Promise<Result<ActiveGameResponse<TState>, AppError>>
+  class "SetPausedUseCase<TCell, TMove, TState>" as SetPausedUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _clock: IClock
+    + execute(command: SetPaused): Promise<Result<ActiveGameResponse<TState>, AppError>>
+  }
+  class "GetActiveGameUseCase<TCell, TMove, TState>" as GetActiveGameUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    - _clock: IClock
+    + execute(query: GetActiveGame): Promise<Result<Optional<ActiveGameResponse<TState>>, AppError>>
   }
 }
 package "Layer 2 · Use Cases (Application) / Use cases · progress, leaderboard and levels" #D9C9EF {
-  class "SaveProgressUseCase" as SaveUC {
-    - progress: IProgressRepository
-    - model: IProgressModel
-    + execute(command: SaveProgress): Promise<Result<void, AppError>>
-  }
-  class "SyncProgressUseCase" as SyncUC {
-    - local: IProgressRepository
-    - remote: IRemoteProgressGateway
+  class "SyncProgressUseCase" as SyncProgressUseCase {
+    - _local: IProgressRepository
+    - _remote: IRemoteProgressGateway
     + execute(command: SyncProgress): Promise<Result<void, AppError>>
   }
-  class "SyncLeaderboardUseCase" as SyncLbUC {
-    - progress: IProgressRepository
-    - leaderboard: ILeaderboardGateway
+  class "SyncLeaderboardUseCase" as SyncLeaderboardUseCase {
+    - _progress: IProgressRepository
+    - _leaderboard: ILeaderboardGateway
     + execute(command: SyncLeaderboard): Promise<Result<void, AppError>>
   }
-  class "GetLeaderboardUseCase" as LeaderboardUC {
-    - leaderboard: ILeaderboardGateway
+  class "GetLeaderboardUseCase" as GetLeaderboardUseCase {
+    - _leaderboard: ILeaderboardGateway
     + execute(query: GetLeaderboard): Promise<Result<List<LeaderboardEntry>, AppError>>
   }
-  class "GetLevelSelectionUseCase" as LevelsUC {
-    - levels: ILevelRepository
-    - progress: IProgressRepository
-    - unlockPolicy: ILevelUnlockPolicy
+  class "GetLevelSelectionUseCase" as GetLevelSelectionUseCase {
+    - _levels: ILevelRepository
+    - _progress: IProgressRepository
+    - _unlockPolicy: ILevelUnlockPolicy
     + execute(query: GetLevelSelection): Promise<Result<List<LevelSlot>, AppError>>
+  }
+  class "ResetProgressUseCase" as ResetProgressUseCase {
+    - _progress: IProgressRepository
+    + execute(command: ResetProgress): Promise<Result<void, AppError>>
   }
 }
 package "Layer 2 · Use Cases (Application) / Use cases · account and settings" #D9C9EF {
-  class "LoginUseCase" as LoginUC {
-    - auth: IAuthGateway
-    - tokens: IAuthTokenRepository
+  class "LoginUseCase" as LoginUseCase {
+    - _auth: IAuthGateway
+    - _tokens: IAuthTokenRepository
     + execute(command: Login): Promise<Result<void, AppError>>
   }
-  class "RegisterUserUseCase" as RegisterUC {
-    - auth: IAuthGateway
+  class "RegisterUserUseCase" as RegisterUserUseCase {
+    - _auth: IAuthGateway
     + execute(command: RegisterUser): Promise<Result<void, AppError>>
   }
-  class "ChangeLanguageUseCase" as LanguageUC {
-    - settings: ISettingsRepository
+  class "ChangeLanguageUseCase" as ChangeLanguageUseCase {
+    - _settings: ISettingsRepository
     + execute(command: ChangeLanguage): Promise<Result<void, AppError>>
   }
-  class "SetSoundMutedUseCase" as MuteUC {
-    - settings: ISettingsRepository
-    - audio: IAudioControl
+  class "SetSoundMutedUseCase" as SetSoundMutedUseCase {
+    - _settings: ISettingsRepository
+    - _audio: IAudioControl
     + execute(command: SetSoundMuted): Promise<Result<void, AppError>>
   }
+  class "SetMusicMutedUseCase" as SetMusicMutedUseCase {
+    - _settings: ISettingsRepository
+    - _audio: IAudioControl
+    + execute(command: SetMusicMuted): Promise<Result<void, AppError>>
+  }
+  class "GetUserSettingsUseCase" as GetUserSettingsUseCase {
+    - _settings: ISettingsRepository
+    + execute(query: GetUserSettings): Promise<Result<UserSettings, AppError>>
+  }
 }
-package "Layer 2 · Use Cases (Application) / Response models and application data" #D9C9EF {
+package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C9EF {
+  class "Commands and queries" as Messages {
+    + StartGame(level: Optional<LevelId>)
+    + ApplyMove<TMove>(move: TMove)
+    + UndoMove()
+    + RedoMove()
+    + SetPaused(paused: bool)
+    + GetActiveGame()
+    + SyncProgress()
+    + SyncLeaderboard()
+    + GetLeaderboard(gameId: GameId, level: Optional<LevelId>, limit: int)
+    + GetLevelSelection(gameId: GameId)
+    + ResetProgress(gameId: GameId)
+    + Login(email: String, password: String)
+    + RegisterUser(email: String, username: String, password: String)
+    + ChangeLanguage(language: Optional<String>)
+    + SetSoundMuted(muted: bool)
+    + SetMusicMuted(muted: bool)
+    + GetUserSettings()
+  }
   class "ActiveGameResponse<TState>" as ActiveGameResponse {
+    + levelId: Optional<LevelId>
     + snapshot: GameSnapshot<TState>
     + paused: bool
     + playedTime: Optional<Duration>
     + canUndo: bool
     + canRedo: bool
+    + result: Optional<GameResult>
   }
   class "LevelSlot" as LevelSlot {
     + levelId: LevelId
@@ -511,6 +1247,10 @@ package "Layer 2 · Use Cases (Application) / Response models and application da
     + unlocked: bool
     + completed: bool
     + stars: int
+  }
+  class "LevelRef" as LevelRef {
+    + levelId: LevelId
+    + order: int
   }
   class "LeaderboardEntry" as LeaderboardEntry {
     + rank: int
@@ -521,49 +1261,71 @@ package "Layer 2 · Use Cases (Application) / Response models and application da
     + accessToken: String
     + refreshToken: String
   }
+  class "UserSettings" as UserSettings {
+    + language: Optional<String>
+    + soundMuted: bool
+    + musicMuted: bool
+    + withLanguage(language: Optional<String>): UserSettings
+    + withSoundMuted(muted: bool): UserSettings
+    + withMusicMuted(muted: bool): UserSettings
+  }
 }
 package "Layer 1 · Entities (Domain) / Variants · factories" #F6E2A0 {
-  class "HexaLinesFactory" as LinesFactory {
-    - radius: int
-    - catalog: List<Piece>
-    - scoring: IScoringPolicy<LinesState>
+  class "HexaLinesFactory" as HexaLinesFactory {
+    + id: GameId {static}
+    - _catalog: List<Piece>
+    - _scoring: IScoringPolicy<LinesState>
     + standardCatalog(): List<Piece> {static}
+    + gameId(): GameId
+    + levelId(): Optional<LevelId>
+    + capabilities(): VariantCapabilities
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): RandomPieceSource<ColoredPiece>
     # createRules(shape: IBoardShape, pieces: IPieceSource<ColoredPiece>, random: IRandomSource): LinesRules
-    # createScoring(): Optional<IScoringPolicy<LinesState>>
+    # createScoring(): IScoringPolicy<LinesState>
   }
-  class "HexaFitFactory" as FitFactory {
-    - level: FitLevel
+  class "HexaFitFactory" as HexaFitFactory {
+    + id: GameId {static}
+    - _level: FitLevel
+    + gameId(): GameId
+    + levelId(): Optional<LevelId>
+    + capabilities(): VariantCapabilities
     # createShape(): FigureShape
     # createPieceSource(random: IRandomSource): FixedPieceSource<FitPiece>
     # createRules(shape: IBoardShape, pieces: IPieceSource<FitPiece>, random: IRandomSource): FitRules
-    # createScoring(): Optional<IScoringPolicy<FitState>>
-    # createStarRating(): Optional<IStarRating<FitState>>
+    # createScoring(): FitScoring
+    # createStarRating(): Optional<IStarRating>
   }
-  class "HexaSortFactory" as SortFactory {
-    - level: SortLevel
-    - scoring: IScoringPolicy<SortState>
+  class "HexaSortFactory" as HexaSortFactory {
+    + id: GameId {static}
+    - _level: SortLevel
+    - _scoring: IScoringPolicy<SortState>
+    + gameId(): GameId
+    + levelId(): Optional<LevelId>
+    + capabilities(): VariantCapabilities
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): SortStackSource
     # createRules(shape: IBoardShape, pieces: IPieceSource<ColorStack>, random: IRandomSource): SortRules
-    # createScoring(): Optional<IScoringPolicy<SortState>>
+    # createScoring(): IScoringPolicy<SortState>
   }
-  class "HexaMergeFactory" as MergeFactory {
-    - radius: int
-    - scoring: IScoringPolicy<MergeState>
+  class "HexaMergeFactory" as HexaMergeFactory {
+    + id: GameId {static}
+    - _scoring: IScoringPolicy<MergeState>
+    + gameId(): GameId
+    + levelId(): Optional<LevelId>
+    + capabilities(): VariantCapabilities
     # createShape(): HexagonShape
     # createPieceSource(random: IRandomSource): RandomPieceSource<NumberTile>
     # createRules(shape: IBoardShape, pieces: IPieceSource<NumberTile>, random: IRandomSource): MergeRules
-    # createScoring(): Optional<IScoringPolicy<MergeState>>
+    # createScoring(): IScoringPolicy<MergeState>
   }
 }
 package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
   class "LinesRules" as LinesRules {
-    - shape: IBoardShape
-    - pieces: IPieceSource<ColoredPiece>
     + noSuchPiece: RejectionReason {static}
     + pieceDoesNotFit: RejectionReason {static}
+    - _shape: IBoardShape
+    - _pieces: IPieceSource<ColoredPiece>
     + initialState(): LinesState
     # validate(state: LinesState, move: PlacePiece): Result<void, RejectionReason>
     # apply(state: LinesState, move: PlacePiece, elapsed: Duration): StateChange<LinesState>
@@ -571,23 +1333,22 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
     # evaluate(state: LinesState): GameOutcome
   }
   class "FitRules" as FitRules {
-    - level: FitLevel
-    - pieces: IPieceSource<FitPiece>
     + unknownPiece: RejectionReason {static}
     + pieceAlreadyPlaced: RejectionReason {static}
     + pieceNotPlaced: RejectionReason {static}
     + pieceDoesNotFit: RejectionReason {static}
+    - _level: FitLevel
+    - _pieces: IPieceSource<FitPiece>
     + initialState(): FitState
     # validate(state: FitState, move: FitMove): Result<void, RejectionReason>
     # apply(state: FitState, move: FitMove, elapsed: Duration): StateChange<FitState>
     # evaluate(state: FitState): GameOutcome
   }
   class "SortRules" as SortRules {
-    - shape: IBoardShape
-    - goals: int
-    - stacks: IPieceSource<ColorStack>
     + cellOutsideBoard: RejectionReason {static}
     + cellNotEmpty: RejectionReason {static}
+    - _shape: IBoardShape
+    - _stacks: IPieceSource<ColorStack>
     + initialState(): SortState
     # validate(state: SortState, move: PlaceStack): Result<void, RejectionReason>
     # apply(state: SortState, move: PlaceStack, elapsed: Duration): StateChange<SortState>
@@ -595,12 +1356,11 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
     # evaluate(state: SortState): GameOutcome
   }
   class "MergeRules" as MergeRules {
-    - shape: IBoardShape
-    - slider: MergeSlider<NumberTile>
-    - spawns: IPieceSource<NumberTile>
-    - random: IRandomSource
-    - picker: RandomEmptyCellPicker {static}
     + nothingMoves: RejectionReason {static}
+    - _shape: IBoardShape
+    - _spawns: IPieceSource<NumberTile>
+    - _random: IRandomSource
+    - _slider: MergeSlider<NumberTile>
     + initialState(): MergeState
     # validate(state: MergeState, move: Slide): Result<void, RejectionReason>
     # apply(state: MergeState, move: Slide, elapsed: Duration): StateChange<MergeState>
@@ -608,50 +1368,31 @@ package "Layer 1 · Entities (Domain) / Variants · rules" #F6E2A0 {
     # evaluate(state: MergeState): GameOutcome
   }
 }
-package "Layer 1 · Entities (Domain) / Variants · scoring and stars" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Variants · scoring and stack source" #F6E2A0 {
   class "LinesScoring" as LinesScoring {
-    - clearedCellBonus: int
-    - maxStreakBonus: int
-    + score(before: LinesState, after: LinesState, events: List<GameEvent>, elapsed: Duration): Score
+    + score(before: LinesState, after: LinesState, events: List<GameEvent>, stats: PlayStats): Score
   }
-  class "FitStarRating" as FitStars {
-    - thresholds: StarThresholds
-    + rate(finalState: FitState, stats: PlayStats): int
+  class "FitScoring" as FitScoring {
+    + starLimits: List<Score> {static}
+    - _thresholds: StarThresholds
+    + score(before: FitState, after: FitState, events: List<GameEvent>, stats: PlayStats): Score
   }
   class "SortScoring" as SortScoring {
-    - pointsPerChip: int
-    - pointsPerStack: int
-    + score(before: SortState, after: SortState, events: List<GameEvent>, elapsed: Duration): Score
+    + score(before: SortState, after: SortState, events: List<GameEvent>, stats: PlayStats): Score
   }
   class "MergeScoring" as MergeScoring {
-    + score(before: MergeState, after: MergeState, events: List<GameEvent>, elapsed: Duration): Score
+    + score(before: MergeState, after: MergeState, events: List<GameEvent>, stats: PlayStats): Score
   }
-}
-package "Layer 1 · Entities (Domain) / Variants · stack source and level builders" #F6E2A0 {
   class "SortStackSource" as SortStackSource {
-    - colors: List<TileColor>
-    - random: IRandomSource
+    - _colors: List<TileColor>
+    - _random: IRandomSource
     + isExhausted(): bool
     + next(): Optional<ColorStack>
-  }
-  class "FitLevelBuilder" as FitBuilder {
-    - id: LevelId
-    + withFigure(cells: List<HexCoord>): FitLevelBuilder
-    + addPiece(id: PieceId, piece: Piece): FitLevelBuilder
-    + withThresholds(thresholds: StarThresholds): FitLevelBuilder
-    + build(): Result<FitLevel, InvalidLevel>
-  }
-  class "SortLevelBuilder" as SortBuilder {
-    - id: LevelId
-    + withRadius(radius: int): SortLevelBuilder
-    + withGoals(goals: int): SortLevelBuilder
-    + withColors(colors: List<TileColor>): SortLevelBuilder
-    + build(): Result<SortLevel, InvalidLevel>
   }
 }
 package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
   class "LinesState" as LinesState {
-    - board: HexBoard<TileColor>
+    - _board: HexBoard<TileColor>
     + tray: List<ColoredPiece>
     + streak: int
     + board(): HexBoard<TileColor>
@@ -661,7 +1402,7 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
     + anchor: HexCoord
   }
   class "FitState" as FitState {
-    - board: HexBoard<PieceId>
+    - _board: HexBoard<PieceId>
     + pieces: List<FitPiece>
     + board(): HexBoard<PieceId>
     + isPlaced(piece: PieceId): bool
@@ -669,12 +1410,12 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
   abstract class "FitMove" as FitMove {
     + piece: PieceId
   }
-  class "PlaceFitPiece" as PlaceFit {
+  class "PlaceFitPiece" as PlaceFitPiece {
     + anchor: HexCoord
   }
-  class "RemoveFitPiece" as RemoveFit {
+  class "RemoveFitPiece" as RemoveFitPiece {
   }
-  class "RotateFitPiece" as RotateFit {
+  class "RotateFitPiece" as RotateFitPiece {
     + direction: RotationDirection
   }
   enum "RotationDirection" as RotationDirection {
@@ -682,7 +1423,7 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
     counterclockwise
   }
   class "SortState" as SortState {
-    - board: HexBoard<ColorStack>
+    - _board: HexBoard<ColorStack>
     + next: ColorStack
     + goalsDone: int
     + goalsTarget: int
@@ -692,14 +1433,14 @@ package "Layer 1 · Entities (Domain) / Variants · states and moves" #F6E2A0 {
     + at: HexCoord
   }
   class "MergeState" as MergeState {
-    - board: HexBoard<NumberTile>
+    - _board: HexBoard<NumberTile>
     + board(): HexBoard<NumberTile>
   }
   class "Slide" as Slide {
     + direction: HexDirection
   }
 }
-package "Layer 1 · Entities (Domain) / Variants · cells, levels and shared colours" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Variants · cells, levels and builders" #F6E2A0 {
   class "ColoredPiece" as ColoredPiece {
     + shape: Piece
     + color: TileColor
@@ -714,7 +1455,7 @@ package "Layer 1 · Entities (Domain) / Variants · cells, levels and shared col
     + rotated(direction: RotationDirection): FitPiece
   }
   class "ColorStack" as ColorStack {
-    - chips: List<TileColor>
+    - _chips: List<TileColor>
     + topColor(): TileColor
     + topRun(): int
     + withOnTop(color: TileColor, count: int): ColorStack
@@ -725,11 +1466,27 @@ package "Layer 1 · Entities (Domain) / Variants · cells, levels and shared col
     + canMergeWith(other: NumberTile): bool
     + mergeWith(other: NumberTile): NumberTile
   }
+  enum "TileColor" as TileColor {
+    red
+    orange
+    yellow
+    green
+    blue
+    purple
+  }
   class "FitLevel" as FitLevel {
     + id: LevelId
     + figure: FigureShape
     + pieces: List<FitPiece>
     + thresholds: StarThresholds
+  }
+  class "FitLevelBuilder" as FitLevelBuilder {
+    - _id: LevelId
+    - _pieces: List<FitPiece>
+    - _thresholds: Optional<StarThresholds>
+    + withFigure(cells: List<HexCoord>): FitLevelBuilder
+    + addPiece(id: PieceId, piece: Piece): FitLevelBuilder
+    + withThresholds(thresholds: StarThresholds): FitLevelBuilder
   }
   class "StarThresholds" as StarThresholds {
     + maxMoves: int
@@ -741,61 +1498,62 @@ package "Layer 1 · Entities (Domain) / Variants · cells, levels and shared col
     + goals: int
     + colors: List<TileColor>
   }
+  class "SortLevelBuilder" as SortLevelBuilder {
+    - _id: LevelId
+    + withRadius(radius: int): SortLevelBuilder
+    + withGoals(goals: int): SortLevelBuilder
+    + withColors(colors: List<TileColor>): SortLevelBuilder
+  }
   class "InvalidLevel" as InvalidLevel {
     + message: String
   }
-  enum "TileColor" as TileColor {
-    red
-    orange
-    yellow
-    green
-    blue
-    purple
-  }
 }
-package "Layer 1 · Entities (Domain) / Events" #F6E2A0 {
-  abstract class "GameEvent" as GameEvent {
-    + name(): String {abstract}
-  }
-  class "MoveWasRejected" as MoveWasRejected {
-    + reason: RejectionReason
-  }
-  class "GameOver" as GameOver {
-    + outcome: GameOutcome
-  }
+package "Layer 1 · Entities (Domain) / Variants · events" #F6E2A0 {
   class "PiecePlaced" as PiecePlaced {
     + cells: int
+    + name(): String
   }
   class "LineCleared" as LineCleared {
     + lines: List<HexLine>
     + clearedCells: int
+    + name(): String
   }
   class "FitPiecePlaced" as FitPiecePlaced {
     + piece: PieceId
+    + name(): String
   }
   class "FitPieceRemoved" as FitPieceRemoved {
     + piece: PieceId
+    + name(): String
+  }
+  class "StackPlaced" as StackPlaced {
+    + at: HexCoord
+    + name(): String
   }
   class "StackMerged" as StackMerged {
     + from: HexCoord
     + into: HexCoord
     + color: TileColor
     + count: int
+    + name(): String
   }
   class "StackCompleted" as StackCompleted {
     + at: HexCoord
     + color: TileColor
+    + name(): String
   }
   class "TileMerged" as TileMerged {
     + at: HexCoord
     + value: int
+    + name(): String
   }
   class "TileSpawned" as TileSpawned {
     + at: HexCoord
     + value: int
+    + name(): String
   }
 }
-package "Layer 1 · Entities (Domain) / Generic engine · contracts that each variant implements or extends" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Engine · contracts that each variant implements or extends" #F6E2A0 {
   abstract class "GameVariantFactory<TCell extends Object, TMove, TState extends IGameState<TCell>, TPiece extends Object>" as GameVariantFactory {
     + createSession(seed: int, startedAt: DateTime): GameSession<TCell, TMove, TState>
     + restoreSession(seed: int, snapshot: GameSnapshot<TState>, played: Duration): GameSession<TCell, TMove, TState>
@@ -805,40 +1563,39 @@ package "Layer 1 · Entities (Domain) / Generic engine · contracts that each va
     # createShape(): IBoardShape {abstract}
     # createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}
     # createRules(shape: IBoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<TCell, TMove, TState> {abstract}
-    # createScoring(): Optional<IScoringPolicy<TState>> {abstract}
-    # createStarRating(): Optional<IStarRating<TState>>
+    # createScoring(): IScoringPolicy<TState> {abstract}
+    # createStarRating(): Optional<IStarRating>
   }
   interface "IGameRules<TCell extends Object, TMove, TState extends IGameState<TCell>>" as IGameRules {
     + initialState(): TState
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
   }
-  abstract class "GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>" as RulesTemplate {
+  abstract class "GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>" as GameRulesTemplate {
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
-    + initialState(): TState {abstract}
     # validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}
     # apply(state: TState, move: TMove, elapsed: Duration): StateChange<TState> {abstract}
     # resolve(state: TState): StateChange<TState>
     # evaluate(state: TState): GameOutcome {abstract}
   }
-  interface "IScoringPolicy<TState>" as IScoringPolicy {
-    + score(before: TState, after: TState, events: List<GameEvent>, elapsed: Duration): Score
+  interface "IGameState<TCell extends Object>" as IGameState {
+    + board(): HexBoard<TCell>
   }
-  interface "IStarRating<TState>" as IStarRating {
-    + rate(finalState: TState, stats: PlayStats): int
+  interface "IScoringPolicy<TState>" as IScoringPolicy {
+    + score(before: TState, after: TState, events: List<GameEvent>, stats: PlayStats): Score
+  }
+  interface "IStarRating" as IStarRating {
+    + rate(score: Score): int
   }
   interface "IPieceSource<TPiece extends Object>" as IPieceSource {
     + isExhausted(): bool
     + next(): Optional<TPiece>
-  }
-  interface "IGameState<TCell extends Object>" as IGameState {
-    + board(): HexBoard<TCell>
   }
   interface "IMergeable<T extends IMergeable<T>>" as IMergeable {
     + canMergeWith(other: T): bool
     + mergeWith(other: T): T
   }
 }
-package "Layer 1 · Entities (Domain) / Generic engine · capabilities, progress, randomness and listeners" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Engine · capabilities, progress, randomness and listeners" #F6E2A0 {
   interface "IUndoable" as IUndoable {
     + canUndo(): bool
     + undo(): Result<void, RejectionReason>
@@ -862,71 +1619,60 @@ package "Layer 1 · Entities (Domain) / Generic engine · capabilities, progress
   interface "ILevelUnlockPolicy" as ILevelUnlockPolicy {
     + isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool
   }
-  interface "IGameEventListener" as IEventListener {
+  interface "IGameEventListener" as IGameEventListener {
     + onEvent(event: GameEvent): void
   }
 }
-package "Layer 1 · Entities (Domain) / Generic engine · reusable implementations" #F6E2A0 {
-  class "BonusMultiplierScoring<TState>" as BonusScoring {
-    - inner: IScoringPolicy<TState>
-    - multiplier: int
-    + score(before: TState, after: TState, events: List<GameEvent>, elapsed: Duration): Score
+package "Layer 1 · Entities (Domain) / Engine · reusable implementations" #F6E2A0 {
+  class "BonusMultiplierScoring<TState>" as BonusMultiplierScoring {
+    - _inner: IScoringPolicy<TState>
+    + score(before: TState, after: TState, events: List<GameEvent>, stats: PlayStats): Score
+  }
+  class "ScoreStarRating" as ScoreStarRating {
+    - _limits: List<Score>
+    + rate(score: Score): int
+  }
+  class "HighScoreProgressModel" as HighScoreProgressModel {
+    + record(progress: PlayerProgress, result: GameResult): PlayerProgress
+  }
+  class "LevelsProgressModel" as LevelsProgressModel {
+    + record(progress: PlayerProgress, result: GameResult): PlayerProgress
+    + isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool
   }
   class "RandomPieceSource<TPiece extends Object>" as RandomPieceSource {
-    - candidates: List<TPiece>
-    - random: IRandomSource
+    - _candidates: List<TPiece>
+    - _random: IRandomSource
     + isExhausted(): bool
     + next(): Optional<TPiece>
   }
   class "FixedPieceSource<TPiece extends Object>" as FixedPieceSource {
-    - pieces: List<TPiece>
+    - _pieces: List<TPiece>
     + isExhausted(): bool
     + next(): Optional<TPiece>
   }
-  class "SeededRandomSource" as SeededRandom {
-    - state: int
+  class "SeededRandomSource" as SeededRandomSource {
     + nextInt(maxExclusive: int): int
     + seed(): int
   }
-  class "HighScoreProgressModel" as HighScoreModel {
-    + record(progress: PlayerProgress, result: GameResult): PlayerProgress
-  }
-  class "LevelsProgressModel" as LevelsModel {
-    - withStars: bool
-    + record(progress: PlayerProgress, result: GameResult): PlayerProgress
-    + isUnlocked(progress: PlayerProgress, level: LevelId, ordered: List<LevelId>): bool
-  }
-  class "MergeSlider<TCell extends IMergeable<TCell>>" as MergeSlider {
-    + slide(board: HexBoard<TCell>, direction: HexDirection): SlideOutcome<TCell>
-  }
-  class "SlideOutcome<TCell extends Object>" as SlideOutcome {
-    + board: HexBoard<TCell>
-    + merges: List<CellMerge<TCell>>
-    + changed: bool
-  }
-  class "CellMerge<TCell extends Object>" as CellMerge {
-    + at: HexCoord
-    + cell: TCell
-  }
-  class "RandomEmptyCellPicker" as EmptyCellPicker {
-    + pick<TCell>(board: HexBoard<TCell>, random: IRandomSource): Optional<HexCoord>
-  }
 }
-package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 {
-  class "GameSession<TCell, TMove, TState>" as GameSession {
-    - gameId: GameId
-    - levelId: Optional<LevelId>
-    - engine: GameEngine<TCell, TMove, TState>
-    - random: IRandomSeeded
-    - starRating: Optional<IStarRating<TState>>
-    - history: Optional<MoveHistory<TMove, TState>>
-    - phase: ISessionPhase
-    - current: GameSnapshot<TState>
+package "Layer 1 · Entities (Domain) / Engine · the game being played" #F6E2A0 {
+  class "GameSession<TCell extends Object, TMove, TState extends IGameState<TCell>>" as GameSession {
     + nothingToUndo: RejectionReason {static}
     + nothingToRedo: RejectionReason {static}
     + noUndosLeft: RejectionReason {static}
-    + start(…, startedAt: DateTime): GameSession<…>
-    + restore(…, snapshot: GameSnapshot<TState>, played: Duration): GameSession<…>
+    - _gameId: GameId
+    - _levelId: Optional<LevelId>
+    - _engine: GameEngine<TCell, TMove, TState>
+    - _random: IRandomSeeded
+    - _starRating: Optional<IStarRating>
+    - _current: GameSnapshot<TState>
+    - _phase: ISessionPhase
+    - _history: Optional<MoveHistory<TMove, TState>>
+    - _undoable: Optional<IUndoable>
+    - _redoable: Optional<IRedoable>
+    - _timed: Optional<ITimed>
+    - _result: Optional<GameResult>
+    + levelId(): Optional<LevelId>
     + current(): GameSnapshot<TState>
     + play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>
     + pause(at: DateTime): Result<void, RejectionReason>
@@ -939,18 +1685,23 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + seedToContinue(): int
     + addListener(listener: IGameEventListener): void
   }
-  class "GameEngine<TCell, TMove, TState>" as GameEngine {
-    - rules: IGameRules<TCell, TMove, TState>
-    - scoring: Optional<IScoringPolicy<TState>>
-    - listeners: List<IGameEventListener>
+  class "GameEngine<TCell extends Object, TMove, TState extends IGameState<TCell>>" as GameEngine {
+    - _rules: IGameRules<TCell, TMove, TState>
+    - _scoring: IScoringPolicy<TState>
+    - _listeners: List<IGameEventListener>
     + start(): GameSnapshot<TState>
     + play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>
     + addListener(listener: IGameEventListener): void
   }
+  class "VariantCapabilities" as VariantCapabilities {
+    + undo: Optional<UndoPolicy>
+    + redo: bool
+    + timed: bool
+  }
   class "MoveHistory<TMove, TState>" as MoveHistory {
-    - policy: UndoPolicy
-    - done: List<MoveRecord<TMove, TState>>
-    - undone: List<MoveRecord<TMove, TState>>
+    - _policy: UndoPolicy
+    - _done: List<MoveRecord<TMove, TState>>
+    - _undone: List<MoveRecord<TMove, TState>>
     + record(record: MoveRecord<TMove, TState>): void
     + canUndo(): bool
     + canRedo(): bool
@@ -961,11 +1712,6 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + move: TMove
     + before: GameSnapshot<TState>
     + after: GameSnapshot<TState>
-  }
-  class "VariantCapabilities" as VariantCapabilities {
-    + undo: Optional<UndoPolicy>
-    + redo: bool
-    + timed: bool
   }
   abstract class "UndoPolicy" as UndoPolicy {
     + canKeep(moves: int): bool {abstract}
@@ -985,7 +1731,7 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + gameId: GameId
     + levelId: Optional<LevelId>
     + outcome: GameOutcome
-    + score: Optional<Score>
+    + score: Score
     + stars: Optional<int>
   }
   class "PlayStats" as PlayStats {
@@ -993,7 +1739,7 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session" #F6E2A0 
     + elapsed: Duration
   }
 }
-package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Engine · session phases" #F6E2A0 {
   interface "ISessionPhase" as ISessionPhase {
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
@@ -1003,8 +1749,8 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
     + playedTime(at: DateTime): Duration
   }
   class "PlayingPhase" as PlayingPhase {
-    - playedBefore: Duration
-    - since: DateTime
+    - _playedBefore: Duration
+    - _since: DateTime
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
     + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
@@ -1013,8 +1759,8 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
     + playedTime(at: DateTime): Duration
   }
   class "PausedPhase" as PausedPhase {
-    - played: Duration
     + gamePaused: RejectionReason {static}
+    - _played: Duration
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
     + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
@@ -1023,9 +1769,9 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
     + playedTime(at: DateTime): Duration
   }
   class "FinishedPhase" as FinishedPhase {
-    - played: Duration
-    + outcome: GameOutcome
     + gameFinished: RejectionReason {static}
+    - _played: Duration
+    + outcome: GameOutcome
     + checkMoveAllowed(): Result<void, RejectionReason>
     + afterTurn(outcome: GameOutcome, at: DateTime): ISessionPhase
     + pause(at: DateTime): Result<ISessionPhase, RejectionReason>
@@ -1034,7 +1780,18 @@ package "Layer 1 · Entities (Domain) / Generic engine · game session phases" #
     + playedTime(at: DateTime): Duration
   }
 }
-package "Layer 1 · Entities (Domain) / Turn results and values" #F6E2A0 {
+package "Layer 1 · Entities (Domain) / Engine · turn results, events and shared values" #F6E2A0 {
+  abstract class "GameEvent" as GameEvent {
+    + name(): String {abstract}
+  }
+  class "MoveWasRejected" as MoveWasRejected {
+    + reason: RejectionReason
+    + name(): String
+  }
+  class "GameOver" as GameOver {
+    + outcome: GameOutcome
+    + name(): String
+  }
   class "RejectionReason" as RejectionReason {
     + code: String
   }
@@ -1053,110 +1810,19 @@ package "Layer 1 · Entities (Domain) / Turn results and values" #F6E2A0 {
   }
   class "GameSnapshot<TState>" as GameSnapshot {
     + state: TState
-    + score: Optional<Score>
+    + score: Score
     + outcome: GameOutcome
     + moves: int
     + undos: int
   }
-}
-package "Layer 1 · Entities (Domain) / Board geometry and traversals" #F6E2A0 {
-  class "HexBoard<TCell extends Object>" as HexBoard {
-    - shape: IBoardShape
-    - cells: Map<HexCoord, TCell>
-    + cellAt(coord: HexCoord): Optional<TCell>
-    + isEmptyAt(coord: HexCoord): bool
-    + cells(): IHexIterator<HexCoord>
-    + neighborsOf(coord: HexCoord): IHexIterator<HexCoord>
-    + linesAlong(axis: HexAxis): IHexIterator<HexLine>
-    + ring(center: HexCoord, radius: int): IHexIterator<HexCoord>
-    + put(coord: HexCoord, cell: TCell): HexBoard<TCell>
-    + clear(coord: HexCoord): HexBoard<TCell>
-  }
-  interface "IBoardShape" as IBoardShape {
-    + cells(): Set<HexCoord>
-    + contains(coord: HexCoord): bool
-  }
-  class "HexagonShape" as HexagonShape {
-    - radius: int
-    + cells(): Set<HexCoord>
-    + contains(coord: HexCoord): bool
-  }
-  class "FigureShape" as FigureShape {
-    - cells: Set<HexCoord>
-    + cells(): Set<HexCoord>
-    + contains(coord: HexCoord): bool
-  }
-  class "HexCoord" as HexCoord {
-    + q: int
-    + r: int
-    + origin: HexCoord {static}
-    + s(): int
-    + neighbor(direction: HexDirection): HexCoord
-    + distanceTo(other: HexCoord): int
-    + rotated60(center: HexCoord, steps: int): HexCoord
-  }
-  class "HexLine" as HexLine {
-    + axis: HexAxis
-    + cells: List<HexCoord>
-  }
-  interface "IHexIterator<T extends Object>" as IHexIterator {
-    + hasNext(): bool
-    + next(): Optional<T>
-  }
-  class "CellIterator" as CellIterator {
-    - shape: IBoardShape
-    + hasNext(): bool
-    + next(): Optional<HexCoord>
-  }
-  class "AxisLineIterator" as AxisLineIterator {
-    - shape: IBoardShape
-    - axis: HexAxis
-    + hasNext(): bool
-    + next(): Optional<HexLine>
-  }
-  class "NeighborIterator" as NeighborIterator {
-    - shape: IBoardShape
-    - center: HexCoord
-    + hasNext(): bool
-    + next(): Optional<HexCoord>
-  }
-  class "RingIterator" as RingIterator {
-    - shape: IBoardShape
-    - center: HexCoord
-    - radius: int
-    + hasNext(): bool
-    + next(): Optional<HexCoord>
-  }
-  enum "HexDirection" as HexDirection {
-    east
-    southEast
-    southWest
-    west
-    northWest
-    northEast
-    + offset(): HexCoord
-    + opposite(): HexDirection
-  }
-  enum "HexAxis" as HexAxis {
-    q
-    r
-    s
-  }
-  class "Piece" as Piece {
-    - offsets: Set<HexCoord>
-    + rotated60(steps: int): Piece
-    + placedAt(anchor: HexCoord): List<HexCoord>
-  }
-}
-package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
   enum "GameOutcome" as GameOutcome {
     inProgress
     victory
     defeat
   }
   class "Score" as Score {
-    + points: int
     + zero: Score {static}
+    + points: int
     + plus(other: Score): Score
     + isHigherThan(other: Score): bool
     + higherOf(a: Optional<Score>, b: Optional<Score>): Optional<Score> {static}
@@ -1168,11 +1834,13 @@ package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
     + value: String
   }
   class "PlayerProgress" as PlayerProgress {
+    - _gameId: GameId
+    - _bestScore: Optional<Score>
+    - _levels: Map<LevelId, LevelProgress>
     + gameId: GameId
     + bestScore: Optional<Score>
-    - levels: Map<LevelId, LevelProgress>
-    + empty(gameId: GameId): PlayerProgress
     + levelProgress(level: LevelId): Optional<LevelProgress>
+    + levels(): Map<LevelId, LevelProgress>
     + withBestScore(score: Score): PlayerProgress
     + withLevel(level: LevelId, progress: LevelProgress): PlayerProgress
     + merge(other: PlayerProgress): PlayerProgress
@@ -1184,278 +1852,612 @@ package "Layer 1 · Entities (Domain) / Shared concepts" #F6E2A0 {
     + merge(other: LevelProgress): LevelProgress
   }
 }
-HomeScreen --> HomeVM
-LevelSelectScreen --> LevelSelectVM
-GameScreen --> IGameVM
-GameScreen --> BoardPainter
-PauseMenuScreen --> IGameVM
-ResultScreen --> ResultVM
-SettingsScreen --> SettingsVM
-LoginScreen --> LoginVM
-LeaderboardScreen --> LeaderboardVM
-BoardPainter --> BoardView
+package "Layer 1 · Entities (Domain) / Board and its iterators" #F6E2A0 {
+  class "HexBoard<TCell extends Object>" as HexBoard {
+    - _shape: IBoardShape
+    - _cells: Map<HexCoord, TCell>
+    + cellAt(coord: HexCoord): Optional<TCell>
+    + isEmptyAt(coord: HexCoord): bool
+    + cells(): IHexIterator<HexCoord>
+    + neighborsOf(coord: HexCoord): IHexIterator<HexCoord>
+    + linesAlong(axis: HexAxis): IHexIterator<HexLine>
+    + ring(center: HexCoord, radius: int): IHexIterator<HexCoord>
+    + put(coord: HexCoord, cell: TCell): HexBoard<TCell>
+    + clear(coord: HexCoord): HexBoard<TCell>
+  }
+  interface "IHexIterator<T extends Object>" as IHexIterator {
+    + hasNext(): bool
+    + next(): Optional<T>
+  }
+  class "CellIterator" as CellIterator {
+    - _shape: IBoardShape
+    - _cells: List<HexCoord>
+    + hasNext(): bool
+    + next(): Optional<HexCoord>
+  }
+  class "AxisLineIterator" as AxisLineIterator {
+    - _shape: IBoardShape
+    - _axis: HexAxis
+    - _lines: List<HexLine>
+    + hasNext(): bool
+    + next(): Optional<HexLine>
+  }
+  class "NeighborIterator" as NeighborIterator {
+    - _shape: IBoardShape
+    - _center: HexCoord
+    + hasNext(): bool
+    + next(): Optional<HexCoord>
+  }
+  class "RingIterator" as RingIterator {
+    - _shape: IBoardShape
+    - _center: HexCoord
+    - _cells: List<HexCoord>
+    + hasNext(): bool
+    + next(): Optional<HexCoord>
+  }
+}
+package "Layer 1 · Entities (Domain) / Geometry" #F6E2A0 {
+  interface "IBoardShape" as IBoardShape {
+    + cells: Set<HexCoord>
+    + contains(coord: HexCoord): bool
+  }
+  class "HexagonShape" as HexagonShape {
+    + cells: Set<HexCoord>
+    + contains(coord: HexCoord): bool
+  }
+  class "FigureShape" as FigureShape {
+    - _cells: Set<HexCoord>
+    + cells: Set<HexCoord>
+    + contains(coord: HexCoord): bool
+  }
+  class "HexCoord" as HexCoord {
+    + origin: HexCoord {static}
+    + q: int
+    + r: int
+    + s: int
+    + neighbor(direction: HexDirection): HexCoord
+    + distanceTo(other: HexCoord): int
+    + rotated60(center: HexCoord, steps: int): HexCoord
+  }
+  class "HexLine" as HexLine {
+    + axis: HexAxis
+    + cells: List<HexCoord>
+  }
+  enum "HexDirection" as HexDirection {
+    east
+    southEast
+    southWest
+    west
+    northWest
+    northEast
+    + opposite: HexDirection
+  }
+  enum "HexAxis" as HexAxis {
+    q
+    r
+    s
+  }
+  class "Piece" as Piece {
+    - _offsets: Set<HexCoord>
+    + rotated60(steps: int): Piece
+    + placedAt(anchor: HexCoord): List<HexCoord>
+  }
+}
+package "Layer 1 · Entities (Domain) / Reusable board helpers" #F6E2A0 {
+  class "MergeSlider<TCell extends IMergeable<TCell>>" as MergeSlider {
+    + slide(board: HexBoard<TCell>, direction: HexDirection): SlideOutcome<TCell>
+  }
+  class "SlideOutcome<TCell extends Object>" as SlideOutcome {
+    + board: HexBoard<TCell>
+    + merges: List<CellMerge<TCell>>
+    + changed: bool
+  }
+  class "CellMerge<TCell extends Object>" as CellMerge {
+    + at: HexCoord
+    + cell: TCell
+  }
+  class "RandomEmptyCellPicker" as RandomEmptyCellPicker {
+    + pick(board: HexBoard<TCell>, random: IRandomSource): Optional<HexCoord>
+  }
+}
+StartNewGame --|> GameLaunch
+ContinueSavedGame --|> GameLaunch
+ShowRunningGame --|> GameLaunch
+PreferencesKeyValueStore ..|> IKeyValueStore
+SecureStorageKeyValueStore ..|> ISecureKeyValueStore
+BundleAssetReader ..|> IAssetReader
+AudioplayersBackend ..|> AudioBackend
+PluginSoundPlayer ..|> ISoundPlayer
+PluginSoundPlayer ..|> PausableSound
 SystemClock ..|> IClock
 ConsoleLogger ..|> ILogger
-GameVM ..|> IGameVM
-GameVM --> ICommandService
-GameVM --> IQueryService
-GameVM --> BoardMapper
-GameVM --> IGestureMapper
-BoardMapper --> ICellViewMapper
-BoardMapper --> BoardView : creates
-HomeVM --> VariantCatalog
-HomeVM --> ICommandService
-SettingsVM --> ICommandService
-LoginVM --> ICommandService
-ResultVM --> ICommandService
-LevelSelectVM --> IQueryService
-LeaderboardVM --> IQueryService
-VariantCatalog o-- IPlayableVariant
+ObservableViewModel ..|> IObservable
+IGameViewModel ..|> IObservable
+GameViewModel --|> ObservableViewModel
+GameViewModel ..|> IGameViewModel
+HomeViewModel --|> ObservableViewModel
+LevelSelectViewModel --|> ObservableViewModel
+ResultViewModel --|> ObservableViewModel
+SettingsViewModel --|> ObservableViewModel
+LoginViewModel --|> ObservableViewModel
+LeaderboardViewModel --|> ObservableViewModel
 PlayableVariant ..|> IPlayableVariant
-IPlayableVariant --> IGameVM
-PlayableVariant --> GameVM : creates
-PlayableVariant o-- IFactoryProvider
-PlayableVariant o-- IProgressModel
-PlayableVariant o-- ICellViewMapper
-PlayableVariant o-- IGestureMapper
-PlayableVariant --> IQueryService
-IGameVM --> GameScreenState
-IGameVM --> BoardGesture
-IGameVM --> AppError
-GameScreenState o-- BoardView
-BoardView *-- CellView
-LoginVM --> LoginForm
-LoginVM --> RegisterForm
-ResultVM --> ResultView : creates
-LogCmd ..|> ICommandService
-LogCmd o-- ICommandService
-LogCmd --> ILogger
-LogCmd --> IClock
-AuthCmd ..|> ICommandService
-AuthCmd o-- ICommandService
-AuthCmd --> IAuthTokenRepo
-CacheQry ..|> IQueryService
-CacheQry o-- IQueryService
-CacheQry --> IClock
-PrefsProgressRepo ..|> IProgressRepository
-PrefsProgressRepo --> ProgressDto
-PrefsSettingsRepo ..|> ISettingsRepository
-PrefsSessionRepo ..|> ISessionRepo
-PrefsSessionRepo --> IStateSerializer
-PrefsSessionRepo --> IFactoryProvider
-PrefsSessionRepo --> IClock
-PrefsSessionRepo --> SavedGameDto
-LinesSerializer ..|> IStateSerializer : «bind» <LinesState>
-FitSerializer ..|> IStateSerializer : «bind» <FitState>
-SortSerializer ..|> IStateSerializer : «bind» <SortState>
-MergeSerializer ..|> IStateSerializer : «bind» <MergeState>
-LevelRepo ..|> ILevelRepository
-LevelRepo o-- ILevelSource
-FactoryProvider ..|> IFactoryProvider
-FactoryProvider o-- ILevelSource
-FactoryProvider o-- ILevelReader
-HttpProgressGw ..|> IRemoteProgressGw
-HttpProgressGw --> ProgressDto
-HttpLeaderboardGw ..|> ILeaderboardGw
-HttpAuthGw ..|> IAuthGateway
-SecureTokenRepo ..|> IAuthTokenRepo
-CompositeLevelSource ..|> ILevelSource
-CompositeLevelSource o-- ILevelSource
+HexaLinesModule ..|> IVariantModule : «bind» <TileColor, PlacePiece, LinesState, ColoredPiece>
+HexaFitModule ..|> IVariantModule : «bind» <PieceId, FitMove, FitState, FitPiece>
+HexaSortModule ..|> IVariantModule : «bind» <ColorStack, PlaceStack, SortState, ColorStack>
+HexaMergeModule ..|> IVariantModule : «bind» <NumberTile, Slide, MergeState, NumberTile>
+LinesCellViewMapper ..|> ICellViewMapper
+LinesGestureMapper ..|> IGestureToMoveMapper : «bind» <PlacePiece, LinesState>
+LinesPanelMapper ..|> IGamePanelMapper : «bind» <LinesState>
+FitCellViewMapper ..|> ICellViewMapper : «bind» <PieceId>
+FitGestureMapper ..|> IGestureToMoveMapper : «bind» <FitMove, FitState>
+FitPanelMapper ..|> IGamePanelMapper : «bind» <FitState>
+SortCellViewMapper ..|> ICellViewMapper : «bind» <ColorStack>
+SortGestureMapper ..|> IGestureToMoveMapper : «bind» <PlaceStack, SortState>
+SortPanelMapper ..|> IGamePanelMapper : «bind» <SortState>
+MergeCellViewMapper ..|> ICellViewMapper : «bind» <NumberTile>
+MergeGestureMapper ..|> IGestureToMoveMapper : «bind» <Slide, MergeState>
+MergePanelMapper ..|> IGamePanelMapper : «bind» <MergeState>
+TapCell --|> BoardGesture
+PlaceTrayItem --|> BoardGesture
+Swipe --|> BoardGesture
+RotateTrayItem --|> BoardGesture
+ISecureKeyValueStore ..|> IKeyValueStore
+OwnedKeyValueStore ..|> IKeyValueStore
+LocalProgressRepository ..|> IProgressRepository
+LocalSettingsRepository ..|> ISettingsRepository
+LocalGameSessionRepository ..|> IGameSessionRepository
+ListeningGameSessionRepository ..|> IGameSessionRepository
+SecureAuthTokenRepository ..|> IAuthTokenRepository
+SecureAuthTokenRepository ..|> IAuthTokenSource
+OwnerAuthTokenRepository ..|> IAuthTokenRepository
+LinesStateSerializer ..|> IStateSerializer : «bind» <LinesState>
+FitStateSerializer ..|> IStateSerializer : «bind» <FitState>
+SortStateSerializer ..|> IStateSerializer : «bind» <SortState>
+MergeStateSerializer ..|> IStateSerializer : «bind» <MergeState>
+HttpAuthGateway ..|> IAuthGateway
+HttpProgressGateway ..|> IRemoteProgressGateway
+HttpLeaderboardGateway ..|> ILeaderboardGateway
+OfflineServer ..|> IAuthGateway
+OfflineServer ..|> IRemoteProgressGateway
+OfflineServer ..|> ILeaderboardGateway
+EndlessScoreSubmission ..|> ILeaderboardSubmission
+LevelScoreSubmission ..|> ILeaderboardSubmission
+LevelStarsSubmission ..|> ILeaderboardSubmission
+CachedRemoteLevelSource ..|> ILevelSource
 AssetLevelSource ..|> ILevelSource
-RemoteLevelSource ..|> ILevelSource
-FitReader ..|> ILevelReader : «bind» <FitLevel>
-FitReader --> FitBuilder
-SortReader ..|> ILevelReader : «bind» <SortLevel>
-SortReader --> SortBuilder
+CompositeLevelSource ..|> ILevelSource
+LevelRepository ..|> ILevelRepository
+FitLevelReader ..|> ILevelReader : «bind» <FitLevel>
+SortLevelReader ..|> ILevelReader : «bind» <SortLevel>
+LevelGameFactoryProvider ..|> IGameFactoryProvider
+EndlessGameFactoryProvider ..|> IGameFactoryProvider
 AudioFacade ..|> IAudioControl
-AudioListener ..|> IEventListener
-AudioListener o-- AudioFacade
-ICommandService --> AppError
-IQueryService --> AppError
-StartUC ..|> ICommandService
-ApplyUC ..|> ICommandService
-UndoUC ..|> ICommandService
-RedoUC ..|> ICommandService
-SetPausedUC ..|> ICommandService
-SaveUC ..|> ICommandService
-SyncUC ..|> ICommandService
-SyncLbUC ..|> ICommandService
-LoginUC ..|> ICommandService
-RegisterUC ..|> ICommandService
-LanguageUC ..|> ICommandService
-MuteUC ..|> ICommandService
-LeaderboardUC ..|> IQueryService
-LevelsUC ..|> IQueryService
-ActiveGameUC ..|> IQueryService
-StartUC --> IFactoryProvider
-StartUC --> ISessionRepo
-StartUC --> IClock
-StartUC --> GameVariantFactory
-ApplyUC --> ISessionRepo
-ApplyUC --> IClock
-UndoUC --> ISessionRepo
-RedoUC --> ISessionRepo
-SetPausedUC --> ISessionRepo
-SetPausedUC --> IClock
-ActiveGameUC --> ISessionRepo
-ActiveGameUC --> IClock
-ActiveGameUC --> ActiveGameResponse : creates
-SaveUC --> IProgressRepository
-SaveUC --> IProgressModel
-SyncUC --> IProgressRepository
-SyncUC --> IRemoteProgressGw
-SyncLbUC --> IProgressRepository
-SyncLbUC --> ILeaderboardGw
-LeaderboardUC --> ILeaderboardGw
-LevelsUC --> ILevelRepository
-LevelsUC --> IProgressRepository
-LevelsUC --> ILevelUnlockPolicy
-LevelsUC --> LevelSlot : creates
-LoginUC --> IAuthGateway
-LoginUC --> IAuthTokenRepo
-RegisterUC --> IAuthGateway
-LanguageUC --> ISettingsRepository
-MuteUC --> ISettingsRepository
-MuteUC --> IAudioControl
-ILeaderboardGw --> LeaderboardEntry
-IAuthGateway --> AuthTokens
-LinesFactory --|> GameVariantFactory : «bind» <TileColor, PlacePiece, LinesState, ColoredPiece>
-FitFactory --|> GameVariantFactory : «bind» <PieceId, FitMove, FitState, FitPiece>
-SortFactory --|> GameVariantFactory : «bind» <ColorStack, PlaceStack, SortState, ColorStack>
-MergeFactory --|> GameVariantFactory : «bind» <NumberTile, Slide, MergeState, NumberTile>
-LinesFactory --> LinesRules : creates
-FitFactory --> FitRules : creates
-SortFactory --> SortRules : creates
-MergeFactory --> MergeRules : creates
-LinesFactory o-- IScoringPolicy
-SortFactory o-- IScoringPolicy
-MergeFactory o-- IScoringPolicy
-FitFactory --> FitStars : creates
-SortFactory --> SortStackSource : creates
-LinesRules --|> RulesTemplate : «bind» <TileColor, PlacePiece, LinesState>
-LinesRules o-- IPieceSource
-FitRules --|> RulesTemplate : «bind» <PieceId, FitMove, FitState>
-FitRules o-- FitLevel
-FitRules o-- IPieceSource
-SortRules --|> RulesTemplate : «bind» <ColorStack, PlaceStack, SortState>
-SortRules o-- IPieceSource
-MergeRules --|> RulesTemplate : «bind» <NumberTile, Slide, MergeState>
-MergeRules o-- IPieceSource
-MergeRules o-- MergeSlider
+AudioEventListener ..|> IGameEventListener
+LoggingDecorator ..|> ICommandService
+LoggingDecorator ..|> IQueryService
+ErrorHandlingDecorator ..|> ICommandService
+ErrorHandlingDecorator ..|> IQueryService
+PerOwnerCommand ..|> ICommandService
+StartGameUseCase ..|> ICommandService
+ApplyMoveUseCase ..|> ICommandService
+UndoMoveUseCase ..|> ICommandService
+RedoMoveUseCase ..|> ICommandService
+SetPausedUseCase ..|> ICommandService
+GetActiveGameUseCase ..|> IQueryService
+SyncProgressUseCase ..|> ICommandService
+SyncLeaderboardUseCase ..|> ICommandService
+GetLeaderboardUseCase ..|> IQueryService
+GetLevelSelectionUseCase ..|> IQueryService
+ResetProgressUseCase ..|> ICommandService
+LoginUseCase ..|> ICommandService
+RegisterUserUseCase ..|> ICommandService
+ChangeLanguageUseCase ..|> ICommandService
+SetSoundMutedUseCase ..|> ICommandService
+SetMusicMutedUseCase ..|> ICommandService
+GetUserSettingsUseCase ..|> IQueryService
+HexaLinesFactory --|> GameVariantFactory : «bind» <TileColor, PlacePiece, LinesState, ColoredPiece>
+HexaFitFactory --|> GameVariantFactory : «bind» <PieceId, FitMove, FitState, FitPiece>
+HexaSortFactory --|> GameVariantFactory : «bind» <ColorStack, PlaceStack, SortState, ColorStack>
+HexaMergeFactory --|> GameVariantFactory : «bind» <NumberTile, Slide, MergeState, NumberTile>
+LinesRules --|> GameRulesTemplate : «bind» <TileColor, PlacePiece, LinesState>
+FitRules --|> GameRulesTemplate : «bind» <PieceId, FitMove, FitState>
+SortRules --|> GameRulesTemplate : «bind» <ColorStack, PlaceStack, SortState>
+MergeRules --|> GameRulesTemplate : «bind» <NumberTile, Slide, MergeState>
 LinesScoring ..|> IScoringPolicy : «bind» <LinesState>
+FitScoring ..|> IScoringPolicy : «bind» <FitState>
 SortScoring ..|> IScoringPolicy : «bind» <SortState>
 MergeScoring ..|> IScoringPolicy : «bind» <MergeState>
-FitStars ..|> IStarRating : «bind» <FitState>
 SortStackSource ..|> IPieceSource : «bind» <ColorStack>
-SortStackSource --> IRandomSource
-FitBuilder --> FitLevel : creates
-SortBuilder --> SortLevel : creates
-LinesState ..|> IGameState : «bind» <TileColor>
-LinesState o-- ColoredPiece
+LinesState ..|> IGameState
 FitState ..|> IGameState : «bind» <PieceId>
-PlaceFit --|> FitMove
-RemoveFit --|> FitMove
-RotateFit --|> FitMove
-RotateFit --> RotationDirection
+PlaceFitPiece --|> FitMove
+RemoveFitPiece --|> FitMove
+RotateFitPiece --|> FitMove
 SortState ..|> IGameState : «bind» <ColorStack>
 MergeState ..|> IGameState : «bind» <NumberTile>
 NumberTile ..|> IMergeable : «bind» <NumberTile>
-MoveWasRejected --|> GameEvent
-GameOver --|> GameEvent
 PiecePlaced --|> GameEvent
 LineCleared --|> GameEvent
 FitPiecePlaced --|> GameEvent
 FitPieceRemoved --|> GameEvent
+StackPlaced --|> GameEvent
 StackMerged --|> GameEvent
 StackCompleted --|> GameEvent
 TileMerged --|> GameEvent
 TileSpawned --|> GameEvent
-IEventListener --> GameEvent
-GameVariantFactory --> GameSession : creates
-GameVariantFactory --> SeededRandom : creates
-RulesTemplate ..|> IGameRules
-RulesTemplate --> IGameState
-RulesTemplate --> StateChange
-RulesTemplate --> ResolvedTurn : creates
-BonusScoring ..|> IScoringPolicy
-BonusScoring o-- IScoringPolicy
+GameRulesTemplate ..|> IGameRules
+BonusMultiplierScoring ..|> IScoringPolicy
+ScoreStarRating ..|> IStarRating
+HighScoreProgressModel ..|> IProgressModel
+LevelsProgressModel ..|> IProgressModel
+LevelsProgressModel ..|> ILevelUnlockPolicy
 RandomPieceSource ..|> IPieceSource
-RandomPieceSource --> IRandomSource
 FixedPieceSource ..|> IPieceSource
-SeededRandom ..|> IRandomSource
-SeededRandom ..|> IRandomSeeded
-HighScoreModel ..|> IProgressModel
-LevelsModel ..|> IProgressModel
-LevelsModel ..|> ILevelUnlockPolicy
-MergeSlider --> IMergeable
-MergeSlider --> HexBoard
-MergeSlider --> SlideOutcome : creates
-SlideOutcome *-- CellMerge
-EmptyCellPicker --> IHexIterator
-EmptyCellPicker --> IRandomSource
-MergeRules --> EmptyCellPicker
-GameSession *-- GameEngine
-GameSession *-- MoveHistory
-GameSession *-- ISessionPhase
-GameSession --> IUndoable
-GameSession --> IRedoable
-GameSession --> ITimed
-GameSession o-- IRandomSeeded
-GameSession o-- IStarRating
-GameEngine o-- IGameRules
-GameEngine o-- IScoringPolicy
-GameEngine o-- IEventListener
+SeededRandomSource ..|> IRandomSource
+SeededRandomSource ..|> IRandomSeeded
+UnlimitedUndo --|> UndoPolicy
+LimitedUndo --|> UndoPolicy
 PlayingPhase ..|> ISessionPhase
 PausedPhase ..|> ISessionPhase
 FinishedPhase ..|> ISessionPhase
-PlayingPhase --> PausedPhase : creates
-PausedPhase --> PlayingPhase : creates
-PlayingPhase --> FinishedPhase : creates
-MoveHistory *-- MoveRecord
-MoveHistory o-- UndoPolicy
-UnlimitedUndo --|> UndoPolicy
-LimitedUndo --|> UndoPolicy
-HexBoard o-- IBoardShape
-HexBoard --> HexCoord
-HexagonShape ..|> IBoardShape
-FigureShape ..|> IBoardShape
+MoveWasRejected --|> GameEvent
+GameOver --|> GameEvent
 CellIterator ..|> IHexIterator : «bind» <HexCoord>
 AxisLineIterator ..|> IHexIterator : «bind» <HexLine>
 NeighborIterator ..|> IHexIterator : «bind» <HexCoord>
 RingIterator ..|> IHexIterator : «bind» <HexCoord>
-HexBoard --> CellIterator : creates
-HexBoard --> AxisLineIterator : creates
-HexBoard --> NeighborIterator : creates
-HexBoard --> RingIterator : creates
-LinesRules --> IHexIterator
-MergeSlider --> IHexIterator
-SortRules --> IHexIterator
-FitRules --> IHexIterator
-HexCoord --> HexDirection
-Piece --> HexCoord
-PlayerProgress *-- LevelProgress
-LinesRules --> PlacePiece
-FitRules --> FitMove
-SortRules --> PlaceStack
-MergeRules --> Slide
-FitState --> PieceId
-SortState --> ColorStack
-FitLevel *-- StarThresholds
+HexagonShape ..|> IBoardShape
+FigureShape ..|> IBoardShape
+HexaBlockRoot o-- AppDependencies
+AppNavigator o-- AppDependencies
+GameScreen --> IGameViewModel
+GameScreen --> GameLaunch
+HexBoardPainter o-- HexaTheme
+HexBoardPainter o-- HexLayout
+HexBoardPainter o-- CellPalette
+CellPalette o-- HexaTheme
+ObservedBuilder --> IObservable
+PluginSoundPlayer --> AudioBackend
+AudioLifecycleObserver --> PausableSound
+ViewModelNotifier --> IObservable
+GameViewModel o-- VariantDescriptor
+GameViewModel o-- GameUseCases
+GameViewModel o-- BoardViewMapper
+GameViewModel --> IGestureToMoveMapper
+GameViewModel --> IGamePanelMapper
+GameViewModel --> IClock
+BoardViewMapper --> ICellViewMapper
+HomeViewModel o-- VariantCatalog
+HomeViewModel --> ICommandService
+LevelSelectViewModel --> IQueryService
+LevelSelectViewModel o-- VariantCatalog
+ResultViewModel --> IGameViewModel
+ResultViewModel --> IQueryService
+ResultViewModel --> ICommandService
+SettingsViewModel --> IQueryService
+SettingsViewModel --> ICommandService
+LoginViewModel --> ICommandService
+LeaderboardViewModel --> IQueryService
+LeaderboardViewModel o-- VariantCatalog
+VariantCatalog --> IPlayableVariant
+PlayableVariant o-- VariantDescriptor
+PlayableVariant o-- GameUseCases
+PlayableVariant --> ICellViewMapper
+PlayableVariant --> IGestureToMoveMapper
+PlayableVariant --> IGamePanelMapper
+PlayableVariant --> IClock
+GameUseCases --> ICommandService
+GameUseCases --> IQueryService
+HexaLinesModule --> ILeaderboardSubmission
+HexaLinesModule --> IGameFactoryProvider
+HexaFitModule --> ILeaderboardSubmission
+HexaFitModule --> IGameFactoryProvider
+HexaFitModule --> FitMove
+HexaSortModule --> ILeaderboardSubmission
+HexaSortModule --> IGameFactoryProvider
+HexaMergeModule --> ILeaderboardSubmission
+HexaMergeModule --> IGameFactoryProvider
+GameScreenState o-- BoardView
+GameScreenState o-- PanelView
+GameScreenState o-- GameMessageView
+BoardView *-- CellView
+PanelView *-- TrayView
+PanelView *-- StatView
+TrayView *-- TrayItemView
+TrayItemView o-- BoardView
+HomeState o-- VariantCardView
+LevelSelectState o-- LevelSlotView
+LeaderboardState o-- LeaderboardRowView
+LoginState o-- FormErrors
+OwnedKeyValueStore --> IKeyValueStore
+OwnedKeyValueStore o-- ProgressOwner
+ProgressOwners --> IKeyValueStore
+LocalProgressRepository --> IKeyValueStore
+LocalSettingsRepository --> IKeyValueStore
+LocalGameSessionRepository --> IKeyValueStore
+LocalGameSessionRepository --> IStateSerializer
+LocalGameSessionRepository --> IGameFactoryProvider
+LocalGameSessionRepository --> IClock
+ListeningGameSessionRepository --> IGameSessionRepository
+ListeningGameSessionRepository --> IGameEventListener
+SecureAuthTokenRepository --> ISecureKeyValueStore
+OwnerAuthTokenRepository --> IAuthTokenSource
+OwnerAuthTokenRepository o-- ProgressOwners
+ProgressDto o-- LevelProgressDto
+HexaApiClient --> IAuthTokenSource
+HttpAuthGateway o-- HexaApiClient
+HttpProgressGateway o-- HexaApiClient
+HttpLeaderboardGateway o-- HexaApiClient
+HttpLeaderboardGateway --> ILeaderboardSubmission
+HttpLeaderboardGateway o-- SentResultsLedger
+SentResultsLedger --> IKeyValueStore
+CachedRemoteLevelSource o-- HexaApiClient
+CachedRemoteLevelSource --> IKeyValueStore
+AssetLevelSource --> IAssetReader
+CompositeLevelSource --> ILevelSource
+LevelRepository --> ILevelSource
+LevelGameFactoryProvider --> ILevelSource
+LevelGameFactoryProvider --> ILevelReader
+LevelGameFactoryProvider --> GameVariantFactory
+EndlessGameFactoryProvider --> GameVariantFactory
+AudioFacade --> ISoundPlayer
+AudioEventListener o-- AudioFacade
+LoggingDecorator --> ILogger
+LoggingDecorator --> IClock
+ErrorHandlingDecorator --> ILogger
+PerOwnerCommand --> ICommandService
+UseCaseAspects --> ILogger
+UseCaseAspects --> IClock
+StartGameUseCase --> IGameFactoryProvider
+StartGameUseCase --> IGameSessionRepository
+StartGameUseCase --> IClock
+ApplyMoveUseCase --> IGameSessionRepository
+ApplyMoveUseCase o-- FinishedGameRecorder
+ApplyMoveUseCase --> IClock
+FinishedGameRecorder --> IGameSessionRepository
+FinishedGameRecorder --> IProgressRepository
+FinishedGameRecorder --> IProgressModel
+UndoMoveUseCase --> IGameSessionRepository
+UndoMoveUseCase --> IClock
+RedoMoveUseCase --> IGameSessionRepository
+RedoMoveUseCase --> IClock
+SetPausedUseCase --> IGameSessionRepository
+SetPausedUseCase --> IClock
+GetActiveGameUseCase --> IGameSessionRepository
+GetActiveGameUseCase --> IClock
+SyncProgressUseCase --> IProgressRepository
+SyncProgressUseCase --> IRemoteProgressGateway
+SyncLeaderboardUseCase --> IProgressRepository
+SyncLeaderboardUseCase --> ILeaderboardGateway
+GetLeaderboardUseCase --> ILeaderboardGateway
+GetLevelSelectionUseCase --> ILevelRepository
+GetLevelSelectionUseCase --> IProgressRepository
+GetLevelSelectionUseCase --> ILevelUnlockPolicy
+ResetProgressUseCase --> IProgressRepository
+LoginUseCase --> IAuthGateway
+LoginUseCase --> IAuthTokenRepository
+RegisterUserUseCase --> IAuthGateway
+ChangeLanguageUseCase --> ISettingsRepository
+SetSoundMutedUseCase --> ISettingsRepository
+SetSoundMutedUseCase --> IAudioControl
+SetMusicMutedUseCase --> ISettingsRepository
+SetMusicMutedUseCase --> IAudioControl
+GetUserSettingsUseCase --> ISettingsRepository
+HexaLinesFactory --> IScoringPolicy
+HexaLinesFactory o-- LinesState
+HexaFitFactory o-- FitLevel
+HexaSortFactory o-- SortLevel
+HexaSortFactory --> IScoringPolicy
+HexaSortFactory o-- SortState
+HexaMergeFactory --> IScoringPolicy
+HexaMergeFactory o-- MergeState
+LinesRules --> IBoardShape
+LinesRules --> IPieceSource
+LinesRules o-- ColoredPiece
+FitRules o-- FitLevel
+FitRules --> IPieceSource
+FitRules o-- FitPiece
+SortRules --> IBoardShape
+SortRules --> IPieceSource
+SortRules o-- ColorStack
+MergeRules --> IBoardShape
+MergeRules --> IPieceSource
+MergeRules o-- NumberTile
+MergeRules --> IRandomSource
+FitScoring o-- StarThresholds
+SortStackSource --> IRandomSource
+LinesState o-- ColoredPiece
+FitState o-- PieceId
+FitState o-- FitPiece
+FitMove o-- PieceId
+SortState o-- ColorStack
+MergeState o-- NumberTile
+FitPiece o-- PieceId
 FitLevel *-- FitPiece
-FitBuilder --> InvalidLevel : creates
-VariantCapabilities o-- UndoPolicy
-GameSession --> GameResult : creates
-GameSession --> PlayStats : creates
-MoveWasRejected o-- RejectionReason
+FitLevel *-- StarThresholds
+FitLevelBuilder o-- FitPiece
+FitLevelBuilder o-- StarThresholds
+FitPiecePlaced o-- PieceId
+FitPieceRemoved o-- PieceId
+BonusMultiplierScoring --> IScoringPolicy
+RandomPieceSource --> IRandomSource
+GameSession *-- GameEngine
+GameSession --> IRandomSeeded
+GameSession --> IStarRating
+GameSession *-- ISessionPhase
+GameSession *-- MoveHistory
+GameSession --> IUndoable
+GameSession --> IRedoable
+GameSession --> ITimed
+GameEngine --> IGameRules
+GameEngine --> IScoringPolicy
+GameEngine --> IGameEventListener
+VariantCapabilities --> UndoPolicy
+MoveHistory --> UndoPolicy
+MoveHistory *-- MoveRecord
+HexBoard --> IBoardShape
+CellIterator --> IBoardShape
+AxisLineIterator --> IBoardShape
+AxisLineIterator o-- HexLine
+NeighborIterator --> IBoardShape
+RingIterator --> IBoardShape
+SlideOutcome o-- HexBoard
+SlideOutcome *-- CellMerge
+GameVariantFactory --> GameSession : creates
+GameVariantFactory --> GameEngine : creates
+GameRulesTemplate --> StateChange
+GameRulesTemplate --> ResolvedTurn : creates
 GameEngine --> PlayedTurn : creates
+GameEngine --> PlayStats : creates
+HttpProgressGateway --> ApiLimits
+GameSession --> GameResult : creates
+PlayingPhase --> PausedPhase : creates
+PausedPhase --> PlayingPhase : creates
+PlayingPhase --> FinishedPhase : creates
+MoveWasRejected o-- RejectionReason
 PlayedTurn o-- GameSnapshot
 MoveRecord o-- GameSnapshot
 GameSnapshot --> GameOutcome
 GameSnapshot --> Score
-HexBoard --> HexLine
-HexLine --> HexAxis
-ColoredPiece --> TileColor
 PlayerProgress --> GameId
 PlayerProgress --> LevelId
+VariantCapabilities o-- UndoPolicy
+GameSession o-- IStarRating
+HexBoard --> CellIterator : creates
+HexBoard --> AxisLineIterator : creates
+HexBoard --> NeighborIterator : creates
+HexBoard --> RingIterator : creates
+HexBoard --> HexCoord
+HexBoard --> HexLine
+HexLine --> HexAxis
+HexCoord --> HexDirection
+Piece --> HexCoord
+MergeSlider --> HexBoard
+MergeSlider --> SlideOutcome : creates
+MergeSlider --> IMergeable
+RandomEmptyCellPicker --> IRandomSource
+RandomEmptyCellPicker --> HexBoard
+ScoreStarRating --> Score
+HexaLinesFactory --> LinesRules : creates
+HexaFitFactory --> FitRules : creates
+HexaSortFactory --> SortRules : creates
+HexaMergeFactory --> MergeRules : creates
+HexaSortFactory --> SortStackSource : creates
+HexaFitFactory --> FitScoring : creates
+LinesRules --> PlacePiece
+FitRules --> FitMove
+SortRules --> PlaceStack
+MergeRules --> Slide
+LinesRules --> LinesState : creates
+FitRules --> FitState : creates
+SortRules --> SortState : creates
+MergeRules --> MergeState : creates
+FitLevelBuilder --> FitLevel : creates
+SortLevelBuilder --> SortLevel : creates
+FitLevelBuilder --> InvalidLevel : creates
+RotateFitPiece --> RotationDirection
+ColoredPiece --> TileColor
+FitPiece --> PieceId
+ColorStack --> TileColor
+MergeRules --> RandomEmptyCellPicker
+MergeRules o-- MergeSlider
+ICommandService --> Messages
+IQueryService --> Messages
+ICommandService --> AppError
+IQueryService --> AppError
+ApplyMoveUseCase --> ActiveGameResponse : creates
+GetActiveGameUseCase --> ActiveGameResponse : creates
+GetLevelSelectionUseCase --> LevelSlot : creates
+ILeaderboardGateway --> LeaderboardEntry
+IAuthGateway --> AuthTokens
+ILevelRepository --> LevelRef
+ISettingsRepository --> UserSettings
+IPlayableVariant --> IGameViewModel
+PlayableVariant --> GameViewModel : creates
+IGameViewModel --> GameScreenState
+IGameViewModel --> BoardGesture
+GameViewModel --> GameScreenState : creates
+BoardViewMapper --> BoardView : creates
+ResultViewModel --> ResultView : creates
+LoginViewModel --> LoginForm
+LoginViewModel --> RegisterForm
+LoginViewModel --> FormErrors
+AccountFormRules --> FieldError
+VariantCatalog o-- IPlayableVariant
+HomeViewModel --> VariantCardView : creates
+IGestureToMoveMapper --> BoardGesture
+ICellViewMapper --> CellView : creates
+IGamePanelMapper --> PanelView : creates
+VariantCardView --> SavedGameStatus
+LeaderboardRowView --> LeaderboardUnit
+TapCell --> BoardGesture
+ProgressOwners --> ProgressOwner : creates
+OwnedKeyValueStore --> ProgressOwner
+OwnedKeyValueStore --> ProgressOwners
+LocalProgressRepository --> ProgressDto
+LocalGameSessionRepository --> SavedGameDto
+LinesStateSerializer --> BoardSerializer
+FitStateSerializer --> BoardSerializer
+SortStateSerializer --> BoardSerializer
+MergeStateSerializer --> BoardSerializer
+OwnerAuthTokenRepository --> ProgressOwners
+HttpAuthGateway --> ApiRequest : creates
+HttpProgressGateway --> ApiRequest : creates
+HttpLeaderboardGateway --> ApiRequest : creates
+HexaApiClient --> ApiResponse : creates
+HttpLeaderboardGateway --> ResultSubmissionDto
+HttpLeaderboardGateway --> SentResultsLedger : creates
+HttpLeaderboardGateway --> LeaderboardEntryDto
+HttpProgressGateway --> ProgressDto
+ILeaderboardSubmission --> ResultSubmissionDto : creates
+HttpLeaderboardGateway --> ApiLimits
+CachedRemoteLevelSource --> ApiRequest : creates
+CachedRemoteLevelSource --> LevelDto : creates
+AssetLevelSource --> LevelDto : creates
 ILevelSource --> LevelDto
+CompositeLevelSource o-- ILevelSource
+LevelRepository o-- ILevelSource
+LevelGameFactoryProvider o-- ILevelSource
+LevelGameFactoryProvider o-- ILevelReader
+EndlessGameFactoryProvider o-- GameVariantFactory
+FitLevelReader --> FitLevelBuilder
+SortLevelReader --> SortLevelBuilder
+AudioFacade o-- ISoundPlayer
+LoggingDecorator o-- ICommandService
+ErrorHandlingDecorator o-- ICommandService
+PerOwnerCommand o-- ICommandService
+UseCaseAspects --> LoggingDecorator : creates
+UseCaseAspects --> ErrorHandlingDecorator : creates
+ActiveGameLogFormatter --> ActiveGameResponse
+ErrorHandlingDecorator --> AppError
+PerOwnerCommand --> ProgressOwners
+CompositionRoot --> AppDependencies : creates
+CompositionRoot --> UseCaseAspects : creates
+CompositionRoot --> IVariantModule
+HomeScreen --> HomeViewModel
+LevelSelectScreen --> LevelSelectViewModel
+ResultScreen --> ResultViewModel
+SettingsScreen --> SettingsViewModel
+LoginScreen --> LoginViewModel
+LeaderboardScreen --> LeaderboardViewModel
+GameScreen --> HexBoardView
+GameScreen --> GameHud
+GameScreen --> GameTray
+HomeScreen --> VariantCard
+HexBoardView --> HexBoardPainter : creates
+HexBoardPainter --> HexLayout
+HexBoardPainter --> CellPalette
+HexBoardPainter --> BoardView
+CellPalette --> HexaTheme
+AppNavigator --> AppDependencies
+AppNavigator --> IPlayableVariant
+HexaBlockRoot --> AppNavigator : creates
+HexaBlockRoot --> HexaBlockApp : creates
+ObservedBuilder --> ViewModelNotifier : creates
+GameTray --> TrayView
+GameHud --> GameScreenState
+VariantCard --> VariantCardView
+AppDependencies --> VariantCatalog
+AppDependencies --> HomeViewModel
 @enduml

@@ -15,7 +15,7 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | Folder | What it holds |
 | --- | --- |
 | `lib/src/audio/` | `ISoundPlayer` (the device's player), `AudioFacade` (sound effects and music, each muted on its own) and `AudioEventListener` (plays the sound of each game event) |
-| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IVariantModule` (everything particular to one variant, registered with one line), `IPlayableVariant` with its one implementation `PlayableVariant`, and `VariantCatalog` (the variants the app offers) |
+| `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IVariantModule` (everything particular to one variant; one line in layer 4 registers it), `IPlayableVariant` with its one implementation `PlayableVariant`, and `VariantCatalog` (the variants the app offers) |
 | `lib/src/variants/<variant>/` | One folder per variant: its module, its cell, gesture and panel mappers (and the Hexa Fit tray). `shared/` has what several variants use: the sounds every variant has and the shape drawn for a piece |
 | `lib/src/levels/` | `ILevelSource` and its sources (the bundled files, the server with a copy on the device, and both joined), `LevelRepository`, the level readers (one per game with levels) and the two factory providers |
 | `lib/src/http/` | `HexaApiClient` (the one place that talks HTTP, with token refresh), the three gateways, `ILeaderboardSubmission` with its three strategies, the ledger of what was already sent, `ApiLimits` (the ranges the API accepts) and `accountIdOf` (the account id inside an access token) |
@@ -232,7 +232,7 @@ A new variant is new classes, never an edit to the engine, the generic use cases
 4. **Leaderboard submission.** Reuse one of the three strategies, or implement `ILeaderboardSubmission`: which results of this game are sent, and with which fields.
 5. **Sounds.** Choose a sound id for each event of the variant (`GameEvent.name()`), next to the sounds every variant has.
 6. **Module.** Gather the parts in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
-7. **Register it.** In layer 4, add the module to `lib/frameworks/di/variants.dart`: one line. No use case, decorator or screen changes. The app also needs:
+7. **Register it.** In layer 4, add the module to `lib/frameworks/di/variants.dart`: one line registers it. No use case, decorator or screen changes. The rest is this list:
    - the title and the hint of the game in both ARB files (`lib/frameworks/l10n/arb/`), and two lines for them in `lib/frameworks/l10n/keyed_texts.dart`. A new HUD or tray key needs the same;
    - if it has levels, their folder in the assets of `pubspec.yaml`;
    - the sound files under `assets/audio/sfx/`, if they are new.

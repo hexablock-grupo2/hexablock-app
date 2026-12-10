@@ -47,7 +47,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 
 ## Architecture
 
-Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. Between packages, the `pubspec.yaml` files enforce it: layers 1 to 3 are separate pure Dart packages that do not list Flutter or any outer layer, so such an import does not compile ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md)). Inside the app (`lib/`) there is one package, so the compiler cannot help, and an architecture test checks the rule instead (see below).
+Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. Between packages, the `pubspec.yaml` files enforce it: layers 1 to 3 are separate pure Dart packages that do not list Flutter or any outer layer, so such an import does not compile ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md); all the ADRs are still marked Proposed, because the team has not reviewed them yet). Inside the app (`lib/`) there is one package, so the compiler cannot help, and an architecture test checks the rule instead (see below).
 
 | Layer | Where | What it holds |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ Not used: GoF Command (undo is solved with Memento), Prototype and Visitor. The 
 GameEngine(this._rules, this._scoring);   // rules play the turn, scoring scores it
 ```
 
-**O — Open/Closed.** A new game is new classes plus one line in [`variants.dart`](lib/frameworks/di/variants.dart); the engine, the use cases, the aspects and the screens do not change. A rule change is configuration, for example a bigger board: `HexaLinesFactory(radius: 5)`. The step-by-step example is [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
+**O — Open/Closed.** A new game is new classes, and one line in [`variants.dart`](lib/frameworks/di/variants.dart) registers it; the engine, the use cases, the aspects and the screens do not change. The rest (its texts, the barrel exports, maybe a sound row or level files) is listed in the guide. A rule change is configuration, for example a bigger board: `HexaLinesFactory(radius: 5)`. The step-by-step example is [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
 
 **L — Liskov Substitution.** Any `GameVariantFactory` can stand in for another. One contract suite runs the same promises on every variant (same seed and moves give the same game; a restored game plays the same next turn). A fifth variant adds one call to it. See [`variant_factory_contract_test.dart`](packages/hexa_variants/test/shared/variant_factory_contract_test.dart):
 

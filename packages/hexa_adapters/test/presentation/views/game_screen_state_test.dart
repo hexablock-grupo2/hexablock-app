@@ -14,6 +14,7 @@ VariantDescriptor _descriptor({
   hasRedo: hasRedo,
   timed: timed,
   leaderboardUnit: LeaderboardUnit.points,
+  maxStars: const Optional.empty(),
 );
 
 void main() {

@@ -1,3 +1,4 @@
+import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:meta/meta.dart';
 
@@ -15,6 +16,7 @@ final class VariantDescriptor {
     required this.hasRedo,
     required this.timed,
     required this.leaderboardUnit,
+    required this.maxStars,
   });
 
   final GameId gameId;
@@ -30,4 +32,7 @@ final class VariantDescriptor {
   final bool timed;
 
   final LeaderboardUnit leaderboardUnit;
+
+  /// The most stars a level can give, or empty when the variant gives none.
+  final Optional<int> maxStars;
 }

@@ -9,6 +9,7 @@ analyzer:
     - android/**
     - ios/**
     - packages/**
+    - web/**
   errors:
     # Dependency rule: importing a package that pubspec.yaml does not declare
     # is an error, not a hint.

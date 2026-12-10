@@ -34,6 +34,17 @@ void main() {
       expect(String.fromCharCodes(header), 'RIFF');
     });
 
+    test('should_write_the_same_file_when_the_app_is_opened_again', () async {
+      // Arrange
+      final before = await AudioplayersBackend().cache.load(music);
+
+      // Act
+      final after = await AudioplayersBackend().cache.load(music);
+
+      // Assert
+      expect(after, before);
+    });
+
     test('should_load_the_music_loop_when_given_its_pubspec_path', () async {
       // Arrange
       final backend = AudioplayersBackend();
@@ -96,6 +107,33 @@ void main() {
       // Assert
       final context = platform.callsOf('setAudioContext').single;
       expect(context.arguments['audioFocus'], AndroidAudioFocus.gain.value);
+    });
+
+    test('should_ask_for_no_frames_when_the_music_loops', () async {
+      // Arrange
+      final before = binding.transientCallbackCount;
+      final backend = AudioplayersBackend();
+
+      // Act
+      await backend.playLooped(music);
+
+      // Assert
+      expect(binding.transientCallbackCount, before);
+      expect(platform.callsOf('getCurrentPosition'), isEmpty);
+    });
+
+    test('should_ask_for_no_frames_when_the_music_is_resumed', () async {
+      // Arrange
+      final before = binding.transientCallbackCount;
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      await backend.pause();
+
+      // Act
+      await backend.resume();
+
+      // Assert
+      expect(binding.transientCallbackCount, before);
     });
 
     test('should_stop_the_music_when_stopped', () async {

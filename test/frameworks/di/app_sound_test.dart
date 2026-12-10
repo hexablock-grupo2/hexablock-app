@@ -14,6 +14,15 @@ void main() {
       expect(rig.heard, ['music/loop.wav']);
     });
 
+    appTest('should_draw_nothing_new_when_only_the_music_plays', (rig) async {
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.heard, ['music/loop.wav']);
+      expect(rig.tester.binding.hasScheduledFrame, isFalse);
+    });
+
     appTest('should_wait_for_the_first_tap_when_it_runs_in_a_browser', (
       rig,
     ) async {

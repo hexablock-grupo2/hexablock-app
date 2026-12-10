@@ -113,17 +113,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: HexaAppBar(title: l10n.settingsTitle),
-      body: switch (_loaded) {
-        null => const LoadingView(),
-        Failure(:final error) => ErrorView(
-          message: errorText(l10n, error),
-          onRetry: _load,
-        ),
-        Success() => ObservedBuilder(
-          viewModel: widget.viewModel,
-          builder: _content,
-        ),
-      },
+      body: SafeArea(
+        top: false,
+        child: switch (_loaded) {
+          null => const LoadingView(),
+          Failure(:final error) => ErrorView(
+            message: errorText(l10n, error),
+            onRetry: _load,
+          ),
+          Success() => ObservedBuilder(
+            viewModel: widget.viewModel,
+            builder: _content,
+          ),
+        },
+      ),
     );
   }
 

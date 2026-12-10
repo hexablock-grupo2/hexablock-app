@@ -97,9 +97,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: HexaAppBar(title: l10n.authTitle),
-      body: ObservedBuilder(
-        viewModel: widget.viewModel,
-        builder: (context) => _form(context, l10n),
+      body: SafeArea(
+        top: false,
+        child: ObservedBuilder(
+          viewModel: widget.viewModel,
+          builder: (context) => _form(context, l10n),
+        ),
       ),
     );
   }

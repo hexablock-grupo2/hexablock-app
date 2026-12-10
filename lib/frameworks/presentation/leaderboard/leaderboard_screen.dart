@@ -115,53 +115,56 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Scaffold(
       appBar: HexaAppBar(title: l10n.leaderboardTitle),
-      body: _games.isEmpty
-          ? EmptyView(message: l10n.leaderboardEmpty)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      for (final game in _games)
-                        _Choice(
-                          label: variantTitle(l10n, game.gameId),
-                          selected: game.gameId == _game.gameId,
-                          onSelected: () => _open(game),
-                        ),
-                    ],
-                  ),
-                ),
-                if (_levels.isNotEmpty)
+      body: SafeArea(
+        top: false,
+        child: _games.isEmpty
+            ? EmptyView(message: l10n.leaderboardEmpty)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        for (final level in _levels)
+                        for (final game in _games)
                           _Choice(
-                            label: l10n.leaderboardLevel(level.order),
-                            selected: _level == Optional.of(level.levelId),
-                            onSelected: () => _choose(level.levelId),
+                            label: variantTitle(l10n, game.gameId),
+                            selected: game.gameId == _game.gameId,
+                            onSelected: () => _open(game),
                           ),
                       ],
                     ),
-                  )
-                else if (!_game.hasLevels)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(
-                      l10n.leaderboardOverall,
-                      style: TextStyle(color: tokens.hudLabel),
-                    ),
                   ),
-                Expanded(child: _body(l10n)),
-              ],
-            ),
+                  if (_levels.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final level in _levels)
+                            _Choice(
+                              label: l10n.leaderboardLevel(level.order),
+                              selected: _level == Optional.of(level.levelId),
+                              onSelected: () => _choose(level.levelId),
+                            ),
+                        ],
+                      ),
+                    )
+                  else if (!_game.hasLevels)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Text(
+                        l10n.leaderboardOverall,
+                        style: TextStyle(color: tokens.hudLabel),
+                      ),
+                    ),
+                  Expanded(child: _body(l10n)),
+                ],
+              ),
+      ),
     );
   }
 

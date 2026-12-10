@@ -1,0 +1,14 @@
+# gen-l10n configuration. Localization depends on Flutter, so it lives in
+# layer 4 (lib/frameworks). Generated files are committed so the analyzer
+# works on a fresh checkout without a generation step.
+arb-dir: lib/frameworks/l10n/arb
+output-dir: lib/frameworks/l10n/generated
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+required-resource-attributes: true
+# The generated delegate list uses the flutter_localizations delegates that
+# Flutter 3.50 deprecated. The app uses its own list instead
+# (lib/frameworks/l10n/app_localizations_delegates.dart).
+header: "// ignore_for_file: deprecated_member_use"

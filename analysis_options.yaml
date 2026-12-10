@@ -1,0 +1,15 @@
+# Static analysis for the Flutter app (layer 4). CI runs
+# `flutter analyze --fatal-infos`, so any issue, even an info, fails the PR.
+# The pure Dart packages under packages/ have their own options and CI job.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - packages/**
+  errors:
+    # Dependency rule: importing a package that pubspec.yaml does not declare
+    # is an error, not a hint.
+    depend_on_referenced_packages: error

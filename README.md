@@ -287,7 +287,7 @@ Test types:
 | --- | --- | --- |
 | Unit | `packages/*/test` | Entities, rules and scoring of each variant, use cases with stub ports and a fixed clock, serializers, repositories over an in-memory store. The engine is tested with a **fake cell type**; randomness uses a **fixed seed** |
 | Integration | [`test/frameworks/di`](test/frameworks/di), `packages/hexa_adapters/test` | The real composition root with fake plugins and a fake server: play a game, hear its sound, close and reopen the app, log in, sync. The adapters run against a fake HTTP client |
-| Widget / UI | [`test/frameworks`](test/frameworks) | Screens, navigation, the board painter (including the biggest Hexa Fit figure) and the translations |
+| Widget / UI | [`test/frameworks`](test/frameworks) | Screens, navigation, the board layout and painter (the layout test fits the biggest Hexa Fit figure) and the translations |
 | Architecture | `*/test/architecture` | The dependency rule, no variant conditionals in the engine, one contract suite entry per variant |
 | Contract between variants | [`variant_factory_contract_test.dart`](packages/hexa_variants/test/shared/variant_factory_contract_test.dart) | The same promises on every factory |
 

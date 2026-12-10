@@ -1,6 +1,4 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
-// Not exported on purpose: it is the package's own step, tested directly.
-import 'package:hexa_adapters/src/shared/json_support.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:test/test.dart';
@@ -32,24 +30,29 @@ final class _MemoryStore implements IKeyValueStore {
       Success(_texts.keys.toList());
 }
 
+/// The settings that [repository] loads, failing the test if it cannot load.
+Future<UserSettings> _load(LocalSettingsRepository repository) async {
+  final loaded = await repository.load();
+  expect(loaded, isA<Success<UserSettings, AppError>>());
+  return (loaded as Success<UserSettings, AppError>).value;
+}
+
 void main() {
-  group('readOptionalField', () {
-    // ADP-OPT-01
+  group('LocalSettingsRepository', () {
     test('should_read_empty_optional_with_the_field_type_when_field_is_'
-        'missing', () {
+        'missing', () async {
       // Arrange
-      final JsonMap json = {'other': 'value'};
+      final repository = LocalSettingsRepository(_MemoryStore());
+      final saved = await repository.save(const UserSettings.defaults());
+      expect(saved, isA<Success<void, AppError>>());
 
       // Act
-      final field = readOptionalField<String>(json, 'language');
+      final settings = await _load(repository);
 
       // Assert
-      expect(field.runtimeType, equals(Empty<String>));
+      expect(settings.language.runtimeType, equals(Empty<String>));
     });
-  });
 
-  group('LocalSettingsRepository', () {
-    // ADP-OPT-02
     test(
       'should_equal_defaults_when_settings_saved_without_language',
       () async {
@@ -59,14 +62,10 @@ void main() {
         expect(saved, isA<Success<void, AppError>>());
 
         // Act
-        final loaded = await repository.load();
+        final settings = await _load(repository);
 
         // Assert
-        expect(loaded, isA<Success<UserSettings, AppError>>());
-        expect(
-          (loaded as Success<UserSettings, AppError>).value,
-          equals(const UserSettings.defaults()),
-        );
+        expect(settings, equals(const UserSettings.defaults()));
       },
     );
   });

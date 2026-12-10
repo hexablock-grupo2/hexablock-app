@@ -27,6 +27,7 @@ ActiveGameResponse<TState> describeActiveGame<
   TMove,
   TState extends IGameState<TCell>
 >(GameSession<TCell, TMove, TState> session, DateTime at) => ActiveGameResponse(
+  levelId: session.levelId(),
   snapshot: session.current(),
   paused: session.isPaused(),
   playedTime: switch (session.timed()) {

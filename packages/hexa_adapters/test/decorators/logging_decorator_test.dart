@@ -171,6 +171,7 @@ void main() {
 
     ActiveGameResponse<MergeState> responseOf(MergeState state) =>
         ActiveGameResponse(
+          levelId: const Optional.empty(),
           snapshot: GameSnapshot(
             state: state,
             score: const Score(12),

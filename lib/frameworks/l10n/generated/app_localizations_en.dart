@@ -111,7 +111,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String levelTileLabelStars(int number, int stars) {
-    return 'Level $number, $stars stars';
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+      zero: 'no stars',
+    );
+    return 'Level $number, $_temp0';
   }
 
   @override
@@ -215,7 +222,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resultStarsLabel(int stars) {
-    return '$stars stars';
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+      zero: 'No stars',
+    );
+    return '$_temp0';
   }
 
   @override

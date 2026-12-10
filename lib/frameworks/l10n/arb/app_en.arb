@@ -139,7 +139,7 @@
       }
     }
   },
-  "levelTileLabelStars": "Level {number}, {stars} stars",
+  "levelTileLabelStars": "Level {number}, {stars, plural, =0{no stars} =1{1 star} other{{stars} stars}}",
   "@levelTileLabelStars": {
     "description": "Accessibility label of an open level tile with the stars won.",
     "placeholders": {
@@ -290,7 +290,7 @@
   "@resultHome": {
     "description": "Result screen button that goes back to the home screen."
   },
-  "resultStarsLabel": "{stars} stars",
+  "resultStarsLabel": "{stars, plural, =0{No stars} =1{1 star} other{{stars} stars}}",
   "@resultStarsLabel": {
     "description": "Accessibility label of the stars won in a level.",
     "placeholders": {

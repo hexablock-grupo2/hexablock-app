@@ -32,6 +32,11 @@ class AppNavigator {
     () => dependencies.home.open(),
   );
 
+  /// Tells the screens that are shown again (the level selection after a
+  /// game) to read their data once more.
+  final RouteObserver<ModalRoute<void>> routes =
+      RouteObserver<ModalRoute<void>>();
+
   /// True while the saved game is being looked up, so a second tap on a card
   /// does not open a second game.
   bool _starting = false;
@@ -56,6 +61,7 @@ class AppNavigator {
         LevelSelectScreen(
           viewModel: dependencies.levels,
           gameId: descriptor.gameId,
+          routeObserver: routes,
           onOpenLevel: (level) => _startNew(variant, Optional.of(level)),
         ),
       );

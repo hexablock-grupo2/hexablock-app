@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -20,17 +22,22 @@ class LevelSelectScreen extends StatefulWidget {
     required this.viewModel,
     required this.gameId,
     required this.onOpenLevel,
+    this.routeObserver,
   });
 
   final LevelSelectViewModel viewModel;
   final GameId gameId;
   final void Function(LevelId level) onOpenLevel;
 
+  /// When given, the levels are read again each time this screen is shown
+  /// again, for example after a game was won on top of it.
+  final RouteObserver<ModalRoute<void>>? routeObserver;
+
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
 }
 
-class _LevelSelectScreenState extends State<LevelSelectScreen> {
+class _LevelSelectScreenState extends State<LevelSelectScreen> with RouteAware {
   /// Null while loading.
   Result<List<LevelSlotView>, AppError>? _slots;
 
@@ -38,6 +45,35 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is ModalRoute<void>) {
+      widget.routeObserver?.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.routeObserver?.unsubscribe(this);
+    super.dispose();
+  }
+
+  /// Shown again: read the levels once more, keeping the old ones on screen
+  /// until the new ones arrive.
+  @override
+  void didPopNext() {
+    unawaited(_refresh());
+  }
+
+  Future<void> _refresh() async {
+    final answer = await widget.viewModel.slots(widget.gameId);
+    if (mounted) {
+      setState(() => _slots = answer);
+    }
   }
 
   Future<void> _load() async {

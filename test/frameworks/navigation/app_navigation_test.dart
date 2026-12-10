@@ -183,6 +183,49 @@ void main() {
     });
   });
 
+  group('level selection', () {
+    testWidgets('should_reload_the_levels_when_back_returns_after_a_win', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+      final lockedBefore = find.byIcon(Icons.lock_rounded).evaluate().length;
+      await tester.tap(find.text('2'));
+      await tester.pumpAndSettle();
+      world.levelsQuery.handler = (_) async => Success([
+        for (var order = 1; order <= 3; order++)
+          LevelSlot(
+            levelId: LevelId('hexa-fit-0$order'),
+            order: order,
+            unlocked: true,
+            completed: order <= 2,
+            stars: order <= 2 ? 3 : 0,
+          ),
+      ]);
+      final game = world.fit.createGameViewModel() as FakeGameViewModel;
+      game.emit(
+        buildState(
+          gameId: 'hexa-fit',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-fit')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(lockedBefore, 1);
+      expect(find.byIcon(Icons.lock_rounded), findsNothing);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(6));
+    });
+  });
+
   group('replace a saved game', () {
     testWidgets('should_ask_before_replacing_when_a_game_is_saved', (
       tester,

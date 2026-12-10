@@ -41,13 +41,13 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 
 ## Demo / Screenshots
 
-- **Android phone (main target):** install the APK from the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases). See [Install the APK](#install-the-apk-on-an-android-phone).
-- **Web:** optional and not published. The app builds for the web (CI checks it), and `flutter run -d chrome` runs it, but the target is an Android phone.
+- **Android phone (main target):** no release exists yet. The APK appears on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
+- **Web:** not a delivery target. The app builds for the web (CI checks the build) and `flutter run -d chrome` runs it. The release workflow also tries to publish a web version, but that step may fail without blocking the APK, and it has never run.
 - **Screenshots:** planned. There is no `docs/img/` folder yet.
 
 ## Architecture
 
-Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. The compiler enforces most of it, because layers 1 to 3 are separate pure Dart packages whose `pubspec.yaml` does not list Flutter or any outer layer ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md)).
+Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. Between packages, the `pubspec.yaml` files enforce it: layers 1 to 3 are separate pure Dart packages that do not list Flutter or any outer layer, so such an import does not compile ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md)). Inside the app (`lib/`) there is one package, so the compiler cannot help, and an architecture test checks the rule instead (see below).
 
 | Layer | Where | What it holds |
 | --- | --- | --- |
@@ -119,9 +119,9 @@ The statement suggests `int` as the cell of Hexa Merge. We use `NumberTile` beca
 | `MergeSlider<TCell>` | `TCell extends IMergeable<TCell>` | The slider asks two cells whether they merge, and merges them, without knowing the variant (the example of the statement) |
 | `Optional<T>` | `T extends Object` | Forbids `Optional<int?>`, so absence has one single form |
 | `Result<T, E>` | `E extends Object` | A failure always carries a reason. `T` stays open, so `Result<void, E>` works |
-| `IVariantModule` and `VariantWiring.register` | the engine's bounds | The compiler checks that the parts of one variant (rules, serializer, mappers) fit together |
+| `IVariantModule` and `VariantWiring.register` | the engine's bounds, and `TMove extends Object` | The compiler checks that the parts of one variant (rules, serializer, mappers) fit together. `TMove` gets a bound here because the gesture mapper answers an `Optional<TMove>`, which never holds null |
 
-`TMove` has no bound in the engine: it only passes the move to the rules. Layers 2 and 3 repeat the engine's bounds where they pass these types along; their tables are in [`hexa_application`](packages/hexa_application/README.md#bounded-type-parameters) and [`hexa_adapters`](packages/hexa_adapters/README.md#bounded-type-parameters).
+`TMove` has no bound in the engine: it only passes the move to the rules. Layers 2 and 3 repeat the engine's bounds where they pass these types along, and add `TMove extends Object` where a mapper uses it; their tables are in [`hexa_application`](packages/hexa_application/README.md#bounded-type-parameters) and [`hexa_adapters`](packages/hexa_adapters/README.md#bounded-type-parameters).
 
 ## Design Patterns
 
@@ -131,9 +131,7 @@ Only patterns that exist in the code are listed.
 | --- | --- | --- | --- |
 | Creational | **Abstract Factory** (mandatory) | [`GameVariantFactory`](packages/hexa_engine/lib/src/contracts/game_variant_factory.dart), e.g. [`HexaMergeFactory`](packages/hexa_variants/lib/src/hexa_merge/hexa_merge_factory.dart) | A variant needs a matching family (shape, pieces, rules, scoring). Rules of one game are never mixed with the scoring of another |
 | Creational | Builder | [`SortLevelBuilder`](packages/hexa_variants/lib/src/hexa_sort/sort_level.dart), [`FitLevelBuilder`](packages/hexa_variants/lib/src/hexa_fit/fit_level.dart) | Build a level step by step from a JSON file and check it once, at the end |
-| Creational | Singleton by injection | [`AppComposition`](lib/frameworks/di/app_composition.dart) | One audio facade, one variant catalog, one clock; built once and passed in, with no `getInstance()` |
 | Structural | Decorator | [`LoggingDecorator`](packages/hexa_adapters/lib/src/decorators/logging_decorator.dart), [`ErrorHandlingDecorator`](packages/hexa_adapters/lib/src/decorators/error_handling_decorator.dart), [`BonusMultiplierScoring`](packages/hexa_engine/lib/src/reusable/bonus_multiplier_scoring.dart) | Add behaviour to a use case or a scoring policy without editing it |
-| Structural | Proxy | [`PerOwnerCommand`](packages/hexa_adapters/lib/src/decorators/per_owner_command.dart) | Runs a command with the use case of the account that owns the progress |
 | Structural | Adapter | [`ViewModelNotifier`](lib/frameworks/platform/view_model_notifier.dart) | Adapts our `IObservable` to Flutter's `ChangeNotifier` |
 | Structural | Composite | [`CompositeLevelSource`](packages/hexa_adapters/lib/src/levels/composite_level_source.dart) | The bundled levels and the server's levels are used as one source |
 | Structural | Facade | [`AudioFacade`](packages/hexa_adapters/lib/src/audio/audio_facade.dart) | One simple interface over music, effects and the two mute switches |
@@ -144,6 +142,11 @@ Only patterns that exist in the code are listed.
 | Behavioural | Memento | [`GameSnapshot`](packages/hexa_engine/lib/src/turn/game_snapshot.dart), [`MoveHistory`](packages/hexa_engine/lib/src/session/move_history.dart) | Undo, redo and continue a game from immutable snapshots |
 | Behavioural | Iterator | [`IHexIterator`](packages/hexa_engine/lib/src/board/hex_iterator.dart) | Walk the board by cells, axes, rings and neighbours without showing how it stores them |
 | Other | Null Object | [`OfflineServer`](packages/hexa_adapters/lib/src/offline/offline_server.dart) | An app without a server answers `offline` at once, and no use case notices |
+
+Two things that look like patterns, and what we claim about them:
+
+- `AppComposition` is built once and passed to whoever needs it, with no `getInstance()`. Nothing in the language stops a second instance, so we call it a composition root, not a Singleton.
+- [`PerOwnerCommand`](packages/hexa_adapters/lib/src/decorators/per_owner_command.dart) has the same port as the use case it forwards to and picks that use case by account when the command starts. It is a small wrapper, not a textbook Proxy or Decorator.
 
 Not used: GoF Command (undo is solved with Memento), Prototype and Visitor. The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md#8-design-patterns).
 
@@ -232,9 +235,9 @@ There is no authorization or cache decorator, on purpose: the token and its refr
 
 ### Install the APK on an Android phone
 
-This is the main way to try the app.
+This is the main way to try the app. No release exists yet: the release workflow (`release.yml`) builds the APK when a team member pushes a tag that starts with `v`, and the file appears on the Releases page. Until then, build it from the source (see below).
 
-1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a version with `-rc` in its name is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
+1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a tag with a hyphen, such as `v1.0.0-rc1`, is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
 2. **If an older test version is installed, uninstall it first.** Each release is signed with a debug key made on the build machine, so a newer APK does not install over an older one. Uninstalling deletes the games saved on that phone.
 3. Open the file on the phone and allow "install unknown apps" for your browser or file manager when Android asks.
 4. Start **HexaBlock**.

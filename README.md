@@ -302,7 +302,7 @@ CI runs on every pull request: [`flutter-app.yml`](.github/workflows/flutter-app
 
 Coverage gates per package (minimum today, goal): `hexa_common` 90 (95), `hexa_engine` 85 (90), `hexa_variants` 85 (90), `hexa_application` 80 (85), `hexa_adapters` 75 (80). The app is not gated.
 
-Current numbers: `<COUNTS>`
+Current numbers (tests that pass): `hexa_common` 26, `hexa_engine` 313, `hexa_variants` 267, `hexa_application` 120, `hexa_adapters` 910 and the app 605, 2241 in total. All of them pass, and `flutter analyze --fatal-infos` and `dart analyze --fatal-infos` report no issues.
 
 ## AI Usage Documentation
 

@@ -16,12 +16,8 @@ final class FitLevelReader implements ILevelReader<FitLevel> {
   @override
   @useResult
   Result<FitLevel, InvalidLevel> read(LevelDto dto) {
-    if (dto.schemaVersion != supportedLevelSchema) {
-      return Failure(
-        InvalidLevel(
-          '${dto.id}: schema version ${dto.schemaVersion} is not supported',
-        ),
-      );
+    if (checkSchemaVersion(dto) case Failure(:final error)) {
+      return Failure(error);
     }
     final section = dto.section;
     if (section case {

@@ -7,6 +7,10 @@ import '../dtos/level_dto.dart';
 import '../shared/json_support.dart';
 import 'level_reader.dart';
 
+/// The biggest board radius a level may ask for, so a bad file from the server
+/// cannot build a giant board. The statement's board has radius 2.
+const int maxSortRadius = 10;
+
 /// Reads a Hexa Sort level: the section holds `radius`, `goals` and `colors`
 /// (the names of [TileColor]). [SortLevelBuilder] checks the values.
 final class SortLevelReader implements ILevelReader<SortLevel> {
@@ -15,18 +19,19 @@ final class SortLevelReader implements ILevelReader<SortLevel> {
   @override
   @useResult
   Result<SortLevel, InvalidLevel> read(LevelDto dto) {
-    if (dto.schemaVersion != supportedLevelSchema) {
-      return Failure(
-        InvalidLevel(
-          '${dto.id}: schema version ${dto.schemaVersion} is not supported',
-        ),
-      );
+    if (checkSchemaVersion(dto) case Failure(:final error)) {
+      return Failure(error);
     }
     if (dto.section case {
       'radius': final int radius,
       'goals': final int goals,
       'colors': final List<dynamic> names,
     }) {
+      if (radius > maxSortRadius) {
+        return Failure(
+          InvalidLevel('${dto.id}: radius must be $maxSortRadius or less'),
+        );
+      }
       if (readEach(names, _readColor) case Present(value: final colors)) {
         return (SortLevelBuilder(LevelId(dto.id))
               ..withRadius(radius)

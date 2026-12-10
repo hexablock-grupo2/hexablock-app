@@ -6,12 +6,16 @@
 /// never imports a screen, a widget or anything in the app's `lib/`.
 library;
 
+export 'src/audio/audio_event_listener.dart';
+export 'src/audio/audio_facade.dart';
+export 'src/audio/sound_player.dart';
 export 'src/decorators/active_game_log_formatter.dart';
 export 'src/decorators/error_handling_decorator.dart';
 export 'src/decorators/logging_decorator.dart';
 export 'src/dtos/level_progress_dto.dart';
 export 'src/dtos/progress_dto.dart';
 export 'src/dtos/saved_game_dto.dart';
+export 'src/repositories/listening_game_session_repository.dart';
 export 'src/repositories/local_game_session_repository.dart';
 export 'src/repositories/local_progress_repository.dart';
 export 'src/repositories/local_settings_repository.dart';

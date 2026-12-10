@@ -81,5 +81,45 @@ void main() {
       // Assert
       expect(calls, 0);
     });
+
+    test(
+      'should_not_notify_listener_when_removed_by_another_during_notify',
+      () {
+        // Arrange
+        final viewModel = _CounterViewModel();
+        final calls = <String>[];
+        void removed() => calls.add('removed');
+        viewModel
+          ..addListener(() {
+            calls.add('remover');
+            viewModel.removeListener(removed);
+          })
+          ..addListener(removed);
+
+        // Act
+        viewModel.increment();
+
+        // Assert
+        expect(calls, ['remover']);
+      },
+    );
+
+    test('should_stop_notifying_when_disposed_during_notify', () {
+      // Arrange
+      final viewModel = _CounterViewModel();
+      final calls = <String>[];
+      viewModel
+        ..addListener(() {
+          calls.add('disposer');
+          viewModel.dispose();
+        })
+        ..addListener(() => calls.add('later'));
+
+      // Act
+      viewModel.increment();
+
+      // Assert
+      expect(calls, ['disposer']);
+    });
   });
 }

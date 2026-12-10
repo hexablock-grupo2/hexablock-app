@@ -1,0 +1,45 @@
+name: hexablock_app
+description: "HexaBlock Suite game client: one generic engine and four hexagonal puzzle variants."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_ui: ^1.1.7
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.1.0
+
+  # Layers 1 to 3 (ADR-0002). Path dependencies, not a Pub workspace.
+  hexa_adapters:
+    path: packages/hexa_adapters
+  hexa_application:
+    path: packages/hexa_application
+  hexa_common:
+    path: packages/hexa_common
+  hexa_engine:
+    path: packages/hexa_engine
+  hexa_variants:
+    path: packages/hexa_variants
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Runs gen-l10n (configured in l10n.yaml) on pub get, run and build.
+  generate: true
+  uses-material-design: true
+
+  # Asset folders are not recursive: list each folder explicitly when it is
+  # added, for example:
+  #   assets:
+  #     - assets/levels/hexa-fit/
+  #     - assets/levels/hexa-sort/

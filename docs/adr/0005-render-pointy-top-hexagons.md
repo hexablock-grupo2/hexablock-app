@@ -20,14 +20,14 @@ Axial coordinates `(q, r)` are the same for both orientations; only the conversi
 
 Option 1. The domain (`hexa_engine`, `hexa_variants`) uses axial coordinates and directions, and never refers to pixels or orientation. Layer 4 converts axial coordinates to pixels and back with a pointy-top layout (`x = √3 · (q + r / 2)`, `y = 1.5 · r`, times the cell size), and uses it for the board painter and for hit-testing. The formulas cite redblobgames.com/grids/hexagons in a code comment (§7.3).
 
-One piece of layer 3 also knows the orientation: the angle of a `Swipe` is given in screen coordinates on a pointy-top grid (south-east is 60 degrees). The gesture mapper of a variant (`IGestureToMoveMapper`) turns it into a move; the mappers of the four variants are planned.
+One piece of layer 3 also knows the orientation: the angle of a `Swipe` is given in screen coordinates on a pointy-top grid (south-east is 60 degrees). The gesture mapper of a variant (`IGestureToMoveMapper`) turns it into a move; the four mappers are in `packages/hexa_adapters/lib/src/variants/<variant>/`.
 
 ## Consequences
 
 - Easier: one renderer for the four variants, and screens that look like the statement's reference.
 - If the orientation ever changes, only the layer 4 layout and the angle table of the gesture mappers change. The engine and the rules stay untouched.
-- Planned, not on `main` yet: the layout and the board painter in `lib/frameworks/`, with tests that check known axial-to-pixel pairs and that the round trip is exact at the cell centres, plus a test that the largest Hexa Fit figure fits inside the board area.
+- Planned: the layout and the board painter in `lib/frameworks/`, with tests that check known axial-to-pixel pairs and that the round trip is exact at the cell centres, plus a test that the largest Hexa Fit figure fits inside the board area.
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code on `main`. The orientation is inferred from the statement's mockups; the team must confirm it against the images. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the code in this pull request. The orientation is inferred from the statement's mockups; the team must confirm it against the images. `AI_USAGE.md` entry: pending.

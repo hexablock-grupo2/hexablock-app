@@ -165,6 +165,23 @@ void main() {
       expect(seen, [true, false]);
     });
 
+    test('should_stop_syncing_when_a_sync_throws', () async {
+      // Arrange
+      final home = _home(
+        [FakeVariant('a')],
+        progress: ScriptedCommand<SyncProgress, void>.throwing(
+          StateError('boom'),
+        ),
+      );
+
+      // Act
+      final open = home.open();
+
+      // Assert
+      await expectLater(open, throwsStateError);
+      expect(home.state.syncing, isFalse);
+    });
+
     test('should_not_fail_when_catalog_is_empty', () async {
       // Arrange
       final home = _home([]);

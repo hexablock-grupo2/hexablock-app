@@ -26,6 +26,7 @@ final class _Rig {
     changeLanguage: language,
     setSoundMuted: sound,
     setMusicMuted: music,
+    supportedLanguages: const ['es', 'en'],
   );
 }
 
@@ -72,6 +73,7 @@ void main() {
         changeLanguage: rig.language,
         setSoundMuted: rig.sound,
         setMusicMuted: rig.music,
+        supportedLanguages: const ['es', 'en'],
       );
 
       // Act
@@ -196,12 +198,35 @@ void main() {
       expect(notifications, 1);
     });
 
-    test('should_offer_spanish_and_english_when_languages_are_listed', () {
-      // Arrange / Act
-      const languages = SettingsViewModel.supportedLanguages;
+    test('should_offer_the_given_languages_when_languages_are_listed', () {
+      // Arrange
+      final viewModel = _Rig().viewModel();
+
+      // Act
+      final languages = viewModel.supportedLanguages;
 
       // Assert
       expect(languages, ['es', 'en']);
+    });
+
+    test('should_accept_language_when_the_constructor_lists_it', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = SettingsViewModel(
+        getSettings: rig.get,
+        changeLanguage: rig.language,
+        setSoundMuted: rig.sound,
+        setMusicMuted: rig.music,
+        supportedLanguages: const ['fr'],
+      );
+
+      // Act
+      final french = await viewModel.changeLanguage(const Optional.of('fr'));
+      final spanish = await viewModel.changeLanguage(const Optional.of('es'));
+
+      // Assert
+      expect(french.isSuccess, isTrue);
+      expect(errorOf(spanish), PresentationErrors.unsupportedLanguage);
     });
   });
 }

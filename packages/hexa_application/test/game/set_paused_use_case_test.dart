@@ -1,5 +1,6 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_variants.dart';
@@ -35,10 +36,7 @@ void main() {
     test('should_save_running_game_when_resumed', () async {
       // Arrange
       final rig = PebbleRig()..withSavedGame();
-      expect(
-        (await rig.setPaused.execute(const SetPaused(true))).isSuccess,
-        isTrue,
-      );
+      await mustSucceed(rig.setPaused.execute(const SetPaused(true)));
 
       // Act
       final result = await rig.setPaused.execute(const SetPaused(false));
@@ -51,16 +49,18 @@ void main() {
     test('should_change_nothing_when_pausing_a_paused_game', () async {
       // Arrange
       final rig = PebbleRig()..withSavedGame();
-      expect(
-        (await rig.setPaused.execute(const SetPaused(true))).isSuccess,
-        isTrue,
-      );
+      rig.play([PebbleRig.first]);
+      await mustSucceed(rig.setPaused.execute(const SetPaused(true)));
 
       // Act
       final result = await rig.setPaused.execute(const SetPaused(true));
 
       // Assert
-      expect(valueOf(result).paused, isTrue);
+      final response = valueOf(result);
+      expect(response.paused, isTrue);
+      expect(response.snapshot.moves, 1);
+      expect(response.snapshot.score, const Score(10));
+      expect(rig.sessions.session.current().moves, 1);
     });
 
     test('should_not_count_paused_time_when_game_is_resumed', () async {
@@ -68,15 +68,9 @@ void main() {
       final rig = PebbleRig(factory: const PebbleFactory(timed: true))
         ..withSavedGame();
       rig.clock.advance(const Duration(seconds: 3));
-      expect(
-        (await rig.setPaused.execute(const SetPaused(true))).isSuccess,
-        isTrue,
-      );
+      await mustSucceed(rig.setPaused.execute(const SetPaused(true)));
       rig.clock.advance(const Duration(minutes: 10));
-      expect(
-        (await rig.setPaused.execute(const SetPaused(false))).isSuccess,
-        isTrue,
-      );
+      await mustSucceed(rig.setPaused.execute(const SetPaused(false)));
       rig.clock.advance(const Duration(seconds: 2));
 
       // Act

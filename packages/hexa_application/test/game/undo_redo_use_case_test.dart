@@ -63,12 +63,31 @@ void main() {
       expect(rig.journal, ['save']);
     });
 
+    test(
+      'should_offer_redo_when_a_move_is_undone_in_a_variant_with_redo',
+      () async {
+        // Arrange
+        final rig = PebbleRig(
+          factory: const PebbleFactory(undoUses: 2, redo: true),
+        )..withSavedGame();
+        rig.play([PebbleRig.first]);
+
+        // Act
+        final result = await rig.undoMove.execute(const UndoMove());
+
+        // Assert
+        final response = valueOf(result);
+        expect(response.canRedo, isTrue);
+        expect(response.canUndo, isFalse);
+      },
+    );
+
     test('should_fail_with_no_undos_left_when_limit_is_spent', () async {
       // Arrange
       final rig = PebbleRig(factory: const PebbleFactory(undoUses: 1))
         ..withSavedGame();
       rig.play([PebbleRig.first]);
-      expect((await rig.undoMove.execute(const UndoMove())).isSuccess, isTrue);
+      await mustSucceed(rig.undoMove.execute(const UndoMove()));
       rig.play([PebbleRig.second]);
 
       // Act
@@ -103,7 +122,7 @@ void main() {
         final rig = PebbleRig(factory: const PebbleFactory(undoUses: 1))
           ..withSavedGame();
         rig.play([PebbleRig.first]);
-        expect(rig.sessions.session.pause(rig.clock.now()).isSuccess, isTrue);
+        requireSuccess(rig.sessions.session.pause(rig.clock.now()));
 
         // Act
         final result = await rig.undoMove.execute(const UndoMove());
@@ -175,10 +194,7 @@ void main() {
         // Arrange
         final rig = PebbleRig(factory: withRedo)..withSavedGame();
         rig.play([PebbleRig.first]);
-        expect(
-          (await rig.undoMove.execute(const UndoMove())).isSuccess,
-          isTrue,
-        );
+        await mustSucceed(rig.undoMove.execute(const UndoMove()));
         rig.journal.clear();
 
         // Act
@@ -193,30 +209,13 @@ void main() {
       },
     );
 
-    test('should_offer_redo_when_a_move_was_undone', () async {
-      // Arrange
-      final rig = PebbleRig(factory: withRedo)..withSavedGame();
-      rig.play([PebbleRig.first]);
-
-      // Act
-      final result = await rig.undoMove.execute(const UndoMove());
-
-      // Assert
-      final response = valueOf(result);
-      expect(response.canRedo, isTrue);
-      expect(response.canUndo, isFalse);
-    });
-
     test(
       'should_fail_with_storage_unavailable_when_redone_game_cannot_be_saved',
       () async {
         // Arrange
         final rig = PebbleRig(factory: withRedo)..withSavedGame();
         rig.play([PebbleRig.first]);
-        expect(
-          (await rig.undoMove.execute(const UndoMove())).isSuccess,
-          isTrue,
-        );
+        await mustSucceed(rig.undoMove.execute(const UndoMove()));
         rig.sessions.saveFailure = storageDown;
 
         // Act

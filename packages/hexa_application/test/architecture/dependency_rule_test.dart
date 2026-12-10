@@ -9,6 +9,9 @@ import 'package:test/test.dart';
 
 const _allowedPackages = {'hexa_common', 'hexa_engine', 'meta'};
 
+// Pure Dart only: no dart:io, dart:ui or Flutter.
+const _allowedDartLibraries = {'dart:async', 'dart:core'};
+
 final _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
   multiLine: true,
@@ -41,6 +44,7 @@ void main() {
             final isRelative = !target.contains(':');
             final isAllowed =
                 isRelative ||
+                _allowedDartLibraries.contains(target) ||
                 (target.startsWith('package:') &&
                     _allowedPackages.contains(
                       target.substring(8).split('/').first,

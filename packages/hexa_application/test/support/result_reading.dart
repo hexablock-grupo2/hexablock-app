@@ -7,6 +7,27 @@ T valueOf<T>(Result<T, AppError> result) => switch (result) {
   Failure(:final error) => throw StateError('Expected a success, got $error'),
 };
 
+/// Stops the test with a clear message when a setup step failed, so the
+/// Arrange part never relies on `expect`.
+void requireSuccess<T, E extends Object>(Result<T, E> result) {
+  if (result case Failure(:final error)) {
+    throw StateError('A setup step failed: $error');
+  }
+}
+
+/// Waits for [pending] and requires it to be a success.
+Future<void> mustSucceed<T, E extends Object>(
+  Future<Result<T, E>> pending,
+) async => requireSuccess(await pending);
+
+/// Waits for [pending] and requires it to be a failure: a setup step that
+/// is meant to go wrong, such as a first attempt before a retry.
+Future<void> mustFail<T, E extends Object>(Future<Result<T, E>> pending) async {
+  if (await pending case Success(:final value)) {
+    throw StateError('A setup step should have failed, but gave $value');
+  }
+}
+
 /// The error of a failed [result]. Fails the test when it is a success.
 AppError errorOf<T>(Result<T, AppError> result) => switch (result) {
   Failure(:final error) => error,

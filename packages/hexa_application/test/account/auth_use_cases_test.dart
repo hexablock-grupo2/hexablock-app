@@ -68,11 +68,10 @@ void main() {
     test('should_keep_the_previous_tokens_when_a_second_login_fails', () async {
       // Arrange
       final login = LoginUseCase(gateway, tokens);
-      expect(
-        (await login.execute(
+      await mustSucceed(
+        login.execute(
           const Login(email: 'ana@example.com', password: 'secret-pass'),
-        )).isSuccess,
-        isTrue,
+        ),
       );
       gateway.loginFailure = wrongCredentials;
 

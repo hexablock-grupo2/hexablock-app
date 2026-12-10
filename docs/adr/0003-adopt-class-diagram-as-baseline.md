@@ -28,7 +28,7 @@ Option 1. The class diagram in `docs/diagrams` is the baseline. Its notation is 
 | D4 | `«interface»` | `abstract interface class` | Dart 3 class modifiers express "contract only". |
 | D5 | `CellView { q, r, color, label }` | Adds `layers: List<String>` (palette tokens, bottom to top; empty by default) | Hexa Sort draws stacks. The generic painter needs the data without a conditional on the variant. |
 | D6 | Repositories hold `SharedPreferences` | Repositories save through `IKeyValueStore` of layer 3; layer 4 implements it | Layer 3 stays pure Dart (ADR-0002). The earlier "withdrawn" note for this row is superseded. |
-| D7 | View models answer `Promise<Result<T, AppError>>` | The same, and a view model that changes without a user call also implements `IObservable` | Timer ticks and engine events change the screen by themselves (ADR-0004). |
+| D7 | View models answer `Promise<Result<T, AppError>>` | The same, and the game view model also implements `IObservable` | Its state changes while an action runs (busy, then the new board), so the screen listens to it (ADR-0004). |
 | D8 | `ICommandService<TCommand>`, answers `void` | `ICommandService<TCommand, TResponse>` | A game command answers the game as it is afterwards, because the move that ends a game also deletes the saved game. |
 
 ## Consequences
@@ -39,7 +39,7 @@ Option 1. The class diagram in `docs/diagrams` is the baseline. Its notation is 
   - the repositories are drawn as `SharedPrefs*Repository` holding `SharedPreferences`, and the code has `Local*Repository` over `IKeyValueStore`;
   - `AudioFacade` is drawn holding an `AudioPlayer`, and the code uses `ISoundPlayer`;
   - the decorators are drawn as `LoggingCommandDecorator`, `AuthorizationCommandDecorator` and `CachingQueryDecorator`; the code has `LoggingDecorator` and `ErrorHandlingDecorator`, which wrap both ports. `UseCaseAspects` wires them in a fixed order: logging outside, error handling inside. The token and its refresh live in `HexaApiClient`, not in a decorator, because the refresh needs the HTTP exchange. There is no caching decorator;
-  - the types added in layer 3 since version 4 are not drawn, for example `IObservable`, `ObservableViewModel`, `IVariantModule` with the four variant modules, `ISoundPlayer`, `ISecureKeyValueStore`, `IAssetReader`, `HexaApiClient` and `UseCaseAspects`.
+  - the types added in layer 3 since version 4 are not drawn, for example `IObservable`, `ObservableViewModel`, `IVariantModule` with the four variant modules, `ISoundPlayer`, `ISecureKeyValueStore`, `IAssetReader`, `HexaApiClient`, `OfflineServer`, `LevelGameFactoryProvider`, `ILeaderboardSubmission` with its strategies, `SentResultsLedger` and `UseCaseAspects`.
 - To do: update the model with these changes, rebuild the diagram, and draw the layers and extensibility diagrams. Any later change to an engine contract needs an amendment to this ADR.
 
 ## AI assistance

@@ -28,6 +28,8 @@ export 'src/http/api_request.dart';
 export 'src/http/api_response.dart';
 export 'src/http/auth_token_source.dart';
 export 'src/http/hexa_api_client.dart';
+export 'src/http/http_auth_gateway.dart';
+export 'src/http/http_progress_gateway.dart';
 export 'src/http/leaderboard_submission.dart';
 export 'src/levels/asset_level_source.dart';
 export 'src/levels/asset_reader.dart';

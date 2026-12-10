@@ -253,6 +253,28 @@ void main() {
       expect(find.text('3'), findsOneWidget);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(6));
     });
+
+    testWidgets('should_keep_the_old_levels_when_the_reload_fails', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+      await tester.tap(find.text('2'));
+      await tester.pumpAndSettle();
+      world.levelsQuery.handler = (_) async =>
+          const Failure(AppError.storageUnavailable());
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+    });
   });
 
   group('replace a saved game', () {

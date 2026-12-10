@@ -7,11 +7,15 @@ import 'package:hexa_common/hexa_common.dart';
 /// (`flutter_secure_storage`): the Keystore on Android, the browser's crypto
 /// on the web.
 ///
-/// On Android the plugin drops what it can no longer decrypt (for example
-/// after a restore on another phone), so the player has to log in again.
+/// On Android, `resetOnError` makes the plugin drop what it can no longer
+/// decrypt (for example after a restore on another phone) instead of failing
+/// for good, so the player only has to log in again. It is the plugin's
+/// default; it is set here so that a plugin update cannot change it.
 final class SecureStorageKeyValueStore implements ISecureKeyValueStore {
   const SecureStorageKeyValueStore([
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
+    FlutterSecureStorage storage = const FlutterSecureStorage(
+      aOptions: AndroidOptions(resetOnError: true),
+    ),
   ]) : _storage = storage;
 
   final FlutterSecureStorage _storage;

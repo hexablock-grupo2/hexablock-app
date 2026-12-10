@@ -22,6 +22,14 @@ abstract final class AdapterErrors {
     'The server answered with data the app cannot read.',
   );
 
+  /// The request cannot be written as a URL (a route part such as `..`), so
+  /// nothing was sent. It is a mistake in the app, not a failure of the
+  /// network.
+  static const AppError invalidRequest = AppError(
+    'invalid-request',
+    'The request cannot be sent: its route is not valid.',
+  );
+
   /// The request needs an account and there is no valid session: nobody is
   /// logged in, or the server refused the refresh token. The player has to
   /// log in again. It has the code the server uses for the same case.

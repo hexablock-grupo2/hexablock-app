@@ -65,7 +65,7 @@ void main() {
   final base = Uri.parse('https://api.example.test');
   const authenticatedGet = ApiRequest(
     method: 'GET',
-    path: '/progress',
+    segments: ['progress'],
     authenticated: true,
   );
 
@@ -109,7 +109,7 @@ void main() {
         final result = await client.send(
           const ApiRequest(
             method: 'GET',
-            path: '/leaderboards/hexa-fit',
+            segments: ['leaderboards', 'hexa-fit'],
             query: {'levelId': 'hexa-fit-01', 'limit': '5'},
           ),
         );
@@ -134,7 +134,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: 'progress'),
+        const ApiRequest(method: 'GET', segments: ['progress']),
       );
 
       // Assert
@@ -148,7 +148,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/progress'),
+        const ApiRequest(method: 'GET', segments: ['progress']),
       );
 
       // Assert
@@ -164,7 +164,7 @@ void main() {
       final result = await client.send(
         const ApiRequest(
           method: 'post',
-          path: '/auth/login',
+          segments: ['auth', 'login'],
           body: Optional.of({'email': 'ana@example.com', 'password': 'pw'}),
         ),
       );
@@ -190,7 +190,7 @@ void main() {
       await client.send(
         const ApiRequest(
           method: 'GET',
-          path: '/games/hexa-fit/levels',
+          segments: ['games', 'hexa-fit', 'levels'],
           headers: {'If-None-Match': '"etag-1"'},
         ),
       );
@@ -208,7 +208,7 @@ void main() {
 
         // Act
         await client.send(
-          const ApiRequest(method: 'GET', path: '/leaderboards/x'),
+          const ApiRequest(method: 'GET', segments: ['leaderboards', 'x']),
         );
 
         // Assert
@@ -241,7 +241,7 @@ void main() {
       await client.send(
         const ApiRequest(
           method: 'GET',
-          path: '/progress',
+          segments: ['progress'],
           authenticated: true,
           headers: {'Authorization': 'Bearer forged'},
         ),
@@ -249,6 +249,124 @@ void main() {
 
       // Assert
       expect(sent.single.headers['authorization'], 'Bearer access-1');
+    });
+
+    test('should_not_follow_redirects_when_sending', () async {
+      // Arrange
+      final client = clientFor((_) async => http.Response('', 204));
+
+      // Act
+      await client.send(const ApiRequest(method: 'GET', segments: ['x']));
+
+      // Assert
+      expect(sent.single.followRedirects, isFalse);
+    });
+
+    test(
+      'should_keep_each_segment_whole_when_ids_have_special_characters',
+      () async {
+        // Arrange
+        final client = clientFor((_) async => _json(200, <Object>[]));
+        const id = 'a b/c?d#e%f+g&h=i é';
+
+        // Act
+        final result = await client.send(
+          const ApiRequest(method: 'GET', segments: ['games', id, 'levels']),
+        );
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(sent.single.url.pathSegments, ['games', id, 'levels']);
+        expect(sent.single.url.hasQuery, isFalse);
+        expect(sent.single.url.hasFragment, isFalse);
+      },
+    );
+
+    test(
+      'should_round_trip_query_values_when_they_have_special_characters',
+      () async {
+        // Arrange
+        final client = clientFor((_) async => _json(200, <Object>[]));
+        const query = {
+          'space key': 'a b',
+          'amp': 'x&y',
+          'eq': 'x=y',
+          'hash': 'x#y',
+          'plus': 'x+y',
+          'accent': 'é ñ',
+          'slash': 'x/y',
+        };
+
+        // Act
+        final result = await client.send(
+          const ApiRequest(method: 'GET', segments: ['x'], query: query),
+        );
+
+        // Assert
+        expect(result.isSuccess, isTrue);
+        expect(sent.single.url.queryParameters, query);
+        expect(sent.single.url.hasFragment, isFalse);
+      },
+    );
+
+    test('should_not_send_when_a_segment_is_a_dot_segment_or_empty', () async {
+      // Arrange
+      final client = clientFor((_) async => _json(200, <Object>[]));
+
+      // Act
+      final results = [
+        for (final bad in ['..', '.', ''])
+          await client.send(
+            ApiRequest(method: 'GET', segments: ['games', bad, 'levels']),
+          ),
+      ];
+
+      // Assert
+      expect(results.map(errorOf), everyElement(AdapterErrors.invalidRequest));
+      expect(sent, isEmpty);
+    });
+
+    test('should_ignore_the_query_and_fragment_of_the_base_url', () async {
+      // Arrange
+      final client = clientFor(
+        (_) async => _json(200, <Object>[]),
+        baseUrl: Uri.parse('https://example.test/api?x=1#top'),
+      );
+
+      // Act
+      await client.send(const ApiRequest(method: 'GET', segments: ['x']));
+
+      // Assert
+      expect(sent.single.url.toString(), 'https://example.test/api/x');
+    });
+
+    test('should_keep_the_port_when_base_url_has_one', () async {
+      // Arrange
+      final client = clientFor(
+        (_) async => _json(200, <Object>[]),
+        baseUrl: Uri.parse('http://localhost:3000'),
+      );
+
+      // Act
+      await client.send(const ApiRequest(method: 'GET', segments: ['x']));
+
+      // Assert
+      expect(sent.single.url.toString(), 'http://localhost:3000/x');
+    });
+
+    test('should_throw_when_base_url_is_not_http_or_https', () {
+      // Arrange
+      final ftp = Uri.parse('ftp://example.test');
+
+      // Act
+      HexaApiClient build() => HexaApiClient(
+        client: MockClient((_) async => http.Response('', 200)),
+        baseUrl: ftp,
+        tokens: tokens,
+      );
+
+      // Assert
+      expect(build, throwsArgumentError);
     });
 
     test('should_throw_when_base_url_is_not_absolute', () {
@@ -282,7 +400,7 @@ void main() {
 
       // Act
       final response = valueOf(
-        await client.send(const ApiRequest(method: 'GET', path: '/x')),
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
       );
 
       // Assert
@@ -299,7 +417,9 @@ void main() {
 
       // Act
       final response = valueOf(
-        await client.send(const ApiRequest(method: 'PUT', path: '/progress')),
+        await client.send(
+          const ApiRequest(method: 'PUT', segments: ['progress']),
+        ),
       );
 
       // Assert
@@ -316,7 +436,7 @@ void main() {
         // Act
         final response = valueOf(
           await client.send(
-            const ApiRequest(method: 'POST', path: '/auth/register'),
+            const ApiRequest(method: 'POST', segments: ['auth', 'register']),
           ),
         );
 
@@ -335,10 +455,12 @@ void main() {
 
       // Act
       final put = valueOf(
-        await client.send(const ApiRequest(method: 'PUT', path: '/progress')),
+        await client.send(
+          const ApiRequest(method: 'PUT', segments: ['progress']),
+        ),
       );
       final get = valueOf(
-        await client.send(const ApiRequest(method: 'GET', path: '/x')),
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
       );
 
       // Assert
@@ -354,11 +476,24 @@ void main() {
 
       // Act
       final response = valueOf(
-        await client.send(const ApiRequest(method: 'GET', path: '/x')),
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
       );
 
       // Assert
       expect(response.status, 304);
+      expect(response.json.isPresent, isFalse);
+    });
+
+    test('should_answer_empty_json_when_success_body_is_blank', () async {
+      // Arrange
+      final client = clientFor((_) async => http.Response('  \n', 200));
+
+      // Act
+      final response = valueOf(
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
+      );
+
+      // Assert
       expect(response.json.isPresent, isFalse);
     });
 
@@ -368,7 +503,7 @@ void main() {
 
       // Act
       final response = valueOf(
-        await client.send(const ApiRequest(method: 'GET', path: '/x')),
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
       );
 
       // Assert
@@ -378,16 +513,13 @@ void main() {
     test('should_read_accents_when_body_is_utf8', () async {
       // Arrange
       final client = clientFor(
-        (_) async => http.Response.bytes(
-          utf8.encode('{"player":"Ñandú"}'),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        ),
+        (_) async =>
+            http.Response.bytes(utf8.encode('{"player":"Ñandú"}'), 200),
       );
 
       // Act
       final response = valueOf(
-        await client.send(const ApiRequest(method: 'GET', path: '/x')),
+        await client.send(const ApiRequest(method: 'GET', segments: ['x'])),
       );
 
       // Assert
@@ -404,7 +536,7 @@ void main() {
 
         // Act
         final result = await client.send(
-          const ApiRequest(method: 'GET', path: '/x'),
+          const ApiRequest(method: 'GET', segments: ['x']),
         );
 
         // Assert
@@ -420,7 +552,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'POST', path: '/auth/register'),
+        const ApiRequest(method: 'POST', segments: ['auth', 'register']),
       );
 
       // Assert
@@ -436,7 +568,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -451,7 +583,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -468,7 +600,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -481,7 +613,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -498,7 +630,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -513,11 +645,29 @@ void main() {
 
         // Act
         final result = await client.send(
-          const ApiRequest(method: 'GET', path: '/x'),
+          const ApiRequest(method: 'GET', segments: ['x']),
         );
 
         // Assert
         expect(errorOf(result).code, 'http-301');
+      },
+    );
+
+    test(
+      'should_answer_network_unavailable_when_client_throws_another_exception',
+      () async {
+        // Arrange
+        final client = clientFor(
+          (_) async => throw const FormatException('tls handshake failed'),
+        );
+
+        // Act
+        final result = await client.send(
+          const ApiRequest(method: 'GET', segments: ['x']),
+        );
+
+        // Assert
+        expect(errorOf(result), AdapterErrors.networkUnavailable);
       },
     );
 
@@ -529,7 +679,7 @@ void main() {
 
       // Act
       final result = await client.send(
-        const ApiRequest(method: 'GET', path: '/x'),
+        const ApiRequest(method: 'GET', segments: ['x']),
       );
 
       // Assert
@@ -544,7 +694,7 @@ void main() {
 
         // Act
         final result = await client.send(
-          const ApiRequest(method: 'GET', path: '/x'),
+          const ApiRequest(method: 'GET', segments: ['x']),
         );
 
         // Assert
@@ -561,7 +711,7 @@ void main() {
 
         // Act
         final result = await client.send(
-          const ApiRequest(method: 'GET', path: '/x'),
+          const ApiRequest(method: 'GET', segments: ['x']),
         );
 
         // Assert
@@ -569,12 +719,62 @@ void main() {
       },
     );
 
+    test('should_send_a_post_once_when_it_times_out', () async {
+      // Arrange
+      final never = Completer<http.Response>();
+      final client = clientFor((_) => never.future, timeout: Duration.zero);
+
+      // Act
+      final result = await client.send(
+        const ApiRequest(
+          method: 'POST',
+          segments: ['leaderboards', 'hexa-lines', 'results'],
+          body: Optional.of({'outcome': 'defeat', 'score': 10}),
+        ),
+      );
+      await _settle();
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.networkUnavailable);
+      expect(sent, hasLength(1));
+    });
+
+    test('should_fail_with_invalid_response_when_body_is_not_utf8', () async {
+      // Arrange
+      final client = clientFor(
+        (_) async => http.Response.bytes([0x7b, 0xff, 0xfe, 0x7d], 200),
+      );
+
+      // Act
+      final result = await client.send(
+        const ApiRequest(method: 'GET', segments: ['x']),
+      );
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.invalidResponse);
+    });
+
+    test('should_map_status_code_when_error_body_is_not_utf8', () async {
+      // Arrange
+      final client = clientFor(
+        (_) async => http.Response.bytes([0xff, 0xfe], 500),
+      );
+
+      // Act
+      final result = await client.send(
+        const ApiRequest(method: 'GET', segments: ['x']),
+      );
+
+      // Assert
+      expect(errorOf(result).code, 'http-500');
+    });
+
     test('should_not_expose_the_body_or_tokens_when_printing_requests_and_responses', () async {
       // Arrange
       final client = clientFor((_) async => _tokenPair(1));
       const request = ApiRequest(
         method: 'POST',
-        path: '/auth/login',
+        segments: ['auth', 'login'],
         body: Optional.of({'password': 'secret-password'}),
         headers: {'Authorization': 'Bearer secret-token'},
       );
@@ -589,6 +789,32 @@ void main() {
   });
 
   group('HexaApiClient token source failures', () {
+    test('should_fail_with_the_source_error_when_session_cannot_be_checked_after_refresh', () async {
+      // Arrange
+      final source = _ScriptedTokenSource([
+        Success(Optional.of(_tokens(1))),
+        Success(Optional.of(_tokens(1))),
+        const Failure(AppError.storageUnavailable()),
+      ]);
+      final client = HexaApiClient(
+        client: MockClient((request) async {
+          sent.add(request);
+          return request.url.path == '/auth/refresh'
+              ? _tokenPair(2)
+              : _error(401, 'unauthenticated');
+        }),
+        baseUrl: base,
+        tokens: source,
+      );
+
+      // Act
+      final result = await client.send(authenticatedGet);
+
+      // Assert
+      expect(errorOf(result), const AppError.storageUnavailable());
+      expect(sentTo('/progress'), hasLength(1));
+    });
+
     test(
       'should_fail_with_the_source_error_when_tokens_cannot_be_read',
       () async {
@@ -668,7 +894,6 @@ void main() {
       },
     );
 
-    // should_refresh_once_and_retry_when_401
     test('should_refresh_once_and_retry_when_401', () async {
       // Arrange
       await logIn(1);
@@ -716,7 +941,7 @@ void main() {
         });
         const put = ApiRequest(
           method: 'PUT',
-          path: '/progress',
+          segments: ['progress'],
           authenticated: true,
           body: Optional.of([
             {'gameId': 'hexa-lines', 'bestScore': 120, 'levels': <Object>[]},
@@ -781,7 +1006,7 @@ void main() {
       final slow = client.send(
         const ApiRequest(
           method: 'GET',
-          path: '/progress',
+          segments: ['progress'],
           authenticated: true,
           headers: {'x-slow': '1'},
         ),
@@ -876,7 +1101,7 @@ void main() {
 
         // Act
         final result = await client.send(
-          const ApiRequest(method: 'POST', path: '/auth/login'),
+          const ApiRequest(method: 'POST', segments: ['auth', 'login']),
         );
 
         // Assert
@@ -984,6 +1209,82 @@ void main() {
         expect(sentTo('/progress'), hasLength(1));
       },
     );
+
+    test(
+      'should_not_save_tokens_when_player_logs_out_during_the_refresh',
+      () async {
+        // Arrange
+        await logIn(1);
+        final refreshGate = Completer<void>();
+        final client = clientFor((request) async {
+          if (request.url.path == '/auth/refresh') {
+            await refreshGate.future;
+            return _tokenPair(2);
+          }
+          return _error(401, 'unauthenticated');
+        });
+        final pending = client.send(authenticatedGet);
+        await _settle();
+        await mustSucceed(tokens.clear());
+
+        // Act
+        refreshGate.complete();
+        final result = await pending;
+
+        // Assert
+        expect(errorOf(result), AdapterErrors.unauthenticated);
+        expect(valueOf(await tokens.current()).isPresent, isFalse);
+        expect(sentTo('/progress'), hasLength(1));
+      },
+    );
+
+    test('should_keep_new_tokens_when_player_logs_in_during_a_refresh_that_succeeds', () async {
+      // Arrange
+      await logIn(1);
+      final refreshGate = Completer<void>();
+      final client = clientFor((request) async {
+        if (request.url.path == '/auth/refresh') {
+          await refreshGate.future;
+          return _tokenPair(2);
+        }
+        return _error(401, 'unauthenticated');
+      });
+      final pending = client.send(authenticatedGet);
+      await _settle();
+      await logIn(5);
+
+      // Act
+      refreshGate.complete();
+      final result = await pending;
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.unauthenticated);
+      expect(valueOf(await tokens.current()), Optional.of(_tokens(5)));
+      expect(sentTo('/progress'), hasLength(1));
+    });
+
+    test('should_keep_new_tokens_when_player_logs_in_during_a_refresh_answered_401', () async {
+      // Arrange
+      await logIn(1);
+      final refreshGate = Completer<void>();
+      final client = clientFor((request) async {
+        if (request.url.path == '/auth/refresh') {
+          await refreshGate.future;
+        }
+        return _error(401, 'unauthenticated');
+      });
+      final pending = client.send(authenticatedGet);
+      await _settle();
+      await logIn(5);
+
+      // Act
+      refreshGate.complete();
+      final result = await pending;
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.unauthenticated);
+      expect(valueOf(await tokens.current()), Optional.of(_tokens(5)));
+    });
 
     test('should_fail_unauthenticated_when_player_logs_out_while_request_is_pending', () async {
       // Arrange

@@ -12,11 +12,17 @@ Hexa Lines and Hexa Merge have no levels.
 Every file holds `id` (the file name without `.json`), `gameId` (the folder name), `order`
 (position in the game), `schemaVersion` and a `section` with the game-specific data.
 Coordinates are axial (`q`, `r`). `FitLevelBuilder` and `SortLevelBuilder` in the
-`hexa_variants` package reject malformed levels.
+`hexa_variants` package reject malformed levels; the level readers of `hexa_adapters` turn each
+file into a level with them.
 
-There is no manifest: the app lists the files with Flutter's `AssetManifest`, so a new level is
-just a new file in the right folder (each folder must be declared in `pubspec.yaml`, because
-asset folders are not recursive).
+There is no manifest: `AssetLevelSource` (in `hexa_adapters`) lists the files of a game's folder
+through `IAssetReader`, so a new level is just a new file in the right folder. Layer 4 will
+implement `IAssetReader` with Flutter's asset bundle, and each folder must then be declared in
+`pubspec.yaml`, because asset folders are not recursive. Neither is done yet: the `assets:`
+section of `pubspec.yaml` is still a comment.
+
+The levels can also come from the API: `CachedRemoteLevelSource` saves them on the device, and
+`CompositeLevelSource` joins them with these files.
 
 ## Source of truth
 
@@ -30,8 +36,4 @@ npm run levels:sync -- <path to this repository>/assets/levels
 ```
 
 The command copies the app's files into the API's `levels/` folder, refreshes the API manifest
-and **deletes every `.json` in the API's level subfolders that the app does not have**. That
-includes the API's test-only `fixtures/` files, so restore them from git after a sync if the API
-tests need them.
-
-The API's `fixtures/` folder is not part of the app and is never copied here.
+and **deletes every `.json` in the API's level subfolders that the app does not have**.

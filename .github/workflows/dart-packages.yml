@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run still going for the same ref.
+# Runs on main are never cancelled.
+concurrency:
+  group: dart-packages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   package:
     name: package (${{ matrix.package }})
@@ -50,13 +56,16 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
         with:
-          # Same Dart as the Flutter SDK the team uses (Flutter 3.50.2).
+          # The Dart that ships with the Flutter SDK the team uses locally
+          # (Flutter 3.50.2 ships Dart 3.14.2).
           sdk: 3.14.2
 
       - name: Require tests
+        env:
+          PACKAGE: ${{ matrix.package }}
         run: |
           if ! find test -name '*_test.dart' -print -quit 2>/dev/null | grep -q .; then
-            echo "::error::${{ matrix.package }} has no tests (test/**/*_test.dart)."
+            echo "::error::$PACKAGE has no tests (test/**/*_test.dart)."
             exit 1
           fi
 
@@ -76,10 +85,11 @@ jobs:
 
       - name: Check coverage gate
         env:
+          PACKAGE: ${{ matrix.package }}
           MIN_COVERAGE: ${{ matrix.min_coverage }}
           TARGET_COVERAGE: ${{ matrix.target_coverage }}
         run: |
-          awk -F: -v min="$MIN_COVERAGE" -v target="$TARGET_COVERAGE" -v pkg="${{ matrix.package }}" '
+          awk -F: -v min="$MIN_COVERAGE" -v target="$TARGET_COVERAGE" -v pkg="$PACKAGE" '
             /^LF:/ { found += $2 }
             /^LH:/ { hit += $2 }
             END {

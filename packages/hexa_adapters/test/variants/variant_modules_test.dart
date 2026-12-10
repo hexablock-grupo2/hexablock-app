@@ -43,6 +43,8 @@ final class _ModuleCase {
     required this.startCells,
     required this.progress,
     required this.result,
+    required this.level,
+    required this.stars,
   });
 
   final String name;
@@ -72,7 +74,12 @@ final class _ModuleCase {
   final Map<HexCoord, Object> Function() restoredCells;
 
   final IProgressModel progress;
+
+  /// A won game (or a lost endless one) to record, the level it was played
+  /// on and the stars it is worth. Both are empty for the endless variants.
   final GameResult result;
+  final LevelId? level;
+  final int stars;
 }
 
 const _shared = <GameEvent>[
@@ -103,6 +110,8 @@ _ModuleCase _caseOf<
   required BoardGesture gesture,
   required int cellCount,
   required GameResult result,
+  LevelId? level,
+  int stars = 0,
 }) {
   TState start() => factory.createSession(1, _at).current().state;
   return _ModuleCase(
@@ -131,6 +140,8 @@ _ModuleCase _caseOf<
     },
     progress: module.progressModel(),
     result: result,
+    level: level,
+    stars: stars,
   );
 }
 
@@ -191,6 +202,7 @@ List<_ModuleCase> _cases() => [
       score: Score(300),
       stars: Optional.empty(),
     ),
+    level: const LevelId('sort-test'),
   ),
   _caseOf(
     module: HexaFitModule(
@@ -211,6 +223,8 @@ List<_ModuleCase> _cases() => [
       score: Score(1500),
       stars: Optional.of(2),
     ),
+    level: const LevelId('fit-test'),
+    stars: 2,
   ),
 ];
 
@@ -230,10 +244,11 @@ void main() {
       group(variant.name, () {
         test('should_describe_the_variant_like_its_factory_when_built', () {
           // Arrange
-          final descriptor = variant.descriptor;
+          final module = variant;
 
           // Act
-          final capabilities = variant.capabilities;
+          final descriptor = module.descriptor;
+          final capabilities = module.capabilities;
 
           // Assert
           expect(descriptor.gameId, variant.factoryId);
@@ -243,6 +258,7 @@ void main() {
           expect(descriptor.timed, capabilities.timed);
         });
 
+        // The event list of each case must grow with the variant's events.
         test('should_have_a_sound_for_every_own_event_when_built', () {
           // Arrange
           final sounds = variant.sounds;
@@ -318,35 +334,45 @@ void main() {
           // Assert
           expect(after, before);
         });
+      });
+    }
+  });
 
-        test('should_record_the_result_like_its_variant_when_game_ends', () {
-          // Arrange
-          final result = variant.result;
-          final empty = PlayerProgress.empty(variant.factoryId);
+  group('the endless variants', () {
+    for (final variant in cases.where((variant) => !variant.hasLevels)) {
+      test('should_keep_the_best_score_when_${variant.name}_game_ends', () {
+        // Arrange
+        final empty = PlayerProgress.empty(variant.factoryId);
 
-          // Act
-          final recorded = variant.progress.record(empty, result);
+        // Act
+        final recorded = variant.progress.record(empty, variant.result);
 
-          // Assert
-          switch (result.levelId) {
-            case Present(value: final level):
-              expect(
-                recorded.levelProgress(level),
-                Optional.of(
-                  LevelProgress(
-                    completed: true,
-                    best: Optional.of(result.score),
-                    stars: switch (result.stars) {
-                      Present(:final value) => value,
-                      Empty() => 0,
-                    },
-                  ),
-                ),
-              );
-            case Empty():
-              expect(recorded.bestScore, Optional.of(result.score));
-          }
-        });
+        // Assert
+        expect(recorded.bestScore, Optional.of(variant.result.score));
+      });
+    }
+  });
+
+  group('the variants with levels', () {
+    for (final variant in cases.where((variant) => variant.hasLevels)) {
+      test('should_complete_the_level_when_${variant.name}_is_won', () {
+        // Arrange
+        final empty = PlayerProgress.empty(variant.factoryId);
+
+        // Act
+        final recorded = variant.progress.record(empty, variant.result);
+
+        // Assert
+        expect(
+          recorded.levelProgress(variant.level!),
+          Optional.of(
+            LevelProgress(
+              completed: true,
+              best: Optional.of(variant.result.score),
+              stars: variant.stars,
+            ),
+          ),
+        );
       });
     }
   });

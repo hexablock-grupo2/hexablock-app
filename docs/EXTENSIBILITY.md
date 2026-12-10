@@ -42,6 +42,32 @@
 | Different scoring policy | TODO | TODO |
 | New piece shape | TODO | TODO |
 
+### The constructor of a module
+
+Each variant is one module, such as `HexaLinesModule` in `packages/hexa_adapters/lib/src/variants/lines/hexa_lines_module.dart`. Registering it takes no argument, because it brings its own leaderboard rule and game factory:
+
+```dart
+const HexaLinesModule({
+  this._submission = const EndlessScoreSubmission(),
+  this._factories = _standardFactories,
+});
+```
+
+The four modules have the same two optional parameters:
+
+| Parameter | Type | What it changes |
+| --- | --- | --- |
+| `submission` | `ILeaderboardSubmission` | Which results go to the leaderboard |
+| `factories` | a function from `ILevelSource` to the variant's `IGameFactoryProvider` | The game factory, and with it the board and the rules |
+
+So a bigger board in Hexa Lines is an argument in the registration line, and no class changes:
+
+```dart
+HexaLinesModule(
+  factories: (_) => EndlessGameFactoryProvider(HexaLinesFactory(radius: 5)),
+)
+```
+
 ## Swapping an infrastructure adapter
 
 Any infrastructure piece must be replaceable without the inner layers noticing. Each swap creates a new adapter for an existing port and changes only the composition root or configuration.

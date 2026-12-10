@@ -4,61 +4,101 @@
   "@appTitle": {
     "description": "Name of the suite, shown on the home screen and as the app title. Not translated."
   },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Button that tries a failed load again."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Dialog button that closes the dialog without doing anything."
+  },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Accessibility label of a loading indicator."
+  },
   "homeSettingsTooltip": "Settings",
   "@homeSettingsTooltip": {
     "description": "Tooltip and accessibility label of the settings button on the home screen."
   },
-  "variantHintLines": "Place pieces and complete lines on 3 axes",
-  "@variantHintLines": {
-    "description": "One-line hint under the Hexa Lines card on the home screen."
+  "homeLeaderboardTooltip": "Leaderboard",
+  "@homeLeaderboardTooltip": {
+    "description": "Tooltip and accessibility label of the leaderboard button on the home screen."
   },
-  "variantHintFit": "Fit every piece into the closed shape",
-  "@variantHintFit": {
-    "description": "One-line hint under the Hexa Fit card on the home screen."
+  "homeAccountTooltip": "Account",
+  "@homeAccountTooltip": {
+    "description": "Tooltip and accessibility label of the account button on the home screen."
   },
-  "variantHintSort": "Stack chips and merge same-colour stacks",
-  "@variantHintSort": {
-    "description": "One-line hint under the Hexa Sort card on the home screen."
+  "homeEmpty": "No games available.",
+  "@homeEmpty": {
+    "description": "Shown on the home screen when the app offers no game."
   },
-  "variantHintMerge": "Slide in 6 directions and merge equal numbers",
-  "@variantHintMerge": {
-    "description": "One-line hint under the Hexa Merge card on the home screen."
+  "homePlay": "Play",
+  "@homePlay": {
+    "description": "Card button that starts a game, or opens the level selection."
   },
-  "homeRetry": "Retry",
-  "@homeRetry": {
-    "description": "Button that tries to load the list of games again."
+  "homeContinue": "Continue",
+  "@homeContinue": {
+    "description": "Card button that continues the saved game."
   },
-  "settingsTitle": "Settings",
-  "@settingsTitle": {
-    "description": "Title of the settings screen."
+  "homeNewGame": "New game",
+  "@homeNewGame": {
+    "description": "Card button that starts a new game when a saved game exists."
   },
-  "settingsLanguageSection": "LANGUAGE",
-  "@settingsLanguageSection": {
-    "description": "Section header for the language choice, uppercase like the mockup HUD labels."
+  "homeStartNew": "Start new",
+  "@homeStartNew": {
+    "description": "Card button that starts a new game because the saved game cannot be read."
   },
-  "settingsLanguageSystem": "Automatic",
-  "@settingsLanguageSystem": {
-    "description": "Language option that follows the device language."
+  "homeSavedUnreadable": "The saved game could not be read.",
+  "@homeSavedUnreadable": {
+    "description": "Note on a card whose saved game is damaged."
   },
-  "languageSpanish": "Español",
-  "@languageSpanish": {
-    "description": "Name of the Spanish language, always written in Spanish."
+  "homeSyncing": "Syncing progress",
+  "@homeSyncing": {
+    "description": "Accessibility label of the bar shown while the progress is synchronised."
   },
-  "languageEnglish": "English",
-  "@languageEnglish": {
-    "description": "Name of the English language, always written in English."
+  "replaceSavedTitle": "Replace the saved game?",
+  "@replaceSavedTitle": {
+    "description": "Title of the confirmation shown before a new game replaces the saved one."
   },
-  "settingsAudioSection": "SOUND",
-  "@settingsAudioSection": {
-    "description": "Section header for the audio switches."
+  "replaceSavedBody": "Starting a new game deletes the game you saved.",
+  "@replaceSavedBody": {
+    "description": "Body of the confirmation shown before a new game replaces the saved one."
   },
-  "settingsMuteSound": "Mute sound effects",
-  "@settingsMuteSound": {
-    "description": "Switch that mutes the sound effects."
+  "replaceSavedConfirm": "Replace",
+  "@replaceSavedConfirm": {
+    "description": "Button that confirms replacing the saved game."
   },
-  "settingsMuteMusic": "Mute music",
-  "@settingsMuteMusic": {
-    "description": "Switch that mutes the background music."
+  "variantHexaLinesTitle": "HEXA LINES",
+  "@variantHexaLinesTitle": {
+    "description": "Name of the Hexa Lines game. Not translated."
+  },
+  "variantHexaLinesHint": "Place pieces and complete lines on 3 axes",
+  "@variantHexaLinesHint": {
+    "description": "One-line hint of the Hexa Lines game."
+  },
+  "variantHexaFitTitle": "HEXA FIT",
+  "@variantHexaFitTitle": {
+    "description": "Name of the Hexa Fit game. Not translated."
+  },
+  "variantHexaFitHint": "Fit every piece into the closed shape",
+  "@variantHexaFitHint": {
+    "description": "One-line hint of the Hexa Fit game."
+  },
+  "variantHexaSortTitle": "HEXA SORT",
+  "@variantHexaSortTitle": {
+    "description": "Name of the Hexa Sort game. Not translated."
+  },
+  "variantHexaSortHint": "Stack chips and merge same-colour stacks",
+  "@variantHexaSortHint": {
+    "description": "One-line hint of the Hexa Sort game."
+  },
+  "variantHexaMergeTitle": "HEXA MERGE",
+  "@variantHexaMergeTitle": {
+    "description": "Name of the Hexa Merge game. Not translated."
+  },
+  "variantHexaMergeHint": "Slide in 6 directions and merge equal numbers",
+  "@variantHexaMergeHint": {
+    "description": "One-line hint of the Hexa Merge game."
   },
   "levelSelectProgress": "{completed}/{total} COMPLETED · ★ {stars}/{maxStars}",
   "@levelSelectProgress": {
@@ -78,6 +118,39 @@
       }
     }
   },
+  "levelSelectProgressNoStars": "{completed}/{total} COMPLETED",
+  "@levelSelectProgressNoStars": {
+    "description": "Progress line of the level selection for a game that gives no stars.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "levelTileLabel": "Level {number}",
+  "@levelTileLabel": {
+    "description": "Accessibility label of an open level tile that has no stars.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "levelTileLabelStars": "Level {number}, {stars} stars",
+  "@levelTileLabelStars": {
+    "description": "Accessibility label of an open level tile with the stars won.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
   "levelLockedLabel": "Level {number} locked",
   "@levelLockedLabel": {
     "description": "Accessibility label of a locked level tile.",
@@ -91,50 +164,50 @@
   "@levelLoadError": {
     "description": "Shown when the level list fails to load."
   },
-  "hudScore": "POINTS",
-  "@hudScore": {
+  "levelSelectEmpty": "There are no levels yet.",
+  "@levelSelectEmpty": {
+    "description": "Shown when the game has no levels to list."
+  },
+  "statScore": "POINTS",
+  "@statScore": {
     "description": "HUD label of the current score."
   },
-  "hudBest": "BEST",
-  "@hudBest": {
-    "description": "HUD label of the best score."
+  "statMoves": "MOVES",
+  "@statMoves": {
+    "description": "HUD label of the moves made."
   },
-  "hudLevel": "LEVEL",
-  "@hudLevel": {
-    "description": "HUD label of the level number."
+  "statTime": "TIME",
+  "@statTime": {
+    "description": "HUD label of the time played."
   },
-  "hudPieces": "PIECES",
-  "@hudPieces": {
+  "statPieces": "PIECES",
+  "@statPieces": {
     "description": "HUD label of placed pieces out of the total."
   },
-  "hudGoals": "GOAL",
-  "@hudGoals": {
+  "statGoals": "GOALS",
+  "@statGoals": {
     "description": "HUD label of goals reached out of the level target."
   },
-  "hudMoves": "MOVES",
-  "@hudMoves": {
-    "description": "HUD label of moves made out of the allowed moves."
+  "statStreak": "STREAK",
+  "@statStreak": {
+    "description": "HUD label of the turns in a row that cleared a line."
   },
-  "gameTrayPieces": "PIECES",
-  "@gameTrayPieces": {
+  "trayPieces": "PIECES",
+  "@trayPieces": {
     "description": "Title of the tray that offers pieces to place."
   },
-  "gameTrayNextStack": "NEXT STACK",
-  "@gameTrayNextStack": {
-    "description": "Title of the tray that shows the next stack (Hexa Sort style)."
+  "trayNextStack": "NEXT STACK",
+  "@trayNextStack": {
+    "description": "Title of the tray that shows the next stack."
   },
-  "gameMessagePoints": "+{points} POINTS",
-  "@gameMessagePoints": {
+  "messagePointsGained": "+{points} POINTS",
+  "@messagePointsGained": {
     "description": "Yellow message above the board after scoring.",
     "placeholders": {
       "points": {
         "type": "int"
       }
     }
-  },
-  "gameMessageGoal": "STACK COMPLETE · +1 GOAL",
-  "@gameMessageGoal": {
-    "description": "Yellow message above the board when a goal is reached."
   },
   "gameUndo": "Undo",
   "@gameUndo": {
@@ -147,6 +220,35 @@
   "gamePause": "Pause",
   "@gamePause": {
     "description": "Tooltip of the pause button on the game screen."
+  },
+  "gameRotateClockwise": "Rotate clockwise",
+  "@gameRotateClockwise": {
+    "description": "Tooltip and accessibility label of the button that turns a tray piece clockwise."
+  },
+  "gameRotateCounterclockwise": "Rotate counterclockwise",
+  "@gameRotateCounterclockwise": {
+    "description": "Tooltip and accessibility label of the button that turns a tray piece counterclockwise."
+  },
+  "gameTrayPieceLabel": "Piece {number}",
+  "@gameTrayPieceLabel": {
+    "description": "Accessibility label of a piece in the tray.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardLabel": "Game board",
+  "@gameBoardLabel": {
+    "description": "Accessibility label of the board."
+  },
+  "gameLoadError": "The game could not be loaded.",
+  "@gameLoadError": {
+    "description": "Shown when the game screen cannot start or continue a game."
+  },
+  "gameMoveRejected": "That move is not allowed.",
+  "@gameMoveRejected": {
+    "description": "Message shown when the game refuses a move."
   },
   "pauseTitle": "PAUSED",
   "@pauseTitle": {
@@ -188,6 +290,94 @@
   "@resultHome": {
     "description": "Result screen button that goes back to the home screen."
   },
+  "resultStarsLabel": "{stars} stars",
+  "@resultStarsLabel": {
+    "description": "Accessibility label of the stars won in a level.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsLanguageSection": "LANGUAGE",
+  "@settingsLanguageSection": {
+    "description": "Section header for the language choice, uppercase like the mockup HUD labels."
+  },
+  "settingsLanguageSystem": "Automatic",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the device language."
+  },
+  "languageEs": "Español",
+  "@languageEs": {
+    "description": "Name of the Spanish language, always written in Spanish."
+  },
+  "languageEn": "English",
+  "@languageEn": {
+    "description": "Name of the English language, always written in English."
+  },
+  "settingsAudioSection": "SOUND",
+  "@settingsAudioSection": {
+    "description": "Section header for the audio switches."
+  },
+  "settingsMuteSound": "Mute sound effects",
+  "@settingsMuteSound": {
+    "description": "Switch that mutes the sound effects."
+  },
+  "settingsMuteMusic": "Mute music",
+  "@settingsMuteMusic": {
+    "description": "Switch that mutes the background music."
+  },
+  "settingsResetProgress": "Reset progress on this device",
+  "@settingsResetProgress": {
+    "description": "Section header of the buttons that delete the progress of each game on this device."
+  },
+  "settingsResetNote": "If you are logged in, the next sync brings your account's progress back.",
+  "@settingsResetNote": {
+    "description": "Note under the reset section: the account keeps its progress."
+  },
+  "settingsResetButton": "Reset",
+  "@settingsResetButton": {
+    "description": "Button that resets the progress of one game."
+  },
+  "settingsResetGameLabel": "Reset progress of {game}",
+  "@settingsResetGameLabel": {
+    "description": "Accessibility label of the reset button of one game.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsResetConfirmTitle": "Reset {game}?",
+  "@settingsResetConfirmTitle": {
+    "description": "Title of the confirmation before resetting the progress of one game.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsResetConfirmBody": "This deletes your progress in {game} on this device. If you are logged in, the next sync brings your account's progress back.",
+  "@settingsResetConfirmBody": {
+    "description": "Body of the confirmation before resetting the progress of one game.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsResetDone": "Progress reset.",
+  "@settingsResetDone": {
+    "description": "Message shown after the progress of a game was reset."
+  },
+  "settingsOfflineNote": "This is an offline build: your progress stays on this device.",
+  "@settingsOfflineNote": {
+    "description": "Note shown in the settings of a build that has no server."
+  },
   "authTitle": "Account",
   "@authTitle": {
     "description": "Title of the sign-in and registration screen."
@@ -220,6 +410,26 @@
   "@authSubmitRegister": {
     "description": "Button that sends the registration form."
   },
+  "authSignedIn": "You are signed in.",
+  "@authSignedIn": {
+    "description": "Message shown after signing in or registering."
+  },
+  "authInvalidCredentials": "Wrong email or password.",
+  "@authInvalidCredentials": {
+    "description": "Shown when the server rejects the sign-in."
+  },
+  "authEmailTaken": "That email is already registered.",
+  "@authEmailTaken": {
+    "description": "Shown when registering an email that already has an account."
+  },
+  "authUsernameTaken": "That username is already taken.",
+  "@authUsernameTaken": {
+    "description": "Shown when registering a username that already exists."
+  },
+  "authInvalidData": "The server did not accept these data. Check the fields.",
+  "@authInvalidData": {
+    "description": "Shown when the server rejects the form data."
+  },
   "errorRequired": "This field is required",
   "@errorRequired": {
     "description": "Validation error for an empty required field."
@@ -240,39 +450,49 @@
       }
     }
   },
-  "errorUsernameCharacters": "Only letters, numbers and _",
+  "errorUsernameCharacters": "Only letters, numbers, _ and -",
   "@errorUsernameCharacters": {
     "description": "Validation error for a username with forbidden characters."
   },
-  "errorPasswordTooShort": "At least {min} characters",
-  "@errorPasswordTooShort": {
-    "description": "Validation error for a password that is too short.",
+  "errorPasswordLength": "Use {min} to {max} bytes (accented letters count as 2)",
+  "@errorPasswordLength": {
+    "description": "Validation error for a password that is too short or too long. The server counts bytes.",
     "placeholders": {
       "min": {
+        "type": "int"
+      },
+      "max": {
         "type": "int"
       }
     }
   },
-  "authInvalidCredentials": "Wrong email or password.",
-  "@authInvalidCredentials": {
-    "description": "Shown when the server rejects the sign-in."
-  },
-  "authEmailTaken": "That email is already registered.",
-  "@authEmailTaken": {
-    "description": "Shown when registering an email that already has an account."
-  },
-  "authNetwork": "No connection. Try again.",
-  "@authNetwork": {
+  "errorNetwork": "No connection. Try again.",
+  "@errorNetwork": {
     "description": "Shown when the server cannot be reached."
   },
-  "authWelcome": "Hi, {username}!",
-  "@authWelcome": {
-    "description": "Message shown after signing in or registering.",
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
+  "errorOffline": "This build has no server.",
+  "@errorOffline": {
+    "description": "Shown when an action needs a server and the build has none."
+  },
+  "errorSessionExpired": "Your session expired. Sign in again.",
+  "@errorSessionExpired": {
+    "description": "Shown when the server no longer accepts the saved session."
+  },
+  "errorStorage": "The device could not save the data. Free some space and try again.",
+  "@errorStorage": {
+    "description": "Shown when the device cannot write the saved data."
+  },
+  "errorUnreadable": "The saved data could not be read.",
+  "@errorUnreadable": {
+    "description": "Shown when the saved data is damaged."
+  },
+  "errorNoSavedGame": "There is no saved game.",
+  "@errorNoSavedGame": {
+    "description": "Shown when the player continues a game that is not saved."
+  },
+  "errorGeneric": "Something went wrong. Try again.",
+  "@errorGeneric": {
+    "description": "Shown for a failure that has no text of its own."
   },
   "leaderboardTitle": "Leaderboard",
   "@leaderboardTitle": {
@@ -298,5 +518,25 @@
   "leaderboardEmpty": "No scores yet.",
   "@leaderboardEmpty": {
     "description": "Shown when the selected leaderboard has no entries."
+  },
+  "leaderboardPoints": "{value} pts",
+  "@leaderboardPoints": {
+    "description": "A leaderboard value counted in points.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "leaderboardStars": "{value} ★",
+  "@leaderboardStars": {
+    "description": "A leaderboard value counted in stars.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

@@ -35,10 +35,11 @@ void main() {
     test('should_say_cells_can_stack_when_the_variant_is_sort', () {
       // Arrange
       const mapper = SortCellViewMapper();
+      const boardMapper = BoardViewMapper<ColorStack>(mapper);
+      final empty = HexBoard<ColorStack>.empty(HexagonShape(1));
 
       // Act
-      final board = BoardViewMapper<ColorStack>(mapper)
-          .map(HexBoard<ColorStack>.empty(HexagonShape(1)));
+      final board = boardMapper.map(empty);
 
       // Assert
       expect(board.cellsCanStack, isTrue);

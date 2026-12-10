@@ -821,6 +821,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The game is over.'**
   String get rejectGameFinished;
+
+  /// Screen reader value of the game board: how many cells hold something.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled} of {total} cells filled'**
+  String gameBoardSummary(int filled, int total);
 }
 
 class _AppLocalizationsDelegate

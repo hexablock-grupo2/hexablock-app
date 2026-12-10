@@ -586,5 +586,17 @@
   "rejectGameFinished": "The game is over.",
   "@rejectGameFinished": {
     "description": "Shown when a move arrives after the game ended."
+  },
+  "gameBoardSummary": "{filled} of {total} cells filled",
+  "@gameBoardSummary": {
+    "description": "Screen reader value of the game board: how many cells hold something.",
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

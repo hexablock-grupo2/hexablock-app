@@ -9,6 +9,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_launch.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
+import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -479,6 +480,139 @@ void main() {
 
       // Assert
       expect(viewModel.played, [const PlaceTrayItem(1, 1, 0)]);
+    });
+
+    testWidgets(
+      'should_preview_the_cells_when_a_piece_is_dragged_over_the_board',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
+        await _pump(tester, viewModel);
+        final from = tester.getCenter(find.byType(Draggable<int>).first);
+        final preview = find.descendant(
+          of: find.byType(HexBoardView),
+          matching: find.byType(Opacity),
+        );
+
+        // Act
+        final gesture = await tester.startGesture(from);
+        await gesture.moveBy(const Offset(0, -30));
+        await tester.pump();
+        final beforeBoard = preview.evaluate().length;
+        await gesture.moveTo(boardCellCenter(tester, 0, 0));
+        await tester.pump();
+
+        // Assert
+        expect(beforeBoard, 0);
+        expect(preview, findsOneWidget);
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: preview,
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as HexBoardPainter;
+        expect(
+          {for (final cell in painter.board.cells) (cell.q, cell.r)},
+          {(0, 0), (1, 0)},
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'should_move_the_preview_when_the_piece_moves_to_another_cell',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
+        await _pump(tester, viewModel);
+        final from = tester.getCenter(find.byType(Draggable<int>).first);
+        final preview = find.descendant(
+          of: find.byType(HexBoardView),
+          matching: find.byType(Opacity),
+        );
+        final gesture = await tester.startGesture(from);
+        await gesture.moveBy(const Offset(0, -30));
+        await gesture.moveTo(boardCellCenter(tester, 0, 0));
+        await tester.pump();
+
+        // Act
+        await gesture.moveTo(boardCellCenter(tester, 0, 1));
+        await tester.pump();
+
+        // Assert
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: preview,
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as HexBoardPainter;
+        expect(painter.board.cells.first.r, 1);
+        await gesture.up();
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('should_hide_the_preview_when_the_piece_leaves_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
+      await _pump(tester, viewModel);
+      final from = tester.getCenter(find.byType(Draggable<int>).first);
+      final gesture = await tester.startGesture(from);
+      await gesture.moveBy(const Offset(0, -30));
+      await gesture.moveTo(boardCellCenter(tester, 0, 0));
+      await tester.pump();
+
+      // Act
+      await gesture.moveTo(from);
+      await tester.pump();
+
+      // Assert
+      expect(
+        find.descendant(
+          of: find.byType(HexBoardView),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_hide_the_preview_when_the_piece_is_dropped', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
+      await _pump(tester, viewModel);
+      final from = tester.getCenter(find.byType(Draggable<int>).first);
+      final gesture = await tester.startGesture(from);
+      await gesture.moveBy(const Offset(0, -30));
+      await gesture.moveTo(boardCellCenter(tester, 0, 0));
+      await tester.pump();
+
+      // Act
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        find.descendant(
+          of: find.byType(HexBoardView),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('should_not_place_the_piece_when_it_is_dropped_off_the_board', (
@@ -1222,6 +1356,29 @@ void main() {
       // Assert
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    });
+
+    testWidgets('should_tell_how_many_cells_are_filled_when_semantics_are_on', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      final board = BoardView([
+        const CellView(q: 0, r: 0, color: Optional.of('red')),
+        const CellView(q: 1, r: 0, label: Optional.of('4')),
+        const CellView(q: 0, r: 1, layers: ['blue']),
+        const CellView(q: 1, r: 1),
+      ]);
+      final viewModel = FakeGameViewModel(buildState(board: board));
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      final node = tester.getSemantics(find.byType(HexBoardView));
+      expect(node.label, 'Game board');
+      expect(node.value, '3 of 4 cells filled');
       semantics.dispose();
     });
 

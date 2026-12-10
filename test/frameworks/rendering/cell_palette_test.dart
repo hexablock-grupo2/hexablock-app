@@ -75,4 +75,64 @@ void main() {
     // Assert
     expect(color, HexaTheme.dark.emptyCell);
   });
+
+  group('marks', () {
+    test('should_give_every_named_colour_its_own_mark_when_colours_differ', () {
+      // Arrange
+      final tokens = HexaTheme.dark.pieceColors.keys;
+
+      // Act
+      final marks = [for (final token in tokens) palette.markFor(token)];
+
+      // Assert
+      expect(marks, everyElement(isNotNull));
+      expect(marks.toSet(), hasLength(tokens.length));
+    });
+
+    test('should_give_every_piece_number_its_own_mark_across_the_scale', () {
+      // Arrange
+      final numbers = List.generate(8, (i) => 'piece-$i');
+
+      // Act
+      final marks = [for (final token in numbers) palette.markFor(token)];
+
+      // Assert
+      expect(marks.toSet(), hasLength(8));
+    });
+
+    test('should_repeat_the_mark_when_the_colour_repeats', () {
+      // Arrange
+      const first = 'piece-3';
+      const again = 'piece-11';
+
+      // Act
+      final same = palette.markFor(first) == palette.markFor(again);
+
+      // Assert
+      expect(same, isTrue);
+      expect(palette.colorFor(first), palette.colorFor(again));
+    });
+
+    test('should_give_no_mark_when_the_token_is_a_numbered_tile', () {
+      // Arrange
+      const token = 'tile-64';
+
+      // Act
+      final mark = palette.markFor(token);
+
+      // Assert
+      expect(mark, isNull);
+    });
+
+    test('should_give_no_mark_when_there_is_no_colour', () {
+      // Arrange
+      const String? none = null;
+
+      // Act
+      final marks = [palette.markFor(none), palette.markFor('mystery')];
+
+      // Assert
+      expect(marks, [null, null]);
+    });
+  });
 }

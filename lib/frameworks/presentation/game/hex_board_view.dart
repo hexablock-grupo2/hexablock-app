@@ -40,7 +40,7 @@ class HexBoardView extends StatelessWidget {
         builder: (context, constraints) {
           final size = constraints.biggest;
           // The same layout the painter computes, so taps hit the drawn cells.
-          final layout = HexLayout.fitting(coords, size);
+          final layout = HexBoardPainter.layoutFor(board, size);
           return DragTarget<int>(
             onWillAcceptWithDetails: (_) => enabled,
             onAcceptWithDetails: (details) {

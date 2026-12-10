@@ -1,0 +1,42 @@
+# Format, static analysis, tests and a web build smoke test for the Flutter
+# app (layer 4, ADR-0002). The pure Dart packages under packages/ have their
+# own workflow (dart-packages).
+name: flutter-app
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Same version as the team's local SDK (/root/HexaBlock/.tools/flutter).
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Build web (smoke test)
+        run: flutter build web

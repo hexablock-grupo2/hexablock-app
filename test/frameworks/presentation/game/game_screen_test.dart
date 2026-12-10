@@ -8,6 +8,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_launch.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/game/game_tray.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
@@ -352,6 +353,69 @@ void main() {
       tester,
     ) async {
       // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(
+          panel: PanelView(
+            tray: TrayView('tray.nextStack', [_piece()]),
+            stats: const [],
+          ),
+        ),
+      );
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      final title = find.descendant(
+        of: find.byType(GameTray),
+        matching: find.text('NEXT STACK'),
+      );
+      expect(title, findsOneWidget);
+      expect(find.byType(Draggable<int>), findsOneWidget);
+    });
+
+    testWidgets(
+      'should_title_the_tray_in_spanish_when_the_language_is_spanish',
+      (tester) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
+
+        // Act
+        await _pump(tester, viewModel, locale: const Locale('es'));
+
+        // Assert
+        final title = find.descendant(
+          of: find.byType(GameTray),
+          matching: find.text('PIEZAS'),
+        );
+        expect(title, findsOneWidget);
+      },
+    );
+
+    testWidgets('should_show_the_key_as_the_title_when_it_has_no_text', (
+      tester,
+    ) async {
+      // Arrange
+      final viewModel = FakeGameViewModel(
+        buildState(
+          panel: PanelView(
+            tray: TrayView('tray.mystery', [_piece()]),
+            stats: const [],
+          ),
+        ),
+      );
+
+      // Act
+      await _pump(tester, viewModel);
+
+      // Assert
+      expect(find.text('tray.mystery'), findsOneWidget);
+    });
+
+    testWidgets('should_offer_one_draggable_for_each_piece_in_the_tray', (
+      tester,
+    ) async {
+      // Arrange
       final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
 
       // Act
@@ -361,7 +425,6 @@ void main() {
       expect(find.byType(Draggable<int>), findsNWidgets(3));
     });
 
-    // The owner requires both rotation controls for a rotatable piece.
     testWidgets('should_rotate_clockwise_when_clockwise_button_is_tapped', (
       tester,
     ) async {

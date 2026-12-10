@@ -28,8 +28,12 @@ final class Present<T extends Object> extends Optional<T> {
   @override
   bool get isPresent => true;
 
+  /// Two present optionals are equal when their values are equal, whatever
+  /// type argument each one has. Checking `other is Present<T>` instead would
+  /// depend on which side is `this`: an `Optional<String>` is a
+  /// `Present<Object>`, but an `Optional<Object>` is not a `Present<String>`.
   @override
-  bool operator ==(Object other) => other is Present<T> && other.value == value;
+  bool operator ==(Object other) => other is Present && other.value == value;
 
   @override
   int get hashCode => value.hashCode;
@@ -45,8 +49,13 @@ final class Empty<T extends Object> extends Optional<T> {
   @override
   bool get isPresent => false;
 
+  /// All empty optionals are equal, whatever type argument each one has: they
+  /// hold nothing, so there is nothing to tell them apart. `other is Empty<T>`
+  /// would not be symmetric, because `Empty<Never>` (what a `const` empty
+  /// gets inside a generic function) is a subtype of every `Empty<T>`.
+  /// [hashCode] is constant, so equal empties have the same hash.
   @override
-  bool operator ==(Object other) => other is Empty<T>;
+  bool operator ==(Object other) => other is Empty;
 
   @override
   int get hashCode => 0;

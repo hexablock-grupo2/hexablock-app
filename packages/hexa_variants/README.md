@@ -97,6 +97,7 @@ Run them from this folder:
 dart pub get
 dart format --output=none --set-exit-if-changed .
 dart analyze --fatal-infos
+dart test
 ```
 
-The package has no tests yet. CI runs `dart test` as soon as a `test/` folder exists.
+Tests are in `test/`; CI runs `dart test` with a coverage gate.

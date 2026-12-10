@@ -27,6 +27,12 @@ abstract final class PresentationErrors {
     'The language is not supported.',
   );
 
+  /// The game is not registered in the variant catalog.
+  static const AppError unknownGame = AppError(
+    'unknown-game',
+    'The game is not registered.',
+  );
+
   /// The finished level was the last one.
   static const AppError noNextLevel = AppError(
     'no-next-level',

@@ -4,6 +4,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
+import '../../support/fake_game.dart';
 import '../../support/fake_variant.dart';
 import '../../support/result_reading.dart';
 import '../../support/scripted_command.dart';
@@ -21,7 +22,7 @@ ScriptedCommand<GetLevelSelection, List<LevelSlot>> _noLevels() =>
     ScriptedCommand.answering(const Success([]));
 
 LeaderboardViewModel _viewModel(
-  ScriptedCommand<GetLeaderboard, List<LeaderboardEntry>> board,
+  IQueryService<GetLeaderboard, List<LeaderboardEntry>> board,
   List<IPlayableVariant> variants, {
   ScriptedCommand<GetLevelSelection, List<LevelSlot>>? levels,
 }) => LeaderboardViewModel(
@@ -140,7 +141,7 @@ void main() {
         );
 
         // Assert
-        expect(errorOf(result), LeaderboardViewModel.unknownGame);
+        expect(errorOf(result), PresentationErrors.unknownGame);
         expect(board.calls, 0);
       },
     );
@@ -165,6 +166,36 @@ void main() {
       // Assert
       expect(errorOf(result), AdapterErrors.networkUnavailable);
       expect(viewModel.state.rows, hasLength(2));
+    });
+
+    test('should_keep_newest_board_when_older_answer_arrives_last', () async {
+      // Arrange
+      final board = OutOfOrderQuery<GetLeaderboard, List<LeaderboardEntry>>();
+      final viewModel = _viewModel(board, [
+        FakeVariant('lines'),
+        FakeVariant('fit', unit: LeaderboardUnit.stars),
+      ]);
+      final older = viewModel.load(
+        const GameId('lines'),
+        const Optional.empty(),
+      );
+      final newer = viewModel.load(const GameId('fit'), const Optional.empty());
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      // Act
+      board.answer(
+        1,
+        const Success([LeaderboardEntry(rank: 1, player: 'leo', score: 3)]),
+      );
+      await newer;
+      board.answer(0, const Success(_entries));
+      await older;
+
+      // Assert
+      expect(viewModel.state.unit, LeaderboardUnit.stars);
+      expect(viewModel.state.rows.single.player, 'leo');
+      expect(notifications, 1);
     });
 
     test('should_show_no_rows_when_board_is_empty', () async {

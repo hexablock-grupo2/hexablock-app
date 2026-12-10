@@ -14,6 +14,14 @@ abstract final class AdapterErrors {
     'The server could not be reached. Check the connection and try again.',
   );
 
+  /// The app has no server to talk to (it was built without an API address).
+  /// Unlike [networkUnavailable] it is answered at once and never retried:
+  /// repeating the request cannot change it.
+  static const AppError offline = AppError(
+    'offline',
+    'This app works offline: there is no server to talk to.',
+  );
+
   /// The server answered, but not with something this app understands: a
   /// success whose body is not the JSON the route promises. Repeating the
   /// request will not help, so it is not retried.

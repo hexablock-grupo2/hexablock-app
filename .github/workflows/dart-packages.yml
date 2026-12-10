@@ -1,5 +1,9 @@
-# Format, static analysis and tests for every pure Dart package under
-# packages/ (layers 1 and 2, ADR-0002). The Flutter app gets its own workflow.
+# Format, static analysis, tests and coverage for every pure Dart package under
+# packages/ (layers 1 to 3 and the shared helpers, ADR-0002). The Flutter app
+# gets its own workflow.
+#
+# One matrix job per package, plus the `dart-packages` job that gathers them:
+# that is the single check to require on `main`.
 name: dart-packages
 
 on:
@@ -11,8 +15,34 @@ permissions:
   contents: read
 
 jobs:
-  dart-packages:
+  package:
+    name: package (${{ matrix.package }})
     runs-on: ubuntu-latest
+    strategy:
+      # Every package reports its own result, even when another one fails.
+      fail-fast: false
+      matrix:
+        # min_coverage is the gate the job enforces today. target_coverage is
+        # the goal: raise min_coverage to it once the package's tests land.
+        include:
+          - package: hexa_common
+            min_coverage: 90
+            target_coverage: 95
+          - package: hexa_engine
+            min_coverage: 85
+            target_coverage: 90
+          - package: hexa_variants
+            min_coverage: 85
+            target_coverage: 90
+          - package: hexa_application
+            min_coverage: 80
+            target_coverage: 85
+          - package: hexa_adapters
+            min_coverage: 75
+            target_coverage: 80
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -20,31 +50,66 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
         with:
-          # Latest stable Dart. Each package's pubspec.yaml states the minimum
-          # it needs (^3.14.0, the same as the Flutter app).
-          sdk: stable
+          # Same Dart as the Flutter SDK the team uses (Flutter 3.50.2).
+          sdk: 3.14.2
 
-      - name: Format, analyze and test each package (tests only if present)
+      - name: Require tests
         run: |
-          shopt -s nullglob
-          packages=(packages/*/)
-          if [ ${#packages[@]} -eq 0 ]; then
-            echo "No Dart packages yet."
-            exit 0
+          if ! find test -name '*_test.dart' -print -quit 2>/dev/null | grep -q .; then
+            echo "::error::${{ matrix.package }} has no tests (test/**/*_test.dart)."
+            exit 1
           fi
-          for package in "${packages[@]}"; do
-            echo "::group::$package"
-            (
-              cd "$package"
-              dart pub get --enforce-lockfile
-              dart format --output=none --set-exit-if-changed .
-              dart analyze --fatal-infos
-              # Tests run as soon as a package has a test/ folder.
-              if [ -d test ]; then
-                dart test
-              else
-                echo "No tests in $package yet."
-              fi
-            )
-            echo "::endgroup::"
-          done
+
+      - name: Install dependencies (lockfile must be up to date)
+        run: dart pub get --enforce-lockfile
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test with coverage
+        run: |
+          mkdir -p coverage
+          dart test --coverage-path=coverage/lcov.info
+
+      - name: Check coverage gate
+        env:
+          MIN_COVERAGE: ${{ matrix.min_coverage }}
+          TARGET_COVERAGE: ${{ matrix.target_coverage }}
+        run: |
+          awk -F: -v min="$MIN_COVERAGE" -v target="$TARGET_COVERAGE" -v pkg="${{ matrix.package }}" '
+            /^LF:/ { found += $2 }
+            /^LH:/ { hit += $2 }
+            END {
+              percent = found > 0 ? 100 * hit / found : 0
+              printf "%s line coverage: %.1f%% (gate %d%%, target %d%%)\n", pkg, percent, min, target
+              if (percent < min) {
+                printf "::error::%s coverage %.1f%% is below the %d%% gate.\n", pkg, percent, min
+                exit 1
+              }
+            }' coverage/lcov.info
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lcov-${{ matrix.package }}
+          path: packages/${{ matrix.package }}/coverage/lcov.info
+          if-no-files-found: warn
+
+  # The check to require on `main`: it fails when any package job failed,
+  # was skipped or was cancelled.
+  dart-packages:
+    name: dart-packages
+    needs: package
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every package job to pass
+        env:
+          RESULT: ${{ needs.package.result }}
+        run: |
+          echo "package jobs: $RESULT"
+          test "$RESULT" = "success"

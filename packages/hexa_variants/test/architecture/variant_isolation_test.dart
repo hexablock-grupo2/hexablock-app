@@ -1,3 +1,6 @@
+@TestOn('vm')
+library;
+
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -23,7 +26,6 @@ void main() {
   });
 
   group('variant folders', () {
-    // APP-04 architecture #01
     test('should_have_one_folder_per_variant_when_scanning_lib', () {
       // Arrange
       const expected = {'hexa_fit', 'hexa_lines', 'hexa_merge', 'hexa_sort'};
@@ -35,7 +37,6 @@ void main() {
       expect(names, expected);
     });
 
-    // APP-04 architecture #02
     test(
       'should_not_import_another_variant_folder_when_scanning_a_variant',
       () {
@@ -58,7 +59,6 @@ void main() {
       },
     );
 
-    // APP-04 architecture #03
     test('should_not_import_any_variant_folder_when_scanning_shared', () {
       // Arrange
       final shared = Directory('${src.path}/shared');
@@ -77,8 +77,38 @@ void main() {
     });
   });
 
+  group('contract suite', () {
+    test(
+      'should_run_the_contract_suite_on_every_variant_when_a_folder_exists',
+      () {
+        // Arrange: the game id each factory declares, found by scanning lib
+        final declared = RegExp(r'''GameId\('([^']+)'\)''');
+        final factoryIds = {
+          for (final folder in variantFolders)
+            for (final file in dartFilesUnder(folder))
+              if (file.path.endsWith('_factory.dart'))
+                ...declared
+                    .allMatches(file.readAsStringSync())
+                    .map((match) => match.group(1)!),
+        };
+        final contract = File(
+          '${lib.parent.path}/test/shared/variant_factory_contract_test.dart',
+        ).readAsStringSync();
+
+        // Act
+        final untested = [
+          for (final id in factoryIds)
+            if (!contract.contains("GameId('$id')")) id,
+        ];
+
+        // Assert
+        expect(factoryIds, hasLength(variantFolders.length));
+        expect(untested, isEmpty);
+      },
+    );
+  });
+
   group('dependency rule', () {
-    // APP-04 architecture #04
     test('should_import_only_hexa_common_hexa_engine_meta_and_dart_core_when_scanning_lib', () {
       // Arrange
       const allowedPackages = [
@@ -101,7 +131,6 @@ void main() {
       expect(violations, isEmpty);
     });
 
-    // APP-04 architecture #05
     test('should_use_relative_imports_when_a_file_needs_its_own_package', () {
       // Arrange
       const ownPackage = 'package:hexa_variants/';
@@ -119,7 +148,6 @@ void main() {
   });
 
   group('barrel', () {
-    // APP-04 architecture #06
     test(
       'should_export_every_source_file_when_the_package_is_used_from_outside',
       () {

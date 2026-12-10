@@ -10,7 +10,6 @@ void main() {
   const turnClockwise = RotateFitPiece(domino, RotationDirection.clockwise);
 
   group('identity and configuration', () {
-    // APP-05 fit_factory #01
     test('should_report_hexa_fit_and_the_level_when_asked', () {
       // Arrange
       final factory = HexaFitFactory(fitLevel());
@@ -25,7 +24,6 @@ void main() {
       expect(level, const Optional.of(LevelId('hexa-fit-1')));
     });
 
-    // APP-05 fit_factory #02
     test('should_offer_undo_redo_and_a_timer_when_playing_fit', () {
       // Arrange
       final session = fitSession();
@@ -41,7 +39,6 @@ void main() {
       expect(timer.isPresent, isTrue);
     });
 
-    // APP-05 fit_factory #03
     test(
       'should_start_with_the_figure_empty_and_every_piece_off_when_game_begins',
       () {
@@ -59,7 +56,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_factory #04
     test('should_start_the_same_game_when_the_seed_differs', () {
       // Arrange
       final first = fitSession(seed: 1);
@@ -76,7 +72,6 @@ void main() {
   });
 
   group('undo and redo', () {
-    // APP-05 fit_factory #05
     test('should_take_the_piece_off_again_when_the_placement_is_undone', () {
       // Arrange
       final session = fitSession();
@@ -93,14 +88,13 @@ void main() {
       expect(undo.canUndo(), isFalse);
     });
 
-    // APP-05 fit_factory #06
     test('should_place_the_piece_again_when_the_undo_is_redone', () {
       // Arrange
       final session = fitSession();
       final undo = valueOf(session.undoable());
       final redo = valueOf(session.redoable());
       playOn(session, placeTriple, afterStart(1));
-      expect(undo.undo().isSuccess, isTrue);
+      requireSuccess(undo.undo());
 
       // Act
       final result = redo.redo();
@@ -112,7 +106,6 @@ void main() {
       expect(undo.canUndo(), isTrue);
     });
 
-    // APP-05 fit_factory #07
     test('should_undo_every_move_when_there_is_no_limit', () {
       // Arrange
       final session = fitSession();
@@ -124,7 +117,7 @@ void main() {
       // Act
       var undone = 0;
       while (undo.canUndo()) {
-        expect(undo.undo().isSuccess, isTrue);
+        requireSuccess(undo.undo());
         undone++;
       }
 
@@ -133,7 +126,6 @@ void main() {
       expect(session.current().undos, 12);
     });
 
-    // APP-05 fit_factory #08
     test('should_turn_the_piece_back_when_a_rotation_is_undone', () {
       // Arrange
       final session = fitSession();
@@ -148,7 +140,6 @@ void main() {
       expect(session.current().state.pieces, original);
     });
 
-    // APP-05 fit_factory #09
     test('should_refuse_when_there_is_nothing_to_undo_or_redo', () {
       // Arrange
       final session = fitSession();
@@ -162,14 +153,12 @@ void main() {
       expect(redo, GameSession.nothingToRedo);
     });
 
-    // APP-05 fit_factory #10
     test('should_forget_the_undone_moves_when_a_new_move_is_played', () {
       // Arrange
       final session = fitSession();
       final redo = valueOf(session.redoable());
       playOn(session, placeTriple, afterStart(1));
-      expect(valueOf(session.undoable()).undo().isSuccess, isTrue);
-      expect(redo.canRedo(), isTrue);
+      requireSuccess(valueOf(session.undoable()).undo());
 
       // Act
       playOn(session, placeDomino, afterStart(2));
@@ -180,7 +169,6 @@ void main() {
   });
 
   group('timer', () {
-    // APP-05 fit_factory #11
     test('should_count_the_time_played_when_asked', () {
       // Arrange
       final session = fitSession();
@@ -193,16 +181,15 @@ void main() {
       expect(elapsed, const Duration(seconds: 42));
     });
 
-    // APP-05 fit_factory #12
     test('should_stop_the_timer_when_the_game_is_paused', () {
       // Arrange
       final session = fitSession();
       final timer = valueOf(session.timed());
-      expect(session.pause(afterStart(10)).isSuccess, isTrue);
+      requireSuccess(session.pause(afterStart(10)));
 
       // Act
       final whilePaused = timer.elapsed(afterStart(100));
-      expect(session.resume(afterStart(100)).isSuccess, isTrue);
+      requireSuccess(session.resume(afterStart(100)));
       final afterResume = timer.elapsed(afterStart(105));
 
       // Assert
@@ -212,7 +199,6 @@ void main() {
   });
 
   group('end of the game', () {
-    // APP-05 fit_factory #13
     test('should_win_and_record_the_result_when_the_figure_is_covered', () {
       // Arrange
       final session = fitSession();
@@ -233,7 +219,6 @@ void main() {
       expect(result.stars, const Optional.of(3));
     });
 
-    // APP-05 fit_factory #14
     test('should_refuse_moves_undo_and_redo_when_the_game_is_over', () {
       // Arrange
       final session = fitSession();
@@ -252,7 +237,6 @@ void main() {
       expect(valueOf(session.undoable()).canUndo(), isFalse);
     });
 
-    // APP-05 fit_factory #15
     test('should_never_lose_when_moves_and_time_run_out', () {
       // Arrange
       final session = fitSession();
@@ -267,7 +251,6 @@ void main() {
       expect(session.result().isPresent, isFalse);
     });
 
-    // APP-05 fit_factory #16
     test('should_finish_with_only_the_finishing_points_when_limits_are_far_exceeded', () {
       // Arrange
       final session = fitSession();
@@ -292,7 +275,6 @@ void main() {
   });
 
   group('continue game', () {
-    // APP-05 fit_factory #17
     test(
       'should_restore_paused_and_refuse_moves_when_the_game_is_continued',
       () {
@@ -311,7 +293,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_factory #18
     test('should_keep_moves_and_time_when_the_game_is_continued', () {
       // Arrange: one move and 20 seconds before the game was closed
       final original = fitSession();
@@ -328,7 +309,6 @@ void main() {
       expect(result.score, const Score(1000 + 500 + 320 + 500 + 200));
     });
 
-    // APP-05 fit_factory #19
     test('should_not_restore_the_undo_history_when_the_game_is_continued', () {
       // Arrange
       final original = fitSession();

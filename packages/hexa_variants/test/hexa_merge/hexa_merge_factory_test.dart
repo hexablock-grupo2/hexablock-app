@@ -32,7 +32,6 @@ void main() {
   }
 
   group('identity and configuration', () {
-    // APP-04 merge_factory #01
     test('should_report_hexa_merge_when_asked_for_its_game_id', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -45,7 +44,6 @@ void main() {
       expect(HexaMergeFactory.id, id);
     });
 
-    // APP-04 merge_factory #02
     test('should_have_no_level_when_playing_merge', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -57,7 +55,6 @@ void main() {
       expect(level.isPresent, isFalse);
     });
 
-    // APP-04 merge_factory #03
     test('should_build_radius_two_board_when_factory_uses_defaults', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -70,7 +67,6 @@ void main() {
       expect(state.board().isEmptyAt(const HexCoord(3, 0)), isFalse);
     });
 
-    // APP-04 merge_factory #04
     test('should_build_radius_three_board_when_radius_is_configured', () {
       // Arrange
       const factory = HexaMergeFactory(radius: 3);
@@ -82,7 +78,6 @@ void main() {
       expect(cellCount(state.board()), 37);
     });
 
-    // APP-04 merge_factory #05
     test('should_offer_one_undo_and_no_redo_or_timer_when_playing_merge', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
@@ -100,7 +95,6 @@ void main() {
   });
 
   group('start of a game', () {
-    // APP-04 merge_factory #06
     test('should_start_with_two_tiles_of_two_or_four_when_game_begins', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -116,7 +110,6 @@ void main() {
       expect(session.current().outcome, GameOutcome.inProgress);
     });
 
-    // APP-04 merge_factory #07
     test('should_spawn_same_tile_at_same_cell_when_seed_is_same', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -139,7 +132,6 @@ void main() {
       );
     });
 
-    // APP-04 merge_factory #08
     test('should_start_with_different_boards_when_seeds_differ', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -156,7 +148,6 @@ void main() {
       expect(boards.length, greaterThan(1));
     });
 
-    // APP-04 merge_factory #09
     test('should_spawn_a_four_one_time_in_ten_when_many_tiles_are_drawn', () {
       // Arrange
       const factory = HexaMergeFactory();
@@ -178,7 +169,6 @@ void main() {
   });
 
   group('undo', () {
-    // APP-04 merge_factory #10
     test('should_go_back_to_the_board_before_the_slide_when_undone', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
@@ -199,7 +189,6 @@ void main() {
       expect(session.current().undos, 1);
     });
 
-    // APP-04 merge_factory #11
     test('should_refuse_with_nothing_to_undo_when_no_move_was_played', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
@@ -213,13 +202,12 @@ void main() {
       expect(reason, GameSession.nothingToUndo);
     });
 
-    // APP-04 merge_factory #12
     test('should_allow_one_undo_per_game_when_playing_merge', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
       final undo = valueOf(session.undoable());
       playOn(session, firstLegalSlide(session.current().state), afterStart(1));
-      expect(undo.undo().isSuccess, isTrue);
+      requireSuccess(undo.undo());
       playOn(session, firstLegalSlide(session.current().state), afterStart(2));
 
       // Act
@@ -230,7 +218,6 @@ void main() {
       expect(reason, GameSession.noUndosLeft);
     });
 
-    // APP-04 merge_factory #13
     test('should_undo_only_the_last_slide_when_two_were_played', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
@@ -250,7 +237,6 @@ void main() {
   });
 
   group('scoring configuration', () {
-    // APP-04 merge_factory #14
     test('should_double_the_points_when_scoring_is_a_double_bonus', () {
       // Arrange
       final normal = const HexaMergeFactory().createSession(seed, gameStart);
@@ -270,7 +256,6 @@ void main() {
   });
 
   group('end of the game', () {
-    // APP-04 merge_factory #15
     test('should_lose_and_record_the_score_when_no_slide_is_left', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);
@@ -290,7 +275,6 @@ void main() {
       expect(result.stars.isPresent, isFalse);
     });
 
-    // APP-04 merge_factory #16
     test('should_refuse_moves_and_undo_when_the_game_is_over', () {
       // Arrange
       final session = const HexaMergeFactory().createSession(seed, gameStart);

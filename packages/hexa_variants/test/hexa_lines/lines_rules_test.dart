@@ -37,7 +37,6 @@ void main() {
   };
 
   group('initial state', () {
-    // APP-04 lines_rules #01
     test('should_start_with_empty_board_and_full_tray_when_game_begins', () {
       // Arrange
       final pieces = [
@@ -58,7 +57,6 @@ void main() {
   });
 
   group('validate', () {
-    // APP-04 lines_rules #02
     test('should_reject_with_no_such_piece_when_tray_slot_is_used', () {
       // Arrange
       final rules = rulesRefillingWith();
@@ -76,7 +74,6 @@ void main() {
       expect(LinesRules.noSuchPiece.code, 'no-such-piece');
     });
 
-    // APP-04 lines_rules #03
     test('should_reject_with_no_such_piece_when_tray_index_is_negative', () {
       // Arrange
       final rules = rulesRefillingWith();
@@ -93,7 +90,6 @@ void main() {
       expect(rejectedBy(result), LinesRules.noSuchPiece);
     });
 
-    // APP-04 lines_rules #04
     test('should_reject_with_no_such_piece_when_the_piece_was_just_placed', () {
       // Arrange
       final rules = rulesRefillingWith([cell()]);
@@ -115,7 +111,6 @@ void main() {
       expect(rejectedBy(result), LinesRules.noSuchPiece);
     });
 
-    // APP-04 lines_rules #05
     test('should_reject_with_piece_does_not_fit_when_a_cell_is_taken', () {
       // Arrange
       final rules = rulesRefillingWith();
@@ -133,7 +128,6 @@ void main() {
       expect(LinesRules.pieceDoesNotFit.code, 'piece-does-not-fit');
     });
 
-    // APP-04 lines_rules #06
     test(
       'should_reject_with_piece_does_not_fit_when_only_one_cell_is_taken',
       () {
@@ -156,7 +150,6 @@ void main() {
       },
     );
 
-    // APP-04 lines_rules #07
     test(
       'should_reject_with_piece_does_not_fit_when_piece_leaves_the_board',
       () {
@@ -187,7 +180,6 @@ void main() {
   });
 
   group('apply', () {
-    // APP-04 lines_rules #08
     test(
       'should_fill_cells_with_piece_colour_and_use_the_piece_when_placed',
       () {
@@ -223,7 +215,6 @@ void main() {
     };
 
     for (final MapEntry(key: axis, value: cells) in lines.entries) {
-      // APP-04 lines_rules #09
       test('should_clear_full_line_when_completed_on_${axis.name}', () {
         // Arrange
         final rules = rulesRefillingWith([cell(), cell(), cell()]);
@@ -246,7 +237,6 @@ void main() {
       });
     }
 
-    // APP-04 lines_rules #10
     test('should_count_shared_cell_once_when_two_lines_clear_together', () {
       // Arrange: the column q = -2 and the diagonal s = 2 meet at (-2, 0)
       final rules = rulesRefillingWith([cell(), cell(), cell()]);
@@ -270,7 +260,6 @@ void main() {
       expect(cellsOf(turn.state.board()), isEmpty);
     });
 
-    // APP-04 lines_rules #11
     test('should_keep_cells_outside_the_line_when_a_line_clears', () {
       // Arrange
       final rules = rulesRefillingWith([cell(), cell(), cell()]);
@@ -291,7 +280,6 @@ void main() {
       });
     });
 
-    // APP-04 lines_rules #12
     test('should_not_clear_anything_when_no_line_is_complete', () {
       // Arrange
       final rules = rulesRefillingWith();
@@ -308,7 +296,6 @@ void main() {
       expect(cellsOf(turn.state.board()), hasLength(2));
     });
 
-    // APP-04 lines_rules #13
     test('should_refill_tray_when_three_pieces_are_used', () {
       // Arrange
       final refill = [
@@ -340,7 +327,6 @@ void main() {
       HexCoord(1, -2),
     ]);
 
-    // APP-04 lines_rules #14
     test(
       'should_count_consecutive_clearing_turns_when_lines_clear_in_a_row',
       () {
@@ -358,7 +344,6 @@ void main() {
       },
     );
 
-    // APP-04 lines_rules #15
     test('should_reset_streak_when_a_turn_clears_nothing', () {
       // Arrange
       final rules = rulesRefillingWith([cell(), cell(), cell()]);
@@ -399,7 +384,6 @@ void main() {
       ),
     );
 
-    // APP-04 lines_rules #16
     test('should_lose_when_no_tray_piece_fits_anywhere', () {
       // Arrange
       final tray = [cell(), ColoredPiece(domino, TileColor.blue)];
@@ -411,7 +395,6 @@ void main() {
       expect(turn.outcome, GameOutcome.defeat);
     });
 
-    // APP-04 lines_rules #17
     test('should_stay_in_progress_when_a_tray_piece_still_fits_somewhere', () {
       // Arrange
       final tray = [cell(), cell()];
@@ -423,7 +406,6 @@ void main() {
       expect(turn.outcome, GameOutcome.inProgress);
     });
 
-    // APP-04 lines_rules #18
     test('should_stay_in_progress_when_a_piece_fits_in_a_gap_of_two_cells', () {
       // Arrange: the north-west and north-east cells stay empty, side by side
       final rules = LinesRules(

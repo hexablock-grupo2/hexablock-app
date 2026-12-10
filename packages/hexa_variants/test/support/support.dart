@@ -114,7 +114,15 @@ void resumeAt<C extends Object, M, S extends IGameState<C>>(
   GameSession<C, M, S> session,
   DateTime at,
 ) {
-  expect(session.resume(at).isSuccess, isTrue);
+  requireSuccess(session.resume(at));
+}
+
+/// Stops the test when a step of the setup was refused: the setup of a test
+/// is not what the test checks.
+void requireSuccess(Result<void, RejectionReason> result) {
+  if (result case Failure(:final error)) {
+    fail('A step of the setup was refused: ${error.code}');
+  }
 }
 
 /// What an optional holds, or a test failure when it is empty.

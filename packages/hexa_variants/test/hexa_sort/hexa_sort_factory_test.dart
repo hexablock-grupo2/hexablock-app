@@ -36,7 +36,6 @@ void main() {
   );
 
   group('identity and configuration', () {
-    // APP-05 sort_factory #01
     test('should_report_hexa_sort_and_the_level_when_asked', () {
       // Arrange
       final factory = HexaSortFactory(levelOf());
@@ -51,7 +50,6 @@ void main() {
       expect(level, const Optional.of(levelId));
     });
 
-    // APP-05 sort_factory #02
     test('should_offer_no_undo_redo_or_timer_when_playing_sort', () {
       // Arrange
       final session = HexaSortFactory(levelOf()).createSession(seed, gameStart);
@@ -67,7 +65,6 @@ void main() {
       expect(timer.isPresent, isFalse);
     });
 
-    // APP-05 sort_factory #03
     test('should_build_the_board_of_the_level_when_radius_is_given', () {
       // Arrange
       final small = HexaSortFactory(levelOf(radius: 1));
@@ -84,7 +81,6 @@ void main() {
   });
 
   group('start of a game', () {
-    // APP-05 sort_factory #04
     test(
       'should_start_with_an_empty_board_and_the_level_goals_when_game_begins',
       () {
@@ -102,7 +98,6 @@ void main() {
       },
     );
 
-    // APP-05 sort_factory #05
     test('should_offer_same_stack_when_seed_is_same', () {
       // Arrange
       final factory = HexaSortFactory(levelOf());
@@ -115,7 +110,6 @@ void main() {
       expect(first.next, second.next);
     });
 
-    // APP-05 sort_factory #06
     test(
       'should_offer_the_following_stacks_in_the_same_order_when_seed_is_same',
       () {
@@ -146,7 +140,6 @@ void main() {
   });
 
   group('end of the game', () {
-    // APP-05 sort_factory #07
     test('should_win_and_record_the_result_when_the_last_goal_is_met', () {
       // Arrange
       final level = levelOf();
@@ -179,7 +172,6 @@ void main() {
       expect(result.stars.isPresent, isFalse);
     });
 
-    // APP-05 sort_factory #08
     test('should_score_with_the_configured_policy_when_one_is_given', () {
       // Arrange
       final level = levelOf();
@@ -205,7 +197,6 @@ void main() {
       expect(turn.snapshot.score, const Score(2 * 2 + 100));
     });
 
-    // APP-05 sort_factory #09
     test('should_lose_and_record_the_result_when_the_board_is_full', () {
       // Arrange: the ring around the centre alternates red and blue
       final level = levelOf(radius: 1);
@@ -240,7 +231,6 @@ void main() {
       expect(result.levelId, const Optional.of(levelId));
     });
 
-    // APP-05 sort_factory #10
     test('should_win_with_the_score_of_every_turn_when_a_seeded_game_meets_its_goals', () {
       // Arrange
       final session = HexaSortFactory(levelOf(radius: 1, goals: 5))
@@ -269,7 +259,6 @@ void main() {
       expect(session.current().score, result.score);
     });
 
-    // APP-05 sort_factory #11
     test('should_refuse_moves_when_the_game_is_over', () {
       // Arrange
       final level = levelOf();

@@ -13,7 +13,6 @@ void main() {
       const MergeScoring().score(emptyState, emptyState, events, stats);
 
   group('MergeScoring', () {
-    // APP-04 merge_scoring #01
     test('should_score_sum_of_merged_values_when_tiles_merge', () {
       // Arrange: two 8s merged into a 16, and two 2s into a 4
       final events = [
@@ -28,7 +27,6 @@ void main() {
       expect(score, const Score(20));
     });
 
-    // APP-04 merge_scoring #02
     test('should_score_zero_when_nothing_merges', () {
       // Arrange
       final events = [const TileSpawned(HexCoord(0, 0), 2)];
@@ -40,7 +38,6 @@ void main() {
       expect(score, Score.zero);
     });
 
-    // APP-04 merge_scoring #03
     test('should_ignore_other_events_when_tiles_merge', () {
       // Arrange
       final events = [
@@ -56,7 +53,6 @@ void main() {
       expect(score, const Score(4));
     });
 
-    // APP-04 merge_scoring #04
     test(
       'should_score_the_merge_of_the_turn_when_playing_through_the_engine',
       () {

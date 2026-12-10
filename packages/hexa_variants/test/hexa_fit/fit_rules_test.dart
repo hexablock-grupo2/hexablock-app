@@ -27,8 +27,7 @@ void main() {
   const turnBack = RotateFitPiece(domino, RotationDirection.counterclockwise);
 
   group('initial state', () {
-    // APP-05 fit_rules #01
-    test('should_start_with_an_empty_figure_and_every_piece_off_it', () {
+    test('should_start_with_an_empty_figure_and_every_piece_off_it_when_game_begins', () {
       // Arrange
       final rules = newRules();
 
@@ -45,7 +44,6 @@ void main() {
   });
 
   group('place', () {
-    // APP-05 fit_rules #02
     test('should_place_piece_when_it_fits_inside_the_figure', () {
       // Arrange
       final state = start();
@@ -66,7 +64,6 @@ void main() {
       expect(turn.outcome, GameOutcome.inProgress);
     });
 
-    // APP-05 fit_rules #03
     test('should_place_piece_as_it_is_turned_when_it_was_rotated_before', () {
       // Arrange
       final turned = play(start(), turnClockwise).state;
@@ -81,7 +78,6 @@ void main() {
       });
     });
 
-    // APP-05 fit_rules #04
     test('should_reject_with_piece_does_not_fit_when_piece_overlaps', () {
       // Arrange
       final state = play(start(), placeTriple).state;
@@ -94,7 +90,6 @@ void main() {
       expect(FitRules.pieceDoesNotFit.code, 'piece-does-not-fit');
     });
 
-    // APP-05 fit_rules #05
     test('should_reject_with_piece_does_not_fit_when_piece_leaves_figure', () {
       // Arrange
       final state = start();
@@ -114,7 +109,6 @@ void main() {
       expect(outside, FitRules.pieceDoesNotFit);
     });
 
-    // APP-05 fit_rules #06
     test('should_reject_with_piece_already_placed_when_placed_twice', () {
       // Arrange
       final state = play(start(), placeDomino).state;
@@ -127,7 +121,6 @@ void main() {
       expect(FitRules.pieceAlreadyPlaced.code, 'piece-already-placed');
     });
 
-    // APP-05 fit_rules #07
     test(
       'should_reject_with_unknown_piece_when_the_level_has_no_such_piece',
       () {
@@ -153,7 +146,6 @@ void main() {
   });
 
   group('remove', () {
-    // APP-05 fit_rules #08
     test('should_return_piece_to_tray_turned_as_it_was_when_removed', () {
       // Arrange: turn the domino, place it, take it off
       final turned = play(start(), turnClockwise).state;
@@ -170,7 +162,6 @@ void main() {
       expect(turn.events.whereType<FitPieceRemoved>().single.piece, domino);
     });
 
-    // APP-05 fit_rules #09
     test('should_free_only_the_cells_of_that_piece_when_removed', () {
       // Arrange
       final both = play(play(start(), placeTriple).state, placeDomino).state;
@@ -186,7 +177,6 @@ void main() {
       });
     });
 
-    // APP-05 fit_rules #10
     test('should_place_piece_again_elsewhere_when_it_was_removed', () {
       // Arrange
       final placed = play(start(), placeDomino).state;
@@ -202,7 +192,6 @@ void main() {
       });
     });
 
-    // APP-05 fit_rules #11
     test('should_reject_with_piece_not_placed_when_removing_a_free_piece', () {
       // Arrange
       final state = start();
@@ -217,7 +206,6 @@ void main() {
   });
 
   group('rotate', () {
-    // APP-05 fit_rules #12
     test('should_rotate_piece_by_sixty_degrees_when_it_is_off_the_figure', () {
       // Arrange
       final state = start();
@@ -240,7 +228,6 @@ void main() {
       expect(clockwise.events, isEmpty);
     });
 
-    // APP-05 fit_rules #13
     test('should_return_to_the_original_shape_when_turned_both_ways', () {
       // Arrange
       final original = pieceOf(start(), domino);
@@ -253,7 +240,6 @@ void main() {
       expect(pieceOf(back, domino), original);
     });
 
-    // APP-05 fit_rules #14
     test('should_return_to_the_original_shape_when_turned_six_steps', () {
       // Arrange
       var state = start();
@@ -268,7 +254,6 @@ void main() {
       expect(pieceOf(state, domino), original);
     });
 
-    // APP-05 fit_rules #15
     test('should_turn_only_the_chosen_piece_when_rotating', () {
       // Arrange
       final state = start();
@@ -280,7 +265,6 @@ void main() {
       expect(pieceOf(turn.state, triple), pieceOf(state, triple));
     });
 
-    // APP-05 fit_rules #16
     test('should_reject_rotation_when_piece_is_placed', () {
       // Arrange
       final state = play(start(), placeDomino).state;
@@ -294,7 +278,6 @@ void main() {
   });
 
   group('evaluate', () {
-    // APP-05 fit_rules #17
     test('should_win_when_figure_is_completely_covered', () {
       // Arrange
       final state = play(start(), placeTriple).state;
@@ -306,7 +289,6 @@ void main() {
       expect(turn.outcome, GameOutcome.victory);
     });
 
-    // APP-05 fit_rules #18
     test('should_stay_in_progress_when_part_of_the_figure_is_free', () {
       // Arrange
       final state = start();
@@ -318,8 +300,7 @@ void main() {
       expect(turn.outcome, GameOutcome.inProgress);
     });
 
-    // APP-05 fit_rules #19
-    test('should_never_lose_when_moves_run_out', () {
+    test('should_stay_in_progress_when_no_remaining_piece_fits', () {
       // Arrange: the domino on the top row leaves no place for the triple
       final blocked = play(
         start(),

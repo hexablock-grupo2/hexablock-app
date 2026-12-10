@@ -37,7 +37,6 @@ void main() {
       };
 
   group('FitLevelBuilder', () {
-    // APP-05 fit_level #01
     test('should_build_the_level_when_data_is_valid', () {
       // Arrange
       final builder = validBuilder();
@@ -53,7 +52,6 @@ void main() {
       expect(level.thresholds, docLimits);
     });
 
-    // APP-05 fit_level #02
     test('should_count_a_cell_once_when_the_figure_gives_it_twice', () {
       // Arrange
       final builder = validBuilder().withFigure([
@@ -68,7 +66,6 @@ void main() {
       expect(level.figure.cells, hasLength(5));
     });
 
-    // APP-05 fit_level #03
     test('should_fail_with_invalid_level_when_figure_is_invalid', () {
       // Arrange
       final builder = validBuilder().withFigure(const []);
@@ -80,7 +77,6 @@ void main() {
       expect(reason, const InvalidLevel('hexa-fit-1: has no figure'));
     });
 
-    // APP-05 fit_level #04
     test('should_fail_with_invalid_level_when_pieces_are_missing', () {
       // Arrange
       final builder = FitLevelBuilder(id)
@@ -94,7 +90,6 @@ void main() {
       expect(reason, const InvalidLevel('hexa-fit-1: has no pieces'));
     });
 
-    // APP-05 fit_level #05
     test('should_fail_with_invalid_level_when_two_pieces_share_an_id', () {
       // Arrange
       final builder = FitLevelBuilder(id)
@@ -110,7 +105,6 @@ void main() {
       expect(reason, const InvalidLevel('hexa-fit-1: two pieces share an id'));
     });
 
-    // APP-05 fit_level #06
     test(
       'should_fail_with_invalid_level_when_piece_area_differs_from_figure_area',
       () {
@@ -134,7 +128,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_level #07
     test('should_fail_with_invalid_level_when_star_limits_are_missing', () {
       // Arrange
       final builder = FitLevelBuilder(id)
@@ -149,7 +142,6 @@ void main() {
       expect(reason, const InvalidLevel('hexa-fit-1: has no star limits'));
     });
 
-    // APP-05 fit_level #08
     test(
       'should_fail_with_invalid_level_when_star_limits_are_not_positive',
       () {
@@ -174,7 +166,6 @@ void main() {
       },
     );
 
-    // APP-05 fit_level #09
     test('should_accept_the_level_when_pieces_have_the_right_area_but_cannot_cover_it', () {
       // Arrange: a line of three and a domino cannot fill five scattered
       // cells, but the builder only checks the area (the designer's job)

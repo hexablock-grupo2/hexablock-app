@@ -24,6 +24,7 @@ dependencies:
     path: ../hexa_engine
   hexa_variants:
     path: ../hexa_variants
+  http: ^1.6.0
   meta: ^1.19.0
 
 dev_dependencies:

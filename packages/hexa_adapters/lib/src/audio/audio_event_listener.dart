@@ -19,6 +19,7 @@ final class AudioEventListener implements IGameEventListener {
     'line-cleared': 'clear',
     'tile-merged': 'merge',
     'tile-spawned': 'spawn',
+    'stack-placed': 'place',
     'stack-merged': 'stack-merge',
     'stack-completed': 'complete',
     'fit-piece-placed': 'fit-place',

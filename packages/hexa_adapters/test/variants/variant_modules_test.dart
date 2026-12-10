@@ -190,6 +190,7 @@ List<_ModuleCase> _cases() => [
     ),
     factory: HexaSortFactory(sortLevel()),
     events: [
+      const StackPlaced(HexCoord.origin),
       const StackMerged(HexCoord.origin, HexCoord(1, 0), TileColor.red, 2),
       const StackCompleted(HexCoord.origin, TileColor.red),
     ],

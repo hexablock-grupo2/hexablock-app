@@ -64,6 +64,7 @@ final class HexaSortModule
   @override
   Map<String, String> sounds() => const {
     ...commonSounds,
+    'stack-placed': 'place',
     'stack-merged': 'stack-merge',
     'stack-completed': 'complete',
   };

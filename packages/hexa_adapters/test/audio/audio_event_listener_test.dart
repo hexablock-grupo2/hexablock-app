@@ -28,6 +28,7 @@ void main() {
     (LineCleared(const [], 4), 'clear'),
     (const TileMerged(HexCoord(0, 0), 4), 'merge'),
     (const TileSpawned(HexCoord(1, 0), 2), 'spawn'),
+    (const StackPlaced(HexCoord(0, 0)), 'place'),
     (
       const StackMerged(HexCoord(0, 0), HexCoord(1, 0), TileColor.red, 3),
       'stack-merge',

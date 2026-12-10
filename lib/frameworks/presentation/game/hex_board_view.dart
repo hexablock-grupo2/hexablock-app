@@ -83,7 +83,6 @@ class _HexBoardViewState extends State<HexBoardView> {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     final board = widget.board;
-    final coords = {for (final cell in board.cells) (cell.q, cell.r)};
     final filled = board.cells
         .where(
           (cell) =>
@@ -105,8 +104,11 @@ class _HexBoardViewState extends State<HexBoardView> {
             onWillAcceptWithDetails: (_) => widget.enabled,
             onMove: (details) {
               final box = context.findRenderObject()! as RenderBox;
-              final hex = layout.hexAt(box.globalToLocal(details.offset));
-              final over = coords.contains(hex) ? hex : null;
+              final over = HexBoardPainter.cellAt(
+                board,
+                layout,
+                box.globalToLocal(details.offset),
+              );
               if (_dragged != details.data || _hover != over) {
                 setState(() {
                   _dragged = details.data;
@@ -118,8 +120,12 @@ class _HexBoardViewState extends State<HexBoardView> {
             onAcceptWithDetails: (details) {
               _clearPreview();
               final box = context.findRenderObject()! as RenderBox;
-              final hex = layout.hexAt(box.globalToLocal(details.offset));
-              if (coords.contains(hex)) {
+              final hex = HexBoardPainter.cellAt(
+                board,
+                layout,
+                box.globalToLocal(details.offset),
+              );
+              if (hex != null) {
                 widget.onGesture(PlaceTrayItem(details.data, hex.$1, hex.$2));
               }
             },
@@ -127,8 +133,12 @@ class _HexBoardViewState extends State<HexBoardView> {
               behavior: HitTestBehavior.opaque,
               onTapUp: widget.enabled
                   ? (details) {
-                      final hex = layout.hexAt(details.localPosition);
-                      if (coords.contains(hex)) {
+                      final hex = HexBoardPainter.cellAt(
+                        board,
+                        layout,
+                        details.localPosition,
+                      );
+                      if (hex != null) {
                         widget.onGesture(TapCell(hex.$1, hex.$2));
                       }
                     }

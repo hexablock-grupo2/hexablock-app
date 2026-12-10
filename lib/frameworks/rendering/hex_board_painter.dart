@@ -30,13 +30,41 @@ class HexBoardPainter extends CustomPainter {
   final HexLayout? layout;
   final CellPalette _palette;
 
-  /// The layout that fits [board] into [size], with room above for piles.
-  /// The board view uses the same one, so taps land on the drawn cells.
+  /// The layout that fits [board] into [size]. A board whose cells can stack
+  /// always keeps room above for piles, so it does not change its size when
+  /// the first pile appears or the last one goes. The board view uses the
+  /// same layout, so taps land on the drawn cells.
   static HexLayout layoutFor(BoardView board, Size size) => HexLayout.fitting(
     [for (final cell in board.cells) (cell.q, cell.r)],
     size,
-    extraTop: board.cells.any((cell) => cell.layers.isNotEmpty) ? maxRise : 0,
+    extraTop: board.cellsCanStack ? maxRise : 0,
   );
+
+  /// How far one chip rises above the one below in a pile of [count] chips,
+  /// in hexagon sizes.
+  static double _riseOf(int count) =>
+      math.min(chipStep, maxRise / math.max(1, count - 1));
+
+  /// The cell of [board] that the player sees at [point] with [layout]: a
+  /// pile counts where its chips are drawn, which can be over the cell
+  /// above, and the topmost pile wins. Null when no cell is there.
+  static (int, int)? cellAt(BoardView board, HexLayout layout, Offset point) {
+    final piles = [
+      for (final cell in board.cells)
+        if (cell.layers.isNotEmpty) cell,
+    ]..sort((a, b) => a.r != b.r ? a.r.compareTo(b.r) : a.q.compareTo(b.q));
+    for (final cell in piles.reversed) {
+      final count = cell.layers.length;
+      final step = layout.size * _riseOf(count);
+      for (var i = count - 1; i >= 0; i--) {
+        if (layout.hexAt(point + Offset(0, step * i)) == (cell.q, cell.r)) {
+          return (cell.q, cell.r);
+        }
+      }
+    }
+    final hex = layout.hexAt(point);
+    return board.cells.any((cell) => (cell.q, cell.r) == hex) ? hex : null;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -123,8 +151,7 @@ class HexBoardPainter extends CustomPainter {
   /// unless the cell has a label.
   void _drawStack(Canvas canvas, HexLayout layout, CellView cell, double gap) {
     final count = cell.layers.length;
-    final rise = math.min(chipStep, maxRise / math.max(1, count - 1));
-    final step = layout.size * rise;
+    final step = layout.size * _riseOf(count);
     for (var i = 0; i < count; i++) {
       _drawHex(
         canvas,

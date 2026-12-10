@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
+import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -220,7 +221,7 @@ void main() {
           const CellView(q: 1, r: 0),
           const CellView(q: -1, r: 1),
           const CellView(q: 0, r: 1),
-        ]);
+        ], cellsCanStack: true);
         final painter = HexBoardPainter(board: pile, theme: HexaTheme.dark);
 
         // Act
@@ -237,26 +238,100 @@ void main() {
       },
     );
 
-    test('should_leave_room_for_piles_when_a_cell_has_chips', () {
+    test('should_leave_room_for_piles_when_the_cells_can_stack', () {
       // Arrange
       const box = Size(200, 200);
-      const pile = BoardView([
-        CellView(q: 0, r: 0, layers: ['red', 'blue']),
-        CellView(q: 0, r: 1),
-        CellView(q: 0, r: 2),
-      ]);
-      const flat = BoardView([
+      const cells = [
         CellView(q: 0, r: 0),
         CellView(q: 0, r: 1),
         CellView(q: 0, r: 2),
-      ]);
+      ];
+      const stacking = BoardView(cells, cellsCanStack: true);
+      const flat = BoardView(cells);
 
       // Act
-      final withPile = HexBoardPainter.layoutFor(pile, box);
+      final withRoom = HexBoardPainter.layoutFor(stacking, box);
       final without = HexBoardPainter.layoutFor(flat, box);
 
       // Assert
-      expect(withPile.size, lessThan(without.size));
+      expect(withRoom.size, lessThan(without.size));
+    });
+
+    test('should_keep_the_same_layout_when_the_first_pile_appears', () {
+      // Arrange
+      const box = Size(200, 200);
+      const empty = BoardView([
+        CellView(q: 0, r: 0),
+        CellView(q: 0, r: 1),
+        CellView(q: 0, r: 2),
+      ], cellsCanStack: true);
+      const piled = BoardView([
+        CellView(q: 0, r: 0, layers: ['red', 'blue']),
+        CellView(q: 0, r: 1),
+        CellView(q: 0, r: 2),
+      ], cellsCanStack: true);
+
+      // Act
+      final before = HexBoardPainter.layoutFor(empty, box);
+      final after = HexBoardPainter.layoutFor(piled, box);
+
+      // Assert
+      expect(after.size, before.size);
+      expect(after.origin, before.origin);
+    });
+
+    test('should_pick_the_pile_when_its_top_chip_is_over_the_cell_above', () {
+      // Arrange
+      const tall = BoardView([
+        CellView(q: 0, r: 0),
+        CellView(q: 0, r: 1, layers: ['red', 'blue', 'red', 'blue', 'red']),
+      ], cellsCanStack: true);
+      const layout = HexLayout(size: 40);
+      // Inside cell (0, 0), near its lower right corner, where the top chip
+      // of the pile below is drawn.
+      final point = layout.centerOf(0, 0) + const Offset(20, 15);
+
+      // Act
+      final plain = layout.hexAt(point);
+      final picked = HexBoardPainter.cellAt(tall, layout, point);
+
+      // Assert
+      expect(plain, (0, 0));
+      expect(picked, (0, 1));
+    });
+
+    test('should_pick_the_flat_cell_when_no_pile_covers_the_point', () {
+      // Arrange
+      const flat = BoardView([
+        CellView(q: 0, r: 0),
+        CellView(q: 0, r: 1, layers: ['red']),
+      ], cellsCanStack: true);
+      const layout = HexLayout(size: 40);
+
+      // Act
+      final picked = HexBoardPainter.cellAt(
+        flat,
+        layout,
+        layout.centerOf(0, 0),
+      );
+
+      // Assert
+      expect(picked, (0, 0));
+    });
+
+    test('should_pick_nothing_when_the_point_is_outside_the_board', () {
+      // Arrange
+      const layout = HexLayout(size: 40);
+
+      // Act
+      final picked = HexBoardPainter.cellAt(
+        board,
+        layout,
+        layout.centerOf(5, 5),
+      );
+
+      // Assert
+      expect(picked, isNull);
     });
   });
 }

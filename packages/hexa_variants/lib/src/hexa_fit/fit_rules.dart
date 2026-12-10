@@ -48,8 +48,8 @@ final class FitRules extends GameRulesTemplate<PieceId, FitMove, FitState> {
   final IPieceSource<FitPiece> _pieces;
 
   /// The empty figure and every piece of the level, taken from the level's
-  /// piece source (C25). The engine calls it once, when the game starts:
-  /// a fixed source gives its pieces only once.
+  /// piece source. The engine calls it once, when the game starts: a fixed
+  /// source gives its pieces only once.
   @override
   FitState initialState() {
     final pieces = <FitPiece>[];

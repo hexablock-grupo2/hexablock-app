@@ -1,5 +1,6 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_common/hexa_common.dart';
 import 'package:test/test.dart';
 
 import '../support/expect_unreadable.dart';
@@ -90,6 +91,94 @@ void main() {
       expect(cleared.isSuccess, isTrue);
       expect(await repository.isAuthenticated(), isFalse);
       expect(store.texts, isEmpty);
+    });
+
+    test('should_answer_the_tokens_when_they_were_stored', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+
+      // Act
+      final current = await SecureAuthTokenRepository(store).current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.of(tokens));
+    });
+
+    test('should_answer_no_tokens_when_nothing_is_saved', () async {
+      // Arrange
+
+      // Act
+      final current = await repository.current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.empty());
+    });
+
+    test('should_answer_the_latest_tokens_when_stored_twice', () async {
+      // Arrange
+      const second = AuthTokens(
+        accessToken: 'access-2',
+        refreshToken: 'refresh-2',
+      );
+      await mustSucceed(repository.store(tokens));
+      await mustSucceed(repository.store(second));
+
+      // Act
+      final current = await repository.current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.of(second));
+    });
+
+    test('should_answer_no_tokens_when_cleared', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+      await mustSucceed(repository.clear());
+
+      // Act
+      final current = await repository.current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.empty());
+    });
+
+    test('should_answer_no_tokens_when_saved_tokens_are_unreadable', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+      store.corruptAll('{broken');
+
+      // Act
+      final current = await repository.current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.empty());
+    });
+
+    test(
+      'should_answer_no_tokens_when_saved_tokens_have_another_shape',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+        store.corruptAll('{"accessToken":"only-access"}');
+
+        // Act
+        final current = await repository.current();
+
+        // Assert
+        expect(valueOf(current), const Optional<AuthTokens>.empty());
+      },
+    );
+
+    test('should_answer_no_tokens_when_device_cannot_read', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+      store.failReads = true;
+
+      // Act
+      final current = await repository.current();
+
+      // Assert
+      expect(valueOf(current), const Optional<AuthTokens>.empty());
     });
 
     test('should_succeed_when_clearing_and_nothing_is_saved', () async {

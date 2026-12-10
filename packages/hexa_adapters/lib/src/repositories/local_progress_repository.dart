@@ -9,6 +9,7 @@ import '../dtos/progress_dto.dart';
 import '../shared/adapter_errors.dart';
 import '../storage/json_reading.dart';
 import '../storage/key_value_store.dart';
+import '../storage/owned_key_value_store.dart';
 
 /// Keeps the player's progress on the device, one entry per game
 /// (Repository).
@@ -16,6 +17,9 @@ import '../storage/key_value_store.dart';
 /// Progress that cannot be read is a failure
 /// ([AdapterErrors.unreadableData]), never an empty progress: saving over it
 /// would delete what the player won.
+///
+/// The app gives it an [OwnedKeyValueStore], so each account has its own
+/// progress.
 final class LocalProgressRepository implements IProgressRepository {
   LocalProgressRepository(this._store);
 

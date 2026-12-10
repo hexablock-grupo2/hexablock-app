@@ -13,6 +13,7 @@ final class ApiRequest {
     this.query = const {},
     this.body = const Optional.empty(),
     this.authenticated = false,
+    this.account = const Optional.empty(),
     this.headers = const {},
   });
 
@@ -34,6 +35,10 @@ final class ApiRequest {
   /// Whether the route needs the account: the client then sends the access
   /// token and renews it when it has expired.
   final bool authenticated;
+
+  /// The id of the account whose data the request carries, if any. The
+  /// client never sends the request with the tokens of another account.
+  final Optional<String> account;
 
   /// Extra headers, such as `If-None-Match`. The client sets `Authorization`
   /// itself.

@@ -7,6 +7,7 @@ import '../dtos/level_progress_dto.dart';
 import '../dtos/progress_dto.dart';
 import '../shared/adapter_errors.dart';
 import '../shared/json_map.dart';
+import '../storage/progress_owner.dart';
 import 'api_limits.dart';
 import 'api_request.dart';
 import 'hexa_api_client.dart';
@@ -16,10 +17,13 @@ import 'hexa_api_client.dart';
 /// The server checks a push as one: a single entry it does not accept saves
 /// nothing. So [push] only writes values inside the limits of the API
 /// contract, and sends the progress in parts when the server refuses it.
+///
+/// It serves one owner: it sends nothing while another account is logged in.
 final class HttpProgressGateway implements IRemoteProgressGateway {
-  HttpProgressGateway(this._api);
+  HttpProgressGateway(this._api, {required this._owner});
 
   final HexaApiClient _api;
+  final ProgressOwner _owner;
 
   /// The most games one push may carry.
   static const int maxGames = 16;
@@ -37,10 +41,11 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
   @useResult
   Future<Result<List<PlayerProgress>, AppError>> pull() async {
     final result = await _api.send(
-      const ApiRequest(
+      ApiRequest(
         method: 'GET',
-        segments: ['progress'],
+        segments: const ['progress'],
         authenticated: true,
+        account: Optional.of(_owner.id),
       ),
     );
     switch (result) {
@@ -131,6 +136,7 @@ final class HttpProgressGateway implements IRemoteProgressGateway {
         method: 'PUT',
         segments: const ['progress'],
         authenticated: true,
+        account: Optional.of(_owner.id),
         body: Optional.of([for (final entry in entries) entry.toJson()]),
       ),
     );

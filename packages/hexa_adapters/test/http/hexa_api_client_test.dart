@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 import '../support/expect_unreadable.dart';
+import '../support/fake_jwt.dart';
 import '../support/in_memory_key_value_store.dart';
 
 http.Response _json(int status, Object body, {Map<String, String>? headers}) =>
@@ -862,6 +863,70 @@ void main() {
       expect(errorOf(result), const AppError.storageUnavailable());
       expect(sentTo('/auth/refresh'), isEmpty);
     });
+  });
+
+  group('HexaApiClient accounts', () {
+    const anaRequest = ApiRequest(
+      method: 'GET',
+      segments: ['progress'],
+      authenticated: true,
+      account: Optional.of('id-ana'),
+    );
+
+    AuthTokens tokensOf(String account) => AuthTokens(
+      accessToken: fakeJwt({'userId': account}),
+      refreshToken: 'refresh-$account',
+    );
+
+    test('should_send_when_the_account_is_the_one_logged_in', () async {
+      // Arrange
+      await mustSucceed(tokens.store(tokensOf('id-ana')));
+      final client = clientFor((_) async => _json(200, <Object>[]));
+
+      // Act
+      final result = await client.send(anaRequest);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+    });
+
+    test('should_not_send_when_another_account_is_logged_in', () async {
+      // Arrange
+      await mustSucceed(tokens.store(tokensOf('id-bob')));
+      final client = clientFor((_) async => _json(200, <Object>[]));
+
+      // Act
+      final result = await client.send(anaRequest);
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.unauthenticated);
+      expect(sent, isEmpty);
+      expect(await tokens.isAuthenticated(), isTrue);
+    });
+
+    test(
+      'should_not_repeat_with_other_tokens_when_the_account_changed',
+      () async {
+        // Arrange
+        await mustSucceed(tokens.store(tokensOf('id-ana')));
+        final gate = Completer<void>();
+        final client = clientFor((_) async {
+          await gate.future;
+          return _error(401, 'unauthenticated');
+        });
+        final pending = client.send(anaRequest);
+        await _settle();
+        await mustSucceed(tokens.store(tokensOf('id-bob')));
+
+        // Act
+        gate.complete();
+        final result = await pending;
+
+        // Assert
+        expect(errorOf(result), AdapterErrors.unauthenticated);
+        expect(sent, hasLength(1));
+      },
+    );
   });
 
   group('HexaApiClient session', () {

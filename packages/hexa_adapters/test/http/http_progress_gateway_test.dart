@@ -59,7 +59,7 @@ void main() {
         ]),
       );
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final all = valueOf(await gateway.pull());
@@ -81,7 +81,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => jsonResponse(200, <Object>[]));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final all = valueOf(await gateway.pull());
@@ -90,7 +90,10 @@ void main() {
       expect(all, isEmpty);
       expect(rig.sent.single.method, 'GET');
       expect(rig.sent.single.url.path, '/progress');
-      expect(rig.sent.single.headers['authorization'], 'Bearer access-1');
+      expect(
+        rig.sent.single.headers['authorization'],
+        'Bearer ${ApiRig.accessToken}',
+      );
     });
 
     test(
@@ -98,7 +101,7 @@ void main() {
       () async {
         // Arrange
         final rig = ApiRig((_) async => jsonResponse(200, <Object>[]));
-        final gateway = HttpProgressGateway(rig.api);
+        final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
         // Act
         final result = await gateway.pull();
@@ -113,7 +116,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => jsonResponse(200, {'gameId': 'x'}));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.pull();
@@ -126,7 +129,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(200));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.pull();
@@ -141,7 +144,7 @@ void main() {
         // Arrange
         final rig = ApiRig((_) async => jsonResponse(200, [42]));
         await rig.logIn();
-        final gateway = HttpProgressGateway(rig.api);
+        final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
         // Act
         final result = await gateway.pull();
@@ -161,7 +164,7 @@ void main() {
           ]),
         );
         await rig.logIn();
-        final gateway = HttpProgressGateway(rig.api);
+        final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
         // Act
         final result = await gateway.pull();
@@ -213,7 +216,7 @@ void main() {
         // Arrange
         final rig = ApiRig(picky);
         await rig.logIn();
-        final gateway = HttpProgressGateway(rig.api);
+        final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
         // Act
         final result = await gateway.push([_fit(), _lines(120)]);
@@ -231,7 +234,7 @@ void main() {
       // Arrange
       final rig = ApiRig(picky);
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_sort(), _lines(120)]);
@@ -247,7 +250,7 @@ void main() {
       // Arrange
       final rig = ApiRig(picky);
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
       final progress = _lines(120).withLevel(
         const LevelId('hexa-lines-01'),
         const LevelProgress(completed: true, best: Optional.empty(), stars: 0),
@@ -267,7 +270,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_fit(), _lines(120)]);
@@ -281,7 +284,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => errorResponse(500, 'internal'));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_fit(), _lines(120)]);
@@ -301,7 +304,7 @@ void main() {
             : throw const FormatException('connection lost');
       });
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_fit(), _lines(120)]);
@@ -312,12 +315,47 @@ void main() {
     });
   });
 
+  group('HttpProgressGateway of another owner', () {
+    const bob = ProgressOwner.account('id-bob', isFirst: false);
+
+    test('should_not_pull_when_another_account_is_logged_in', () async {
+      // Arrange
+      final rig = ApiRig((_) async => jsonResponse(200, <Object>[]));
+      await rig.logIn();
+      final gateway = HttpProgressGateway(rig.api, owner: bob);
+
+      // Act
+      final result = await gateway.pull();
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.unauthenticated);
+      expect(rig.sent, isEmpty);
+    });
+
+    test('should_not_push_when_the_owner_is_the_guest', () async {
+      // Arrange
+      final rig = ApiRig((_) async => emptyResponse(204));
+      await rig.logIn();
+      final gateway = HttpProgressGateway(
+        rig.api,
+        owner: const ProgressOwner.guest(),
+      );
+
+      // Act
+      final result = await gateway.push([_lines(120)]);
+
+      // Assert
+      expect(errorOf(result), AdapterErrors.unauthenticated);
+      expect(rig.sent, isEmpty);
+    });
+  });
+
   group('HttpProgressGateway push', () {
     test('should_succeed_when_server_answers_204_without_body', () async {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_lines(120)]);
@@ -326,14 +364,17 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(rig.sent.single.method, 'PUT');
       expect(rig.sent.single.url.path, '/progress');
-      expect(rig.sent.single.headers['authorization'], 'Bearer access-1');
+      expect(
+        rig.sent.single.headers['authorization'],
+        'Bearer ${ApiRig.accessToken}',
+      );
     });
 
     test('should_send_an_empty_level_list_when_game_has_no_levels', () async {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_lines(120)]);
@@ -349,7 +390,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_fit()]);
@@ -376,7 +417,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_sort()]);
@@ -402,7 +443,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push(const []);
@@ -416,7 +457,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
       final wild = PlayerProgress.empty(const GameId('hexa-sort'))
           .withBestScore(const Score(ApiLimits.maxPoints + 5))
           .withLevel(
@@ -453,7 +494,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_lines(120), _lines(300)]);
@@ -469,7 +510,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
       var many = PlayerProgress.empty(const GameId('hexa-sort'));
       for (var number = 0; number < 120; number++) {
         many = many.withLevel(
@@ -497,7 +538,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => emptyResponse(204));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
       final games = [
         for (var number = 0; number < 20; number++)
           PlayerProgress.empty(GameId('game-$number')),
@@ -515,7 +556,7 @@ void main() {
       // Arrange
       final rig = ApiRig((_) async => errorResponse(400, 'validation-failed'));
       await rig.logIn();
-      final gateway = HttpProgressGateway(rig.api);
+      final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
       // Act
       final result = await gateway.push([_fit()]);
@@ -529,7 +570,7 @@ void main() {
       () async {
         // Arrange
         final rig = ApiRig((_) async => emptyResponse(204));
-        final gateway = HttpProgressGateway(rig.api);
+        final gateway = HttpProgressGateway(rig.api, owner: ApiRig.owner);
 
         // Act
         final result = await gateway.push([_lines(1)]);

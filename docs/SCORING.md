@@ -22,8 +22,7 @@
   | --- | --- | --- | --- | --- | --- | --- |
   | Streak bonus | 0 | 1 | 2 | 3 | 4 | 4 |
 
-  The cap of 4 applies to the streak bonus only, so the multiplier can still be higher than 5 when several lines are completed at once. With the streak bonus at its maximum of 4, one line gives ×5 and three lines at the same time give ×7.
-  Open team decision: apply the cap of 4 to the whole multiplier (combo + streak bonus, so at most ×4) instead of the streak bonus only.
+  The cap of 4 applies to the streak bonus only, not to the multiplier, which has no cap of its own: it is the lines of the turn plus a streak bonus of at most 4. So the multiplier can go above 4. With the streak bonus at its maximum of 4, one line gives ×5 and three lines at the same time give ×7.
 - Game end: the game is lost when none of the pieces left in the tray fits anywhere on the board. It is endless, so there is no victory. The points of a lost game still count for the best score.
 - Stars: none.
 - Example: a piece of 3 cells completes 2 lines that together have 17 cells, and the turn before also completed a line.

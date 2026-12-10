@@ -17,21 +17,26 @@ final class CompositeLevelSource implements ILevelSource {
 
   final List<ILevelSource> _children;
 
-  /// The levels of every source, without repeating an id. It fails with the
-  /// first failure of a source.
+  /// The levels of the sources that answered, without repeating an id. It
+  /// fails with the first failure only when a source failed and no levels were
+  /// gathered, so an unreachable server does not hide the bundled levels.
   @override
   @useResult
   Future<Result<List<LevelDto>, AppError>> levelsOf(GameId gameId) async {
     final byId = <String, LevelDto>{};
+    AppError? firstFailure;
     for (final child in _children) {
       switch (await child.levelsOf(gameId)) {
         case Failure(:final error):
-          return Failure(error);
+          firstFailure ??= error;
         case Success(:final value):
           for (final level in value) {
             byId[level.id] = level;
           }
       }
+    }
+    if (firstFailure != null && byId.isEmpty) {
+      return Failure(firstFailure);
     }
     return Success(byId.values.toList());
   }

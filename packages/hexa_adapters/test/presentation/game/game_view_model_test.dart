@@ -45,7 +45,9 @@ void main() {
     test('should_show_new_game_when_start_succeeds', () async {
       // Arrange
       const level = Optional.of(LevelId('fake-03'));
-      final game = FakeGame(start: _answering(fakeResponse(trayCount: 2)));
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 2, levelId: level)),
+      );
       final viewModel = _viewModel(game);
 
       // Act
@@ -506,10 +508,11 @@ void main() {
 
       // Act
       viewModel.selectTrayItem(const Optional.of(1));
-      gate.release(Success(fakeResponse(trayCount: 3)));
-      await inFlight;
 
       // Assert
+      expect(viewModel.state.selectedTray.isPresent, isFalse);
+      gate.release(Success(fakeResponse(trayCount: 3)));
+      await inFlight;
       expect(viewModel.state.selectedTray.isPresent, isFalse);
     });
   });
@@ -529,6 +532,7 @@ void main() {
             outcome: GameOutcome.victory,
             playedTime: const Optional.of(Duration(seconds: 12)),
             result: Optional.of(finished),
+            levelId: const Optional.of(LevelId('fake-02')),
           ),
         ),
       );
@@ -545,39 +549,46 @@ void main() {
       expect(state.finished, isTrue);
       expect(state.outcome, GameOutcome.victory);
       expect(state.result, Optional.of(finished));
+      expect(state.levelId, const Optional.of(LevelId('fake-02')));
       expect(state.timerRunning, isFalse);
       expect(state.playedTime, const Optional.of(Duration(seconds: 12)));
     });
 
-    test(
-      'should_take_level_from_result_when_game_is_continued_and_finished',
-      () async {
-        // Arrange
-        final finished = _result(
-          GameOutcome.victory,
-          level: const Optional.of(LevelId('fake-07')),
-        );
-        final game = FakeGame(
-          getActive: ScriptedCommand.answering(
-            Success(Optional.of(fakeResponse())),
-          ),
-          applyMove: _answering(
-            fakeResponse(
-              outcome: GameOutcome.victory,
-              result: Optional.of(finished),
-            ),
-          ),
-        );
-        final viewModel = _viewModel(game);
-        await viewModel.continueGame();
+    test('should_show_level_when_saved_level_game_is_continued', () async {
+      // Arrange
+      const level = Optional.of(LevelId('fake-07'));
+      final game = FakeGame(
+        getActive: ScriptedCommand.answering(
+          Success(Optional.of(fakeResponse(levelId: level))),
+        ),
+        applyMove: _answering(fakeResponse(moves: 1, levelId: level)),
+      );
+      final viewModel = _viewModel(game);
 
-        // Act
-        final state = valueOf(await viewModel.play(const TapCell(0, 0)));
+      // Act
+      final continued = valueOf(await viewModel.continueGame());
+      final played = valueOf(await viewModel.play(const TapCell(0, 0)));
 
-        // Assert
-        expect(state.levelId, const Optional.of(LevelId('fake-07')));
-      },
-    );
+      // Assert
+      expect(continued.levelId, level);
+      expect(played.levelId, level);
+    });
+
+    test('should_show_no_level_when_saved_endless_game_is_continued', () async {
+      // Arrange
+      final game = FakeGame(
+        getActive: ScriptedCommand.answering(
+          Success(Optional.of(fakeResponse())),
+        ),
+      );
+      final viewModel = _viewModel(game);
+
+      // Act
+      final state = valueOf(await viewModel.continueGame());
+
+      // Assert
+      expect(state.levelId.isPresent, isFalse);
+    });
 
     test(
       'should_ignore_gesture_without_calling_use_case_when_game_is_over',
@@ -815,6 +826,176 @@ void main() {
 
       // Assert
       expect(errorOf(result), const AppError.noActiveGame());
+    });
+  });
+
+  group('GameViewModel pause during an action', () {
+    /// A view model with a started game whose next move waits on [gate].
+    Future<_ViewModel> inPlay(
+      FakeGame game,
+      GatedCommand<ApplyMove<FakeMove>, FakeResponse> gate,
+    ) async {
+      final viewModel = _viewModel(
+        game,
+        useCases: game.useCases(movesBy: gate),
+      );
+      await viewModel.start(const Optional.empty());
+      return viewModel;
+    }
+
+    test(
+      'should_pause_after_the_move_when_pause_arrives_during_a_move',
+      () async {
+        // Arrange
+        final game = FakeGame(
+          setPaused: _answering(
+            fakeResponse(points: 10, moves: 1, paused: true),
+          ),
+        );
+        final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+        final viewModel = await inPlay(game, gate);
+        final inFlight = viewModel.play(const TapCell(0, 0));
+
+        // Act
+        final early = await viewModel.pause();
+        final pausedBeforeMoveEnded = game.setPaused.calls;
+        gate.release(Success(fakeResponse(points: 10, moves: 1)));
+        final state = valueOf(await inFlight);
+
+        // Assert
+        expect(errorOf(early), PresentationErrors.busy);
+        expect(pausedBeforeMoveEnded, 0);
+        expect(game.setPaused.requests.map((r) => r.paused), [true]);
+        expect(state.paused, isTrue);
+        expect(state.scoreGained, 10);
+        expect(state.moves, 1);
+        expect(viewModel.state.paused, isTrue);
+        expect(viewModel.state.busy, isFalse);
+      },
+    );
+
+    test('should_pause_once_when_pause_arrives_twice_during_a_move', () async {
+      // Arrange
+      final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final viewModel = await inPlay(game, gate);
+      final inFlight = viewModel.play(const TapCell(0, 0));
+      await viewModel.pause();
+      await viewModel.pause();
+
+      // Act
+      gate.release(Success(fakeResponse()));
+      await inFlight;
+
+      // Assert
+      expect(game.setPaused.calls, 1);
+    });
+
+    test('should_not_pause_when_resume_cancels_the_pending_pause', () async {
+      // Arrange
+      final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final viewModel = await inPlay(game, gate);
+      final inFlight = viewModel.play(const TapCell(0, 0));
+      await viewModel.pause();
+
+      // Act
+      final resume = await viewModel.resume();
+      gate.release(Success(fakeResponse()));
+      await inFlight;
+
+      // Assert
+      expect(errorOf(resume), PresentationErrors.busy);
+      expect(game.setPaused.calls, 0);
+      expect(viewModel.state.paused, isFalse);
+    });
+
+    test('should_pause_and_answer_rejection_when_the_move_fails', () async {
+      // Arrange
+      final rejection = AppError.rejected(
+        const RejectionReason('cell-occupied'),
+      );
+      final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final viewModel = await inPlay(game, gate);
+      final inFlight = viewModel.play(const TapCell(0, 0));
+      await viewModel.pause();
+
+      // Act
+      gate.release(Failure(rejection));
+      final result = await inFlight;
+
+      // Assert
+      expect(errorOf(result), rejection);
+      expect(game.setPaused.calls, 1);
+      expect(viewModel.state.paused, isTrue);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_pause_and_rethrow_when_the_move_throws', () async {
+      // Arrange
+      final game = FakeGame(setPaused: _answering(fakeResponse(paused: true)));
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final viewModel = await inPlay(game, gate);
+      final inFlight = viewModel.play(const TapCell(0, 0));
+      await viewModel.pause();
+
+      // Act
+      gate.releaseWithError(StateError('boom'));
+
+      // Assert
+      await expectLater(inFlight, throwsStateError);
+      expect(game.setPaused.calls, 1);
+      expect(viewModel.state.paused, isTrue);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test(
+      'should_ignore_the_pause_failure_when_the_move_ended_the_game',
+      () async {
+        // Arrange
+        final game = FakeGame(
+          setPaused: _failing(const AppError.noActiveGame()),
+        );
+        final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+        final viewModel = await inPlay(game, gate);
+        final inFlight = viewModel.play(const TapCell(0, 0));
+        await viewModel.pause();
+
+        // Act
+        gate.release(
+          Success(
+            fakeResponse(
+              outcome: GameOutcome.defeat,
+              result: Optional.of(_result(GameOutcome.defeat)),
+            ),
+          ),
+        );
+        final state = valueOf(await inFlight);
+
+        // Assert
+        expect(state.finished, isTrue);
+        expect(state.paused, isFalse);
+        expect(viewModel.state.busy, isFalse);
+      },
+    );
+
+    test('should_not_pause_a_later_move_when_pause_came_while_idle', () async {
+      // Arrange
+      final game = FakeGame(
+        setPaused: _answering(fakeResponse(paused: true)),
+        applyMove: _answering(fakeResponse(moves: 1)),
+      );
+      final viewModel = _viewModel(game);
+      await viewModel.start(const Optional.empty());
+      await viewModel.pause();
+      await viewModel.resume();
+
+      // Act
+      await viewModel.play(const TapCell(0, 0));
+
+      // Assert
+      expect(game.setPaused.requests.map((r) => r.paused), [true, false]);
     });
   });
 

@@ -117,4 +117,33 @@ final class GameScreenState {
 
   /// Whether the game ended in a victory or a defeat.
   bool get finished => outcome != GameOutcome.inProgress;
+
+  /// A copy with the given values changed. A value left out keeps the
+  /// current one.
+  GameScreenState copyWith({
+    PanelView? panel,
+    Optional<int>? selectedTray,
+    bool? busy,
+  }) => GameScreenState(
+    gameId: gameId,
+    levelId: levelId,
+    board: board,
+    panel: panel ?? this.panel,
+    selectedTray: selectedTray ?? this.selectedTray,
+    score: score,
+    scoreGained: scoreGained,
+    moves: moves,
+    playedTime: playedTime,
+    capturedAt: capturedAt,
+    timerRunning: timerRunning,
+    paused: paused,
+    outcome: outcome,
+    canUndo: canUndo,
+    canRedo: canRedo,
+    showUndo: showUndo,
+    showRedo: showRedo,
+    busy: busy ?? this.busy,
+    message: message,
+    result: result,
+  );
 }

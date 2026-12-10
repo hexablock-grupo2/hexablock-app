@@ -10,8 +10,9 @@ import 'scripted_command.dart';
 
 const fakeGameId = GameId('fake-game');
 
-/// A move of the fake game: put a fake cell at (q, r), taking the tray item
-/// [fromTray] when it comes from the tray.
+/// A move of the fake game: aim at the cell (q, r), with the tray item
+/// [fromTray] when it comes from the tray. It has no rules: the use cases
+/// are scripted.
 final class FakeMove {
   const FakeMove(this.q, this.r, {this.fromTray});
 
@@ -30,8 +31,8 @@ final class FakeMove {
   int get hashCode => Object.hash(q, r, fromTray);
 }
 
-/// The state of the fake game: a board, the points and how many pieces the
-/// tray holds.
+/// The state of the fake game: a board and how many pieces the tray holds.
+/// The points live in the snapshot, not here.
 final class FakeState implements IGameState<FakeCell> {
   FakeState({this.trayCount = 0, HexBoard<FakeCell>? board})
     : _board = board ?? HexBoard<FakeCell>.empty(HexagonShape(1));
@@ -135,10 +136,35 @@ final class GatedCommand<TIn, TOut>
 
   void release(Result<TOut, AppError> answer) => _gate.complete(answer);
 
+  /// Makes the held call throw [error].
+  void releaseWithError(Object error) => _gate.completeError(error);
+
   @override
   Future<Result<TOut, AppError>> execute(TIn request) {
     calls++;
     return _gate.future;
+  }
+}
+
+/// A use case that holds every call until the test answers it, in any
+/// order, to make answers arrive out of order.
+final class OutOfOrderQuery<TIn, TOut>
+    implements ICommandService<TIn, TOut>, IQueryService<TIn, TOut> {
+  final List<Completer<Result<TOut, AppError>>> _calls = [];
+
+  /// Every request received, in order.
+  final List<TIn> requests = [];
+
+  /// Answers the call number [index] (from 0).
+  void answer(int index, Result<TOut, AppError> answer) =>
+      _calls[index].complete(answer);
+
+  @override
+  Future<Result<TOut, AppError>> execute(TIn request) {
+    requests.add(request);
+    final call = Completer<Result<TOut, AppError>>();
+    _calls.add(call);
+    return call.future;
   }
 }
 

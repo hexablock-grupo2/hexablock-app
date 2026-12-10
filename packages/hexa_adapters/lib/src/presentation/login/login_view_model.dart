@@ -88,21 +88,32 @@ final class LoginViewModel extends ObservableViewModel {
 
   LoginState get state => _state;
 
+  /// Grows with every [open] and with every login or logout that works. The
+  /// answer of an [open] is used only if the number is still the one it
+  /// started with: otherwise something newer has already said who is logged
+  /// in.
+  int _statusVersion = 0;
+
   /// Reads from the device whether an account is logged in. The screen waits
   /// for it ([LoginState.checked]) before it offers a form or a logout. If
   /// the device cannot answer, nobody is taken to be logged in.
   Future<void> open() async {
+    final version = ++_statusVersion;
     _state = _state.copyWith(checked: false);
     notifyListeners();
-    final answer = await _getAuthStatus.execute(const GetAuthStatus());
-    _state = _state.copyWith(
-      checked: true,
-      signedIn: switch (answer) {
-        Success(:final value) => value,
-        Failure() => false,
-      },
-    );
-    notifyListeners();
+    var signedIn = false;
+    try {
+      final answer = await _getAuthStatus.execute(const GetAuthStatus());
+      if (answer case Success(:final value)) {
+        signedIn = value;
+      }
+    } finally {
+      // Whatever happened, the screen must not wait for ever.
+      if (version == _statusVersion) {
+        _state = _state.copyWith(checked: true, signedIn: signedIn);
+        notifyListeners();
+      }
+    }
   }
 
   /// Deletes this device's tokens. It does not touch the network, so it works
@@ -116,7 +127,8 @@ final class LoginViewModel extends ObservableViewModel {
     try {
       final answer = await _logout.execute(const Logout());
       if (answer.isSuccess) {
-        _state = _state.copyWith(signedIn: false);
+        _statusVersion++;
+        _state = _state.copyWith(signedIn: false, checked: true);
       }
       return answer;
     } finally {
@@ -195,10 +207,12 @@ final class LoginViewModel extends ObservableViewModel {
       notifyListeners();
       rethrow;
     }
-    _state = _state.copyWith(
-      busy: false,
-      signedIn: _state.signedIn || answer.isSuccess,
-    );
+    if (answer.isSuccess) {
+      _statusVersion++;
+      _state = _state.copyWith(busy: false, signedIn: true, checked: true);
+    } else {
+      _state = _state.copyWith(busy: false);
+    }
     notifyListeners();
     return answer;
   }

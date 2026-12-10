@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -6,15 +8,144 @@ import 'package:test/test.dart';
 import '../support/expect_unreadable.dart';
 import '../support/in_memory_key_value_store.dart';
 
+/// A store whose next read waits for the test: what it read is already old
+/// when the read answers, as when another change comes in meanwhile.
+final class _SlowReadStore extends InMemoryKeyValueStore
+    implements ISecureKeyValueStore {
+  Completer<void>? holdNextRead;
+
+  @override
+  Future<Result<Optional<String>, AppError>> read(String key) async {
+    final answer = await super.read(key);
+    final hold = holdNextRead;
+    holdNextRead = null;
+    await hold?.future;
+    return answer;
+  }
+}
+
+/// Lets every pending event of the test run.
+Future<void> _settle() async {
+  for (var turn = 0; turn < 20; turn++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
 void main() {
   const tokens = AuthTokens(accessToken: 'access-1', refreshToken: 'refresh-1');
+  const second = AuthTokens(accessToken: 'access-2', refreshToken: 'refresh-2');
 
-  late InMemorySecureKeyValueStore store;
+  late _SlowReadStore store;
   late SecureAuthTokenRepository repository;
 
   setUp(() {
-    store = InMemorySecureKeyValueStore();
+    store = _SlowReadStore();
     repository = SecureAuthTokenRepository(store);
+  });
+
+  group('SecureAuthTokenRepository conditional changes', () {
+    test(
+      'should_replace_the_tokens_when_they_are_still_the_used_ones',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+
+        // Act
+        final replaced = await repository.replaceIf(tokens, second);
+
+        // Assert
+        expect(valueOf(replaced), isTrue);
+        expect(valueOf(await repository.current()), const Optional.of(second));
+      },
+    );
+
+    test('should_keep_the_new_tokens_when_replacing_the_old_ones', () async {
+      // Arrange
+      await mustSucceed(repository.store(second));
+
+      // Act
+      final replaced = await repository.replaceIf(
+        tokens,
+        const AuthTokens(accessToken: 'access-3', refreshToken: 'refresh-3'),
+      );
+
+      // Assert
+      expect(valueOf(replaced), isFalse);
+      expect(valueOf(await repository.current()), const Optional.of(second));
+    });
+
+    test('should_not_save_when_nobody_is_logged_in', () async {
+      // Arrange
+
+      // Act
+      final replaced = await repository.replaceIf(tokens, second);
+
+      // Assert
+      expect(valueOf(replaced), isFalse);
+      expect(store.texts, isEmpty);
+    });
+
+    test(
+      'should_not_bring_the_session_back_when_a_logout_comes_in_between',
+      () async {
+        // Arrange
+        await mustSucceed(repository.store(tokens));
+        final hold = store.holdNextRead = Completer<void>();
+        final replacing = repository.replaceIf(tokens, second);
+        await _settle();
+        final clearing = repository.clear();
+
+        // Act
+        hold.complete();
+        await replacing;
+        await mustSucceed(clearing);
+
+        // Assert
+        expect(
+          valueOf(await repository.current()),
+          const Optional<AuthTokens>.empty(),
+        );
+      },
+    );
+
+    test('should_clear_the_tokens_when_they_are_still_the_used_ones', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+
+      // Act
+      await mustSucceed(repository.clearIf(tokens));
+
+      // Assert
+      expect(store.texts, isEmpty);
+    });
+
+    test('should_keep_the_tokens_when_clearing_other_ones', () async {
+      // Arrange
+      await mustSucceed(repository.store(second));
+
+      // Act
+      await mustSucceed(repository.clearIf(tokens));
+
+      // Assert
+      expect(valueOf(await repository.current()), const Optional.of(second));
+    });
+
+    test('should_not_delete_a_new_login_when_it_comes_in_between', () async {
+      // Arrange
+      await mustSucceed(repository.store(tokens));
+      final hold = store.holdNextRead = Completer<void>();
+      final clearing = repository.clearIf(tokens);
+      await _settle();
+      final loggingIn = repository.store(second);
+
+      // Act
+      hold.complete();
+      await mustSucceed(clearing);
+      await mustSucceed(loggingIn);
+
+      // Assert
+      expect(valueOf(await repository.current()), const Optional.of(second));
+    });
   });
 
   group('SecureAuthTokenRepository', () {

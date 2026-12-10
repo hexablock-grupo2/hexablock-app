@@ -37,11 +37,23 @@ Object _jsonOf(ApiResponse response) => switch (response.json) {
   Empty() => throw StateError('The response has no JSON'),
 };
 
-/// A token source that answers [reads] in order, one per `current()` call.
+/// A token source that answers [reads] in order, one per `current()` call,
+/// and [replaced] to every `replaceIf`.
 final class _ScriptedTokenSource implements IAuthTokenSource {
-  _ScriptedTokenSource(this.reads);
+  _ScriptedTokenSource(this.reads, {this.replaced = const Success(true)});
 
   final List<Result<Optional<AuthTokens>, AppError>> reads;
+  final Result<bool, AppError> replaced;
+
+  @override
+  Future<Result<bool, AppError>> replaceIf(
+    AuthTokens used,
+    AuthTokens renewed,
+  ) async => replaced;
+
+  @override
+  Future<Result<void, AppError>> clearIf(AuthTokens used) async =>
+      const Success(null);
 
   @override
   Future<Result<Optional<AuthTokens>, AppError>> current() async =>
@@ -790,13 +802,40 @@ void main() {
   });
 
   group('HexaApiClient token source failures', () {
-    test('should_fail_with_the_source_error_when_session_cannot_be_checked_after_refresh', () async {
+    test(
+      'should_fail_with_the_source_error_when_renewed_tokens_cannot_be_saved',
+      () async {
+        // Arrange
+        final source = _ScriptedTokenSource([
+          Success(Optional.of(_tokens(1))),
+          Success(Optional.of(_tokens(1))),
+        ], replaced: const Failure(AppError.storageUnavailable()));
+        final client = HexaApiClient(
+          client: MockClient((request) async {
+            sent.add(request);
+            return request.url.path == '/auth/refresh'
+                ? _tokenPair(2)
+                : _error(401, 'unauthenticated');
+          }),
+          baseUrl: base,
+          tokens: source,
+        );
+
+        // Act
+        final result = await client.send(authenticatedGet);
+
+        // Assert
+        expect(errorOf(result), const AppError.storageUnavailable());
+        expect(sentTo('/progress'), hasLength(1));
+      },
+    );
+
+    test('should_fail_unauthenticated_and_not_retry_when_the_session_changed_before_saving', () async {
       // Arrange
       final source = _ScriptedTokenSource([
         Success(Optional.of(_tokens(1))),
         Success(Optional.of(_tokens(1))),
-        const Failure(AppError.storageUnavailable()),
-      ]);
+      ], replaced: const Success(false));
       final client = HexaApiClient(
         client: MockClient((request) async {
           sent.add(request);
@@ -812,7 +851,7 @@ void main() {
       final result = await client.send(authenticatedGet);
 
       // Assert
-      expect(errorOf(result), const AppError.storageUnavailable());
+      expect(errorOf(result), AdapterErrors.unauthenticated);
       expect(sentTo('/progress'), hasLength(1));
     });
 

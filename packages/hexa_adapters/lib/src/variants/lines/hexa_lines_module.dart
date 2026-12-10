@@ -5,7 +5,9 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../catalog/variant_descriptor.dart';
 import '../../catalog/variant_module.dart';
+import '../../http/endless_score_submission.dart';
 import '../../http/leaderboard_submission.dart';
+import '../../levels/endless_game_factory_provider.dart';
 import '../../levels/level_source.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
@@ -19,17 +21,26 @@ import 'lines_panel_mapper.dart';
 
 /// Everything particular to Hexa Lines: an endless game that ranks by points.
 ///
-/// The leaderboard rule and the way the game's factory is built come from
-/// the composition root, so the module does not depend on how the levels or
-/// the server are reached.
+/// It brings its own leaderboard rule and game factory, so registering it
+/// takes no argument. A rule change (a bigger board, another score rule) is
+/// a different `factories`, and a different leaderboard rule is a different
+/// `submission`.
 final class HexaLinesModule
     implements IVariantModule<TileColor, PlacePiece, LinesState, ColoredPiece> {
-  const HexaLinesModule({required this._submission, required this._factories});
+  const HexaLinesModule({
+    this._submission = const EndlessScoreSubmission(),
+    this._factories = _standardFactories,
+  });
 
   final ILeaderboardSubmission _submission;
   final IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>
   Function(ILevelSource levels)
   _factories;
+
+  /// The standard game: no levels, so the source is not used.
+  static IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>
+  _standardFactories(ILevelSource _) =>
+      EndlessGameFactoryProvider(HexaLinesFactory());
 
   @override
   VariantDescriptor descriptor() => const VariantDescriptor(

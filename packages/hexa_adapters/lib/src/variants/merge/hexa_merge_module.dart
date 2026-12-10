@@ -5,7 +5,9 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../catalog/variant_descriptor.dart';
 import '../../catalog/variant_module.dart';
+import '../../http/endless_score_submission.dart';
 import '../../http/leaderboard_submission.dart';
+import '../../levels/endless_game_factory_provider.dart';
 import '../../levels/level_source.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
@@ -20,17 +22,26 @@ import 'merge_panel_mapper.dart';
 /// Everything particular to Hexa Merge: an endless game with one undo that
 /// ranks by points.
 ///
-/// The leaderboard rule and the way the game's factory is built come from
-/// the composition root, so the module does not depend on how the levels or
-/// the server are reached.
+/// It brings its own leaderboard rule and game factory, so registering it
+/// takes no argument. A rule change (a bigger board, another score rule) is
+/// a different `factories`, and a different leaderboard rule is a different
+/// `submission`.
 final class HexaMergeModule
     implements IVariantModule<NumberTile, Slide, MergeState, NumberTile> {
-  const HexaMergeModule({required this._submission, required this._factories});
+  const HexaMergeModule({
+    this._submission = const EndlessScoreSubmission(),
+    this._factories = _standardFactories,
+  });
 
   final ILeaderboardSubmission _submission;
   final IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>
   Function(ILevelSource levels)
   _factories;
+
+  /// The standard game: no levels, so the source is not used.
+  static IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>
+  _standardFactories(ILevelSource _) =>
+      const EndlessGameFactoryProvider(HexaMergeFactory());
 
   @override
   VariantDescriptor descriptor() => const VariantDescriptor(

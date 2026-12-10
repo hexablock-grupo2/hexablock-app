@@ -6,7 +6,10 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../catalog/variant_descriptor.dart';
 import '../../catalog/variant_module.dart';
 import '../../http/leaderboard_submission.dart';
+import '../../http/level_score_submission.dart';
+import '../../levels/level_game_factory_provider.dart';
 import '../../levels/level_source.dart';
+import '../../levels/sort_level_reader.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
@@ -19,17 +22,30 @@ import 'sort_panel_mapper.dart';
 
 /// Everything particular to Hexa Sort: a game of levels that ranks by points.
 ///
-/// The leaderboard rule and the way the game's factory is built come from
-/// the composition root, so the module does not depend on how the levels or
-/// the server are reached.
+/// It brings its own leaderboard rule and game factory, so registering it
+/// takes no argument. A rule change (another score rule) is a different
+/// `factories`, and a different leaderboard rule is a different
+/// `submission`.
 final class HexaSortModule
     implements IVariantModule<ColorStack, PlaceStack, SortState, ColorStack> {
-  const HexaSortModule({required this._submission, required this._factories});
+  const HexaSortModule({
+    this._submission = const LevelScoreSubmission(),
+    this._factories = _standardFactories,
+  });
 
   final ILeaderboardSubmission _submission;
   final IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>
   Function(ILevelSource levels)
   _factories;
+
+  /// The standard game: its levels come from [levels].
+  static IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>
+  _standardFactories(ILevelSource levels) => LevelGameFactoryProvider(
+    gameId: HexaSortFactory.id,
+    source: levels,
+    reader: const SortLevelReader(),
+    build: HexaSortFactory.new,
+  );
 
   @override
   VariantDescriptor descriptor() => const VariantDescriptor(

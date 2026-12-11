@@ -98,7 +98,8 @@ final class SeamlessMusic implements AudioBackend {
     ]);
   }
 
-  /// A track that was loading when [pause] came starts again.
+  /// A track that was loading when [pause] came starts again. Nobody waits
+  /// for that load: an app that is hidden meanwhile must be silent at once.
   @override
   Future<void> resume() async {
     if (!_held) {
@@ -111,19 +112,11 @@ final class SeamlessMusic implements AudioBackend {
     }
     // Cleared only now, so a failed resume is retried.
     _held = false;
-    if (_wanted == _playing) {
-      await _waitForRepeat();
-      return;
-    }
-    try {
-      await _start(changeOverlap);
-    } on Object {
-      // Music that plays is enough. If there is none, resume is retried.
-      if (_player == null) {
-        _held = true;
-        rethrow;
-      }
-    }
+    unawaited(
+      _wanted == _playing
+          ? _waitForRepeat()
+          : _quietly(() => _start(changeOverlap)),
+    );
   }
 
   @override

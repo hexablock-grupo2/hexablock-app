@@ -39,12 +39,14 @@ final class LocalSettingsRepository implements ISettingsRepository {
       'soundVolume': settings.soundVolume,
       'musicVolume': settings.musicVolume,
       'musicTrack': settings.musicTrack,
+      'theme': settings.theme,
     }),
   );
 
-  /// The mutes are required. The volumes and the track are not, because a
-  /// file saved by an older version has none: a missing or unreadable one is
-  /// replaced by its default and never loses the mutes or the language.
+  /// The mutes are required. The volumes, the track and the theme are not,
+  /// because a file saved by an older version has none: a missing or
+  /// unreadable one is replaced by its default and never loses the mutes or
+  /// the language.
   static UserSettings _read(JsonMap json) => switch (json) {
     {'soundMuted': final bool sound, 'musicMuted': final bool music} =>
       UserSettings(
@@ -58,16 +60,22 @@ final class LocalSettingsRepository implements ISettingsRepository {
           .withMusicVolume(
             _readVolume(json, 'musicVolume', UserSettings.defaultMusicVolume),
           )
-          .withMusicTrack(switch (json['musicTrack']) {
-            final String track when track.isNotEmpty => track,
-            _ => UserSettings.defaultMusicTrack,
-          }),
+          .withMusicTrack(
+            _readId(json, 'musicTrack', UserSettings.defaultMusicTrack),
+          )
+          .withTheme(_readId(json, 'theme', UserSettings.defaultTheme)),
     _ => const UserSettings.defaults(),
   };
 
   static int _readVolume(JsonMap json, String key, int fallback) =>
       switch (json[key]) {
         final num volume => volume.round(),
+        _ => fallback,
+      };
+
+  static String _readId(JsonMap json, String key, String fallback) =>
+      switch (json[key]) {
+        final String id when id.isNotEmpty => id,
         _ => fallback,
       };
 }

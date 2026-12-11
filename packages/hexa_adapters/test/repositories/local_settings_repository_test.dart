@@ -108,6 +108,66 @@ void main() {
       expect(result.soundVolume, 100);
       expect(result.musicVolume, 70);
       expect(result.musicTrack, 'guitar');
+      expect(result.theme, 'default');
+    });
+
+    test('should_keep_everything_when_the_saved_file_has_no_theme', () async {
+      // Arrange
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"language":"en","soundMuted":false,"musicMuted":true,'
+              '"soundVolume":40,"musicVolume":20,"musicTrack":"piano"}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(
+        result,
+        const UserSettings(
+          language: Optional.of('en'),
+          soundMuted: false,
+          musicMuted: true,
+          soundVolume: 40,
+          musicVolume: 20,
+          musicTrack: 'piano',
+        ),
+      );
+      expect(result.theme, 'default');
+    });
+
+    test('should_keep_the_rest_when_the_saved_theme_is_bad', () async {
+      // Arrange
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"soundMuted":true,"musicMuted":false,"musicTrack":"uke",'
+              '"theme":7}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(result.soundMuted, isTrue);
+      expect(result.musicTrack, 'uke');
+      expect(result.theme, 'default');
+    });
+
+    test('should_load_the_same_theme_when_it_was_saved', () async {
+      // Arrange
+      final settings = const UserSettings.defaults().withTheme('paper');
+      await mustSucceed(repository.save(settings));
+
+      // Act
+      final result = await repository.load();
+
+      // Assert
+      expect(valueOf(result), settings);
     });
 
     // should_use_the_defaults_when_a_volume_is_not_a_number

@@ -37,6 +37,7 @@ export 'src/geometry/hexagon_shape.dart';
 export 'src/geometry/piece.dart';
 export 'src/reusable/bonus_multiplier_scoring.dart';
 export 'src/reusable/cell_merge.dart';
+export 'src/reusable/cell_slide.dart';
 export 'src/reusable/fixed_piece_source.dart';
 export 'src/reusable/high_score_progress_model.dart';
 export 'src/reusable/levels_progress_model.dart';

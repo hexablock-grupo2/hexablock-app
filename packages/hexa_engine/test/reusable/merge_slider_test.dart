@@ -9,6 +9,11 @@ void main() {
 
   HexBoard<Drop> boardOf(Map<HexCoord, Drop> cells) => boardWith(2, cells);
 
+  /// Where each cell of a slide was and where it ended, in order.
+  List<(HexCoord, HexCoord)> pathsOf(SlideOutcome<Drop> outcome) => [
+    for (final move in outcome.moves) (move.from, move.to),
+  ];
+
   group('MergeSlider', () {
     test('should_merge_equal_neighbours_when_slid_together', () {
       // Arrange
@@ -309,6 +314,72 @@ void main() {
       // Assert
       expect(outcome.changed, isTrue);
       expect(contentsOf(board), cells);
+    });
+
+    test('should_record_where_each_tile_went_when_a_line_slides', () {
+      // Arrange
+      final board = boardOf({
+        const HexCoord(-2, 0): const Drop(2),
+        const HexCoord(0, 0): const Drop(4),
+        const HexCoord(2, 0): const Drop(8),
+      });
+
+      // Act
+      final outcome = slider.slide(board, HexDirection.east);
+
+      // Assert: the edge first, and the tile already there stays
+      expect(pathsOf(outcome), const [
+        (HexCoord(2, 0), HexCoord(2, 0)),
+        (HexCoord(0, 0), HexCoord(1, 0)),
+        (HexCoord(-2, 0), HexCoord(0, 0)),
+      ]);
+    });
+
+    test('should_record_both_tiles_when_two_join', () {
+      // Arrange
+      final board = boardOf({
+        const HexCoord(-2, 0): const Drop(2),
+        const HexCoord(-1, 0): const Drop(2),
+        const HexCoord(1, 0): const Drop(2),
+      });
+
+      // Act
+      final outcome = slider.slide(board, HexDirection.east);
+
+      // Assert: the two closest to the edge end on the same cell
+      expect(pathsOf(outcome), const [
+        (HexCoord(1, 0), HexCoord(2, 0)),
+        (HexCoord(-1, 0), HexCoord(2, 0)),
+        (HexCoord(-2, 0), HexCoord(1, 0)),
+      ]);
+    });
+
+    test('should_record_every_tile_once_when_sliding_any_direction', () {
+      // Arrange
+      final cells = {
+        const HexCoord(-2, 0): const Drop(2),
+        const HexCoord(-1, 0): const Drop(2),
+        const HexCoord(-1, 2): const Drop(4),
+        const HexCoord(1, -2): const Drop(4),
+        const HexCoord(1, 1): const Drop(8),
+      };
+      final board = boardOf(cells);
+
+      // Act
+      final outcomes = [
+        for (final direction in HexDirection.values)
+          slider.slide(board, direction),
+      ];
+
+      // Assert
+      for (final outcome in outcomes) {
+        expect([
+          for (final move in outcome.moves) move.from,
+        ], unorderedEquals(cells.keys));
+        expect({
+          for (final move in outcome.moves) move.to,
+        }, contentsOf(outcome.board).keys.toSet());
+      }
     });
 
     test('should_not_allow_changing_the_merges_when_they_are_exposed', () {

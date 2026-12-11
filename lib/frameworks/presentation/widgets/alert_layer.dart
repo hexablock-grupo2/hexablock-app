@@ -8,13 +8,21 @@ import '../../theme/hexa_theme.dart';
 /// above the navigator, so a card survives a change of screen and nothing can
 /// cover it. Touches go through it.
 class AlertLayer extends StatefulWidget {
-  const AlertLayer({super.key, required this.child});
+  const AlertLayer({super.key, required this.child, this.playSound = _silent});
+
+  static void _silent(String sound) {}
 
   /// Key of the card, for tests.
   static const Key cardKey = ValueKey('alert-card');
 
+  /// The sound of a card.
+  static const String sound = 'warn';
+
   /// The app below the card.
   final Widget child;
+
+  /// Plays a sound effect by id.
+  final void Function(String sound) playSound;
 
   /// The layer above [context], like `ScaffoldMessenger.of`.
   static AlertLayerState of(BuildContext context) {
@@ -59,8 +67,10 @@ class AlertLayerState extends State<AlertLayer>
     super.dispose();
   }
 
-  /// Shows [text] in the card. A card already shown is replaced.
+  /// Shows [text] in the card, with its sound. A card already shown is
+  /// replaced.
   void show(String text) {
+    widget.playSound(AlertLayer.sound);
     _timer?.cancel();
     setState(() => _text = text);
     unawaited(_fade.forward());

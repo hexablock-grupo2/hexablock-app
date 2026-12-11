@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/rendering/cell_palette.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
 
 void main() {
   final palette = CellPalette(HexaTheme.dark);
@@ -64,6 +65,24 @@ void main() {
     // Assert
     expect(colors, hasLength(8));
   });
+
+  for (final theme in hexaThemes) {
+    test('should_use_the_colours_of_the_theme_when_it_is_${theme.id}', () {
+      // Arrange
+      final palette = CellPalette(theme);
+
+      // Act
+      final tiles = {
+        for (final token in theme.tileColors.keys)
+          token: palette.colorFor(token),
+      };
+      final extra = [palette.colorFor('piece-6'), palette.colorFor('piece-7')];
+
+      // Assert
+      expect(tiles, theme.tileColors);
+      expect(extra, theme.extraPieceColors);
+    });
+  }
 
   test('should_use_empty_cell_colour_when_token_has_no_number', () {
     // Arrange

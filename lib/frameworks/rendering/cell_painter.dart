@@ -4,10 +4,13 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/cell_finish.dart';
 import '../theme/hexa_theme.dart';
+import 'block_digits.dart';
+import 'cell_images.dart';
 import 'cell_marks.dart';
 import 'cell_palette.dart';
-import 'hex_layout.dart';
+import 'hexagon_painter.dart';
 
 /// How a cell looks at one moment of an animation.
 @immutable
@@ -40,7 +43,8 @@ class CellPose {
 }
 
 /// Draws one [CellView]: an empty cell, a coloured one or a pile of chips,
-/// with its mark or its label. Boards, trays and animations all use it.
+/// with its mark or its label, in the finish of the theme. Boards, trays and
+/// animations all use it.
 class CellPainter {
   CellPainter(this._theme) : _palette = CellPalette(_theme);
 
@@ -80,17 +84,17 @@ class CellPainter {
       ..save()
       ..translate(place.dx, place.dy)
       ..scale(pose.scale);
+    final token = switch (cell.color) {
+      Present(:final value) => value,
+      Empty() => null,
+    };
     if (cell.layers.isEmpty) {
-      final token = switch (cell.color) {
-        Present(:final value) => value,
-        Empty() => null,
-      };
       _drawHex(canvas, size, token, pose, marked: !cell.label.isPresent);
     } else {
       _drawPile(canvas, size, cell, pose);
     }
     if (cell.label case Present(:final value)) {
-      _drawLabel(canvas, size, value, pose);
+      _drawLabel(canvas, size, value, token, pose);
     }
     canvas.restore();
   }
@@ -111,6 +115,7 @@ class CellPainter {
         cell.layers[i],
         pose,
         marked: i == count - 1 && !cell.label.isPresent,
+        inside: i > 0 && i < count - 1,
       );
       canvas.restore();
     }
@@ -122,43 +127,94 @@ class CellPainter {
     String? token,
     CellPose pose, {
     required bool marked,
+    bool inside = false,
   }) {
-    final corners = HexLayout(size: size).cornersOf(0, 0, inset: size * 0.08);
-    final path = Path()..addPolygon(corners, true);
+    final finish = _finishOf(token);
+    if (finish.isPlain) {
+      _paintHex(canvas, size, token, pose, marked: marked, inside: inside);
+      return;
+    }
+    // A cell that turns white or grey changes in every frame, so only its
+    // first and last looks have a picture and one fades over the other.
+    void draw(CellPose look, double opacity) => CellImages.draw(
+      canvas,
+      theme: _theme,
+      kind: (token, look, marked, inside),
+      size: size,
+      reach: inside ? 1 : finish.reach,
+      blocks: finish.pixelBlocks,
+      opacity: opacity * pose.opacity,
+      paint: (canvas, size) =>
+          _paintHex(canvas, size, token, look, marked: marked, inside: inside),
+    );
+    draw(CellPose.still, 1);
+    if (pose.lost > 0) {
+      draw(const CellPose(lost: 1), pose.lost);
+    }
+    if (pose.flash > 0) {
+      draw(const CellPose(flash: 1), pose.flash);
+    }
+  }
+
+  void _paintHex(
+    Canvas canvas,
+    double size,
+    String? token,
+    CellPose pose, {
+    required bool marked,
+    required bool inside,
+  }) {
+    final finish = _finishOf(token);
     final own = _palette.colorFor(token);
-    final face = Color.lerp(own, _theme.lostCell, pose.lost)!;
-    final fill = Color.lerp(face, Colors.white, pose.flash)!;
-    final edge = token == null
-        ? _theme.emptyCellBorder
-        : Color.lerp(own, Colors.white, 0.35)!;
-    final border = Color.lerp(edge, _theme.lostCellBorder, pose.lost)!;
-    canvas
-      ..drawPath(path, Paint()..color = _seen(fill, pose))
-      ..drawPath(
-        path,
-        Paint()
-          ..color = _seen(border, pose)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = size * 0.06,
-      );
+    final ownEdge = token == null ? _theme.emptyCellBorder : finish.edgeOf(own);
+    final face = Color.lerp(finish.faceOf(own), _theme.lostCell, pose.lost)!;
+    final edge = Color.lerp(ownEdge, _theme.lostCellBorder, pose.lost)!;
+    HexagonPainter(finish).paint(
+      canvas,
+      size,
+      face: _seen(Color.lerp(face, Colors.white, pose.flash)!, pose),
+      edge: _seen(edge, pose),
+      inside: inside,
+    );
     final mark = marked ? _palette.markFor(token) : null;
     if (mark != null) {
       paintMark(
         canvas,
         mark,
         Offset.zero,
-        size * 0.34,
-        _seen(_theme.onAccent.withValues(alpha: 0.8), pose),
+        size * finish.markSize,
+        _seen(finish.inkFollowsEdge ? edge : finish.markInk, pose),
       );
     }
   }
 
-  void _drawLabel(Canvas canvas, double size, String text, CellPose pose) {
+  CellFinish _finishOf(String? token) =>
+      token == null ? _theme.emptyCellFinish : _theme.cellFinish;
+
+  void _drawLabel(
+    Canvas canvas,
+    double size,
+    String text,
+    String? token,
+    CellPose pose,
+  ) {
+    final finish = _theme.cellFinish;
+    final own = finish.labelOn(_palette.colorFor(token));
+    final color = _seen(
+      finish.inkFollowsEdge
+          ? Color.lerp(own, _theme.lostCellBorder, pose.lost)!
+          : own,
+      pose,
+    );
+    if (finish.blockDigits && BlockDigits.canDraw(text)) {
+      BlockDigits.paint(canvas, text, size / finish.pixelBlocks, color);
+      return;
+    }
     final painter = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: _seen(_theme.onAccent, pose),
+          color: color,
           fontSize: size * (text.length > 2 ? 0.5 : 0.7),
           fontWeight: FontWeight.w800,
         ),

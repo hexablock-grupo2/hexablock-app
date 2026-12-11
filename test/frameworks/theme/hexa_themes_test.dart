@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexablock_app/frameworks/l10n/generated/app_localizations_en.dart';
 import 'package:hexablock_app/frameworks/l10n/generated/app_localizations_es.dart';
-import 'package:hexablock_app/frameworks/rendering/cell_palette.dart';
 import 'package:hexablock_app/frameworks/theme/cell_finish.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
@@ -93,17 +92,27 @@ void main() {
 
     test('should_keep_todays_cell_colours_when_theme_is_the_default', () {
       // Arrange
-      final today = CellPalette(theme);
+      const todaysTiles = {
+        'tile-2': Color(0xFF9AD1FF),
+        'tile-4': Color(0xFF6FB8FF),
+        'tile-8': Color(0xFFFFB547),
+        'tile-16': Color(0xFFFF8A47),
+        'tile-32': Color(0xFFFF5C7A),
+        'tile-64': Color(0xFFE23E6B),
+        'tile-128': Color(0xFFFFE066),
+        'tile-256': Color(0xFFF7D13A),
+        'tile-512': Color(0xFF3DDC97),
+        'tile-1024': Color(0xFF2FBF86),
+        'tile-2048': Color(0xFFB36BFF),
+      };
 
       // Act
-      final tiles = {
-        for (final token in theme.tileColors.keys) token: today.colorFor(token),
-      };
-      final extra = [today.colorFor('piece-6'), today.colorFor('piece-7')];
+      final tiles = theme.tileColors;
+      final extra = theme.extraPieceColors;
 
       // Assert
-      expect(theme.tileColors, tiles);
-      expect(theme.extraPieceColors, extra);
+      expect(tiles, todaysTiles);
+      expect(extra, const [Color(0xFFFF8FD6), Color(0xFF2EE6D6)]);
     });
   });
 

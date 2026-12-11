@@ -41,7 +41,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 
 ## Demo / Screenshots
 
-- **Android phone (main target):** no release exists yet. The APK appears on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
+- **Android phone (main target):** the prerelease `v1.0.0-rc.1` on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) has an APK. It was built before log out was added, so it has no Log out button. Another APK appears when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
 - **Web:** not a delivery target. The app builds for the web (CI checks the build) and `flutter run -d chrome` runs it. The release workflow also tries to publish a web version, but that step may fail without blocking the APK, and it has never run.
 - **Screenshots:** planned. There is no `docs/img/` folder yet.
 
@@ -235,9 +235,9 @@ There is no authorization or cache decorator, on purpose: the token and its refr
 
 ### Install the APK on an Android phone
 
-This is the main way to try the app. No release exists yet: the release workflow (`release.yml`) builds the APK when a team member pushes a tag that starts with `v`, and the file appears on the Releases page. Until then, build it from the source (see below).
+This is the main way to try the app. The release workflow (`release.yml`) builds the APK when a team member pushes a tag that starts with `v`, and the file appears on the Releases page. The first one, the prerelease `v1.0.0-rc.1`, was built before log out was added. To get the current code, build it from the source (see below).
 
-1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a tag with a hyphen, such as `v1.0.0-rc1`, is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
+1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a tag with a hyphen, such as `v1.0.0-rc.1`, is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
 2. **If an older test version is installed, uninstall it first.** Each release is signed with a debug key made on the build machine, so a newer APK does not install over an older one. Uninstalling deletes the games saved on that phone.
 3. Open the file on the phone and allow "install unknown apps" for your browser or file manager when Android asks.
 4. Start **HexaBlock**.

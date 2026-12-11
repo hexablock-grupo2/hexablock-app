@@ -25,13 +25,13 @@ void main() {
   // sound id each one must play.
   final expected = <(GameEvent, String)>[
     (const PiecePlaced(3), 'place'),
-    (LineCleared(const [], 4), 'clear'),
-    (const TileMerged(HexCoord(0, 0), 4), 'merge'),
+    (LineCleared(const [], 4), 'complete'),
+    (const TileMerged(HexCoord(0, 0), 4), 'step-4'),
     (const TileSpawned(HexCoord(1, 0), 2), 'spawn'),
     (const StackPlaced(HexCoord(0, 0)), 'place'),
     (
       const StackMerged(HexCoord(0, 0), HexCoord(1, 0), TileColor.red, 3),
-      'stack-merge',
+      'step-1',
     ),
     (const StackCompleted(HexCoord(0, 0), TileColor.blue), 'complete'),
     (const FitPiecePlaced(PieceId(1)), 'fit-place'),

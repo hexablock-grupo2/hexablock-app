@@ -16,11 +16,11 @@ final class AudioEventListener implements IGameEventListener {
   /// shared ones.
   static const Map<String, String> defaultSounds = {
     'piece-placed': 'place',
-    'line-cleared': 'clear',
-    'tile-merged': 'merge',
+    'line-cleared': 'complete',
+    'tile-merged': 'step-4',
     'tile-spawned': 'spawn',
     'stack-placed': 'place',
-    'stack-merged': 'stack-merge',
+    'stack-merged': 'step-1',
     'stack-completed': 'complete',
     'fit-piece-placed': 'fit-place',
     'fit-piece-removed': 'fit-remove',

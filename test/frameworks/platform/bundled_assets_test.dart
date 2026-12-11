@@ -32,6 +32,22 @@ List<Map<String, String>> _declaredSounds() => [
   ).sounds(),
 ];
 
+/// Sounds that are bundled before any code plays them: the animations and the
+/// end of the game will. Remove an id from here when its user arrives.
+const _notUsedYet = [
+  'pick',
+  'turn',
+  'warn',
+  'win',
+  'lose',
+  'step-2',
+  'step-3',
+  'step-5',
+  'step-6',
+  'step-7',
+  'step-8',
+];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,6 +72,26 @@ void main() {
       for (final MapEntry(:key, :value) in files.entries) {
         expect(bundled, contains(value), reason: 'the sound "$key"');
       }
+    });
+
+    test('should_bundle_no_unused_file_when_the_sounds_are_listed', () async {
+      // Arrange
+      final used = {
+        for (final sounds in _declaredSounds())
+          for (final id in sounds.values) PluginSoundPlayer.effectFileOf(id),
+        for (final id in AudioEventListener.defaultSounds.values)
+          PluginSoundPlayer.effectFileOf(id),
+      };
+      final allowed = {
+        for (final id in _notUsedYet) PluginSoundPlayer.effectFileOf(id),
+      };
+
+      // Act
+      final bundled = valueOf(await reader.list('assets/audio/sfx')).toSet();
+      final unused = bundled.difference(used).difference(allowed);
+
+      // Assert
+      expect(unused, isEmpty);
     });
 
     test('should_load_audio_data_when_a_declared_sound_is_read', () async {

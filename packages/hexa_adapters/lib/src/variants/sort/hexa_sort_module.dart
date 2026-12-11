@@ -81,7 +81,7 @@ final class HexaSortModule
   Map<String, String> sounds() => const {
     ...commonSounds,
     'stack-placed': 'place',
-    'stack-merged': 'stack-merge',
+    'stack-merged': 'step-1',
     'stack-completed': 'complete',
   };
 

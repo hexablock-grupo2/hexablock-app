@@ -63,6 +63,19 @@ void main() {
       expect(rig.journal, ['save']);
     });
 
+    test('should_answer_no_events_when_a_move_is_undone', () async {
+      // Arrange
+      final rig = PebbleRig(factory: const PebbleFactory(undoUses: 1))
+        ..withSavedGame();
+      rig.play([PebbleRig.first]);
+
+      // Act
+      final result = await rig.undoMove.execute(const UndoMove());
+
+      // Assert
+      expect(valueOf(result).events, isEmpty);
+    });
+
     test(
       'should_offer_redo_when_a_move_is_undone_in_a_variant_with_redo',
       () async {

@@ -17,6 +17,7 @@ final class ActiveGameResponse<TState> {
     required this.canUndo,
     required this.canRedo,
     required this.result,
+    this.events = const [],
   });
 
   /// The level being played, or empty for the endless variants.
@@ -40,4 +41,8 @@ final class ActiveGameResponse<TState> {
   /// How the game ended, or empty while it goes on. When present, the
   /// result is already in the progress and the saved game is deleted.
   final Optional<GameResult> result;
+
+  /// What happened in the turn, in order. Empty when no move was played,
+  /// such as after an undo or a pause.
+  final List<GameEvent> events;
 }

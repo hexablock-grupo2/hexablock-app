@@ -226,6 +226,13 @@ class AppRig {
     for (final call in _audio.callsOf('resume')) _fileOf(call.playerId),
   ];
 
+  /// The sound effects that were loaded, played or not.
+  Set<String> get loadedEffects => {
+    for (final call in _audio.callsOf('setSourceUrl'))
+      if ((call.arguments['url']! as String).contains('/sfx/'))
+        (call.arguments['url']! as String).split('/sfx/').last,
+  };
+
   /// The sound effects that were played, in order.
   List<String> get heardEffects => [
     for (final file in heard)

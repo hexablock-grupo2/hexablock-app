@@ -68,6 +68,10 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   int _changes = 0;
 
   @override
+  Future<void> prepare(Set<String> sounds) async =>
+      _backend.prepare(sounds.map(_fileOf).toList());
+
+  @override
   Future<void> play(String sound) async {
     final file = _fileOf(sound);
     if (!_paused) {

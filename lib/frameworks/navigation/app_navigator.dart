@@ -235,6 +235,7 @@ class AppNavigator {
   }
 
   void _openGame(IPlayableVariant variant, GameLaunch launch) {
+    dependencies.prepareSounds(variant.descriptor().gameId);
     final game = variant.createGameViewModel();
     _push(
       (isCurrent) => _gameScreen(variant, game, launch, isCurrent),

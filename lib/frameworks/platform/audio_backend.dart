@@ -5,6 +5,11 @@
 /// `assets/audio/sfx/place.wav`. Every method may throw when the device
 /// cannot play.
 abstract interface class AudioBackend {
+  /// Loads [files] for [playOnce] without playing them, and lets go of every
+  /// other loaded one: a phone limits how many an app may keep. Skips a file
+  /// that cannot be loaded.
+  Future<void> prepare(List<String> files);
+
   /// Plays [file] once. Calling it again before it ends plays both at once.
   Future<void> playOnce(String file);
 

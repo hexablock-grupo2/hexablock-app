@@ -306,6 +306,46 @@ void main() {
   });
 
   group('effects', () {
+    for (final game in allGames) {
+      appTest(
+        'should_have_its_effects_loaded_when_a_game_opens (${game.title})',
+        (rig) async {
+          // Arrange
+          await rig.open();
+
+          // Act
+          await game.start(rig);
+
+          // Assert
+          expect(
+            rig.loadedEffects,
+            containsAll({
+              'pick.wav',
+              'rejected.wav',
+              'warn.wav',
+              'win.wav',
+              'lose.wav',
+              game.firstSound,
+              game.secondSound,
+            }),
+          );
+          expect(rig.heardEffects, isEmpty);
+        },
+      );
+    }
+
+    appTest('should_load_no_effect_when_a_game_opens_while_muted', (rig) async {
+      // Arrange
+      rig.preferences.saveSettings(soundMuted: true);
+      await rig.open();
+
+      // Act
+      await hexaLines.start(rig);
+
+      // Assert
+      expect(rig.loadedEffects, isEmpty);
+    });
+
     appTest('should_play_no_effect_when_the_sound_was_muted_before', (
       rig,
     ) async {

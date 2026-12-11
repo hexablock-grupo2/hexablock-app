@@ -31,6 +31,12 @@ final class VariantWiring {
   /// What each registered game sends to its leaderboard.
   final Map<GameId, ILeaderboardSubmission> submissions = {};
 
+  final Map<GameId, Set<String>> _sounds = {};
+
+  /// The sound ids the events and the animations of a registered game may
+  /// play.
+  Set<String> soundsOf(GameId game) => _sounds[game] ?? const {};
+
   /// Adds the game of [module].
   ///
   /// Bounded generics: the same bounds as [IVariantModule], so the compiler
@@ -42,6 +48,7 @@ final class VariantWiring {
     TPiece extends Object
   >(IVariantModule<TCell, TMove, TState, TPiece> module) {
     final descriptor = module.descriptor();
+    final animations = module.animations();
     catalog.register(
       PlayableVariant<TCell, TMove, TState>(
         descriptor: descriptor,
@@ -49,11 +56,15 @@ final class VariantWiring {
         cells: module.cells(),
         gestures: module.gestures(),
         panel: module.panel(),
-        animations: module.animations(),
+        animations: animations,
         clock: _clock,
       ),
     );
     submissions[descriptor.gameId] = module.submission();
+    _sounds[descriptor.gameId] = {
+      ...module.sounds().values,
+      ...animations.sounds(),
+    };
   }
 
   GameUseCases<TMove, TState> _useCasesOf<

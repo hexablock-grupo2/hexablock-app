@@ -82,8 +82,8 @@ final class GameScreenState {
 
   final int score;
 
-  /// Points won by the last move, as raw data. The screen shows a `+N` only
-  /// through [message].
+  /// Points won by the last move, as raw data. The screen floats them as a
+  /// `+N` over the board.
   final int scoreGained;
 
   final int moves;

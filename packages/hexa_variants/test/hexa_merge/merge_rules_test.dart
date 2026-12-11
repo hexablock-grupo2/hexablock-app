@@ -295,7 +295,36 @@ void main() {
       );
 
       // Assert
-      expect(namesOf(turn.events), ['tile-merged', 'tile-spawned']);
+      expect(namesOf(turn.events), [
+        'tiles-slid',
+        'tile-merged',
+        'tile-spawned',
+      ]);
+    });
+
+    test('should_report_the_slide_first_when_a_move_is_played', () {
+      // Arrange
+      final rules = rulesSpawning([tile(2)]);
+      final state = stateWith({
+        const HexCoord(-2, 0): tile(2),
+        const HexCoord(0, 0): tile(4),
+      });
+
+      // Act
+      final turn = accepted(
+        rules.playTurn(state, const Slide(HexDirection.east), Duration.zero),
+      );
+
+      // Assert
+      expect(turn.events.first, isA<TilesSlid>());
+      final slid = turn.events.whereType<TilesSlid>().single;
+      expect(
+        [for (final move in slid.moves) (move.from, move.to)],
+        const [
+          (HexCoord(0, 0), HexCoord(2, 0)),
+          (HexCoord(-2, 0), HexCoord(1, 0)),
+        ],
+      );
     });
 
     test('should_play_without_a_spawn_when_the_tile_source_has_run_out', () {
@@ -309,7 +338,7 @@ void main() {
       );
 
       // Assert
-      expect(turn.events, isEmpty);
+      expect(namesOf(turn.events), ['tiles-slid']);
       expect(cellsOf(turn.state.board()), {const HexCoord(2, 0): tile(2)});
     });
   });

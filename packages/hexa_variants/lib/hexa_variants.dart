@@ -33,6 +33,7 @@ export 'src/hexa_merge/number_tile.dart';
 export 'src/hexa_merge/slide.dart';
 export 'src/hexa_merge/tile_merged.dart';
 export 'src/hexa_merge/tile_spawned.dart';
+export 'src/hexa_merge/tiles_slid.dart';
 export 'src/hexa_sort/color_stack.dart';
 export 'src/hexa_sort/hexa_sort_factory.dart';
 export 'src/hexa_sort/place_stack.dart';

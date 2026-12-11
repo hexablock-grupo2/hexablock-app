@@ -7,6 +7,7 @@ import 'number_tile.dart';
 import 'slide.dart';
 import 'tile_merged.dart';
 import 'tile_spawned.dart';
+import 'tiles_slid.dart';
 
 /// The rules of Hexa Merge (§1.4), as the four steps of the turn template:
 ///
@@ -63,6 +64,7 @@ final class MergeRules
   ) {
     final outcome = _slider.slide(state.board(), move.direction);
     return StateChange(MergeState(outcome.board), [
+      TilesSlid(outcome.moves),
       for (final merge in outcome.merges)
         TileMerged(merge.at, merge.cell.value),
     ]);

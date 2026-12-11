@@ -12,28 +12,25 @@ import '../../rendering/hex_layout.dart';
 import '../../rendering/outline_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
-import 'landing.dart';
+import 'piece_drag.dart';
 import 'turn_animator.dart';
 
 /// The board of every variant: it draws [board] and the turns played on it
-/// with a [TurnAnimator] and turns taps, swipes and dropped tray items into
-/// gestures. A gesture ends the animation that is playing. It never asks
-/// which variant it shows; the variant's gesture mapper decides which
-/// gestures are moves.
+/// with a [TurnAnimator], outlines where a carried piece would land, and turns
+/// taps and swipes into gestures. It never asks which variant it shows; the
+/// variant's gesture mapper decides which gestures are moves.
 class HexBoardView extends StatefulWidget {
   const HexBoardView({
     super.key,
     required this.board,
+    required this.drag,
     required this.onGesture,
-    required this.onDrop,
     required this.onCue,
     this.animation = const Optional.empty(),
     this.points = 0,
     this.onTurnShown = _ignore,
     this.ending = const Optional.empty(),
     this.enabled = true,
-    this.trayShapes = const [],
-    this.allowed = const AllowedGestures(),
   });
 
   static void _ignore() {}
@@ -43,11 +40,11 @@ class HexBoardView extends StatefulWidget {
 
   final BoardView board;
 
+  /// The tray item that the player may be carrying over the board.
+  final PieceDrag drag;
+
   /// Receives the gesture the player made.
   final void Function(BoardGesture gesture) onGesture;
-
-  /// Called when a tray item is let go over the board.
-  final void Function(Landing landing) onDrop;
 
   /// How the last turn is shown, and the points it won.
   final Optional<TurnAnimation> animation;
@@ -65,14 +62,6 @@ class HexBoardView extends StatefulWidget {
   /// Whether the board reacts to the player; it does not while the game waits.
   final bool enabled;
 
-  /// The shapes of the tray items, by index, as offsets from the cell they
-  /// are dropped on. While one is dragged over the board, the cells it would
-  /// cover are outlined.
-  final List<BoardView> trayShapes;
-
-  /// What the game would say to each gesture.
-  final AllowedGestures allowed;
-
   @override
   State<HexBoardView> createState() => HexBoardViewState();
 }
@@ -80,9 +69,6 @@ class HexBoardView extends StatefulWidget {
 class HexBoardViewState extends State<HexBoardView>
     with SingleTickerProviderStateMixin {
   final _animator = GlobalKey<TurnAnimatorState>();
-
-  /// Where the tray item being dragged over the board would land.
-  Optional<Landing> _landing = const Optional.empty();
 
   /// Where the finger that may swipe went down, until it swipes.
   Optional<Offset> _swipeStart = const Optional.empty();
@@ -119,9 +105,20 @@ class HexBoardViewState extends State<HexBoardView>
     unawaited(_nudge.forward(from: 0));
   }
 
-  void _play(BoardGesture gesture) {
-    _animator.currentState?.finish();
-    widget.onGesture(gesture);
+  /// Ends the animation of the last turn. A move must do it before it is
+  /// played.
+  void finishTurn() => _animator.currentState?.finish();
+
+  /// Where the cells are on the screen.
+  Optional<HexLayout> get layoutOnScreen {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return const Optional.empty();
+    }
+    final layout = HexBoardPainter.layoutFor(widget.board, box.size);
+    return Optional.of(
+      HexLayout(size: layout.size, origin: box.localToGlobal(layout.origin)),
+    );
   }
 
   /// Plays a swipe once the finger is far enough from where it went down, so
@@ -131,48 +128,34 @@ class HexBoardViewState extends State<HexBoardView>
       final way = finger - start;
       if (widget.enabled && way.distance >= HexBoardView.swipeDistance) {
         _swipeStart = const Optional.empty();
-        _play(Swipe(swipeAngleOf(way)));
+        widget.onGesture(Swipe(swipeAngleOf(way)));
       }
     }
   }
 
-  void _show(Optional<Landing> landing) {
-    if (_landing != landing) {
-      setState(() => _landing = landing);
-    }
-  }
-
-  /// Where the dragged item lands when the finger is at [point].
-  Optional<Landing> _landingAt(
-    DragTargetDetails<int> details,
-    Offset point,
-    HexLayout layout,
-  ) => details.data < widget.trayShapes.length
-      ? Optional.of(
-          Landing.at(
-            point,
-            index: details.data,
-            shape: widget.trayShapes[details.data],
-            board: widget.board,
-            layout: layout,
-            allowed: widget.allowed,
+  /// The outline of the cells where the carried piece would land.
+  Widget _outline(HexLayout layout, HexaTheme tokens) =>
+      switch (widget.drag.piece) {
+        Present(value: CarriedPiece(:final landing)) when landing.isShown =>
+          CustomPaint(
+            painter: OutlinePainter(
+              centers: [
+                for (final (q, r) in landing.cells) layout.centerOf(q, r),
+              ],
+              cellSize: layout.size,
+              fits: landing.fits,
+              cues: tokens.cues,
+            ),
           ),
-        )
-      : const Optional.empty();
+        _ => const SizedBox.shrink(),
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     final board = widget.board;
-    final filled = board.cells
-        .where(
-          (cell) =>
-              cell.color.isPresent ||
-              cell.label.isPresent ||
-              cell.layers.isNotEmpty,
-        )
-        .length;
+    final filled = HexBoardPainter.filledCellsOf(board).length;
     return Semantics(
       label: l10n.gameBoardLabel,
       value: l10n.gameBoardSummary(filled, board.cells.length),
@@ -181,78 +164,48 @@ class HexBoardViewState extends State<HexBoardView>
           final size = constraints.biggest;
           // The same layout the painter computes, so taps hit the drawn cells.
           final layout = HexBoardPainter.layoutFor(board, size);
-          return DragTarget<int>(
-            onWillAcceptWithDetails: (_) => widget.enabled,
-            onMove: (details) {
-              final box = context.findRenderObject()! as RenderBox;
-              _show(
-                _landingAt(details, box.globalToLocal(details.offset), layout),
-              );
-            },
-            onLeave: (_) => _show(const Optional.empty()),
-            onAcceptWithDetails: (details) {
-              _show(const Optional.empty());
-              final box = context.findRenderObject()! as RenderBox;
-              final point = box.globalToLocal(details.offset);
-              if (_landingAt(details, point, layout) case Present(
-                :final value,
-              )) {
-                _animator.currentState?.finish();
-                widget.onDrop(value);
-              }
-            },
-            builder: (context, candidates, rejected) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: widget.enabled
-                  ? (details) {
-                      final hex = HexBoardPainter.cellAt(
-                        board,
-                        layout,
-                        details.localPosition,
-                      );
-                      if (hex != null) {
-                        _play(TapCell(hex.$1, hex.$2));
-                      }
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: widget.enabled
+                ? (details) {
+                    final hex = HexBoardPainter.cellAt(
+                      board,
+                      layout,
+                      details.localPosition,
+                    );
+                    if (hex != null) {
+                      widget.onGesture(TapCell(hex.$1, hex.$2));
                     }
-                  : null,
-              onPanDown: (details) =>
-                  _swipeStart = Optional.of(details.localPosition),
-              onPanStart: (details) => _swipeTo(details.localPosition),
-              onPanUpdate: (details) => _swipeTo(details.localPosition),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ListenableBuilder(
-                    listenable: _nudge,
-                    builder: (context, _) => TurnAnimator(
-                      key: _animator,
-                      board: board,
-                      size: size,
-                      animation: widget.animation,
-                      points: widget.points,
-                      onCue: widget.onCue,
-                      onEnd: widget.onTurnShown,
-                      ending: widget.ending,
-                      nudge: _nudge.isAnimating
-                          ? _nudgeTo * math.sin(math.pi * _nudge.value)
-                          : Offset.zero,
-                    ),
+                  }
+                : null,
+            onPanDown: (details) =>
+                _swipeStart = Optional.of(details.localPosition),
+            onPanStart: (details) => _swipeTo(details.localPosition),
+            onPanUpdate: (details) => _swipeTo(details.localPosition),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ListenableBuilder(
+                  listenable: _nudge,
+                  builder: (context, _) => TurnAnimator(
+                    key: _animator,
+                    board: board,
+                    size: size,
+                    animation: widget.animation,
+                    points: widget.points,
+                    onCue: widget.onCue,
+                    onEnd: widget.onTurnShown,
+                    ending: widget.ending,
+                    nudge: _nudge.isAnimating
+                        ? _nudgeTo * math.sin(math.pi * _nudge.value)
+                        : Offset.zero,
                   ),
-                  if (_landing case Present(value: final landing)
-                      when landing.isShown)
-                    CustomPaint(
-                      painter: OutlinePainter(
-                        centers: [
-                          for (final (q, r) in landing.cells)
-                            layout.centerOf(q, r),
-                        ],
-                        cellSize: layout.size,
-                        fits: landing.fits,
-                        cues: tokens.cues,
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                ListenableBuilder(
+                  listenable: widget.drag,
+                  builder: (context, _) => _outline(layout, tokens),
+                ),
+              ],
             ),
           );
         },

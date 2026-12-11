@@ -18,13 +18,14 @@ import '../widgets/alert_layer.dart';
 import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
+import 'carried_piece_layer.dart';
 import 'end_moment.dart';
 import 'game_hud.dart';
 import 'game_launch.dart';
 import 'game_tray.dart';
 import 'hex_board_view.dart';
-import 'landing.dart';
 import 'pause_menu_screen.dart';
+import 'piece_drag.dart';
 
 /// The one game screen, the same for every variant. Everything that belongs to
 /// a variant arrives as data in the view model's [GameScreenState]: this
@@ -44,8 +45,10 @@ class GameScreen extends StatefulWidget {
 
   static void _silent(String sound) {}
 
-  /// The sound of a move that the game would refuse.
+  /// The sounds of a move that the game would refuse and of picking a piece
+  /// up.
   static const String refusedSound = 'rejected';
+  static const String pickedSound = 'pick';
 
   final IGameViewModel viewModel;
 
@@ -86,6 +89,9 @@ class _GameScreenState extends State<GameScreen>
   /// What happens between the last move and the result.
   late final EndMoment _end;
 
+  /// The tray item that the player carries over the board.
+  late final PieceDrag _drag;
+
   /// Whether the app was hidden before the game was loaded: it is paused as
   /// soon as it is.
   bool _pauseWhenLoaded = false;
@@ -100,7 +106,10 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     _end = EndMoment(vsync: this, onStart: _sayHowItEnded, onOver: _openResult);
-    _notifier = ViewModelNotifier(_game)..addListener(_watchEnd);
+    _drag = PieceDrag(board: _boardSpot, onLift: _pickedUp);
+    _notifier = ViewModelNotifier(_game)
+      ..addListener(_watchEnd)
+      ..addListener(_watchDrag);
     _lifecycle = AppLifecycleListener(
       onHide: _pauseIfPlaying,
       onPause: _pauseIfPlaying,
@@ -114,15 +123,16 @@ class _GameScreenState extends State<GameScreen>
     _pauseIfPlaying();
     _lifecycle.dispose();
     _notifier.dispose();
+    _drag.dispose();
     _end.dispose();
     super.dispose();
   }
 
   bool get _isPlaying => _ready && !_game.state.finished && !_game.state.paused;
 
-  /// Whether undo and redo may run: not while loading, busy, paused (the
-  /// board is hidden) or finished.
-  bool _canStep(GameScreenState state) =>
+  /// Whether the player may play, undo and redo: not while loading, busy,
+  /// paused (the board is hidden) or finished.
+  bool _canPlay(GameScreenState state) =>
       _ready && !state.busy && !state.paused && !state.finished;
 
   void _pauseIfPlaying() {
@@ -230,11 +240,19 @@ class _GameScreenState extends State<GameScreen>
     AlertLayer.of(context).show(text);
   }
 
-  /// Plays a gesture of the player. One that the game would refuse is not
-  /// played.
-  Future<void> _play(BoardGesture gesture) async {
-    if (_game.state.allowed.answerTo(gesture) == GestureAnswer.refused) {
-      _refuse(gesture);
+  /// Plays a gesture of the player.
+  Future<void> _play(BoardGesture gesture) =>
+      _playIfAllowed(gesture, _game.state.allowed.answerTo(gesture));
+
+  /// Plays [gesture] unless the game already said no.
+  Future<void> _playIfAllowed(
+    BoardGesture gesture,
+    GestureAnswer answer,
+  ) async {
+    _board.currentState?.finishTurn();
+    if (answer == GestureAnswer.refused) {
+      widget.playSound(GameScreen.refusedSound);
+      _showRefusal(gesture, AppLocalizations.of(context).gameMoveRejected);
     } else {
       await _run(
         _game.play(gesture),
@@ -243,20 +261,52 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
-  /// A tray item was let go at [landing].
-  Future<void> _drop(Landing landing) async {
-    if (landing.answer == GestureAnswer.refused) {
-      _refuse(landing.gesture);
-    } else {
-      await _play(landing.gesture);
+  /// The tray item [index] was let go over the game.
+  Future<void> _drop(int index) async {
+    if (_drag.piece case Present(value: final piece)
+        when piece.index == index) {
+      if (_canPlay(_game.state)) {
+        _drag.wait();
+        await _playIfAllowed(piece.landing.gesture, piece.landing.answer);
+        _drag.answered();
+      } else {
+        _drag.clear();
+      }
     }
   }
 
-  /// The player tried a [gesture] that the game would refuse.
-  void _refuse(BoardGesture gesture) {
-    widget.playSound(GameScreen.refusedSound);
-    _showRefusal(gesture, AppLocalizations.of(context).gameMoveRejected);
+  void _pickedUp() {
+    widget.playSound(GameScreen.pickedSound);
+    unawaited(buzzPhone(Buzz.light));
   }
+
+  /// The carried piece goes away when the tray or the game no longer has it.
+  void _watchDrag() {
+    if (_drag.piece case Present(value: final piece)) {
+      final state = _game.state;
+      final items = state.panel.tray.items;
+      final isThere =
+          piece.index < items.length && items[piece.index].shape == piece.shape;
+      if (isThere && !state.paused && !state.finished) {
+        _drag.refresh();
+      } else {
+        _drag.clear();
+      }
+    }
+  }
+
+  Optional<BoardSpot> _boardSpot() =>
+      switch (_board.currentState?.layoutOnScreen) {
+        Present(value: final layout) => Optional.of(
+          BoardSpot(
+            board: _game.state.board,
+            layout: layout,
+            allowed: _game.state.allowed,
+            screenHeight: MediaQuery.sizeOf(context).height,
+          ),
+        ),
+        _ => const Optional.empty(),
+      };
 
   /// Tells that a [gesture] was refused, without a card: the board shows it,
   /// the phone buzzes and a screen reader says [why]. When the game itself
@@ -311,38 +361,46 @@ class _GameScreenState extends State<GameScreen>
       viewModel: _game,
       builder: (context) {
         final state = _game.state;
-        return Scaffold(
-          appBar: HexaAppBar(
-            title: variantTitle(l10n, state.gameId),
-            actions: [
-              if (state.showUndo)
-                _BarButton(
-                  tooltip: l10n.gameUndo,
-                  icon: Icons.undo_rounded,
-                  onPressed: _canStep(state) && state.canUndo
-                      ? () => _run(_game.undo())
-                      : null,
-                ),
-              if (state.showRedo)
-                _BarButton(
-                  tooltip: l10n.gameRedo,
-                  icon: Icons.redo_rounded,
-                  onPressed: _canStep(state) && state.canRedo
-                      ? () => _run(_game.redo())
-                      : null,
-                ),
-              _BarButton(
-                tooltip: l10n.gamePause,
-                icon: Icons.pause_rounded,
-                onPressed: _isPlaying ? () => _run(_game.pause()) : null,
-              ),
-            ],
-          ),
-          body: _body(context, l10n, state),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Scaffold(
+              appBar: _bar(l10n, state),
+              body: _body(context, l10n, state),
+            ),
+            CarriedPieceLayer(drag: _drag),
+          ],
         );
       },
     );
   }
+
+  HexaAppBar _bar(AppLocalizations l10n, GameScreenState state) => HexaAppBar(
+    title: variantTitle(l10n, state.gameId),
+    actions: [
+      if (state.showUndo)
+        _BarButton(
+          tooltip: l10n.gameUndo,
+          icon: Icons.undo_rounded,
+          onPressed: _canPlay(state) && state.canUndo
+              ? () => _run(_game.undo())
+              : null,
+        ),
+      if (state.showRedo)
+        _BarButton(
+          tooltip: l10n.gameRedo,
+          icon: Icons.redo_rounded,
+          onPressed: _canPlay(state) && state.canRedo
+              ? () => _run(_game.redo())
+              : null,
+        ),
+      _BarButton(
+        tooltip: l10n.gamePause,
+        icon: Icons.pause_rounded,
+        onPressed: _isPlaying ? () => _run(_game.pause()) : null,
+      ),
+    ],
+  );
 
   /// A saved game that is damaged or gone gives the same answer again, so
   /// there is nothing to retry.
@@ -366,20 +424,23 @@ class _GameScreenState extends State<GameScreen>
     }
     return Stack(
       children: [
-        SafeArea(
-          top: false,
-          child: _GameBody(
-            state: s,
-            boardKey: _board,
-            now: widget.now,
-            onCue: _playCue,
-            onTurnShown: _end.turnShown,
-            ending: s.finished
-                ? Optional.of(BoardEnding(won: _won, time: _end.time))
-                : const Optional.empty(),
-            onGesture: _play,
-            onDrop: _drop,
-            onSelect: _game.selectTrayItem,
+        DragTarget<int>(
+          onAcceptWithDetails: (details) => _drop(details.data),
+          builder: (context, _, _) => SafeArea(
+            top: false,
+            child: _GameBody(
+              state: s,
+              boardKey: _board,
+              drag: _drag,
+              now: widget.now,
+              onCue: _playCue,
+              onTurnShown: _end.turnShown,
+              ending: s.finished
+                  ? Optional.of(BoardEnding(won: _won, time: _end.time))
+                  : const Optional.empty(),
+              onGesture: _play,
+              onSelect: _game.selectTrayItem,
+            ),
           ),
         ),
         if (s.finished)
@@ -424,12 +485,12 @@ class _GameBody extends StatelessWidget {
   const _GameBody({
     required this.state,
     required this.boardKey,
+    required this.drag,
     required this.now,
     required this.onCue,
     required this.onTurnShown,
     required this.ending,
     required this.onGesture,
-    required this.onDrop,
     required this.onSelect,
   });
 
@@ -447,12 +508,12 @@ class _GameBody extends StatelessWidget {
 
   final GameScreenState state;
   final GlobalKey boardKey;
+  final PieceDrag drag;
   final DateTime Function() now;
   final void Function(SoundCue cue) onCue;
   final VoidCallback onTurnShown;
   final Optional<BoardEnding> ending;
   final void Function(BoardGesture gesture) onGesture;
-  final void Function(Landing landing) onDrop;
   final void Function(Optional<int> index) onSelect;
 
   bool get _acting => !state.busy && !state.paused && !state.finished;
@@ -466,6 +527,7 @@ class _GameBody extends StatelessWidget {
   Widget _board() => HexBoardView(
     key: boardKey,
     board: state.board,
+    drag: drag,
     animation: state.animation,
     points: state.scoreGained,
     onCue: onCue,
@@ -473,9 +535,6 @@ class _GameBody extends StatelessWidget {
     ending: ending,
     enabled: _acting,
     onGesture: onGesture,
-    onDrop: onDrop,
-    trayShapes: [for (final item in state.panel.tray.items) item.shape],
-    allowed: state.allowed,
   );
 
   Widget _values(BuildContext context) {
@@ -506,7 +565,7 @@ class _GameBody extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: tokens.accent,
+                    color: tokens.accentText,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1,
                   ),
@@ -519,10 +578,12 @@ class _GameBody extends StatelessWidget {
     );
   }
 
-  Widget _tray(Axis direction) => GameTray(
+  Widget _tray(Axis direction, {required bool scrolls}) => GameTray(
     tray: state.panel.tray,
+    drag: drag,
     enabled: _acting,
     direction: direction,
+    scrolls: scrolls,
     onSelect: onSelect,
     onRotate: (index, {required clockwise}) =>
         onGesture(RotateTrayItem(index, clockwise: clockwise)),
@@ -561,7 +622,11 @@ class _GameBody extends StatelessWidget {
             constraints: BoxConstraints(
               maxHeight: constraints.maxHeight * _trayShare,
             ),
-            child: SingleChildScrollView(child: _tray(Axis.horizontal)),
+            child: _ScrollWatcher(
+              builder: ({required scrolls}) => SingleChildScrollView(
+                child: _tray(Axis.horizontal, scrolls: scrolls),
+              ),
+            ),
           ),
         ],
       ],
@@ -582,20 +647,55 @@ class _GameBody extends StatelessWidget {
         const SizedBox(width: 12),
         SizedBox(
           width: panelWidth,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _values(context),
-                if (_hasTray) ...[
-                  const SizedBox(height: 8),
-                  _tray(Axis.vertical),
+          child: _ScrollWatcher(
+            builder: ({required scrolls}) => SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _values(context),
+                  if (_hasTray) ...[
+                    const SizedBox(height: 8),
+                    _tray(Axis.vertical, scrolls: scrolls),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Builds something that needs to know whether it has anything to scroll.
+class _ScrollWatcher extends StatefulWidget {
+  const _ScrollWatcher({required this.builder});
+
+  final Widget Function({required bool scrolls}) builder;
+
+  @override
+  State<_ScrollWatcher> createState() => _ScrollWatcherState();
+}
+
+class _ScrollWatcherState extends State<_ScrollWatcher> {
+  /// The ways it scrolls.
+  final Set<Axis> _axes = {};
+
+  bool _look(ScrollMetricsNotification notification) {
+    final metrics = notification.metrics;
+    final scrolls = metrics.maxScrollExtent > 0;
+    if (scrolls != _axes.contains(metrics.axis)) {
+      setState(
+        () => scrolls ? _axes.add(metrics.axis) : _axes.remove(metrics.axis),
+      );
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _look,
+        child: widget.builder(scrolls: _axes.isNotEmpty),
+      );
 }

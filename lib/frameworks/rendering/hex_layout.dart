@@ -25,6 +25,31 @@ class HexLayout {
     if (cells.isEmpty || box.isEmpty) {
       return const HexLayout(size: 0);
     }
+    final tight = _boundsOf(cells);
+    final bounds = Rect.fromLTRB(
+      tight.left,
+      tight.top - extraTop,
+      tight.right,
+      tight.bottom,
+    );
+    final size = math.min(box.width / bounds.width, box.height / bounds.height);
+    return HexLayout(
+      size: size,
+      origin: box.center(Offset.zero) - bounds.center * size,
+    );
+  }
+
+  /// The layout with hexagons of this [size] where [cells] stand [on] a point:
+  /// it is in the middle of their bottom edge.
+  factory HexLayout.standing(
+    Iterable<(int, int)> cells, {
+    required double size,
+    required Offset on,
+  }) =>
+      HexLayout(size: size, origin: on - _boundsOf(cells).bottomCenter * size);
+
+  /// The box around [cells], in hexagon sizes.
+  static Rect _boundsOf(Iterable<(int, int)> cells) {
     const unit = HexLayout(size: 1);
     var minX = double.infinity;
     var maxX = double.negativeInfinity;
@@ -37,16 +62,7 @@ class HexLayout {
       minY = math.min(minY, center.dy - 1);
       maxY = math.max(maxY, center.dy + 1);
     }
-    minY -= extraTop;
-    final size = math.min(
-      box.width / (maxX - minX),
-      box.height / (maxY - minY),
-    );
-    final boundsCenter = Offset((minX + maxX) / 2, (minY + maxY) / 2);
-    return HexLayout(
-      size: size,
-      origin: box.center(Offset.zero) - boundsCenter * size,
-    );
+    return Rect.fromLTRB(minX, minY, maxX, maxY);
   }
 
   static final double _sqrt3 = math.sqrt(3);

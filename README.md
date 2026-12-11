@@ -42,7 +42,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 ## Demo / Screenshots
 
 - **Android phone (main target):** the prerelease `v1.0.0-rc.1` on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) has an APK. It was built before log out was added, so it has no Log out button. Another APK appears when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
-- **Web:** not a delivery target. The app builds for the web (CI checks the build) and `flutter run -d chrome` runs it. The release workflow also tries to publish a web version, but that step may fail without blocking the APK, and it has never run.
+- **Web:** hosted at [hexablock-app.vercel.app](https://hexablock-app.vercel.app) (built with `API_BASE_URL=https://hexablock-api.vercel.app`; Android remains the main delivery target). CI checks the web build and `flutter run -d chrome` runs it locally. The release workflow also tries to publish a copy to GitHub Pages without blocking the APK.
 - **Screenshots:** planned. There is no `docs/img/` folder yet.
 
 ## Architecture

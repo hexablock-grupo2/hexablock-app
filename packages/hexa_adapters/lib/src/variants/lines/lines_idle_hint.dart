@@ -9,6 +9,8 @@ import '../../presentation/views/idle_hint.dart';
 
 /// Hints a Hexa Lines move: the piece and the spot, among those the game
 /// allows, that complete the most lines, and then the nearest to the centre.
+/// Which moves are legal comes from the game, but counting the lines that a
+/// placement completes is worked out here, from the board.
 final class LinesIdleHint implements IIdleHintMapper<LinesState> {
   const LinesIdleHint();
 

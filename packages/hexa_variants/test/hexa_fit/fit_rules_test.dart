@@ -177,6 +177,32 @@ void main() {
       });
     });
 
+    test('should_know_the_placed_pieces_when_pieces_come_and_go', () {
+      // Arrange
+      Set<PieceId> placedIn(FitState state) => {
+        for (final piece in state.pieces)
+          if (state.isPlaced(piece.id)) piece.id,
+      };
+      final empty = start();
+      final one = play(empty, placeTriple).state;
+      final both = play(one, placeDomino).state;
+      final other = play(both, const RemoveFitPiece(triple)).state;
+      final states = [empty, one, both, other];
+
+      // Act: asked twice, because each state remembers its answer
+      final first = states.map(placedIn).toList();
+      final again = states.map(placedIn).toList();
+
+      // Assert
+      expect(first, [
+        isEmpty,
+        {triple},
+        {triple, domino},
+        {domino},
+      ]);
+      expect(again, first);
+    });
+
     test('should_place_piece_again_elsewhere_when_it_was_removed', () {
       // Arrange
       final placed = play(start(), placeDomino).state;

@@ -31,6 +31,8 @@ GameScreenState buildState({
   bool showRedo = false,
   Optional<GameMessageView> message = const Optional.empty(),
   Optional<GameResult> result = const Optional.empty(),
+  Optional<TurnAnimation> animation = const Optional.empty(),
+  int scoreGained = 0,
 }) => GameScreenState(
   gameId: GameId(gameId),
   levelId: levelId,
@@ -38,7 +40,7 @@ GameScreenState buildState({
   panel: panel,
   selectedTray: selectedTray,
   score: score,
-  scoreGained: 0,
+  scoreGained: scoreGained,
   moves: moves,
   playedTime: playedTime,
   capturedAt: capturedAt ?? DateTime(2026, 12, 12),
@@ -52,6 +54,7 @@ GameScreenState buildState({
   busy: false,
   message: message,
   result: result,
+  animation: animation,
 );
 
 /// A finished game's result.

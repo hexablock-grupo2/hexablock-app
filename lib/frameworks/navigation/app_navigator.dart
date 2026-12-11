@@ -249,6 +249,7 @@ class AppNavigator {
   ) => GameScreen(
     viewModel: game,
     launch: launch,
+    playSound: dependencies.playSound,
     onFinished: (result) => _showResult(variant, game, result),
     onExit: () {
       if (isCurrent()) {

@@ -41,6 +41,12 @@ class RenderedPixels {
   /// Whether the pixel at ([x], [y]) is not fully transparent.
   bool isDrawn(int x, int y) => list[(y * width + x) * 4 + 3] != 0;
 
+  /// The colour of the pixel at ([x], [y]), as alpha, red, green and blue.
+  int colorAt(int x, int y) {
+    final rgba = bytes.getUint32((y * width + x) * 4);
+    return (rgba & 0xFF) << 24 | rgba >> 8;
+  }
+
   /// Whether every pixel outside the central part (the canvas, [margin] away
   /// from each edge) is transparent.
   bool marginIsEmpty(int margin) {

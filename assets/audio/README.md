@@ -22,7 +22,7 @@ extension can change without touching the games.
 
 | Id            | File                  | Length   | Used for                                        |
 | ------------- | --------------------- | -------- | ----------------------------------------------- |
-| `pick`        | `sfx/pick.wav`        | 120 ms   | A piece is picked up (loaded, no code plays it yet) |
+| `pick`        | `sfx/pick.wav`        | 120 ms   | A piece is picked up from the tray (the screen plays it) |
 | `place`       | `sfx/place.wav`       | 220 ms   | A piece or a stack is placed                    |
 | `fit-place`   | `sfx/fit-place.wav`   | 420 ms   | A Hexa Fit piece is placed                      |
 | `fit-remove`  | `sfx/fit-remove.wav`  | 200 ms   | A Hexa Fit piece is taken off                   |
@@ -41,11 +41,11 @@ game. Past step 8 the games stay on step 8.
 Most effects are cues of a turn animation: the game's animation says when each one plays inside the
 turn. The refused move (`rejected`) is the only one played straight from an event. A test checks
 that no event has its sound in both places. See [the extensibility guide](../../docs/EXTENSIBILITY.md).
-The screens play `warn`, `win` and `lose` themselves.
+The screens play `warn`, `win`, `lose` and `pick` themselves, and `rejected` too when the move check
+had already said no: then the game is not asked, so no event comes back and it sounds once.
 
 A test also checks that every file in `sfx/` is used by a game or a screen, and that every sound a
-game names has a file. Add a file only together with its user (`pick` is the one allowed exception
-for now).
+game names has a file. Add a file only together with its user.
 
 ## Music
 

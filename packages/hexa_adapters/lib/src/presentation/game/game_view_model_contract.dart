@@ -5,6 +5,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../observable_view_model.dart';
 import '../views/board_gesture.dart';
 import '../views/game_screen_state.dart';
+import '../views/idle_hint.dart';
 
 /// The view model of the single game screen, the same for every variant.
 ///
@@ -36,6 +37,11 @@ abstract interface class IGameViewModel implements IObservable {
   /// Picks the tray item at [index] to place next, or clears the choice when
   /// it is empty.
   void selectTrayItem(Optional<int> index);
+
+  /// What to suggest to a player who has not touched the game for a while.
+  /// It is worked out when asked, and is [IdleHint.none] while an action
+  /// runs, when the game is paused or over, or when the variant has no hint.
+  IdleHint idleHint();
 
   /// Drops every listener.
   void dispose();

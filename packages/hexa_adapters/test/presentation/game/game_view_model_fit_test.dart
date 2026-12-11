@@ -76,6 +76,7 @@ _FitViewModel _realFit({void Function(_CountingPause counter)? pauseCounter}) {
     gestures: module.gestures(),
     panel: module.panel(),
     animations: module.animations(),
+    hints: module.hints(),
     clock: clock,
   );
 }

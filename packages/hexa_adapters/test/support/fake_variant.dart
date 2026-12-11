@@ -103,4 +103,7 @@ final class RecordingGame extends ObservableViewModel
   @override
   void selectTrayItem(Optional<int> index) =>
       throw UnsupportedError('Not used.');
+
+  @override
+  IdleHint idleHint() => throw UnsupportedError('Not used.');
 }

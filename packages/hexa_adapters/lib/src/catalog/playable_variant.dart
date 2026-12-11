@@ -9,6 +9,7 @@ import '../presentation/mappers/board_view_mapper.dart';
 import '../presentation/mappers/cell_view_mapper.dart';
 import '../presentation/mappers/game_panel_mapper.dart';
 import '../presentation/mappers/gesture_to_move_mapper.dart';
+import '../presentation/mappers/idle_hint_mapper.dart';
 import '../presentation/mappers/turn_animation_mapper.dart';
 import 'playable_variant_contract.dart';
 import 'variant_descriptor.dart';
@@ -30,6 +31,7 @@ final class PlayableVariant<
     required this._gestures,
     required this._panel,
     required this._animations,
+    required this._hints,
     required this._clock,
   });
 
@@ -39,6 +41,7 @@ final class PlayableVariant<
   final IGestureToMoveMapper<TMove, TState> _gestures;
   final IGamePanelMapper<TState> _panel;
   final ITurnAnimationMapper<TState> _animations;
+  final IIdleHintMapper<TState> _hints;
   final IClock _clock;
 
   @override
@@ -64,6 +67,7 @@ final class PlayableVariant<
     gestures: _gestures,
     panel: _panel,
     animations: _animations,
+    hints: _hints,
     clock: _clock,
   );
 }

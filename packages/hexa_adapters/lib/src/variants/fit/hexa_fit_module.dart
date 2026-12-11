@@ -14,12 +14,14 @@ import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
+import '../../presentation/mappers/idle_hint_mapper.dart';
 import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../serializers/fit_state_serializer.dart';
 import '../../serializers/state_serializer.dart';
 import '../shared/common_sounds.dart';
 import 'fit_cell_view_mapper.dart';
 import 'fit_gesture_mapper.dart';
+import 'fit_idle_hint.dart';
 import 'fit_panel_mapper.dart';
 import 'fit_turn_animations.dart';
 
@@ -81,6 +83,9 @@ final class HexaFitModule
   @override
   ITurnAnimationMapper<FitState> animations() =>
       FitTurnAnimations(BoardViewMapper(cells()));
+
+  @override
+  IIdleHintMapper<FitState> hints() => const FitIdleHint();
 
   @override
   ILeaderboardSubmission submission() => _submission;

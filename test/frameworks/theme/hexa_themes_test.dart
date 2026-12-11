@@ -74,8 +74,8 @@ void main() {
 
     test('should_keep_todays_screen_colours_when_theme_is_the_default', () {
       // Arrange
-      final red = theme.colorFor('red');
-      final orange = theme.colorFor('orange');
+      final red = theme.pieceColors['red'];
+      final orange = theme.pieceColors['orange'];
 
       // Act
       final data = buildHexaThemeData(theme);

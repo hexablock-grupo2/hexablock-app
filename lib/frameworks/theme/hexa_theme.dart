@@ -155,10 +155,6 @@ class HexaTheme extends ThemeExtension<HexaTheme> {
   /// Null uses the font of the system.
   final String? fontFamily;
 
-  /// Colour for a cell [token]; an unknown or missing token is drawn as an
-  /// empty cell, so a new token never crashes the renderer.
-  Color colorFor(String? token) => pieceColors[token] ?? emptyCell;
-
   @override
   HexaTheme copyWith({
     String? id,

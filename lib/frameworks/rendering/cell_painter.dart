@@ -42,6 +42,18 @@ class CellPose {
   final Offset offset;
 }
 
+/// The pictures kept for a cell with a finish: its own look, and the two it
+/// fades into. A small enum is the key, because poses have no equality.
+enum _Picture {
+  normal(CellPose.still),
+  lost(CellPose(lost: 1)),
+  white(CellPose(flash: 1));
+
+  const _Picture(this.pose);
+
+  final CellPose pose;
+}
+
 /// Draws one [CellView]: an empty cell, a coloured one or a pile of chips,
 /// with its mark or its label, in the finish of the theme. Boards, trays and
 /// animations all use it.
@@ -136,23 +148,29 @@ class CellPainter {
     }
     // A cell that turns white or grey changes in every frame, so only its
     // first and last looks have a picture and one fades over the other.
-    void draw(CellPose look, double opacity) => CellImages.draw(
+    void draw(_Picture picture, double opacity) => CellImages.draw(
       canvas,
       theme: _theme,
-      kind: (token, look, marked, inside),
+      kind: (token, picture, marked, inside),
       size: size,
       reach: inside ? 1 : finish.reach,
       blocks: finish.pixelBlocks,
       opacity: opacity * pose.opacity,
-      paint: (canvas, size) =>
-          _paintHex(canvas, size, token, look, marked: marked, inside: inside),
+      paint: (canvas, size) => _paintHex(
+        canvas,
+        size,
+        token,
+        picture.pose,
+        marked: marked,
+        inside: inside,
+      ),
     );
-    draw(CellPose.still, 1);
+    draw(_Picture.normal, 1);
     if (pose.lost > 0) {
-      draw(const CellPose(lost: 1), pose.lost);
+      draw(_Picture.lost, pose.lost);
     }
     if (pose.flash > 0) {
-      draw(const CellPose(flash: 1), pose.flash);
+      draw(_Picture.white, pose.flash);
     }
   }
 
@@ -178,12 +196,18 @@ class CellPainter {
     );
     final mark = marked ? _palette.markFor(token) : null;
     if (mark != null) {
+      final ink = finish.markOn(own);
       paintMark(
         canvas,
         mark,
         Offset.zero,
         size * finish.markSize,
-        _seen(finish.inkFollowsEdge ? edge : finish.markInk, pose),
+        _seen(
+          finish.inkFollowsEdge
+              ? Color.lerp(ink, _theme.lostCellBorder, pose.lost)!
+              : ink,
+          pose,
+        ),
       );
     }
   }

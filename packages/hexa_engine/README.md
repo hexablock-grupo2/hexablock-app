@@ -33,6 +33,8 @@ The bounds of `Optional` and `Result` are explained in `hexa_common`.
 
 `GameRulesTemplate.playTurn` fixes the order of a turn: validate → apply → resolve → evaluate (Template Method). The four steps are `@protected`, the `#` of the class diagram: Dart has no protected visibility, so the analyzer enforces it, and calling a step from outside the rules class hierarchy is a warning that fails CI.
 
+`IGameRules.check(state, move)` asks whether a move is allowed without playing it. `GameRulesTemplate` implements it as `validate`, the first step, so the rule is written once; `GameEngine.check` and `GameSession.check` pass it on (the session first asks its phase whether a move is allowed at all). It sends no events and uses no random numbers, which is why `validate` only looks and never changes anything. Layer 2 offers it as the `CheckMoves` query.
+
 The analyzer checks the annotation on the member that is actually called. A variant's rules must therefore repeat `@protected` on each step it overrides; otherwise its steps can be called through the concrete type (`MergeRules`).
 
 ## Engine and game session
@@ -51,7 +53,7 @@ The analyzer checks the annotation on the member that is actually called. A vari
 Classes that several variants share, so no variant writes them again:
 
 - **Piece sources** (Strategy): `RandomPieceSource` draws forever from a list of candidates; a candidate listed several times comes out more often. `FixedPieceSource` gives a level's pieces in order, once each.
-- **`MergeSlider`** slides every cell towards one of the six directions and merges equal neighbours; a cell merges at most once per slide, the pair closest to the edge first. It walks the board by its lines (Iterator). Hexa Merge uses it, and any variant whose cells can merge could.
+- **`MergeSlider`** slides every cell towards one of the six directions and merges equal neighbours; a cell merges at most once per slide, the pair closest to the edge first. It walks the board by its lines (Iterator). It also records where each cell went (`SlideOutcome.moves`, a list of `CellSlide` from one cell to another), so a variant can report the movement as an event; the engine reports facts and never animations. Hexa Merge uses it, and any variant whose cells can merge could.
 - **`RandomEmptyCellPicker`** picks one of a board's empty cells at random, always walking the cells in the same order, so the same seed picks the same cell. Hexa Merge uses it for its new tiles, and any variant that adds pieces by itself could.
 - **`BonusMultiplierScoring`** (Decorator) multiplies the points of any scoring policy without touching it: the "different scoring policy" variation of §3.1. In a variant with stars it also gives more stars, because they come from the points: a bonus is worth both.
 - **`ScoreStarRating`** (Strategy) gives one star for each limit of points the score reaches. Hexa Fit uses it, and any variant with points could.

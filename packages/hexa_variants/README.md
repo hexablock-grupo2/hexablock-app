@@ -22,7 +22,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 
 - **Rules** (`MergeRules`):
   - a slide is allowed only if it changes the board;
-  - every tile slides to the edge, and equal tiles merge (`MergeSlider` from the engine);
+  - every tile slides to the edge, and equal tiles merge (`MergeSlider` from the engine); the first event of a slide is `TilesSlid`, with where each tile was and where it ended (also the ones that stayed);
   - then a new tile appears on a random empty cell;
   - the game is lost when no slide changes the board. It is endless: there is no victory.
 - **New tiles** as in 2048: a 4 one time in ten, otherwise a 2.
@@ -42,6 +42,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **Rules** (`LinesRules`):
   - a piece must be in the tray and fit completely on free cells, with no gravity;
   - every full line on the three axes is removed, all at once, so a cell shared by two lines counts once;
+  - `PiecePlaced` carries the cells the piece filled and its colour, because the board after the turn does not show them when the piece completed a line;
   - when the three pieces are used, a new tray comes;
   - the game is lost when no tray piece fits anywhere. It is endless: there is no victory.
 - **Scoring** (`LinesScoring`, team formula R6): placed cells + cleared cells × 10 × multiplier. The multiplier is the lines of the turn (combo) plus a streak bonus: one for each previous turn in a row that also cleared a line, at most 4. The cap is on the streak bonus only, so the multiplier can go above 4 (see [`docs/SCORING.md`](../../docs/SCORING.md)).
@@ -80,7 +81,7 @@ Layer 1 (Entities) of HexaBlock Suite: the four game variants. Each one is an **
 - **Rules** (`FitRules`):
   - a piece is placed only where it fits completely inside the figure, on free cells, and only if it is not already placed;
   - a placed piece can be taken off again; it goes back to the tray turned as it was;
-  - a piece is turned one step of 60 degrees, either way, only while it is off the figure;
+  - a piece is turned one step of 60 degrees, either way, only while it is off the figure, and the turn raises a `FitPieceTurned` event;
   - the level is won when the figure is completely covered. There is no defeat.
 - **Turning is a move** (§1.5 lists "rotar pieza" among the moves of Hexa Fit). The turned piece is kept in the state as a piece like any other: `FitPiece.rotated(direction)` answers the same piece with its shape turned.
 - **The board is the only record of what is placed:** `FitState.isPlaced` asks the board instead of keeping a second list.

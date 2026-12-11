@@ -10,10 +10,12 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../rendering/ending_board_painter.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../rendering/hex_layout.dart';
+import '../../rendering/idle_hint_painter.dart';
 import '../../rendering/outline_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
 import 'carried_piece.dart';
+import 'idle_hint_layer.dart';
 import 'piece_drag.dart';
 import 'turn_animator.dart';
 
@@ -111,6 +113,9 @@ class HexBoardViewState extends State<HexBoardView>
   /// played.
   void finishTurn() => _animator.currentState?.finish();
 
+  /// Whether a turn is being shown.
+  bool get isAnimating => _animator.currentState?.isAnimating ?? false;
+
   /// Where the cells are on the screen.
   Optional<HexLayout> get layoutOnScreen {
     final box = context.findRenderObject();
@@ -155,6 +160,37 @@ class HexBoardViewState extends State<HexBoardView>
           ),
         _ => const SizedBox.shrink(),
       };
+
+  /// What the idle hint points at, while it shows.
+  Widget _hint(HexLayout layout, HexaTheme tokens) {
+    final hint = IdleHintScope.maybeOf(context);
+    if (hint == null) {
+      return const SizedBox.shrink();
+    }
+    final calm = MediaQuery.disableAnimationsOf(context);
+    return ListenableBuilder(
+      listenable: hint,
+      builder: (context, _) => hint.isShowing
+          ? IgnorePointer(
+              child: CustomPaint(
+                key: const ValueKey('idle-hint'),
+                painter: IdleHintPainter(
+                  glow: hint.shown.glow,
+                  swipes: hint.shown.swipes,
+                  layout: layout,
+                  cells: [
+                    for (final cell in widget.board.cells) (cell.q, cell.r),
+                  ],
+                  cues: tokens.cues,
+                  opacity: hint.opacity,
+                  progress: hint.progress,
+                  calm: calm,
+                ),
+              ),
+            )
+          : const SizedBox.shrink(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +252,7 @@ class HexBoardViewState extends State<HexBoardView>
                       listenable: widget.drag,
                       builder: (context, _) => _outline(layout, tokens),
                     ),
+                    _hint(layout, tokens),
                   ],
                 ),
               ),

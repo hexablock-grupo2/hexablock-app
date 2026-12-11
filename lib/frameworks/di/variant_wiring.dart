@@ -49,6 +49,7 @@ final class VariantWiring {
         cells: module.cells(),
         gestures: module.gestures(),
         panel: module.panel(),
+        animations: module.animations(),
         clock: _clock,
       ),
     );

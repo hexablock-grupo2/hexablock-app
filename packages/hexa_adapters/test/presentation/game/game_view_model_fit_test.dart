@@ -74,6 +74,7 @@ _FitViewModel _realFit({void Function(_CountingPause counter)? pauseCounter}) {
     board: BoardViewMapper<PieceId>(module.cells()),
     gestures: module.gestures(),
     panel: module.panel(),
+    animations: module.animations(),
     clock: clock,
   );
 }

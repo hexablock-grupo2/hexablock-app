@@ -10,6 +10,7 @@ import '../../http/level_score_submission.dart';
 import '../../levels/level_game_factory_provider.dart';
 import '../../levels/level_source.dart';
 import '../../levels/sort_level_reader.dart';
+import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
@@ -20,6 +21,7 @@ import '../shared/common_sounds.dart';
 import 'sort_cell_view_mapper.dart';
 import 'sort_gesture_mapper.dart';
 import 'sort_panel_mapper.dart';
+import 'sort_turn_animations.dart';
 
 /// Everything particular to Hexa Sort: a game of levels that ranks by points.
 ///
@@ -76,18 +78,16 @@ final class HexaSortModule
   IGamePanelMapper<SortState> panel() => const SortPanelMapper();
 
   @override
-  ITurnAnimationMapper<SortState> animations() => const NoTurnAnimations();
+  ITurnAnimationMapper<SortState> animations() =>
+      SortTurnAnimations(BoardViewMapper(cells()));
 
   @override
   ILeaderboardSubmission submission() => _submission;
 
+  /// Only the shared events: the stack, the chips and the completed ten are
+  /// heard through the animation.
   @override
-  Map<String, String> sounds() => const {
-    ...commonSounds,
-    'stack-placed': 'place',
-    'stack-merged': 'step-1',
-    'stack-completed': 'complete',
-  };
+  Map<String, String> sounds() => commonSounds;
 
   @override
   IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> factories(

@@ -205,7 +205,8 @@ FitLevel fitLevel() => switch (FitLevelBuilder(const LevelId('fit-test'))
 
 /// Hexa Fit: place pieces 1 to 3 wherever they fit, then turn piece 4 for
 /// ever. Piece 4 is never placed, so the figure is never covered and the
-/// game never ends by itself.
+/// game never ends by itself. Taking a piece out comes last, so only a test
+/// that mixes the moves does it.
 VariantFixture<PieceId, FitMove, FitState, FitPiece> fitFixture() =>
     VariantFixture(
       name: 'hexa-fit',
@@ -218,6 +219,8 @@ VariantFixture<PieceId, FitMove, FitState, FitPiece> fitFixture() =>
               if (piece.shape.placedAt(anchor).every(state.board().isEmptyAt))
                 PlaceFitPiece(piece.id, anchor),
         const RotateFitPiece(PieceId(4), RotationDirection.clockwise),
+        for (final piece in state.pieces)
+          if (state.isPlaced(piece.id)) RemoveFitPiece(piece.id),
       ],
       hasUndo: true,
     );

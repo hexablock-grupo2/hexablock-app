@@ -75,7 +75,7 @@ export const views = [
     label: 'L3 · Presentation',
     title: 'Layer 3: view models, catalog and variant contracts',
     subtitle: 'packages/hexa_adapters: what the screens talk to. Pure Dart: no Flutter import. The view values it hands out are on the View values sheet.',
-    layout: { 'elk.layered.nodePlacement.strategy': 'LINEAR_SEGMENTS', 'elk.layered.mergeEdges': 'true', 'elk.randomSeed': '52' },
+    layout: { 'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX', 'elk.layered.mergeEdges': 'true', 'elk.randomSeed': '1' },
     groups: [
       'p-contracts',
       'p-vm',
@@ -97,7 +97,8 @@ export const views = [
       'p-help'
     ],
     notes: [
-      'Each module supplies its game\'s ITurnAnimationMapper through animations(): it turns the events of a turn into a TurnAnimation. A game without animations answers NoTurnAnimations.'
+      'Each module supplies its game\'s ITurnAnimationMapper through animations(): it turns the events of a turn into a TurnAnimation. A game without animations answers NoTurnAnimations.',
+      'hints() gives the game\'s IIdleHintMapper: from the gestures the game allows it picks what to suggest to a player who is stuck (an IdleHint). A game without a hint answers NoIdleHint.'
     ]
   },
   {
@@ -109,12 +110,14 @@ export const views = [
     groups: [
       'w-board',
       'w-anim',
+      'w-hint',
       'w-panel',
       'w-screens',
       'w-forms'
     ],
     notes: [
-      'A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.'
+      'A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.',
+      'An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they repeat no rule.'
     ]
   },
   {
@@ -283,6 +286,7 @@ export const groups = [
   { id: 'p-help', band: 'C3', sub: 'Presentation helpers' },
   { id: 'w-board', band: 'C3', sub: 'Game screen state, board and gestures' },
   { id: 'w-anim', band: 'C3', sub: 'Turn animation: how a turn is shown, as plain data' },
+  { id: 'w-hint', band: 'C3', sub: 'Idle hint: what to suggest to a player who is stuck, as plain data' },
   { id: 'w-panel', band: 'C3', sub: 'Panel, tray and messages' },
   { id: 'w-screens', band: 'C3', sub: 'States of the other screens' },
   { id: 'w-forms', band: 'C3', sub: 'Forms' },
@@ -399,14 +403,15 @@ export const classes = [
   // ================================================================== p-contracts: Presentation contracts
   K('IObservable', 'p-contracts', 'IObservable', 'interface', [], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void'], false, 'Observer'),
   K('ObservableViewModel', 'p-contracts', 'ObservableViewModel', 'abstract', ['- _listeners: List<void Function()>'], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void', '# notifyListeners(): void']),
-  K('IGameViewModel', 'p-contracts', 'IGameViewModel', 'interface', [], ['+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void']),
+  K('IGameViewModel', 'p-contracts', 'IGameViewModel', 'interface', [], ['+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void', '+ idleHint(): IdleHint']),
   K('IPlayableVariant', 'p-contracts', 'IPlayableVariant', 'interface', [], ['+ descriptor(): VariantDescriptor', '+ hasSavedGame(): Promise<Result<bool, AppError>>', '+ createGameViewModel(): IGameViewModel']),
   K('ICellViewMapper', 'p-contracts', 'ICellViewMapper<TCell>', 'interface', [], ['+ toCellView(at: HexCoord, cell: TCell): CellView'], false, 'Strategy'),
   K('IGestureToMoveMapper', 'p-contracts', 'IGestureToMoveMapper<TMove, TState>', 'interface', [], ['+ toMove(gesture: BoardGesture, state: TState): Optional<TMove>'], false, 'Strategy'),
   K('IGamePanelMapper', 'p-contracts', 'IGamePanelMapper<TState>', 'interface', [], ['+ toPanel(state: TState, selectedTray: Optional<int>): PanelView'], false, 'Strategy'),
+  K('IIdleHintMapper', 'p-contracts', 'IIdleHintMapper<TState>', 'interface', [], ['+ toHint(state: TState, allowed: AllowedGestures): IdleHint'], false, 'Strategy'),
   K('ITurnAnimationMapper', 'p-contracts', 'ITurnAnimationMapper<TState>', 'interface', [], ['+ toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation', '+ sounds(): Set<String>'], false, 'Strategy'),
   // ================================================================== p-vm: View models
-  K('GameViewModel', 'p-vm', 'GameViewModel<TCell, TMove, TState>', '', ['+ pointsGainedKey: String {static}', '- _variant: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _board: BoardViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _clock: IClock', '- _gestureCheck: GestureCheck<TMove, TState>', '- _state: GameScreenState', '- _gameState: Optional<TState>'], ['+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void']),
+  K('GameViewModel', 'p-vm', 'GameViewModel<TCell, TMove, TState>', '', ['+ pointsGainedKey: String {static}', '- _variant: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _board: BoardViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _hints: IIdleHintMapper<TState>', '- _clock: IClock', '- _gestureCheck: GestureCheck<TMove, TState>', '- _state: GameScreenState', '- _gameState: Optional<TState>'], ['+ idleHint(): IdleHint','+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void']),
   K('GestureCheck', 'p-vm', 'GestureCheck<TMove extends Object, TState>', '', ['- _checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>', '- _gestures: IGestureToMoveMapper<TMove, TState>'], ['+ ask(board: BoardView, tray: TrayView, state: TState): Promise<AllowedGestures>']),
   K('BoardViewMapper', 'p-vm', 'BoardViewMapper<TCell>', '', ['- _cells: ICellViewMapper<TCell>'], ['+ map(board: HexBoard<TCell>): BoardView', '+ cellAt(board: HexBoard<TCell>, at: HexCoord): CellView']),
   K('HomeViewModel', 'p-vm', 'HomeViewModel', '', ['- _catalog: VariantCatalog', '- _syncProgress: ICommandService<SyncProgress, void>', '- _syncLeaderboard: ICommandService<SyncLeaderboard, void>', '- _state: HomeState'], ['+ state: HomeState', '+ games(): List<IPlayableVariant>', '+ open(): Promise<Result<void, AppError>>']),
@@ -417,16 +422,16 @@ export const classes = [
   K('LeaderboardViewModel', 'p-vm', 'LeaderboardViewModel', '', ['+ maxLimit: int {static}', '+ defaultLimit: int {static}', '- _leaderboard: IQueryService<GetLeaderboard, List<LeaderboardEntry>>', '- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _catalog: VariantCatalog', '- _state: LeaderboardState'], ['+ state: LeaderboardState', '+ load(gameId: GameId, level: Optional<LevelId>, { int limit: ): Promise<Result<List<LeaderboardRowView>, AppError>>', '+ levels(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>']),
   // ================================================================== p-catalog: Variant catalog
   K('VariantCatalog', 'p-catalog', 'VariantCatalog', '', ['- _variants: List<IPlayableVariant>'], ['+ register(variant: IPlayableVariant): void', '+ all(): List<IPlayableVariant>', '+ byId(id: GameId): Optional<IPlayableVariant>']),
-  K('PlayableVariant', 'p-catalog', 'PlayableVariant<TCell, TMove, TState>', '', ['- _descriptor: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _cells: ICellViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _clock: IClock'], ['+ descriptor(): VariantDescriptor', '+ hasSavedGame(): Promise<Result<bool, AppError>>', '+ createGameViewModel(): IGameViewModel']),
+  K('PlayableVariant', 'p-catalog', 'PlayableVariant<TCell, TMove, TState>', '', ['- _descriptor: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _cells: ICellViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _hints: IIdleHintMapper<TState>', '- _clock: IClock'], ['+ descriptor(): VariantDescriptor', '+ hasSavedGame(): Promise<Result<bool, AppError>>', '+ createGameViewModel(): IGameViewModel']),
   K('VariantDescriptor', 'p-catalog', 'VariantDescriptor', '', ['+ gameId: GameId', '+ hasLevels: bool', '+ hasUndo: bool', '+ hasRedo: bool', '+ timed: bool', '+ leaderboardUnit: LeaderboardUnit', '+ maxStars: Optional<int>'], []),
   K('LeaderboardUnit', 'p-catalog', 'LeaderboardUnit', 'enum', ['points', 'stars'], []),
   K('GameUseCases', 'p-catalog', 'GameUseCases<TMove, TState>', '', ['+ start: ICommandService<StartGame, ActiveGameResponse<TState>>', '+ applyMove: ICommandService<ApplyMove<TMove>, ActiveGameResponse<TState>>', '+ undo: ICommandService<UndoMove, ActiveGameResponse<TState>>', '+ redo: ICommandService<RedoMove, ActiveGameResponse<TState>>', '+ setPaused: ICommandService<SetPaused, ActiveGameResponse<TState>>', '+ getActive: IQueryService<GetActiveGame, Optional<ActiveGameResponse<TState>>>', '+ checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>'], []),
-  K('IVariantModule', 'p-catalog', 'IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>', 'interface', [], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<TState>', '+ cells(): ICellViewMapper<TCell>', '+ gestures(): IGestureToMoveMapper<TMove, TState>', '+ panel(): IGamePanelMapper<TState>', '+ animations(): ITurnAnimationMapper<TState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>'], false, 'Abstract Factory'),
+  K('IVariantModule', 'p-catalog', 'IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>', 'interface', [], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<TState>', '+ cells(): ICellViewMapper<TCell>', '+ gestures(): IGestureToMoveMapper<TMove, TState>', '+ panel(): IGamePanelMapper<TState>', '+ animations(): ITurnAnimationMapper<TState>', '+ hints(): IIdleHintMapper<TState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>'], false, 'Abstract Factory'),
   // ================================================================== p-modules: Variant modules: one per variant, the only place that names a concrete variant
-  K('HexaLinesModule', 'p-modules', 'HexaLinesModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<LinesState>', '+ cells(): ICellViewMapper<TileColor>', '+ gestures(): IGestureToMoveMapper<PlacePiece, LinesState>', '+ panel(): IGamePanelMapper<LinesState>', '+ animations(): ITurnAnimationMapper<LinesState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>']),
-  K('HexaFitModule', 'p-modules', 'HexaFitModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<FitState>', '+ cells(): ICellViewMapper<PieceId>', '+ gestures(): IGestureToMoveMapper<FitMove, FitState>', '+ panel(): IGamePanelMapper<FitState>', '+ animations(): ITurnAnimationMapper<FitState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>']),
-  K('HexaSortModule', 'p-modules', 'HexaSortModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<SortState>', '+ cells(): ICellViewMapper<ColorStack>', '+ gestures(): IGestureToMoveMapper<PlaceStack, SortState>', '+ panel(): IGamePanelMapper<SortState>', '+ animations(): ITurnAnimationMapper<SortState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>']),
-  K('HexaMergeModule', 'p-modules', 'HexaMergeModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<MergeState>', '+ cells(): ICellViewMapper<NumberTile>', '+ gestures(): IGestureToMoveMapper<Slide, MergeState>', '+ panel(): IGamePanelMapper<MergeState>', '+ animations(): ITurnAnimationMapper<MergeState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>']),
+  K('HexaLinesModule', 'p-modules', 'HexaLinesModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<LinesState>', '+ cells(): ICellViewMapper<TileColor>', '+ gestures(): IGestureToMoveMapper<PlacePiece, LinesState>', '+ panel(): IGamePanelMapper<LinesState>', '+ animations(): ITurnAnimationMapper<LinesState>', '+ hints(): IIdleHintMapper<LinesState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>']),
+  K('HexaFitModule', 'p-modules', 'HexaFitModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<FitState>', '+ cells(): ICellViewMapper<PieceId>', '+ gestures(): IGestureToMoveMapper<FitMove, FitState>', '+ panel(): IGamePanelMapper<FitState>', '+ animations(): ITurnAnimationMapper<FitState>', '+ hints(): IIdleHintMapper<FitState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>']),
+  K('HexaSortModule', 'p-modules', 'HexaSortModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<SortState>', '+ cells(): ICellViewMapper<ColorStack>', '+ gestures(): IGestureToMoveMapper<PlaceStack, SortState>', '+ panel(): IGamePanelMapper<SortState>', '+ animations(): ITurnAnimationMapper<SortState>', '+ hints(): IIdleHintMapper<SortState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>']),
+  K('HexaMergeModule', 'p-modules', 'HexaMergeModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<MergeState>', '+ cells(): ICellViewMapper<NumberTile>', '+ gestures(): IGestureToMoveMapper<Slide, MergeState>', '+ panel(): IGamePanelMapper<MergeState>', '+ animations(): ITurnAnimationMapper<MergeState>', '+ hints(): IIdleHintMapper<MergeState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>']),
   // ================================================================== p-mappers: Per-variant mappers
   K('LinesCellViewMapper', 'p-mappers', 'LinesCellViewMapper', '', [], ['+ toCellView(at: HexCoord, cell: TileColor): CellView']),
   K('LinesGestureMapper', 'p-mappers', 'LinesGestureMapper', '', [], ['+ toMove(gesture: BoardGesture, state: LinesState): Optional<PlacePiece>']),
@@ -445,6 +450,11 @@ export const classes = [
   K('MergePanelMapper', 'p-mappers', 'MergePanelMapper', '', [], ['+ toPanel(state: MergeState, selectedTray: Optional<int>): PanelView']),
   K('MergeTurnAnimations', 'p-mappers', 'MergeTurnAnimations', '', ['- _cells: BoardViewMapper<NumberTile>'], ['+ toAnimation(before: MergeState, events: List<GameEvent>, after: MergeState): TurnAnimation', '+ sounds(): Set<String>']),
   K('NoTurnAnimations', 'p-mappers', 'NoTurnAnimations<TState>', '', [], ['+ toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation', '+ sounds(): Set<String>']),
+  K('LinesIdleHint', 'p-mappers', 'LinesIdleHint', '', [], ['+ toHint(state: LinesState, allowed: AllowedGestures): IdleHint']),
+  K('FitIdleHint', 'p-mappers', 'FitIdleHint', '', [], ['+ toHint(state: FitState, allowed: AllowedGestures): IdleHint']),
+  K('SortIdleHint', 'p-mappers', 'SortIdleHint', '', [], ['+ toHint(state: SortState, allowed: AllowedGestures): IdleHint']),
+  K('MergeIdleHint', 'p-mappers', 'MergeIdleHint', '', [], ['+ toHint(state: MergeState, allowed: AllowedGestures): IdleHint']),
+  K('NoIdleHint', 'p-mappers', 'NoIdleHint<TState>', '', [], ['+ toHint(state: TState, allowed: AllowedGestures): IdleHint']),
   // ================================================================== p-help: Presentation helpers
   K('AccountFormRules', 'p-help', 'AccountFormRules', '', ['+ usernameMin: int {static}', '+ usernameMax: int {static}', '+ passwordMinBytes: int {static}', '+ passwordMaxBytes: int {static}'], ['+ email(value: String): Optional<FieldError> {static}', '+ username(value: String): Optional<FieldError> {static}', '+ newPassword(value: String): Optional<FieldError> {static}', '+ existingPassword(value: String): Optional<FieldError> {static}']),
   K('PresentationErrors', 'p-help', 'PresentationErrors', '', ['+ gestureIgnored: AppError {static}', '+ busy: AppError {static}', '+ invalidForm: AppError {static}', '+ unsupportedLanguage: AppError {static}', '+ unknownGame: AppError {static}', '+ noNextLevel: AppError {static}'], []),
@@ -457,6 +467,7 @@ export const classes = [
   K('PlaceTrayItem', 'w-board', 'PlaceTrayItem', '', ['+ trayIndex: int', '+ q: int', '+ r: int'], []),
   K('Swipe', 'w-board', 'Swipe', '', ['+ sixthOfATurn: double {static}', '+ angleRadians: double'], []),
   K('RotateTrayItem', 'w-board', 'RotateTrayItem', '', ['+ trayIndex: int', '+ clockwise: bool'], []),
+  K('IdleHint', 'w-hint', 'IdleHint', '', ['+ none: IdleHint {static}', '+ wiggle: Optional<int>', '+ glow: List<(int, int)>', '+ swipes: List<int>', '+ pulseTurns: bool'], ['+ isNone: bool']),
   K('AllowedGestures', 'w-board', 'AllowedGestures', '', ['+ allowed: Set<BoardGesture>', '+ refused: Set<BoardGesture>'], ['+ answerTo(gesture: BoardGesture): GestureAnswer']),
   K('GestureAnswer', 'w-board', 'GestureAnswer', 'enum', ['allowed', 'refused', 'unknown'], []),
   // ================================================================== w-anim: Turn animation: how a turn is shown, as plain data
@@ -1271,6 +1282,18 @@ export const rels = [
   ['SortTurnAnimations', 'uses', 'BoardViewMapper'],
   ['MergeTurnAnimations', 'uses', 'BoardViewMapper'],
   ['IVariantModule', 'uses', 'ITurnAnimationMapper', 'creates'],
+  // idle hint: what the game allows -> mapper (Strategy) -> IdleHint (layer 3 only so far)
+  ['LinesIdleHint', 'impl', 'IIdleHintMapper', '«bind» <LinesState>'],
+  ['FitIdleHint', 'impl', 'IIdleHintMapper', '«bind» <FitState>'],
+  ['SortIdleHint', 'impl', 'IIdleHintMapper', '«bind» <SortState>'],
+  ['MergeIdleHint', 'impl', 'IIdleHintMapper', '«bind» <MergeState>'],
+  ['NoIdleHint', 'impl', 'IIdleHintMapper'],
+  ['IVariantModule', 'uses', 'IIdleHintMapper', 'creates'],
+  ['IIdleHintMapper', 'uses', 'IdleHint', 'creates'],
+  ['IIdleHintMapper', 'uses', 'AllowedGestures'],
+  ['PlayableVariant', 'uses', 'IIdleHintMapper'],
+  ['GameViewModel', 'uses', 'IIdleHintMapper'],
+  ['GameViewModel', 'uses', 'IdleHint'],
   ['ITurnAnimationMapper', 'uses', 'TurnAnimation', 'creates'],
   ['ITurnAnimationMapper', 'uses', 'GameEvent'],
   ['PlayableVariant', 'uses', 'ITurnAnimationMapper'],

@@ -52,6 +52,14 @@ final class PlaceTrayItem extends BoardGesture {
 final class Swipe extends BoardGesture {
   const Swipe(this.angleRadians);
 
+  /// The swipe in one of the six directions: 0 is east, 1 is south-east, and
+  /// so on clockwise up to 5.
+  const Swipe.sixth(int n) : angleRadians = n * sixthOfATurn;
+
+  /// 60 degrees in radians. (The layer keeps to `dart:core`, so no `pi`
+  /// here.)
+  static const double sixthOfATurn = 1.0471975511965976;
+
   final double angleRadians;
 
   @override

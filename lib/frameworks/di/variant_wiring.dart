@@ -110,6 +110,13 @@ final class VariantWiring {
           },
         ),
       ),
+      checkMoves: _aspects.query(
+        CheckMovesUseCase<TCell, TMove, TState>(sessions),
+        describeRequest: Optional.of((check) => '${check.moves.length} moves'),
+        describeResponse: Optional.of(
+          (answers) => '${answers.where((allowed) => allowed).length} allowed',
+        ),
+      ),
     );
   }
 }

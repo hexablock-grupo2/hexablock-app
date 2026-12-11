@@ -11,17 +11,14 @@ final class MergeGestureMapper
     implements IGestureToMoveMapper<Slide, MergeState> {
   const MergeGestureMapper();
 
-  /// 60 degrees in radians. The directions are listed clockwise from east,
-  /// one every 60 degrees, which is the order of the swipe angle on a
-  /// pointy-top grid. (The layer keeps to `dart:core`, so no `pi` here.)
-  static const double _step = 1.0471975511965976;
-
+  /// The directions are listed clockwise from east, one every 60 degrees,
+  /// which is the order of the swipe angle on a pointy-top grid.
   @override
   Optional<Slide> toMove(BoardGesture gesture, MergeState state) =>
       switch (gesture) {
         Swipe(:final angleRadians) when angleRadians.isFinite => Optional.of(
           Slide(
-            HexDirection.values[(angleRadians / _step).round() %
+            HexDirection.values[(angleRadians / Swipe.sixthOfATurn).round() %
                 HexDirection.values.length],
           ),
         ),

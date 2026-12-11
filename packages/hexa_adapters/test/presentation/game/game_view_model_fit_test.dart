@@ -70,6 +70,7 @@ _FitViewModel _realFit({void Function(_CountingPause counter)? pauseCounter}) {
       redo: RedoMoveUseCase(sessions, clock),
       setPaused: pause,
       getActive: GetActiveGameUseCase(sessions, clock),
+      checkMoves: CheckMovesUseCase(sessions),
     ),
     board: BoardViewMapper<PieceId>(module.cells()),
     gestures: module.gestures(),

@@ -17,12 +17,13 @@ _ViewModel _viewModel(
   VariantDescriptor? descriptor,
   GameUseCases<FakeMove, FakeState>? useCases,
   ITurnAnimationMapper<FakeState> animations = const NoTurnAnimations(),
+  BoardView trayShape = BoardView.empty,
 }) => GameViewModel(
   variant: descriptor ?? fakeDescriptor(),
   useCases: useCases ?? game.useCases(),
   board: BoardViewMapper<FakeCell>(FakeCellMapper()),
   gestures: FakeGestureMapper(),
-  panel: FakePanelMapper(),
+  panel: FakePanelMapper(shape: trayShape),
   animations: animations,
   clock: FixedClock(DateTime.utc(2026, 12, 10)),
 );
@@ -41,6 +42,19 @@ GameResult _result(GameOutcome outcome, {Optional<LevelId>? level}) =>
       score: const Score(50),
       stars: const Optional.empty(),
     );
+
+/// Fails to animate any turn.
+final class _BrokenAnimations implements ITurnAnimationMapper<FakeState> {
+  @override
+  TurnAnimation toAnimation(
+    FakeState before,
+    List<GameEvent> events,
+    FakeState after,
+  ) => throw StateError('boom');
+
+  @override
+  Set<String> sounds() => const {};
+}
 
 void main() {
   group('GameViewModel start and continue', () {
@@ -1277,6 +1291,284 @@ void main() {
 
       // Assert
       expect(viewModel.state.animation, same(played.animation));
+    });
+
+    test('should_show_the_new_board_when_the_animation_fails', () async {
+      // Arrange
+      final viewModel = _viewModel(
+        FakeGame(
+          applyMove: _answering(
+            fakeResponse(points: 10, moves: 1, events: const [FakeEvent()]),
+          ),
+        ),
+        animations: _BrokenAnimations(),
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final state = valueOf(await viewModel.play(const TapCell(0, 0)));
+
+      // Assert
+      expect(state.moves, 1);
+      expect(state.score, 10);
+      expect(state.animation.isPresent, isFalse);
+      expect(viewModel.state.busy, isFalse);
+    });
+  });
+
+  group('GameViewModel allowed gestures', () {
+    /// One cell, at the anchor.
+    const oneCell = BoardView([CellView(q: 0, r: 0)]);
+
+    /// One cell, next to the anchor: the anchor is not part of the item.
+    const besideItsAnchor = BoardView([CellView(q: 1, r: 0)]);
+
+    const atCentre = PlaceTrayItem(0, 0, 0);
+    const beside = PlaceTrayItem(0, 1, 0);
+
+    /// A game with one tray item, checked by [check].
+    _ViewModel checkedBy(
+      IQueryService<CheckMoves<FakeMove>, List<bool>> check, {
+      FakeGame? game,
+      BoardView trayShape = oneCell,
+    }) {
+      final fake =
+          game ?? FakeGame(start: _answering(fakeResponse(trayCount: 1)));
+      return _viewModel(
+        fake,
+        useCases: fake.useCases(checksBy: check),
+        trayShape: trayShape,
+      );
+    }
+
+    test('should_know_what_fits_when_a_game_starts', () async {
+      // Arrange: only the centre is refused
+      final viewModel = checkedBy(
+        FakeMoveCheck((move) => move != const FakeMove(0, 0, fromTray: 0)),
+      );
+
+      // Act
+      final state = valueOf(await viewModel.start(const Optional.empty()));
+
+      // Assert
+      expect(state.allowed.answerTo(atCentre), GestureAnswer.refused);
+      expect(state.allowed.answerTo(beside), GestureAnswer.allowed);
+      expect(state.allowed.refused, hasLength(1));
+      expect(state.allowed.allowed, hasLength(6));
+    });
+
+    test('should_ask_about_every_item_when_the_tray_has_several', () async {
+      // Arrange
+      final check = FakeMoveCheck((_) => true);
+      final viewModel = checkedBy(
+        check,
+        game: FakeGame(start: _answering(fakeResponse(trayCount: 3))),
+      );
+
+      // Act
+      await viewModel.start(const Optional.empty());
+
+      // Assert: three items on seven cells, each asked once
+      expect(check.checks.single, hasLength(21));
+      expect(check.checks.single.toSet(), hasLength(21));
+    });
+
+    test(
+      'should_ask_about_anchors_off_the_board_when_an_item_reaches_it',
+      () async {
+        // Arrange
+        final viewModel = checkedBy(
+          FakeMoveCheck((_) => true),
+          trayShape: besideItsAnchor,
+        );
+
+        // Act
+        final state = valueOf(await viewModel.start(const Optional.empty()));
+
+        // Assert: from (-2, 0) the item lands on (-1, 0); from (1, 0) it
+        // lands outside
+        expect(
+          state.allowed.answerTo(const PlaceTrayItem(0, -2, 0)),
+          GestureAnswer.allowed,
+        );
+        expect(state.allowed.answerTo(beside), GestureAnswer.unknown);
+      },
+    );
+
+    test('should_not_ask_when_no_gesture_is_a_move', () async {
+      // Arrange: no tray item, and the fake game ignores swipes
+      final check = FakeMoveCheck((_) => true);
+      final viewModel = checkedBy(check, game: FakeGame());
+
+      // Act
+      final state = valueOf(await viewModel.start(const Optional.empty()));
+
+      // Assert
+      expect(check.checks, isEmpty);
+      expect(
+        state.allowed.answerTo(const Swipe.sixth(0)),
+        GestureAnswer.unknown,
+      );
+    });
+
+    test('should_know_again_when_a_move_is_played', () async {
+      // Arrange
+      var answer = true;
+      final viewModel = checkedBy(
+        FakeMoveCheck((_) => answer),
+        game: FakeGame(
+          start: _answering(fakeResponse(trayCount: 1)),
+          applyMove: _answering(fakeResponse(trayCount: 1, moves: 1)),
+        ),
+      );
+      final started = valueOf(await viewModel.start(const Optional.empty()));
+      answer = false;
+
+      // Act
+      final played = valueOf(await viewModel.play(atCentre));
+
+      // Assert
+      expect(started.allowed.answerTo(beside), GestureAnswer.allowed);
+      expect(played.allowed.answerTo(beside), GestureAnswer.refused);
+    });
+
+    test('should_be_unknown_when_the_game_is_paused_or_over', () async {
+      // Arrange
+      final check = FakeMoveCheck((_) => true);
+      final viewModel = checkedBy(
+        check,
+        game: FakeGame(
+          start: _answering(fakeResponse(trayCount: 1, paused: true)),
+          applyMove: _answering(
+            fakeResponse(
+              trayCount: 1,
+              outcome: GameOutcome.defeat,
+              result: Optional.of(_result(GameOutcome.defeat)),
+            ),
+          ),
+        ),
+      );
+
+      // Act
+      final paused = valueOf(await viewModel.start(const Optional.empty()));
+      final over = valueOf(await viewModel.play(atCentre));
+
+      // Assert
+      expect(paused.allowed.answerTo(beside), GestureAnswer.unknown);
+      expect(over.allowed.answerTo(beside), GestureAnswer.unknown);
+      expect(check.checks, isEmpty);
+    });
+
+    test('should_be_unknown_when_the_check_fails', () async {
+      // Arrange
+      final viewModel = checkedBy(
+        ScriptedCommand.answering(const Failure(AdapterErrors.unexpected)),
+      );
+
+      // Act
+      final state = valueOf(await viewModel.start(const Optional.empty()));
+
+      // Assert
+      expect(state.panel.tray.items, hasLength(1));
+      expect(state.allowed.answerTo(atCentre), GestureAnswer.unknown);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_stop_being_busy_when_the_check_throws', () async {
+      // Arrange
+      final viewModel = checkedBy(
+        ScriptedCommand.throwing(StateError('boom')),
+        game: FakeGame(
+          start: _answering(fakeResponse(trayCount: 1)),
+          applyMove: _answering(fakeResponse(trayCount: 1, moves: 1)),
+        ),
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final state = valueOf(await viewModel.play(atCentre));
+
+      // Assert
+      expect(state.moves, 1);
+      expect(state.allowed.answerTo(beside), GestureAnswer.unknown);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_be_unknown_when_an_action_fails', () async {
+      // Arrange
+      final viewModel = checkedBy(
+        FakeMoveCheck((_) => false),
+        game: FakeGame(
+          start: _answering(fakeResponse(trayCount: 1)),
+          applyMove: _failing(const AppError.storageUnavailable()),
+        ),
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      await viewModel.play(atCentre);
+
+      // Assert
+      expect(viewModel.state.allowed.answerTo(atCentre), GestureAnswer.unknown);
+      expect(viewModel.state.busy, isFalse);
+    });
+
+    test('should_keep_what_fits_when_the_game_refuses_a_move', () async {
+      // Arrange
+      final viewModel = checkedBy(
+        FakeMoveCheck((_) => true),
+        game: FakeGame(
+          start: _answering(fakeResponse(trayCount: 1)),
+          applyMove: _failing(
+            AppError.rejected(const RejectionReason('cell-occupied')),
+          ),
+        ),
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      await viewModel.play(const TapCell(0, 0));
+
+      // Assert
+      expect(viewModel.state.allowed.answerTo(beside), GestureAnswer.allowed);
+    });
+
+    test('should_keep_what_fits_when_a_tray_item_is_selected', () async {
+      // Arrange
+      final viewModel = checkedBy(FakeMoveCheck((_) => true));
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      viewModel.selectTrayItem(const Optional.of(0));
+
+      // Assert
+      expect(viewModel.state.allowed.answerTo(beside), GestureAnswer.allowed);
+    });
+
+    test('should_pause_when_the_app_hides_while_moves_are_checked', () async {
+      // Arrange
+      final check = GatedCommand<CheckMoves<FakeMove>, List<bool>>();
+      final game = FakeGame(
+        start: _answering(fakeResponse(trayCount: 1)),
+        setPaused: _answering(fakeResponse(trayCount: 1, paused: true)),
+      );
+      final viewModel = checkedBy(check, game: game);
+      final starting = viewModel.start(const Optional.empty());
+      await Future<void>.delayed(Duration.zero);
+      final askedBeforePause = check.calls;
+
+      // Act
+      final early = await viewModel.pause();
+      check.release(Success(List.filled(7, true)));
+      final state = valueOf(await starting);
+
+      // Assert
+      expect(askedBeforePause, 1);
+      expect(errorOf(early), PresentationErrors.busy);
+      expect(game.setPaused.requests.map((r) => r.paused), [true]);
+      expect(state.paused, isTrue);
+      expect(state.allowed.answerTo(atCentre), GestureAnswer.unknown);
+      expect(viewModel.state.busy, isFalse);
     });
   });
 

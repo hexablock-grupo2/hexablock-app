@@ -165,9 +165,50 @@ void main() {
       // Act
       await rig.tap(find.text('Piano'));
 
-      // Assert: one loop player, started twice, whose file is now the piano's.
+      // Assert: the piano has a player of its own and the guitar's is gone.
       expect(first, ['music/guitar.ogg']);
-      expect(rig.heard, ['music/piano.ogg', 'music/piano.ogg']);
+      expect(rig.heard, ['music/guitar.ogg', 'music/piano.ogg']);
+      expect(rig.musicCalls('dispose'), 1);
+    });
+
+    appTest('should_draw_nothing_new_when_the_music_overlaps_its_repeat', (
+      rig,
+    ) async {
+      // Arrange: a track that is four seconds from its end at the next look.
+      const length = Duration(seconds: 85);
+      rig.setMusicTime(length: length, position: Duration.zero);
+      await rig.open();
+      rig.setMusicTime(length: length, position: const Duration(seconds: 81));
+
+      // Act
+      await rig.tester.pump(const Duration(seconds: 81));
+      rig.setMusicTime(length: length, position: Duration.zero);
+      await rig.settle();
+
+      // Assert
+      expect(rig.heard, ['music/guitar.ogg', 'music/guitar.ogg']);
+      expect(rig.musicCalls('dispose'), 0);
+      expect(rig.tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    appTest('should_be_silent_when_the_music_is_muted_while_it_overlaps', (
+      rig,
+    ) async {
+      // Arrange
+      const length = Duration(seconds: 85);
+      rig.setMusicTime(length: length, position: Duration.zero);
+      await rig.open();
+      rig.setMusicTime(length: length, position: const Duration(seconds: 81));
+      await rig.tester.pump(const Duration(seconds: 81));
+      rig.setMusicTime(length: length, position: Duration.zero);
+      await rig.settle();
+
+      // Act
+      await rig.toggleSetting('Mute music');
+
+      // Assert
+      expect(rig.heard, hasLength(2));
+      expect(rig.musicCalls('dispose'), 2);
     });
 
     appTest('should_keep_the_chosen_track_when_the_app_is_opened_again', (

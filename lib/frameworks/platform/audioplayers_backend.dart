@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hexa_common/hexa_common.dart';
 
 import 'audio_backend.dart';
 
 /// Plays through the `audioplayers` plugin.
 ///
-/// Use one instance for the effects and another for the music: each has its
+/// Use one instance for the effects and others for the music: each has its
 /// own volume and its own audio focus.
-final class AudioplayersBackend implements AudioBackend {
+final class AudioplayersBackend implements LoopBackend {
   /// [volume] goes from 0 to 1 and is the volume until [setVolume] changes
   /// it. With [mixWithOthers] the sound does not take the audio focus, so an
   /// effect never pauses the music or another app.
@@ -45,8 +46,11 @@ final class AudioplayersBackend implements AudioBackend {
   /// The plugin copies each file to a folder of the device named after the id.
   /// The id is fixed, because the plugin's own is new every time the app is
   /// opened and would leave one more copy behind.
+  ///
+  /// All the backends share it, so a file is copied once: a second copy would
+  /// be written over the file that another player is playing.
   @visibleForTesting
-  final AudioCache cache = AudioCache(prefix: '', cacheId: 'hexablock');
+  static final AudioCache cache = AudioCache(prefix: '', cacheId: 'hexablock');
 
   final AudioContext _context;
   final Map<String, Future<AudioPool>> _pools = {};
@@ -147,7 +151,22 @@ final class AudioplayersBackend implements AudioBackend {
   }
 
   @override
-  Future<void> stop() async {
+  Future<Optional<LoopProgress>> progress() async {
+    final length = await _looping?.getDuration();
+    final position = await _looping?.getCurrentPosition();
+    return length == null || position == null
+        ? const Optional.empty()
+        : Optional.of(LoopProgress(length: length, position: position));
+  }
+
+  @override
+  Future<void> stop() => _silence((loop) => loop.stop());
+
+  @override
+  Future<void> dispose() => _silence((loop) => loop.dispose());
+
+  /// Ends everything, the loop by means of [endLoop].
+  Future<void> _silence(Future<void> Function(AudioPlayer loop) endLoop) async {
     _generation++;
     _preparing = const [];
     _loopRequested = false;
@@ -155,7 +174,9 @@ final class AudioplayersBackend implements AudioBackend {
     final pools = _pools.values.toList();
     _pools.clear();
     try {
-      await _looping?.stop();
+      if (_looping case final loop?) {
+        await endLoop(loop);
+      }
     } finally {
       for (final pool in pools) {
         await _disposeQuietly(pool);
@@ -165,7 +186,7 @@ final class AudioplayersBackend implements AudioBackend {
 
   /// Without a position updater: the plugin's asks for a new frame, and for
   /// the position, on every frame while the player plays. Music never ends, so
-  /// the app would draw all the time. Nothing here reads the position.
+  /// the app would draw all the time. [progress] asks for it when needed.
   AudioPlayer _createLoopingPlayer() => AudioPlayer()
     ..audioCache = cache
     ..positionUpdater = null;

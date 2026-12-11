@@ -11,8 +11,8 @@ final class _Game {
   const _Game({
     required this.name,
     required this.mustSee,
-    required this.animated,
     required this.sounds,
+    required this.heardAtOnce,
     required this.turns,
   });
 
@@ -21,13 +21,19 @@ final class _Game {
   /// What must happen in the turns, or the test would prove nothing.
   final Set<String> mustSee;
 
-  /// Whether the game has animations at all. One without them jumps to the
-  /// new board.
-  final bool animated;
-
+  /// The sound ids its animations may play.
   final Set<String> sounds;
+
+  /// The events the listener voices on their own: the rows of the module's
+  /// `sounds()` and of the listener's default table.
+  final Set<String> heardAtOnce;
+
   final List<AnimatedTurn> Function() turns;
 }
+
+/// Events that make no sound on purpose: the joins of a slide are heard, not
+/// the slide, and the screen sounds the end of the game.
+const _silentOnPurpose = {'tiles-slid', 'game-over'};
 
 _Game _gameOf<
   TCell extends Object,
@@ -43,8 +49,11 @@ _Game _gameOf<
   return _Game(
     name: fixture.name,
     mustSee: mustSee,
-    animated: animations is! NoTurnAnimations,
     sounds: animations.sounds(),
+    heardAtOnce: {
+      ...module.sounds().keys,
+      ...AudioEventListener.defaultSounds.keys,
+    },
     turns: () =>
         animatedTurns(fixture, cells: module.cells(), animations: animations),
   );
@@ -119,18 +128,52 @@ void main() {
         expect(seen, containsAll(game.mustSee));
       });
 
-      if (game.animated) {
-        test('should_end_on_the_real_board_when_every_step_is_applied', () {
-          // Arrange
-          final turns = game.turns();
+      test('should_end_on_the_real_board_when_every_step_is_applied', () {
+        // Arrange
+        final turns = game.turns();
 
-          // Act
-          final problems = problemsIn(turns, sounds: game.sounds);
+        // Act
+        final problems = problemsIn(turns, sounds: game.sounds);
 
-          // Assert
-          expect(problems, isEmpty);
-        });
-      }
+        // Assert
+        expect(problems, isEmpty);
+      });
+
+      // An event is voiced in one place: the listener's table, or a cue of
+      // the animation of its turn.
+      test('should_play_a_cue_when_a_turn_has_an_event_the_table_lacks', () {
+        // Arrange
+        final turns = game.turns();
+
+        // Act
+        final silent = [
+          for (final (index, turn) in turns.indexed)
+            if (turn.animation.cues.isEmpty)
+              for (final event in turn.events)
+                if (!game.heardAtOnce.contains(event.name()) &&
+                    !_silentOnPurpose.contains(event.name()))
+                  'turn $index: ${event.name()}',
+        ];
+
+        // Assert
+        expect(silent, isEmpty);
+      });
+
+      test('should_not_voice_an_event_twice_when_its_turn_has_cues', () {
+        // Arrange
+        final turns = game.turns();
+
+        // Act
+        final twice = {
+          for (final turn in turns)
+            if (turn.animation.cues.isNotEmpty)
+              for (final event in turn.events)
+                if (game.heardAtOnce.contains(event.name())) event.name(),
+        };
+
+        // Assert
+        expect(twice, isEmpty);
+      });
     });
   }
 

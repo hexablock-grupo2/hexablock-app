@@ -85,7 +85,7 @@ void main() {
         final hints = game.hints;
 
         // Assert
-        expect(hints, isNot(isA<NoIdleHint>()));
+        expect(hints, isNot(isA<NoIdleHint<Object?>>()));
       });
 
       test(

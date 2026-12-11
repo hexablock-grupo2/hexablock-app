@@ -53,10 +53,7 @@ class EndingBoardPainter extends CustomPainter {
     poses: ending.won ? _wave() : _greyRows(),
   ).paint(canvas, size);
 
-  Iterable<CellView> get _pieces => board.cells.where(
-    (cell) =>
-        cell.color.isPresent || cell.label.isPresent || cell.layers.isNotEmpty,
-  );
+  Iterable<CellView> get _pieces => HexBoardPainter.filledCellsOf(board);
 
   /// How much of a cell's part is done, from 0 to 1, when it starts after
   /// [steps] and takes [lengthMs].

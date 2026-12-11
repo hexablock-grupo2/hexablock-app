@@ -75,7 +75,7 @@ class _GameScreenState extends State<GameScreen>
   late final AppLifecycleListener _lifecycle;
 
   /// Keeps the board, and the animation on it, when the phone turns.
-  final _board = GlobalKey();
+  final _board = GlobalKey<HexBoardViewState>();
 
   /// Whether the game was loaded. The first load fills it.
   bool _ready = false;
@@ -234,31 +234,37 @@ class _GameScreenState extends State<GameScreen>
   /// played.
   Future<void> _play(BoardGesture gesture) async {
     if (_game.state.allowed.answerTo(gesture) == GestureAnswer.refused) {
-      _refuse();
+      _refuse(gesture);
     } else {
-      await _run(_game.play(gesture), onRefused: _showRefusal);
+      await _run(
+        _game.play(gesture),
+        onRefused: (why) => _showRefusal(gesture, why),
+      );
     }
   }
 
   /// A tray item was let go at [landing].
   Future<void> _drop(Landing landing) async {
     if (landing.answer == GestureAnswer.refused) {
-      _refuse();
+      _refuse(landing.gesture);
     } else {
       await _play(landing.gesture);
     }
   }
 
-  /// The player tried a move that the game would refuse.
-  void _refuse() {
+  /// The player tried a [gesture] that the game would refuse.
+  void _refuse(BoardGesture gesture) {
     widget.playSound(GameScreen.refusedSound);
-    _showRefusal(AppLocalizations.of(context).gameMoveRejected);
+    _showRefusal(gesture, AppLocalizations.of(context).gameMoveRejected);
   }
 
-  /// Tells that a move was refused, without a card: the phone buzzes and a
-  /// screen reader says [why]. When the game itself refused, the sound was
-  /// already heard.
-  void _showRefusal(String why) {
+  /// Tells that a [gesture] was refused, without a card: the board shows it,
+  /// the phone buzzes and a screen reader says [why]. When the game itself
+  /// refused, the sound was already heard.
+  void _showRefusal(BoardGesture gesture, String why) {
+    if (gesture is Swipe) {
+      _board.currentState?.nudge(gesture);
+    }
     unawaited(buzzPhone(Buzz.medium));
     unawaited(
       SemanticsService.sendAnnouncement(

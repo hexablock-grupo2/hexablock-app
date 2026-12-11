@@ -663,25 +663,6 @@ void main() {
       });
     }
 
-    testWidgets('should_not_play_a_swipe_when_the_drag_is_too_slow', (
-      tester,
-    ) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState());
-      await _pump(tester, viewModel);
-
-      // Act
-      await tester.timedDrag(
-        find.byType(HexBoardView),
-        const Offset(60, 0),
-        const Duration(seconds: 2),
-      );
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(viewModel.played, isEmpty);
-    });
-
     testWidgets('should_show_the_message_when_a_move_won_points', (
       tester,
     ) async {

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,8 +38,8 @@ class HexBoardView extends StatefulWidget {
 
   static void _ignore() {}
 
-  /// Below this speed a drag is not a swipe (logical pixels per second).
-  static const double minSwipeSpeed = 200;
+  /// How far a finger goes to swipe the board, in logical pixels.
+  static const double swipeDistance = 34;
 
   final BoardView board;
 
@@ -71,18 +74,66 @@ class HexBoardView extends StatefulWidget {
   final AllowedGestures allowed;
 
   @override
-  State<HexBoardView> createState() => _HexBoardViewState();
+  State<HexBoardView> createState() => HexBoardViewState();
 }
 
-class _HexBoardViewState extends State<HexBoardView> {
+class HexBoardViewState extends State<HexBoardView>
+    with SingleTickerProviderStateMixin {
   final _animator = GlobalKey<TurnAnimatorState>();
 
   /// Where the tray item being dragged over the board would land.
   Optional<Landing> _landing = const Optional.empty();
 
+  /// Where the finger that may swipe went down, until it swipes.
+  Optional<Offset> _swipeStart = const Optional.empty();
+
+  late final AnimationController _nudge;
+
+  /// How far the pieces are nudged, in hexagon sizes.
+  Offset _nudgeTo = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _nudge = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+      animationBehavior: AnimationBehavior.preserve,
+    );
+  }
+
+  @override
+  void dispose() {
+    _nudge.dispose();
+    super.dispose();
+  }
+
+  /// Pushes the pieces a little the way of a swipe and back: they cannot move
+  /// that way.
+  void nudge(Swipe swipe) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    final sixth = (swipe.angleRadians / Swipe.sixthOfATurn).round();
+    _nudgeTo = Offset.fromDirection(sixth * Swipe.sixthOfATurn, 0.2);
+    unawaited(_nudge.forward(from: 0));
+  }
+
   void _play(BoardGesture gesture) {
     _animator.currentState?.finish();
     widget.onGesture(gesture);
+  }
+
+  /// Plays a swipe once the finger is far enough from where it went down, so
+  /// only one for each time it does.
+  void _swipeTo(Offset finger) {
+    if (_swipeStart case Present(value: final start)) {
+      final way = finger - start;
+      if (widget.enabled && way.distance >= HexBoardView.swipeDistance) {
+        _swipeStart = const Optional.empty();
+        _play(Swipe(swipeAngleOf(way)));
+      }
+    }
   }
 
   void _show(Optional<Landing> landing) {
@@ -164,26 +215,28 @@ class _HexBoardViewState extends State<HexBoardView> {
                       }
                     }
                   : null,
-              onPanEnd: widget.enabled
-                  ? (details) {
-                      final velocity = details.velocity.pixelsPerSecond;
-                      if (velocity.distance >= HexBoardView.minSwipeSpeed) {
-                        _play(Swipe(swipeAngleOf(velocity)));
-                      }
-                    }
-                  : null,
+              onPanDown: (details) =>
+                  _swipeStart = Optional.of(details.localPosition),
+              onPanStart: (details) => _swipeTo(details.localPosition),
+              onPanUpdate: (details) => _swipeTo(details.localPosition),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  TurnAnimator(
-                    key: _animator,
-                    board: board,
-                    size: size,
-                    animation: widget.animation,
-                    points: widget.points,
-                    onCue: widget.onCue,
-                    onEnd: widget.onTurnShown,
-                    ending: widget.ending,
+                  ListenableBuilder(
+                    listenable: _nudge,
+                    builder: (context, _) => TurnAnimator(
+                      key: _animator,
+                      board: board,
+                      size: size,
+                      animation: widget.animation,
+                      points: widget.points,
+                      onCue: widget.onCue,
+                      onEnd: widget.onTurnShown,
+                      ending: widget.ending,
+                      nudge: _nudge.isAnimating
+                          ? _nudgeTo * math.sin(math.pi * _nudge.value)
+                          : Offset.zero,
+                    ),
                   ),
                   if (_landing case Present(value: final landing)
                       when landing.isShown)

@@ -23,4 +23,8 @@ abstract interface class IGameRules<
     TMove move,
     Duration elapsed,
   );
+
+  /// Whether [move] is allowed in [state], or why not. It answers without
+  /// playing: no events and no random numbers.
+  Result<void, RejectionReason> check(TState state, TMove move);
 }

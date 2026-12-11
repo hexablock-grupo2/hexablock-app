@@ -89,6 +89,14 @@ final class GameEngine<
     }
   }
 
+  /// Whether the rules allow [move] on [current], or why not. Nothing is
+  /// played, so listeners hear nothing.
+  @useResult
+  Result<void, RejectionReason> check(
+    GameSnapshot<TState> current,
+    TMove move,
+  ) => _rules.check(current.state, move);
+
   /// Adds [listener] to the ones notified of every event.
   void addListener(IGameEventListener listener) => _listeners.add(listener);
 

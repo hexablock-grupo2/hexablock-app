@@ -33,6 +33,8 @@ GameScreenState buildState({
   Optional<GameResult> result = const Optional.empty(),
   Optional<TurnAnimation> animation = const Optional.empty(),
   int scoreGained = 0,
+  AllowedGestures allowed = const AllowedGestures(),
+  bool busy = false,
 }) => GameScreenState(
   gameId: GameId(gameId),
   levelId: levelId,
@@ -51,10 +53,11 @@ GameScreenState buildState({
   canRedo: canRedo,
   showUndo: showUndo,
   showRedo: showRedo,
-  busy: false,
+  busy: busy,
   message: message,
   result: result,
   animation: animation,
+  allowed: allowed,
 );
 
 /// A finished game's result.

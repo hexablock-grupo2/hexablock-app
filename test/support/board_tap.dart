@@ -12,6 +12,10 @@ Offset boardCellCenter(WidgetTester tester, int q, int r) {
   return rect.topLeft + layout.centerOf(q, r);
 }
 
+/// Where the only [HexBoardView] on screen starts.
+Offset boardTopLeft(WidgetTester tester) =>
+    tester.getTopLeft(find.byType(HexBoardView));
+
 /// Taps the centre of cell ([q], [r]) of the only [HexBoardView] on screen.
 Future<void> tapBoardCell(WidgetTester tester, int q, int r) async {
   await tester.tapAt(boardCellCenter(tester, q, r));

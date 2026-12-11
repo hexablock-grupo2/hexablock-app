@@ -43,6 +43,21 @@ void main() {
       expect(emptyCells, hasLength(shape.cells.length - 2));
     });
 
+    test('should_map_one_cell_when_it_is_full_or_empty', () {
+      // Arrange
+      final board = HexBoard<FakeCell>.empty(HexagonShape(1))
+          .put(HexCoord.origin, const FakeCell('a'));
+      final mapper = BoardViewMapper<FakeCell>(_NameAsColorMapper());
+
+      // Act
+      final full = mapper.cellAt(board, HexCoord.origin);
+      final empty = mapper.cellAt(board, const HexCoord(1, 0));
+
+      // Assert
+      expect(full, const CellView(q: 0, r: 0, color: Optional.of('a')));
+      expect(empty, const CellView(q: 1, r: 0));
+    });
+
     test('should_say_cells_can_stack_when_the_cell_mapper_says_so', () {
       // Arrange
       final board = HexBoard<FakeCell>.empty(HexagonShape(1));

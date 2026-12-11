@@ -17,10 +17,7 @@ final class BoardViewMapper<TCell extends Object> {
     final coords = board.cells();
     while (coords.hasNext()) {
       if (coords.next() case Present(value: final at)) {
-        views.add(switch (board.cellAt(at)) {
-          Present(value: final cell) => _cells.toCellView(at, cell),
-          Empty() => CellView(q: at.q, r: at.r),
-        });
+        views.add(cellAt(board, at));
       }
     }
     return BoardView(
@@ -28,4 +25,11 @@ final class BoardViewMapper<TCell extends Object> {
       cellsCanStack: _cells.cellsCanStack,
     );
   }
+
+  /// The one cell of [board] at [at].
+  CellView cellAt(HexBoard<TCell> board, HexCoord at) =>
+      switch (board.cellAt(at)) {
+        Present(value: final cell) => _cells.toCellView(at, cell),
+        Empty() => CellView(q: at.q, r: at.r),
+      };
 }

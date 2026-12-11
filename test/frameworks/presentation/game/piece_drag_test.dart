@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -707,6 +710,160 @@ void main() {
       expect(carriedPiece(tester), isNull);
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_pop_up_when_it_is_picked_up', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+
+      // Act
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(Draggable<int>)),
+      );
+      await tester.pump();
+      final start = drawnPiece(tester).size;
+      await tester.pump(const Duration(milliseconds: 85));
+      final bigger = drawnPiece(tester).size;
+      await tester.pump(const Duration(milliseconds: 46));
+      final end = drawnPiece(tester).size;
+
+      // Assert
+      final size = carriedPiece(tester)!.place.size;
+      expect(start, closeTo(size / 2, 0.01));
+      expect(bigger, greaterThan(size));
+      expect(end, size);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_shake_and_fly_back_when_it_is_refused', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final slot = tester.getRect(find.byType(Draggable<int>));
+      final gesture = await carryPiece(tester, q: 1, r: 1);
+      await tester.pump(const Duration(milliseconds: 200));
+      final place = drawnPiece(tester);
+
+      // Act
+      await gesture.up();
+      final shaken = <double>{};
+      await tester.pump();
+      for (var i = 0; i < 18; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(drawnPiece(tester).origin.dy, place.origin.dy);
+        shaken.add(drawnPiece(tester).origin.dx - place.origin.dx);
+      }
+      await tester.pump(const Duration(milliseconds: 250));
+      final last = drawnPiece(tester);
+      await tester.pump(const Duration(milliseconds: 1));
+
+      // Assert
+      // Not every frame is drawn, so it may not be seen at its farthest.
+      expect(shaken.reduce(math.min), closeTo(-9, 2.5));
+      expect(shaken.reduce(math.max), closeTo(9, 2.5));
+      expect(last.size, lessThan(place.size));
+      expect(slot.contains(last.origin), isTrue);
+      expect(findOutline(), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(carriedPiece(tester), isNull);
+    });
+
+    testWidgets('should_be_picked_up_again_when_it_is_flying_back', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final first = await carryPiece(tester, q: 1, r: 1);
+      await first.up();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Act
+      final second = await carryPiece(tester, q: 1, r: 0);
+      await second.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.played, [const PlaceTrayItem(0, 1, 0)]);
+    });
+
+    testWidgets('should_shake_in_the_tray_when_a_tap_on_the_board_is_refused', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(
+        tester,
+        _state(selectedTray: const Optional.of(0)),
+      );
+      stage.game.playFailure = AppError.rejected(
+        const RejectionReason('piece-does-not-fit'),
+      );
+      await stage.open();
+      final piece = find.descendant(
+        of: find.byType(Draggable<int>),
+        matching: find.byType(Opacity),
+      );
+      final place = tester.getTopLeft(piece);
+
+      // Act
+      await tester.tapAt(boardCellCenter(tester, 0, 1));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+      final shaken = tester.getTopLeft(piece);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(shaken.dx, isNot(closeTo(place.dx, 1)));
+      expect(tester.getTopLeft(piece), place);
+    });
+
+    testWidgets('should_stay_where_it_is_when_the_game_has_not_answered', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final answer = Completer<void>();
+      stage.game.playGate = answer.future;
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Act
+      await gesture.up();
+      await tester.pump();
+      final outlines = findOutline().evaluate().length;
+      answer.complete();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(outlines, 1);
+      expect(carriedPiece(tester), isNull);
+    });
+
+    testWidgets('should_not_move_by_itself_when_animations_are_removed', (
+      tester,
+    ) async {
+      // Arrange
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final stage = GameStage(tester, _state());
+      await stage.open();
+
+      // Act
+      final gesture = await carryPiece(tester, q: 1, r: 1);
+      final size = drawnPiece(tester).size;
+      final place = carriedPiece(tester)!.place;
+      await gesture.up();
+      await tester.pump();
+
+      // Assert
+      expect(size, place.size);
+      expect(carriedPiece(tester), isNull);
+      expect(stage.heard, ['pick', 'rejected']);
     });
 
     testWidgets('should_fade_in_the_tray_when_it_is_carried', (tester) async {

@@ -72,8 +72,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen>
-    with SingleTickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final ViewModelNotifier _notifier;
   late final AppLifecycleListener _lifecycle;
 
@@ -106,7 +105,12 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     _end = EndMoment(vsync: this, onStart: _sayHowItEnded, onOver: _openResult);
-    _drag = PieceDrag(board: _boardSpot, onLift: _pickedUp);
+    _drag = PieceDrag(
+      vsync: this,
+      board: _boardSpot,
+      onLift: _pickedUp,
+      lessMotion: () => MediaQuery.disableAnimationsOf(context),
+    );
     _notifier = ViewModelNotifier(_game)
       ..addListener(_watchEnd)
       ..addListener(_watchDrag);
@@ -263,8 +267,7 @@ class _GameScreenState extends State<GameScreen>
 
   /// The tray item [index] was let go over the game.
   Future<void> _drop(int index) async {
-    if (_drag.piece case Present(value: final piece)
-        when piece.index == index) {
+    if (_drag.piece case Present(value: final piece) when _drag.holds(index)) {
       if (_canPlay(_game.state)) {
         _drag.wait();
         await _playIfAllowed(piece.landing.gesture, piece.landing.answer);
@@ -308,12 +311,21 @@ class _GameScreenState extends State<GameScreen>
         _ => const Optional.empty(),
       };
 
-  /// Tells that a [gesture] was refused, without a card: the board shows it,
-  /// the phone buzzes and a screen reader says [why]. When the game itself
-  /// refused, the sound was already heard.
+  /// Tells that a [gesture] was refused, without a card: the board or the
+  /// tray shows it, the phone buzzes and a screen reader says [why]. When the
+  /// game itself refused, the sound was already heard.
   void _showRefusal(BoardGesture gesture, String why) {
-    if (gesture is Swipe) {
-      _board.currentState?.nudge(gesture);
+    switch (gesture) {
+      case Swipe():
+        _board.currentState?.nudge(gesture);
+      case PlaceTrayItem():
+        _drag.goBack();
+      case TapCell():
+        if (_game.state.selectedTray case Present(value: final index)) {
+          _drag.shake(index);
+        }
+      case RotateTrayItem():
+        break;
     }
     unawaited(buzzPhone(Buzz.medium));
     unawaited(

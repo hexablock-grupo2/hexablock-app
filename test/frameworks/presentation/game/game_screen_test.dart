@@ -1416,7 +1416,7 @@ void main() {
       viewModel.emit(
         buildState(outcome: GameOutcome.defeat, result: Optional.of(result)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       viewModel.emit(buildState());
       await tester.pump();
 
@@ -1424,7 +1424,7 @@ void main() {
       viewModel.emit(
         buildState(outcome: GameOutcome.defeat, result: Optional.of(result)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       // Assert
       expect(results, [result, result]);

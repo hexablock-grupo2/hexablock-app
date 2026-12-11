@@ -935,6 +935,33 @@ void main() {
       expect(find.text('VICTORY!'), findsOneWidget);
     });
 
+    testWidgets('should_show_no_result_when_the_player_left_before_it', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      world.linesGame.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1450));
+
+      // Act
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(ResultScreen), findsNothing);
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('HEXA LINES'), findsOneWidget);
+    });
+
     testWidgets('should_stay_above_the_result_when_a_card_is_shown', (
       tester,
     ) async {
@@ -955,6 +982,9 @@ void main() {
           result: Optional.of(buildResult(gameId: 'hexa-lines')),
         ),
       );
+      await tester.pump();
+      // A tap skips the moment that tells how the game ended.
+      await tester.tapAt(const Offset(180, 600));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -1136,6 +1166,8 @@ void main() {
       // Assert
       expect(find.byKey(const ValueKey('auth-email')), findsNothing);
       expect(find.text('You are signed in.'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(world.heard, isEmpty);
     });
 
     testWidgets(

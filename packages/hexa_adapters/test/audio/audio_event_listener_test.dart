@@ -22,13 +22,9 @@ void main() {
   });
 
   // Every event the table voices, with the sound id each one must play. The
-  // events of Hexa Sort and Hexa Merge are voiced by their animations, and
-  // the end of the game by the screen.
+  // events of the four games are voiced by their animations, and the end of
+  // the game by the screen.
   final expected = <(GameEvent, String)>[
-    (const PiecePlaced(3), 'place'),
-    (LineCleared(const [], 4), 'complete'),
-    (const FitPiecePlaced(PieceId(1)), 'fit-place'),
-    (const FitPieceRemoved(PieceId(1)), 'fit-remove'),
     (const MoveWasRejected(RejectionReason('blocked')), 'rejected'),
   ];
 

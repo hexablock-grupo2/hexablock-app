@@ -9,6 +9,7 @@ import '../../http/endless_score_submission.dart';
 import '../../http/leaderboard_submission.dart';
 import '../../levels/endless_game_factory_provider.dart';
 import '../../levels/level_source.dart';
+import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
@@ -19,6 +20,7 @@ import '../shared/common_sounds.dart';
 import 'lines_cell_view_mapper.dart';
 import 'lines_gesture_mapper.dart';
 import 'lines_panel_mapper.dart';
+import 'lines_turn_animations.dart';
 
 /// Everything particular to Hexa Lines: an endless game that ranks by points.
 ///
@@ -71,17 +73,16 @@ final class HexaLinesModule
   IGamePanelMapper<LinesState> panel() => const LinesPanelMapper();
 
   @override
-  ITurnAnimationMapper<LinesState> animations() => const NoTurnAnimations();
+  ITurnAnimationMapper<LinesState> animations() =>
+      LinesTurnAnimations(BoardViewMapper(cells()));
 
   @override
   ILeaderboardSubmission submission() => _submission;
 
+  /// Only the shared events: the piece and the cleared lines are heard
+  /// through the animation.
   @override
-  Map<String, String> sounds() => const {
-    ...commonSounds,
-    'piece-placed': 'place',
-    'line-cleared': 'complete',
-  };
+  Map<String, String> sounds() => commonSounds;
 
   @override
   IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>

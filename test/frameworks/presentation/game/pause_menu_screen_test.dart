@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/frameworks/app/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/presentation/game/pause_menu_screen.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/pump_screen.dart';
@@ -65,6 +67,27 @@ void main() {
     // Assert
     expect(find.text(hint), findsOneWidget);
   });
+
+  for (final theme in hexaThemes) {
+    testWidgets('should_have_a_readable_title_when_the_theme_is_${theme.id}', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaBlockApp(
+        locale: const Locale('en'),
+        theme: theme,
+        home: _menu(),
+      );
+
+      // Act
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+
+      // Assert
+      final title = tester.widget<Text>(find.text('PAUSED'));
+      expect(title.style!.color, theme.accentText);
+    });
+  }
 
   testWidgets('should_show_spanish_texts_when_the_language_is_spanish', (
     tester,

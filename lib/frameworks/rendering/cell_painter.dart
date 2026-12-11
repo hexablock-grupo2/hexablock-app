@@ -16,6 +16,7 @@ class CellPose {
     this.scale = 1,
     this.opacity = 1,
     this.flash = 0,
+    this.lost = 0,
     this.offset = Offset.zero,
   });
 
@@ -30,6 +31,9 @@ class CellPose {
 
   /// How white the cell is, from 0 (its own colour) to 1.
   final double flash;
+
+  /// How much it has the colour of a lost game, from 0 to 1.
+  final double lost;
 
   /// How far the cell is from its place, in hexagon sizes.
   final Offset offset;
@@ -122,10 +126,12 @@ class CellPainter {
     final corners = HexLayout(size: size).cornersOf(0, 0, inset: size * 0.08);
     final path = Path()..addPolygon(corners, true);
     final own = _palette.colorFor(token);
-    final fill = Color.lerp(own, Colors.white, pose.flash)!;
-    final border = token == null
+    final face = Color.lerp(own, _theme.lostCell, pose.lost)!;
+    final fill = Color.lerp(face, Colors.white, pose.flash)!;
+    final edge = token == null
         ? _theme.emptyCellBorder
         : Color.lerp(own, Colors.white, 0.35)!;
+    final border = Color.lerp(edge, _theme.lostCellBorder, pose.lost)!;
     canvas
       ..drawPath(path, Paint()..color = _seen(fill, pose))
       ..drawPath(

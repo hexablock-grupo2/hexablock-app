@@ -11,11 +11,13 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../platform/phone_buzz.dart';
 import '../../platform/view_model_notifier.dart';
+import '../../rendering/ending_board_painter.dart';
 import '../../theme/hexa_theme.dart';
 import '../widgets/alert_layer.dart';
 import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
+import 'end_moment.dart';
 import 'game_hud.dart';
 import 'game_launch.dart';
 import 'game_tray.dart';
@@ -45,7 +47,8 @@ class GameScreen extends StatefulWidget {
   /// Where the game comes from.
   final GameLaunch launch;
 
-  /// Called once when the game ends, with how it ended.
+  /// Called once when the game ends, with how it ended, after the player saw
+  /// the last move.
   final void Function(GameResult result) onFinished;
 
   /// Called when the player leaves from the pause menu.
@@ -61,7 +64,8 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen>
+    with SingleTickerProviderStateMixin {
   late final ViewModelNotifier _notifier;
   late final AppLifecycleListener _lifecycle;
 
@@ -74,7 +78,8 @@ class _GameScreenState extends State<GameScreen> {
   /// Why the game could not be loaded, if it could not.
   AppError? _loadError;
 
-  bool _finishReported = false;
+  /// What happens between the last move and the result.
+  late final EndMoment _end;
 
   /// Whether the app was hidden before the game was loaded: it is paused as
   /// soon as it is.
@@ -89,7 +94,8 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _notifier = ViewModelNotifier(_game)..addListener(_reportFinish);
+    _end = EndMoment(vsync: this, onStart: _sayHowItEnded, onOver: _openResult);
+    _notifier = ViewModelNotifier(_game)..addListener(_watchEnd);
     _lifecycle = AppLifecycleListener(
       onHide: _pauseIfPlaying,
       onPause: _pauseIfPlaying,
@@ -103,6 +109,7 @@ class _GameScreenState extends State<GameScreen> {
     _pauseIfPlaying();
     _lifecycle.dispose();
     _notifier.dispose();
+    _end.dispose();
     super.dispose();
   }
 
@@ -157,30 +164,43 @@ class _GameScreenState extends State<GameScreen> {
           _loadError = error;
       }
     });
-    _reportFinish();
+    if (_ready && _game.state.finished) {
+      _end.openedFinished();
+    }
     if (_ready && _pauseWhenLoaded) {
       _pauseWhenLoaded = false;
       _pauseIfPlaying();
     }
   }
 
-  void _reportFinish() {
+  void _watchEnd() {
     final state = _game.state;
     if (!state.finished) {
-      _finishReported = false;
-      return;
+      _end.reset();
+    } else if (_ready) {
+      _end.gameEnded(turnShows: state.animation.isPresent);
     }
-    if (_finishReported || !_ready) {
-      return;
-    }
-    if (state.result case Present(value: final result)) {
-      _finishReported = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+  }
+
+  bool get _won => _game.state.outcome == GameOutcome.victory;
+
+  void _sayHowItEnded() {
+    widget.playSound(_won ? EndMoment.winSound : EndMoment.loseSound);
+    unawaited(buzzPhone(_won ? Buzz.medium : Buzz.heavy));
+  }
+
+  /// Opens the result in the next frame: the screen may be building now.
+  void _openResult() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        if (_game.state.result case Present(value: final result)) {
           widget.onFinished(result);
         }
-      });
-    }
+      })
+      ..ensureVisualUpdate();
   }
 
   /// Shows why a request failed, unless the player did nothing wrong: a
@@ -290,12 +310,20 @@ class _GameScreenState extends State<GameScreen> {
             boardKey: _board,
             now: widget.now,
             onCue: _playCue,
+            onTurnShown: _end.turnShown,
+            ending: s.finished
+                ? Optional.of(BoardEnding(won: _won, time: _end.time))
+                : const Optional.empty(),
             onGesture: (gesture) => _run(_game.play(gesture)),
             onSelect: _game.selectTrayItem,
             onRotate: (index, {required clockwise}) =>
                 _run(_game.play(RotateTrayItem(index, clockwise: clockwise))),
           ),
         ),
+        if (s.finished)
+          Positioned.fill(
+            child: EndMomentLayer(moment: _end, won: _won),
+          ),
         if (s.paused && !s.finished)
           Positioned.fill(
             child: PauseMenuScreen(
@@ -336,6 +364,8 @@ class _GameBody extends StatelessWidget {
     required this.boardKey,
     required this.now,
     required this.onCue,
+    required this.onTurnShown,
+    required this.ending,
     required this.onGesture,
     required this.onSelect,
     required this.onRotate,
@@ -357,6 +387,8 @@ class _GameBody extends StatelessWidget {
   final GlobalKey boardKey;
   final DateTime Function() now;
   final void Function(SoundCue cue) onCue;
+  final VoidCallback onTurnShown;
+  final Optional<BoardEnding> ending;
   final void Function(BoardGesture gesture) onGesture;
   final void Function(Optional<int> index) onSelect;
   final void Function(int index, {required bool clockwise}) onRotate;
@@ -375,6 +407,8 @@ class _GameBody extends StatelessWidget {
     animation: state.animation,
     points: state.scoreGained,
     onCue: onCue,
+    onTurnShown: onTurnShown,
+    ending: ending,
     enabled: _acting,
     onGesture: onGesture,
     trayShapes: [for (final item in state.panel.tray.items) item.shape],

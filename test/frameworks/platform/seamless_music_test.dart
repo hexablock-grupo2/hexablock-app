@@ -111,6 +111,12 @@ class _Phone {
       if (player.sounding) player,
   ];
 
+  /// The players that were not thrown away.
+  List<_FakePlayer> get alive => [
+    for (final player in players)
+      if (!player.disposed) player,
+  ];
+
   SeamlessMusic get music => _music;
 
   late final SeamlessMusic _music = SeamlessMusic(({
@@ -302,7 +308,254 @@ void main() {
       // Assert
       expect(phone.sounding.single, same(phone.players.first));
       expect(phone.sounding.single.volume, 1.0);
+
+      // Act: it is ready at last.
       phone.loadGate!.complete();
+      await phone.wait(const Duration(seconds: 1));
+      final during = phone.sounding.length;
+      await phone.wait(const Duration(seconds: 5));
+
+      // Assert
+      expect(during, 2);
+      expect(phone.sounding.single, same(phone.players.last));
+      expect(phone.sounding.single.volume, 1.0);
+    });
+  });
+
+  group('SeamlessMusic while the next loop loads', () {
+    /// How a load that something interrupted ends at last.
+    final endings = <String, void Function(Completer<void> load)>{
+      'fails': (load) => load.completeError(StateError('no audio device')),
+      'times_out': (load) => load.completeError(TimeoutException('slow')),
+      'ends_late': (load) => load.complete(),
+    };
+
+    /// Starts the guitar and then a load that does not end: the piano's, or
+    /// the guitar's when it repeats.
+    Future<Completer<void>> startToLoad(
+      _Phone phone, {
+      required bool change,
+    }) async {
+      await phone.music.playLooped('guitar');
+      final load = phone.loadGate = Completer<void>();
+      if (change) {
+        unawaited(phone.music.playLooped('piano').onError((_, _) {}));
+      } else {
+        await phone.wait(_length - const Duration(seconds: 4));
+      }
+      await phone.wait(const Duration(seconds: 1));
+      expect(phone.players, hasLength(2));
+      // The next load is as fast as any.
+      phone.loadGate = null;
+      return load;
+    }
+
+    for (final MapEntry(key: how, value: end) in endings.entries) {
+      for (final change in [false, true]) {
+        final what = '${how}_${change ? 'in_a_change' : 'in_a_repeat'}';
+        final wanted = change ? 'piano' : 'guitar';
+
+        _musicTest(
+          'should_keep_the_music_held_when_hidden_and_the_load_$what',
+          (phone) async {
+            // Arrange
+            final load = await startToLoad(phone, change: change);
+
+            // Act
+            await phone.music.pause();
+            end(load);
+            await phone.wait(_tenSeconds);
+
+            // Assert: the guitar is ready to go on, and nothing is heard.
+            expect(phone.sounding, isEmpty);
+            expect(phone.alive.single, same(phone.players.first));
+          },
+        );
+
+        _musicTest('should_hear_one_loop_when_shown_after_the_load_$what', (
+          phone,
+        ) async {
+          // Arrange
+          final load = await startToLoad(phone, change: change);
+          await phone.music.pause();
+          end(load);
+          await phone.wait(_tenSeconds);
+
+          // Act
+          await phone.music.resume();
+          await phone.wait(_tenSeconds);
+
+          // Assert
+          expect(phone.sounding.single.file, wanted);
+          expect(phone.sounding.single.volume, 1.0);
+          expect(phone.alive, hasLength(1));
+        });
+
+        _musicTest('should_hear_one_loop_when_shown_before_the_load_$what', (
+          phone,
+        ) async {
+          // Arrange
+          final load = await startToLoad(phone, change: change);
+          await phone.music.pause();
+          await phone.music.resume();
+
+          // Act
+          end(load);
+          await phone.wait(_tenSeconds);
+
+          // Assert
+          expect(phone.sounding.single.file, wanted);
+          expect(phone.sounding.single.volume, 1.0);
+          expect(phone.alive, hasLength(1));
+        });
+
+        _musicTest('should_stay_silent_when_muted_and_the_load_$what', (
+          phone,
+        ) async {
+          // Arrange
+          final load = await startToLoad(phone, change: change);
+
+          // Act
+          await phone.music.stop();
+          end(load);
+          await phone.wait(_tenSeconds);
+
+          // Assert
+          expect(phone.alive, isEmpty);
+        });
+
+        _musicTest('should_hear_one_loop_when_unmuted_after_the_load_$what', (
+          phone,
+        ) async {
+          // Arrange
+          final load = await startToLoad(phone, change: change);
+          await phone.music.stop();
+          end(load);
+
+          // Act
+          await phone.music.playLooped('guitar');
+          await phone.wait(_tenSeconds);
+
+          // Assert
+          expect(phone.sounding.single.volume, 1.0);
+          expect(phone.alive, hasLength(1));
+        });
+
+        _musicTest('should_follow_the_bar_when_moved_and_the_load_$what', (
+          phone,
+        ) async {
+          // Arrange
+          final load = await startToLoad(phone, change: change);
+
+          // Act
+          await phone.music.setVolume(0.2);
+          final heard = phone.sounding.single.volume;
+          end(load);
+          await phone.wait(_tenSeconds);
+
+          // Assert
+          expect(heard, 0.2);
+          expect(phone.sounding.single.volume, 0.2);
+          expect(phone.alive, hasLength(1));
+        });
+
+        _musicTest(
+          'should_hear_the_last_track_when_chosen_and_the_load_$what',
+          (phone) async {
+            // Arrange
+            final load = await startToLoad(phone, change: change);
+
+            // Act
+            final changing = phone.music.playLooped('uke');
+            final during = phone.sounding.length;
+            await changing;
+            end(load);
+            await phone.wait(_tenSeconds);
+
+            // Assert: the guitar goes on until the ukulele is ready.
+            expect(during, 1);
+            expect(phone.sounding.single.file, 'uke');
+            expect(phone.sounding.single.volume, 1.0);
+            expect(phone.alive, hasLength(1));
+          },
+        );
+      }
+    }
+
+    _musicTest('should_start_the_music_when_hidden_during_the_first_load', (
+      phone,
+    ) async {
+      // Arrange
+      final load = phone.loadGate = Completer<void>();
+      unawaited(phone.music.playLooped('guitar').onError((_, _) {}));
+      await phone.music.pause();
+      load.completeError(StateError('no audio device'));
+      phone.loadGate = null;
+      await phone.wait(_tenSeconds);
+      final hidden = phone.alive.length;
+
+      // Act
+      await phone.music.resume();
+
+      // Assert
+      expect(hidden, 0);
+      expect(phone.sounding.single.file, 'guitar');
+    });
+
+    _musicTest('should_try_again_when_the_first_load_fails_on_every_show', (
+      phone,
+    ) async {
+      // Arrange
+      phone.failing = true;
+      await expectLater(phone.music.playLooped('guitar'), throwsStateError);
+      await phone.music.pause();
+      await expectLater(phone.music.resume(), throwsStateError);
+      phone.failing = false;
+
+      // Act
+      await phone.music.resume();
+
+      // Assert
+      expect(phone.sounding.single.file, 'guitar');
+    });
+
+    _musicTest('should_be_silent_when_hidden_again_after_a_failed_change', (
+      phone,
+    ) async {
+      // Arrange
+      final load = await startToLoad(phone, change: true);
+      await phone.music.pause();
+      load.completeError(StateError('no audio device'));
+      phone.loadGate = Completer<void>();
+      final showing = phone.music.resume();
+      await phone.wait(const Duration(seconds: 1));
+      phone.loadGate!.completeError(StateError('no audio device'));
+      await showing;
+      final shown = phone.sounding.length;
+
+      // Act
+      await phone.music.pause();
+      await phone.wait(_tenSeconds);
+
+      // Assert: the guitar went on, and the failure was not worth an error.
+      expect(shown, 1);
+      expect(phone.sounding, isEmpty);
+    });
+
+    _musicTest('should_have_the_volume_when_the_bar_moves_in_the_first_load', (
+      phone,
+    ) async {
+      // Arrange
+      final load = phone.loadGate = Completer<void>();
+      final starting = phone.music.playLooped('guitar');
+      await phone.music.setVolume(0.2);
+
+      // Act
+      load.complete();
+      await starting;
+
+      // Assert
+      expect(phone.sounding.single.volume, 0.2);
     });
   });
 

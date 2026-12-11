@@ -36,6 +36,18 @@ void main() {
     expect(names.toSet().intersection(ids.toSet()), isEmpty);
   });
 
+  // The settings only know the name of the default theme.
+  test('should_be_the_first_theme_when_it_is_the_default_setting', () {
+    // Arrange
+    const id = UserSettings.defaultTheme;
+
+    // Act
+    final first = hexaThemes.first.id;
+
+    // Assert
+    expect(first, id);
+  });
+
   test('should_find_the_theme_when_its_id_is_known', () {
     // Arrange
     const ids = ['default', 'pixel'];

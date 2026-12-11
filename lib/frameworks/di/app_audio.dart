@@ -6,6 +6,7 @@ import '../platform/audio_backend.dart';
 import '../platform/audio_lifecycle_observer.dart';
 import '../platform/plugin_sound_player.dart';
 import '../presentation/game/end_moment.dart';
+import '../presentation/game/game_screen.dart';
 import '../presentation/widgets/alert_layer.dart';
 
 /// The music and the sound effects of the app.
@@ -16,8 +17,8 @@ final class AppAudio {
 
   /// The effects that any game may play, whatever its own sounds are.
   static const Set<String> sharedEffects = {
-    'pick',
-    'rejected',
+    GameScreen.pickedSound,
+    GameScreen.refusedSound,
     AlertLayer.warningSound,
     EndMoment.winSound,
     EndMoment.loseSound,

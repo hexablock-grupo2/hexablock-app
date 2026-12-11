@@ -6,6 +6,7 @@ import '../geometry/hex_axis.dart';
 import '../geometry/hex_direction.dart';
 import '../geometry/hex_line.dart';
 import 'cell_merge.dart';
+import 'cell_slide.dart';
 import 'slide_outcome.dart';
 
 /// Slides every cell of a board towards one of the six directions, merging
@@ -31,6 +32,7 @@ final class MergeSlider<TCell extends IMergeable<TCell>> {
     final (axis, towardsLineEnd) = _linesFor(direction);
     var result = board;
     final merges = <CellMerge<TCell>>[];
+    final moves = <CellSlide>[];
     var changed = false;
 
     final lines = board.linesAlong(axis);
@@ -55,9 +57,12 @@ final class MergeSlider<TCell extends IMergeable<TCell>> {
       final packed = <TCell>[];
       var i = 0;
       while (i < tiles.length) {
+        final to = cells[packed.length];
+        moves.add(CellSlide(cells[occupied[i]], to));
         if (i + 1 < tiles.length && tiles[i].canMergeWith(tiles[i + 1])) {
           final merged = tiles[i].mergeWith(tiles[i + 1]);
-          merges.add(CellMerge(cells[packed.length], merged));
+          moves.add(CellSlide(cells[occupied[i + 1]], to));
+          merges.add(CellMerge(to, merged));
           packed.add(merged);
           i += 2;
         } else {
@@ -73,7 +78,7 @@ final class MergeSlider<TCell extends IMergeable<TCell>> {
             : result.clear(cells[p]);
       }
     }
-    return SlideOutcome(result, merges, changed: changed);
+    return SlideOutcome(result, merges, moves: moves, changed: changed);
   }
 
   /// Which lines a direction moves along, and whether it moves towards the

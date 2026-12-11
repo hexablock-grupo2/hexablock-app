@@ -5,6 +5,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/platform/bundle_asset_reader.dart';
 import 'package:hexablock_app/frameworks/platform/music_tracks.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
+import 'package:hexablock_app/frameworks/presentation/game/end_moment.dart';
+import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 
 import '../../support/results.dart';
 
@@ -46,9 +48,16 @@ List<Set<String>> _animationSounds() => [
   _merge.animations().sounds(),
 ];
 
-/// Sounds that are bundled before any code plays them: the end of the game
-/// and the new moves will. Remove an id from here when its user arrives.
-const _notUsedYet = ['pick', 'turn', 'warn', 'win', 'lose'];
+/// The sound ids the screens play themselves.
+const _screenSounds = [
+  AlertLayer.warningSound,
+  EndMoment.winSound,
+  EndMoment.loseSound,
+];
+
+/// Sounds that are bundled before any code plays them: the new moves will.
+/// Remove an id from here when its user arrives.
+const _notUsedYet = ['pick', 'turn'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +71,7 @@ void main() {
         for (final sounds in _declaredSounds()) ...sounds.values,
         for (final sounds in _animationSounds()) ...sounds,
         ...AudioEventListener.defaultSounds.values,
+        ..._screenSounds,
       };
       final bundled = valueOf(await reader.list('assets/audio/sfx'));
 
@@ -86,6 +96,7 @@ void main() {
           for (final id in sounds) PluginSoundPlayer.effectFileOf(id),
         for (final id in AudioEventListener.defaultSounds.values)
           PluginSoundPlayer.effectFileOf(id),
+        for (final id in _screenSounds) PluginSoundPlayer.effectFileOf(id),
       };
       final allowed = {
         for (final id in _notUsedYet) PluginSoundPlayer.effectFileOf(id),

@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/result/result_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_rig.dart';
+import '../../support/board_tap.dart';
 import '../../support/game_scripts.dart';
 
 void main() {
@@ -102,7 +104,7 @@ void main() {
   }
 
   group('the end of a level', () {
-    appTest('should_play_the_game_over_effect_when_the_level_is_finished', (
+    appTest('should_play_only_the_end_sound_when_the_level_is_finished', (
       rig,
     ) async {
       // Arrange
@@ -114,7 +116,34 @@ void main() {
 
       // Assert
       expect(find.byType(ResultScreen), findsOneWidget);
-      expect(rig.heardEffects.last, 'game-over.wav');
+      expect(rig.heardEffects, ['fit-place.wav', 'fit-place.wav', 'win.wav']);
+    });
+
+    appTest('should_keep_the_result_when_the_player_leaves_before_it_opens', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await hexaFit.start(rig);
+      await rig.placeFirstPiece(0, 0);
+      await rig.tap(find.byType(Draggable<int>).first);
+      await rig.tester.tapAt(boardCellCenter(rig.tester, 2, 0));
+      while (!rig.game.finished) {
+        await rig.tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await rig.tester.pump(const Duration(milliseconds: 1));
+      }
+
+      // Act
+      await rig.goBack();
+      await rig.waitForResult();
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.byType(ResultScreen), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_rounded), findsNWidgets(13));
+      final progress = await rig.savedProgress(const GameId('hexa-fit'));
+      expect(progress.levels(), contains(const LevelId('hexa-fit-01')));
     });
 
     appTest('should_start_the_next_level_when_next_level_is_tapped', (

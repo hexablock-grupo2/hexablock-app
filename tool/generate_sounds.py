@@ -28,31 +28,6 @@ FADE_OUT_S = 0.025
 NOISE_SEED = 20261211
 
 
-def midi_to_hz(note):
-    """Equal-tempered frequency of a MIDI note number (A4 = 69 = 440 Hz)."""
-    return 440.0 * 2.0 ** ((note - 69) / 12.0)
-
-
-def tone(freq, duration, decay=6.0):
-    """Sine tone with a soft second harmonic and an exponential decay."""
-    count = int(duration * SAMPLE_RATE)
-    samples = []
-    for i in range(count):
-        t = i / SAMPLE_RATE
-        wave_value = math.sin(2 * math.pi * freq * t)
-        wave_value += 0.25 * math.sin(2 * math.pi * 2 * freq * t)
-        samples.append(wave_value * math.exp(-decay * t / duration))
-    return samples
-
-
-def sequence(*parts):
-    """Plays the given sample lists one after another."""
-    result = []
-    for part in parts:
-        result.extend(part)
-    return result
-
-
 # ---------------------------------------------------------------------------
 # Building blocks of the effects
 # ---------------------------------------------------------------------------
@@ -248,15 +223,6 @@ def lose():
     return mix.samples
 
 
-def game_over():
-    return sequence(
-        tone(midi_to_hz(69), 0.09, 4),
-        tone(midi_to_hz(65), 0.09, 4),
-        tone(midi_to_hz(62), 0.09, 4),
-        tone(midi_to_hz(57), 0.13, 4),
-    )
-
-
 # ---------------------------------------------------------------------------
 # Finishing
 # ---------------------------------------------------------------------------
@@ -317,7 +283,6 @@ def effects():
         "warn": warn(),
         "win": win(),
         "lose": lose(),
-        "game-over": game_over(),
     }
     for n in range(1, 9):
         table[f"step-{n}"] = step(n)

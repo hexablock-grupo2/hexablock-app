@@ -90,10 +90,12 @@ Future<void> _swipe(AppRig rig, Offset offset) async {
   await rig.settle();
 }
 
-/// Finishes the first level of Hexa Fit, which is already on the screen.
+/// Finishes the first level of Hexa Fit, which is already on the screen, and
+/// waits for its result.
 Future<void> finishFirstFitLevel(AppRig rig) async {
   await rig.placeFirstPiece(0, 0);
   await rig.placeFirstPiece(2, 0);
+  await rig.waitForResult();
 }
 
 /// Wins the first level of Hexa Fit and comes back to the home screen.

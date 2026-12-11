@@ -18,12 +18,18 @@ final class _Rig {
        language = ScriptedCommand.answering(answer),
        sound = ScriptedCommand.answering(answer),
        music = ScriptedCommand.answering(answer),
+       soundVolume = ScriptedCommand.answering(answer),
+       musicVolume = ScriptedCommand.answering(answer),
+       track = ScriptedCommand.answering(answer),
        reset = ScriptedCommand.answering(answer);
 
   final ScriptedCommand<GetUserSettings, UserSettings> get;
   final ScriptedCommand<ChangeLanguage, void> language;
   final ScriptedCommand<SetSoundMuted, void> sound;
   final ScriptedCommand<SetMusicMuted, void> music;
+  final ScriptedCommand<SetSoundVolume, void> soundVolume;
+  final ScriptedCommand<SetMusicVolume, void> musicVolume;
+  final ScriptedCommand<ChooseMusic, void> track;
   final ScriptedCommand<ResetProgress, void> reset;
 
   SettingsViewModel viewModel({
@@ -34,8 +40,12 @@ final class _Rig {
     changeLanguage: language,
     setSoundMuted: setSoundMuted ?? sound,
     setMusicMuted: music,
+    setSoundVolume: soundVolume,
+    setMusicVolume: musicVolume,
+    chooseMusic: track,
     resetProgress: resetProgress ?? reset,
     supportedLanguages: const ['es', 'en'],
+    musicTracks: const ['guitar', 'piano'],
   );
 }
 
@@ -111,8 +121,12 @@ void main() {
         changeLanguage: rig.language,
         setSoundMuted: rig.sound,
         setMusicMuted: rig.music,
+        setSoundVolume: rig.soundVolume,
+        setMusicVolume: rig.musicVolume,
+        chooseMusic: rig.track,
         resetProgress: rig.reset,
         supportedLanguages: const ['es', 'en'],
+        musicTracks: const ['guitar'],
       );
 
       // Act
@@ -256,8 +270,12 @@ void main() {
         changeLanguage: rig.language,
         setSoundMuted: rig.sound,
         setMusicMuted: rig.music,
+        setSoundVolume: rig.soundVolume,
+        setMusicVolume: rig.musicVolume,
+        chooseMusic: rig.track,
         resetProgress: rig.reset,
         supportedLanguages: const ['fr'],
+        musicTracks: const ['guitar'],
       );
 
       // Act
@@ -267,6 +285,116 @@ void main() {
       // Assert
       expect(french.isSuccess, isTrue);
       expect(errorOf(spanish), PresentationErrors.unsupportedLanguage);
+    });
+
+    test('should_show_the_saved_volumes_and_track_when_loaded', () async {
+      // Arrange
+      final viewModel = _Rig(
+        settings: const UserSettings.defaults()
+            .withSoundVolume(30)
+            .withMusicVolume(0)
+            .withMusicTrack('piano'),
+      ).viewModel();
+
+      // Act
+      final view = valueOf(await viewModel.load());
+
+      // Assert
+      expect(view.soundVolume, 30);
+      expect(view.musicVolume, 0);
+      expect(view.musicTrack, 'piano');
+    });
+
+    test('should_set_the_sound_volume_only_when_it_is_changed', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final result = await viewModel.setSoundVolume(40);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.soundVolume.requests.single.volume, 40);
+      expect(viewModel.state.soundVolume, 40);
+      expect(viewModel.state.musicVolume, 70);
+      expect(rig.musicVolume.calls, 0);
+    });
+
+    test('should_set_the_music_volume_only_when_it_is_changed', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final result = await viewModel.setMusicVolume(20);
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.musicVolume.requests.single.volume, 20);
+      expect(viewModel.state.musicVolume, 20);
+      expect(viewModel.state.soundVolume, 100);
+    });
+
+    test('should_choose_the_track_when_one_is_picked', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final result = await viewModel.chooseMusic('piano');
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.track.requests.single.track, 'piano');
+      expect(viewModel.state.musicTrack, 'piano');
+    });
+
+    test('should_go_back_to_the_saved_volume_when_saving_fails', () async {
+      // Arrange
+      final viewModel = _Rig(
+        answer: const Failure(AppError.storageUnavailable()),
+      ).viewModel();
+
+      // Act
+      final result = await viewModel.setMusicVolume(10);
+
+      // Assert
+      expect(result.isSuccess, isFalse);
+      expect(viewModel.state.musicVolume, 70);
+    });
+
+    test('should_end_as_the_last_value_when_a_slider_is_dragged', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+
+      // Act
+      final results = await Future.wait([
+        viewModel.setSoundVolume(10),
+        viewModel.setSoundVolume(50),
+        viewModel.setSoundVolume(90),
+      ]);
+
+      // Assert
+      expect(results.every((result) => result.isSuccess), isTrue);
+      expect(rig.soundVolume.requests.map((request) => request.volume), [
+        10,
+        50,
+        90,
+      ]);
+      expect(viewModel.state.soundVolume, 90);
+    });
+
+    test('should_offer_the_given_tracks_when_tracks_are_listed', () {
+      // Arrange
+      final viewModel = _Rig().viewModel();
+
+      // Act
+      final tracks = viewModel.musicTracks;
+
+      // Assert
+      expect(tracks, ['guitar', 'piano']);
     });
 
     test('should_reset_the_progress_of_that_game_when_reset_works', () async {

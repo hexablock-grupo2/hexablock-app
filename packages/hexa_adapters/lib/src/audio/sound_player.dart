@@ -12,4 +12,8 @@ abstract interface class ISoundPlayer {
 
   /// Stops whatever is playing.
   Future<void> stop();
+
+  /// Sets the volume of what plays now and of what plays next, from 0
+  /// (silence) to 1 (the player's loudest).
+  Future<void> setVolume(double volume);
 }

@@ -88,6 +88,105 @@ void main() {
       },
     );
 
+    // should_keep_the_mutes_when_the_saved_file_is_old
+    test('should_keep_the_mutes_when_the_saved_file_is_old', () async {
+      // Arrange: the exact file that version 1.0.0 wrote.
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"language":"es","soundMuted":true,"musicMuted":true}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(result.language, const Optional.of('es'));
+      expect(result.soundMuted, isTrue);
+      expect(result.musicMuted, isTrue);
+      expect(result.soundVolume, 100);
+      expect(result.musicVolume, 70);
+      expect(result.musicTrack, 'guitar');
+    });
+
+    // should_use_the_defaults_when_a_volume_is_not_a_number
+    test('should_use_the_defaults_when_a_volume_is_not_a_number', () async {
+      // Arrange
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"soundMuted":true,"musicMuted":false,'
+              '"soundVolume":"loud","musicVolume":null,"musicTrack":7}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(result.soundMuted, isTrue);
+      expect(result.soundVolume, 100);
+      expect(result.musicVolume, 70);
+      expect(result.musicTrack, 'guitar');
+    });
+
+    // should_keep_the_rest_when_a_new_setting_is_bad
+    test('should_keep_the_rest_when_a_new_setting_is_bad', () async {
+      // Arrange
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"language":"es","soundMuted":true,"musicMuted":false,'
+              '"soundVolume":250,"musicVolume":-5,"musicTrack":7}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(result.soundMuted, isTrue);
+      expect(result.musicMuted, isFalse);
+      expect(result.language, const Optional.of('es'));
+      expect(result.soundVolume, 100);
+      expect(result.musicVolume, 0);
+      expect(result.musicTrack, 'guitar');
+    });
+
+    test('should_keep_the_volume_within_range_when_the_file_is_odd', () async {
+      // Arrange
+      await mustSucceed(
+        store.write(
+          'settings',
+          '{"soundMuted":false,"musicMuted":false,'
+              '"soundVolume":900,"musicVolume":-4}',
+        ),
+      );
+
+      // Act
+      final result = valueOf(await repository.load());
+
+      // Assert
+      expect(result.soundVolume, 100);
+      expect(result.musicVolume, 0);
+    });
+
+    test('should_load_the_same_volumes_when_they_were_saved', () async {
+      // Arrange
+      final settings = const UserSettings.defaults()
+          .withSoundVolume(30)
+          .withMusicVolume(0)
+          .withMusicTrack('piano');
+      await mustSucceed(repository.save(settings));
+
+      // Act
+      final result = await repository.load();
+
+      // Assert
+      expect(valueOf(result), settings);
+    });
+
     test('should_answer_defaults_when_device_cannot_read', () async {
       // Arrange
       store.failReads = true;

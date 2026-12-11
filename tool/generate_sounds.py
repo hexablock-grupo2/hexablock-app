@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Generates the original HexaBlock sound effects and the music loop.
+"""Generates the original HexaBlock sound effects.
 
 Dev tool only (standard library, no dependencies). Every sound is built from
 sine and triangle waves and a little filtered noise (fixed seed), so the
-output is original and has no third-party licence.
+output is original and has no third-party licence. The music is not made here.
 
-Usage: python3 -I tool/generate_sounds.py [--no-music] [output_dir]
+Usage: python3 -I tool/generate_sounds.py [output_dir]
 Default output_dir: assets/audio (relative to the repository root).
---no-music skips the loop, which takes most of the time.
 
 Output (22050 Hz, mono, 16-bit PCM WAV):
   sfx/<id>.wav    one file per sound effect id
-  music/loop.wav  seamless background loop
 """
 
 import math
@@ -25,7 +23,6 @@ SAMPLE_RATE = 22050
 SFX_PEAK = 0.9
 SFX_RMS = 0.14
 LOUDNESS_WINDOW_S = 0.4
-MUSIC_PEAK = 0.45
 FADE_IN_S = 0.003
 FADE_OUT_S = 0.025
 NOISE_SEED = 20261211
@@ -287,14 +284,6 @@ def fade_out(samples, seconds):
         samples[len(samples) - 1 - i] *= i / count
 
 
-def normalise(samples, peak):
-    """Scales the samples so the loudest one has the given peak (silence is kept)."""
-    highest = max(abs(s) for s in samples)
-    if highest == 0:
-        return list(samples)
-    return [s * peak / highest for s in samples]
-
-
 def rms(samples):
     return math.sqrt(sum(s * s for s in samples) / len(samples))
 
@@ -335,59 +324,6 @@ def effects():
     return table
 
 
-def smoothstep(x):
-    x = min(max(x, 0.0), 1.0)
-    return x * x * (3 - 2 * x)
-
-
-def music():
-    """A 16 s Am - F - C - G loop: soft pads plus a plucked arpeggio.
-
-    Notes that ring past the end of the loop wrap around to its start, so
-    the last sample continues smoothly into the first one.
-    """
-    chord_s = 4.0
-    total = int(4 * chord_s * SAMPLE_RATE)
-    buffer = [0.0] * total
-    chords = [
-        (45, [57, 60, 64]),  # Am
-        (41, [57, 60, 65]),  # F
-        (48, [55, 60, 64]),  # C
-        (43, [55, 59, 62]),  # G
-    ]
-
-    def add(start_s, signal):
-        start = int(start_s * SAMPLE_RATE)
-        for i, value in enumerate(signal):
-            buffer[(start + i) % total] += value
-
-    for index, (bass, notes) in enumerate(chords):
-        start_s = index * chord_s
-        attack_s, release_s = 0.8, 1.2
-        length = int((chord_s + release_s) * SAMPLE_RATE)
-        for note in [bass] + notes:
-            freq = midi_to_hz(note)
-            level = 0.5 if note == bass else 0.3
-            signal = []
-            for i in range(length):
-                t = i / SAMPLE_RATE
-                envelope = smoothstep(t / attack_s)
-                if t > chord_s:
-                    envelope *= 1 - smoothstep((t - chord_s) / release_s)
-                signal.append(level * envelope * math.sin(2 * math.pi * freq * t))
-            add(start_s, signal)
-
-        arpeggio = notes + [notes[1]]
-        step_s = chord_s / 8
-        for step_index in range(8):
-            note = arpeggio[step_index % len(arpeggio)] + 12
-            pluck = tone(midi_to_hz(note), 1.0, decay=5.0)
-            fade_in(pluck, 0.01)
-            add(start_s + step_index * step_s, [0.22 * s for s in pluck])
-
-    return normalise(buffer, MUSIC_PEAK)
-
-
 def write_wav(path, samples):
     path.parent.mkdir(parents=True, exist_ok=True)
     frames = b"".join(
@@ -408,23 +344,14 @@ def report(path, samples):
 
 
 def main():
-    args = sys.argv[1:]
-    with_music = "--no-music" not in args
-    folders = [arg for arg in args if arg != "--no-music"]
     default_dir = Path(__file__).resolve().parent.parent / "assets" / "audio"
-    out_dir = Path(folders[0]) if folders else default_dir
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else default_dir
 
     for effect_id, samples in effects().items():
         finished = finish_effect(effect_id, samples)
         path = out_dir / "sfx" / f"{effect_id}.wav"
         write_wav(path, finished)
         report(path, finished)
-
-    if with_music:
-        loop = music()
-        path = out_dir / "music" / "loop.wav"
-        write_wav(path, loop)
-        report(path, loop)
 
 
 if __name__ == "__main__":

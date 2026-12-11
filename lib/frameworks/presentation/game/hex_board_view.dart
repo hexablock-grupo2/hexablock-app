@@ -3,6 +3,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../rendering/ending_board_painter.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
@@ -22,6 +23,7 @@ class HexBoardView extends StatefulWidget {
     this.animation = const Optional.empty(),
     this.points = 0,
     this.onTurnShown = _ignore,
+    this.ending = const Optional.empty(),
     this.enabled = true,
     this.trayShapes = const [],
   });
@@ -48,6 +50,9 @@ class HexBoardView extends StatefulWidget {
 
   /// Called once when the animation of a turn has ended.
   final VoidCallback onTurnShown;
+
+  /// How the game ended, if it did.
+  final Optional<BoardEnding> ending;
 
   /// Whether the board reacts to the player; it does not while the game waits.
   final bool enabled;
@@ -188,6 +193,7 @@ class _HexBoardViewState extends State<HexBoardView> {
                     points: widget.points,
                     onCue: widget.onCue,
                     onEnd: widget.onTurnShown,
+                    ending: widget.ending,
                   ),
                   if (preview != null)
                     Opacity(

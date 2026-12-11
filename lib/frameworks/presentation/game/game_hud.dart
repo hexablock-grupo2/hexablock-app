@@ -83,8 +83,8 @@ class _HudValue extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: tokens.text,
               fontSize: 20,
               fontWeight: FontWeight.w900,
             ),

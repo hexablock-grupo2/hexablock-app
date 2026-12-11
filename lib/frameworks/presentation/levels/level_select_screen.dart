@@ -144,8 +144,8 @@ class _LevelTile extends StatelessWidget {
             children: [
               Text(
                 '${slot.order}',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                 ),

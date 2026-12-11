@@ -240,8 +240,8 @@ class _Hud extends StatelessWidget {
                 stat.total == null
                     ? number.format(stat.value)
                     : '${stat.value}/${stat.total}',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
                 ),

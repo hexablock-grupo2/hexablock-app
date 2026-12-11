@@ -105,12 +105,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     ChoiceChip(
                       label: Text(game.title()),
                       selected: game.gameId() == _selectedGame,
+                      backgroundColor: tokens.surface,
                       selectedColor: tokens.accent,
                       checkmarkColor: tokens.onAccent,
                       labelStyle: TextStyle(
                         color: game.gameId() == _selectedGame
                             ? tokens.onAccent
-                            : Colors.white,
+                            : tokens.textPrimary,
                         fontWeight: FontWeight.w800,
                       ),
                       onSelected: (_) => _selectGame(game),
@@ -124,7 +125,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   value: _selectedLevel,
                   isExpanded: true,
                   dropdownColor: tokens.surface,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: tokens.textPrimary),
                   items: [
                     DropdownMenuItem(
                       value: null,
@@ -177,7 +178,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
               backgroundColor: entry.rank <= 3 ? tokens.accent : tokens.surface,
-              foregroundColor: entry.rank <= 3 ? tokens.onAccent : Colors.white,
+              foregroundColor: entry.rank <= 3
+                  ? tokens.onAccent
+                  : tokens.textPrimary,
               child: Text(
                 '${entry.rank}',
                 style: const TextStyle(fontWeight: FontWeight.w900),
@@ -185,12 +188,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             ),
             title: Text(
               entry.player,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: tokens.textPrimary),
             ),
             trailing: Text(
               number.format(entry.score),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: tokens.textPrimary,
                 fontWeight: FontWeight.w900,
               ),
             ),

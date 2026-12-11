@@ -20,12 +20,20 @@ import '../presentation/settings/settings_screen.dart';
 /// routing package is needed. Screens only receive callbacks; this class is
 /// the only one that knows which screen comes next.
 class AppNavigator {
-  AppNavigator(this._deps, {this.onLanguageChanged});
+  AppNavigator(
+    this._deps, {
+    this.onLanguageChanged,
+    this.onThemeChanged,
+  });
 
   final AppDependencies _deps;
 
   /// Lets the app root switch the language live after it is saved.
   final void Function(String? code)? onLanguageChanged;
+
+  /// Lets the app root switch the theme mode live after it is saved.
+  final void Function(bool isDark)? onThemeChanged;
+
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>();
@@ -41,6 +49,7 @@ class AppNavigator {
     SettingsScreen(
       viewModel: _deps.settings,
       onLanguageChanged: onLanguageChanged,
+      onThemeChanged: onThemeChanged,
     ),
   );
 

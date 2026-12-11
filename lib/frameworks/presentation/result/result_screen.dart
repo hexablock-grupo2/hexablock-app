@@ -76,8 +76,8 @@ class ResultScreen extends StatelessWidget {
                 NumberFormat.decimalPattern(l10n.localeName)
                     .format(summary.score),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.textPrimary,
                   fontSize: 48,
                   fontWeight: FontWeight.w900,
                 ),

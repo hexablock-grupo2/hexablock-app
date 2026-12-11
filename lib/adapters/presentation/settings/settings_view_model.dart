@@ -56,4 +56,11 @@ class SettingsViewModel {
     await store.save(current.withMusicMuted(muted));
     return const Success(null);
   }
+
+  /// Switches between dark (`true`) and light (`false`) theme mode.
+  Future<Result<void, AppError>> setDarkMode(bool isDark) async {
+    final current = await store.load();
+    await store.save(current.withDarkMode(isDark));
+    return const Success(null);
+  }
 }

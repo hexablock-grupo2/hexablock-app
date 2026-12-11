@@ -16,6 +16,7 @@ import 'package:hexablock_app/frameworks/app/hexablock_root.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/home/home_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/levels/level_select_screen.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:hexablock_app/main.dart' show variantHints;
 import 'package:material_ui/material_ui.dart';
 
@@ -169,6 +170,49 @@ void main() {
     expect(
       find.text('Place pieces and complete lines on 3 axes'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('should_switch_theme_live_when_claro_and_oscuro_are_tapped', (
+    tester,
+  ) async {
+    // Arrange
+    await _pumpApp(tester);
+    final homeBefore = tester.element(find.byType(HomeScreen));
+    expect(Theme.of(homeBefore).extension<HexaTheme>(), HexaTheme.dark);
+    expect(
+      tester.widget<Text>(find.text('HexaBlock Suite')).style?.color,
+      HexaTheme.dark.textPrimary,
+    );
+
+    // Act: switch to light mode
+    await _tap(tester, find.byTooltip('Ajustes'));
+    await _tap(tester, find.text('Claro'));
+
+    // Assert: Settings updates immediately and Home updates too
+    final settingsContext = tester.element(find.text('Claro'));
+    expect(Theme.of(settingsContext).extension<HexaTheme>(), HexaTheme.light);
+    expect(Theme.of(settingsContext).brightness, Brightness.light);
+
+    await _tap(tester, find.byType(BackButton));
+    final homeAfterLight = tester.element(find.byType(HomeScreen));
+    expect(Theme.of(homeAfterLight).extension<HexaTheme>(), HexaTheme.light);
+    expect(
+      tester.widget<Text>(find.text('HexaBlock Suite')).style?.color,
+      HexaTheme.light.textPrimary,
+    );
+
+    // Act: switch back to dark mode
+    await _tap(tester, find.byTooltip('Ajustes'));
+    await _tap(tester, find.text('Oscuro'));
+    await _tap(tester, find.byType(BackButton));
+
+    // Assert: back to dark mode with light text
+    final homeAfterDark = tester.element(find.byType(HomeScreen));
+    expect(Theme.of(homeAfterDark).extension<HexaTheme>(), HexaTheme.dark);
+    expect(
+      tester.widget<Text>(find.text('HexaBlock Suite')).style?.color,
+      HexaTheme.dark.textPrimary,
     );
   });
 

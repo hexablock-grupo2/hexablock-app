@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/hexa_theme.dart';
+
 /// Transparent app bar used by every secondary screen, so they share the
-/// look of the statement mockups (white bold title on the navy background).
+/// look of the statement mockups (bold title on the theme background).
 class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HexaAppBar({super.key, required this.title, this.actions = const []});
 
@@ -13,11 +15,12 @@ class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
     return AppBar(
       backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
+      foregroundColor: tokens.textPrimary,
       elevation: 0,
-      // Keep the navy background when content scrolls under the bar.
+      // Keep the theme background when content scrolls under the bar.
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),

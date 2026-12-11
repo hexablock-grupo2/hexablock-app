@@ -25,22 +25,39 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
   /// Null follows the device language.
   String? _languageCode;
 
+  /// True for dark mode, false for light mode.
+  bool _isDark = true;
+
   @override
   void initState() {
     super.initState();
     final deps = widget.dependencies;
-    _navigator = AppNavigator(deps, onLanguageChanged: _setLanguage);
+    _navigator = AppNavigator(
+      deps, 
+      onLanguageChanged: _setLanguage,
+      onThemeChanged: _setThemeMode,
+      );
     _home = HomeViewModel(catalog: deps.catalog);
-    _loadLanguage();
+    _loadSettings();
   }
 
-  Future<void> _loadLanguage() async {
+  Future<void> _loadSettings() async {
     final result = await widget.dependencies.settings.settings();
-    if (result case Success(:final value)) _setLanguage(value.languageCode);
+    if (result case Success(:final value)) {
+      if (!mounted) return;
+      setState(() {
+        _languageCode = value.languageCode;
+        _isDark = value.isDark;
+      });
+    }
   }
 
   void _setLanguage(String? code) {
     if (mounted) setState(() => _languageCode = code);
+  }
+
+  void _setThemeMode(bool isDark) {
+    if (mounted) setState(() => _isDark = isDark);
   }
 
   @override
@@ -48,6 +65,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
     final deps = widget.dependencies;
     final code = _languageCode;
     return HexaBlockApp(
+      isDark: _isDark,
       locale: code == null ? null : Locale(code),
       navigatorKey: _navigator.navigatorKey,
       scaffoldMessengerKey: _navigator.messengerKey,

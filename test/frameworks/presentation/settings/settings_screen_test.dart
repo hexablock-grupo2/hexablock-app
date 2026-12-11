@@ -12,6 +12,7 @@ Future<InMemorySettingsStore> _pumpSettings(
   WidgetTester tester, {
   SettingsView saved = const SettingsView(),
   void Function(String? code)? onLanguageChanged,
+  void Function(bool isDark)? onThemeChanged,
 }) async {
   final store = InMemorySettingsStore(saved);
   await pumpScreen(
@@ -19,6 +20,7 @@ Future<InMemorySettingsStore> _pumpSettings(
     SettingsScreen(
       viewModel: SettingsViewModel(store: store, audio: SilentAudioControl()),
       onLanguageChanged: onLanguageChanged,
+      onThemeChanged: onThemeChanged,
     ),
   );
   return store;
@@ -96,5 +98,24 @@ void main() {
       find.byType(SwitchListTile),
     );
     expect(switches.map((s) => s.value), [false, true]);
+  });
+
+  testWidgets('should_save_and_report_light_theme_when_claro_is_tapped', (
+    tester,
+  ) async {
+    // Arrange
+    bool? reported;
+    final store = await _pumpSettings(
+      tester,
+      onThemeChanged: (isDark) => reported = isDark,
+    );
+
+    // Act
+    await tester.tap(find.text('Claro'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect((await store.load()).isDark, isFalse);
+    expect(reported, isFalse);
   });
 }

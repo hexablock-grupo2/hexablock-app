@@ -57,7 +57,7 @@ class HexBoardPainter extends CustomPainter {
     final fill = theme.colorFor(token);
     final border = token == null
         ? theme.emptyCellBorder
-        : Color.lerp(fill, Colors.white, 0.35)!;
+        : Color.lerp(fill, theme.textPrimary, 0.35)!;
     canvas
       ..drawPath(path, Paint()..color = fill)
       ..drawPath(
@@ -90,7 +90,7 @@ class HexBoardPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: theme.onAccent,
+          color: theme.onPiece,
           fontSize: layout.size * (text.length > 2 ? 0.5 : 0.7),
           fontWeight: FontWeight.w800,
         ),

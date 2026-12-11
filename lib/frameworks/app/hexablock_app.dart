@@ -11,12 +11,15 @@ class HexaBlockApp extends StatelessWidget {
   const HexaBlockApp({
     super.key,
     required this.home,
+    this.isDark = true,
     this.locale,
     this.navigatorKey,
     this.scaffoldMessengerKey,
   });
 
   final Widget home;
+  /// True for dark theme, false for light theme.
+  final bool isDark;
 
   /// Chosen language; null follows the device.
   final Locale? locale;
@@ -27,7 +30,9 @@ class HexaBlockApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: buildHexaThemeData(),
+      theme: isDark
+          ? buildHexaThemeData(HexaTheme.dark, Brightness.dark)
+          : buildHexaThemeData(HexaTheme.light, Brightness.light),
       locale: locale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,

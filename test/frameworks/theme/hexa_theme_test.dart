@@ -68,4 +68,31 @@ void main() {
       HexaTheme.dark.background,
     );
   });
+
+  testWidgets('should_expose_light_theme_when_built_with_light_tokens', (
+    tester,
+  ) async {
+    // Arrange
+    HexaTheme? found;
+    final app = MaterialApp(
+      theme: buildHexaThemeData(HexaTheme.light, Brightness.light),
+      home: Builder(
+        builder: (context) {
+          found = Theme.of(context).extension<HexaTheme>();
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+
+    // Act
+    await tester.pumpWidget(app);
+    final theme = Theme.of(tester.element(find.byType(SizedBox)));
+
+    // Assert
+    expect(found, HexaTheme.light);
+    expect(theme.brightness, Brightness.light);
+    expect(theme.scaffoldBackgroundColor, HexaTheme.light.background);
+    expect(theme.colorScheme.onSurface, HexaTheme.light.textPrimary);
+    expect(theme.colorScheme.primary, HexaTheme.light.accent);
+  });
 }

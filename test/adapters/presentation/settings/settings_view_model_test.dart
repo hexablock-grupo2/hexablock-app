@@ -90,4 +90,25 @@ void main() {
     expect(saved.musicMuted, isTrue);
     expect(saved.languageCode, 'es');
   });
+
+  test('should_save_light_theme_and_keep_other_settings_when_set_dark_mode_false', () async {
+    // Arrange
+    final store = InMemorySettingsStore(
+      const SettingsView(languageCode: 'es', soundMuted: true, isDark: true),
+    );
+    final viewModel = SettingsViewModel(
+      store: store,
+      audio: SilentAudioControl(),
+    );
+
+    // Act
+    final result = await viewModel.setDarkMode(false);
+
+    // Assert
+    final saved = await store.load();
+    expect(result.isSuccess(), isTrue);
+    expect(saved.isDark, isFalse);
+    expect(saved.languageCode, 'es');
+    expect(saved.soundMuted, isTrue);
+  });
 }

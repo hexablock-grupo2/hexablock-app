@@ -7,12 +7,13 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
 import '../widgets/hexa_app_bar.dart';
 
-/// Settings (statement §5.1.1, §5.1.10, §5.1.11): language and mute switches.
+/// Settings (statement §5.1.1, §5.1.10, §5.1.11): language, theme and mute switches.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.viewModel,
     this.onLanguageChanged,
+    this.onThemeChanged,
   });
 
   final SettingsViewModel viewModel;
@@ -20,6 +21,9 @@ class SettingsScreen extends StatefulWidget {
   /// Called after the language is saved, so the app can switch it live.
   /// The code is null for "Automatic".
   final void Function(String? code)? onLanguageChanged;
+
+  /// Called after the theme mode is saved, so the app can switch it live.
+  final void Function(bool isDark)? onThemeChanged;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -48,6 +52,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted || !result.isSuccess()) return;
     setState(() => _settings = _settings.withLanguage(code));
     widget.onLanguageChanged?.call(code);
+  }
+
+  Future<void> _setDarkMode(bool isDark) async {
+    final result = await widget.viewModel.setDarkMode(isDark);
+    if (!mounted || !result.isSuccess()) return;
+    setState(() => _settings = _settings.withDarkMode(isDark));
+    widget.onThemeChanged?.call(isDark);
   }
 
   Future<void> _setSoundMuted(bool muted) async {
@@ -88,6 +99,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _changeLanguage(value == _system ? null : value);
             },
           ),
+          SectionLabel('Tema', color: tokens.hudLabel),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment<bool>(
+                value: false,
+                label: Text('Claro'),
+                icon: Icon(Icons.light_mode_outlined),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                label: Text('Oscuro'),
+                icon: Icon(Icons.dark_mode_outlined),
+              ),
+            ],
+            selected: {settings.isDark},
+            onSelectionChanged: (selection) {
+              _setDarkMode(selection.single);
+            },
+          ),
           SectionLabel(l10n.settingsAudioSection, color: tokens.hudLabel),
           _MuteSwitch(
             label: l10n.settingsMuteSound,
@@ -121,7 +151,7 @@ class _MuteSwitch extends StatelessWidget {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(label, style: const TextStyle(color: Colors.white)),
+      title: Text(label, style: TextStyle(color: tokens.hudLabel)),
       value: value,
       activeThumbColor: tokens.onAccent,
       activeTrackColor: tokens.accent,

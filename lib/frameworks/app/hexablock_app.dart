@@ -5,6 +5,7 @@ import '../l10n/app_localizations_delegates.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../l10n/supported_locales.dart';
 import '../presentation/widgets/alert_layer.dart';
+import '../presentation/widgets/redraw_on_resume.dart';
 import '../presentation/widgets/texture_layer.dart';
 import '../theme/hexa_theme.dart';
 
@@ -44,24 +45,26 @@ class HexaBlockApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: buildHexaThemeData(theme),
-      locale: locale,
-      supportedLocales: appSupportedLocales,
-      localizationsDelegates: appLocalizationsDelegates,
-      navigatorKey: navigatorKey,
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: _statusBarOver(theme.brightness),
-        child: AlertLayer(
-          key: alertKey,
-          playSound: playSound,
-          child: TextureLayer(child: child ?? const SizedBox.shrink()),
+    return RedrawOnResume(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        theme: buildHexaThemeData(theme),
+        locale: locale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        navigatorKey: navigatorKey,
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(theme.brightness),
+          child: AlertLayer(
+            key: alertKey,
+            playSound: playSound,
+            child: TextureLayer(child: child ?? const SizedBox.shrink()),
+          ),
         ),
+        navigatorObservers: navigatorObservers,
+        home: home,
       ),
-      navigatorObservers: navigatorObservers,
-      home: home,
     );
   }
 

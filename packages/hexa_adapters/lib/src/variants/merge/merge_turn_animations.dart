@@ -6,6 +6,7 @@ import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../presentation/views/cell_view.dart';
 import '../../presentation/views/turn_animation.dart';
+import '../shared/turn_steps.dart';
 
 /// Shows a Hexa Merge turn: every tile slides together, equal tiles join one
 /// after the other, and the new tile pops in last.
@@ -19,8 +20,9 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
   static const double _joinFastest = 0.5;
   static const double _spawnPause = 60;
   static const double _spawnLength = 170;
-  static const int _firstStep = 4;
-  static const int _lastStep = 8;
+
+  /// The first join plays the fourth step of the ladder.
+  static const int _firstStep = 3;
 
   final BoardViewMapper<NumberTile> _cells;
 
@@ -56,13 +58,13 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
               toQ: move.to.q,
               toR: move.to.r,
               path: FlightPath.slide,
-              start: _ms(0),
-              length: _ms(_slide),
+              start: millis(0),
+              length: millis(_slide),
             ),
           );
           looks.add(
             LookChange(
-              at: _ms(0),
+              at: millis(0),
               look: CellView(q: move.from.q, r: move.from.r),
             ),
           );
@@ -79,27 +81,34 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
         (join) => join.event.at == at && join.start == _slide,
       );
       if (!joinsAtOnce) {
-        looks.add(LookChange(at: _ms(_slide), look: look));
+        looks.add(LookChange(at: millis(_slide), look: look));
       }
     }
 
     for (final (index, join) in joins.indexed) {
       final at = join.event.at;
       looks.add(
-        LookChange(at: _ms(join.start), look: _cells.cellAt(after.board(), at)),
+        LookChange(
+          at: millis(join.start),
+          look: _cells.cellAt(after.board(), at),
+        ),
       );
       effects.add(
         CellEffect(
           q: at.q,
           r: at.r,
           motion: CellMotion.bump,
-          start: _ms(join.start),
-          length: _ms(_joinLength),
+          start: millis(join.start),
+          length: millis(_joinLength),
           burst: true,
         ),
       );
       cues.add(
-        SoundCue(at: _ms(join.start), sound: _step(index), buzz: Buzz.light),
+        SoundCue(
+          at: millis(join.start),
+          sound: stepSound(_firstStep + index),
+          buzz: Buzz.light,
+        ),
       );
       end = join.start + _joinLength;
     }
@@ -108,7 +117,7 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
       final start = end + _spawnPause;
       looks.add(
         LookChange(
-          at: _ms(start),
+          at: millis(start),
           look: _cells.cellAt(after.board(), event.at),
         ),
       );
@@ -117,16 +126,16 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
           q: event.at.q,
           r: event.at.r,
           motion: CellMotion.appear,
-          start: _ms(start),
-          length: _ms(_spawnLength),
+          start: millis(start),
+          length: millis(_spawnLength),
         ),
       );
-      cues.add(SoundCue(at: _ms(start), sound: 'spawn'));
+      cues.add(SoundCue(at: millis(start), sound: 'spawn'));
       end = start + _spawnLength;
     }
 
     return TurnAnimation(
-      length: _ms(end),
+      length: millis(end),
       looks: looks,
       flights: flights,
       effects: effects,
@@ -135,7 +144,7 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
           ? const Optional.empty()
           : Optional.of(
               PointsSpot(
-                at: _ms(joins.last.start),
+                at: millis(joins.last.start),
                 q: joins.last.event.at.q,
                 r: joins.last.event.at.r,
               ),
@@ -164,13 +173,4 @@ final class MergeTurnAnimations implements ITurnAnimationMapper<MergeState> {
     }
     return _slide + index * _joinEvery * pace;
   }
-
-  /// The sound of the [index]-th join: a ladder that stays on its last step.
-  static String _step(int index) {
-    final step = _firstStep + index;
-    return 'step-${step < _lastStep ? step : _lastStep}';
-  }
-
-  static Duration _ms(double milliseconds) =>
-      Duration(microseconds: (milliseconds * 1000).round());
 }

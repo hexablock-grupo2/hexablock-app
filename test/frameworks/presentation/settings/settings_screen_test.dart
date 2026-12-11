@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
@@ -315,6 +316,40 @@ void main() {
       // Assert
       final bars = tester.widgetList<Slider>(find.byType(Slider));
       expect(bars.map((bar) => bar.divisions), [10, 10]);
+    });
+
+    testWidgets('should_name_each_bar_for_a_screen_reader_when_shown', (
+      tester,
+    ) async {
+      // Arrange
+      final semantics = tester.ensureSemantics();
+      final setup = _Setup(
+        settings: const UserSettings.defaults()
+            .withSoundVolume(30)
+            .withMusicVolume(80),
+      );
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      final sounds = find.semantics
+          .byLabel(RegExp('Game sounds volume'))
+          .evaluate()
+          .single;
+      final music = find.semantics
+          .byLabel(RegExp('Music volume'))
+          .evaluate()
+          .single;
+
+      // Assert: the name and the slider are the same node
+      expect(
+        sounds.getSemanticsData().hasAction(SemanticsAction.increase),
+        isTrue,
+      );
+      expect(
+        music.getSemanticsData().hasAction(SemanticsAction.increase),
+        isTrue,
+      );
+      semantics.dispose();
     });
 
     // should_play_a_sample_when_the_sounds_bar_is_released

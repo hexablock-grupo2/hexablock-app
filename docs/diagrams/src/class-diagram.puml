@@ -453,6 +453,7 @@ package "Layer 3 · Interface Adapters / Presentation contracts" #C4DAF5 {
     + pause(): Promise<Result<GameScreenState, AppError>>
     + resume(): Promise<Result<GameScreenState, AppError>>
     + selectTrayItem(index: Optional<int>): void
+    + idleHint(): IdleHint
   }
   interface "IPlayableVariant" as IPlayableVariant {
     + descriptor(): VariantDescriptor
@@ -468,6 +469,9 @@ package "Layer 3 · Interface Adapters / Presentation contracts" #C4DAF5 {
   interface "IGamePanelMapper<TState>" as IGamePanelMapper {
     + toPanel(state: TState, selectedTray: Optional<int>): PanelView
   }
+  interface "IIdleHintMapper<TState>" as IIdleHintMapper {
+    + toHint(state: TState, allowed: AllowedGestures): IdleHint
+  }
   interface "ITurnAnimationMapper<TState>" as ITurnAnimationMapper {
     + toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation
     + sounds(): Set<String>
@@ -482,10 +486,12 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     - _gestures: IGestureToMoveMapper<TMove, TState>
     - _panel: IGamePanelMapper<TState>
     - _animations: ITurnAnimationMapper<TState>
+    - _hints: IIdleHintMapper<TState>
     - _clock: IClock
     - _gestureCheck: GestureCheck<TMove, TState>
     - _state: GameScreenState
     - _gameState: Optional<TState>
+    + idleHint(): IdleHint
     + state: GameScreenState
     + start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>
     + continueGame(): Promise<Result<GameScreenState, AppError>>
@@ -599,6 +605,7 @@ package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
     - _gestures: IGestureToMoveMapper<TMove, TState>
     - _panel: IGamePanelMapper<TState>
     - _animations: ITurnAnimationMapper<TState>
+    - _hints: IIdleHintMapper<TState>
     - _clock: IClock
     + descriptor(): VariantDescriptor
     + hasSavedGame(): Promise<Result<bool, AppError>>
@@ -634,6 +641,7 @@ package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
     + gestures(): IGestureToMoveMapper<TMove, TState>
     + panel(): IGamePanelMapper<TState>
     + animations(): ITurnAnimationMapper<TState>
+    + hints(): IIdleHintMapper<TState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>
@@ -650,6 +658,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + gestures(): IGestureToMoveMapper<PlacePiece, LinesState>
     + panel(): IGamePanelMapper<LinesState>
     + animations(): ITurnAnimationMapper<LinesState>
+    + hints(): IIdleHintMapper<LinesState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>
@@ -664,6 +673,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + gestures(): IGestureToMoveMapper<FitMove, FitState>
     + panel(): IGamePanelMapper<FitState>
     + animations(): ITurnAnimationMapper<FitState>
+    + hints(): IIdleHintMapper<FitState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>
@@ -678,6 +688,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + gestures(): IGestureToMoveMapper<PlaceStack, SortState>
     + panel(): IGamePanelMapper<SortState>
     + animations(): ITurnAnimationMapper<SortState>
+    + hints(): IIdleHintMapper<SortState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>
@@ -692,6 +703,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + gestures(): IGestureToMoveMapper<Slide, MergeState>
     + panel(): IGamePanelMapper<MergeState>
     + animations(): ITurnAnimationMapper<MergeState>
+    + hints(): IIdleHintMapper<MergeState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>
@@ -758,6 +770,21 @@ package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
   class "NoTurnAnimations<TState>" as NoTurnAnimations {
     + toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation
     + sounds(): Set<String>
+  }
+  class "LinesIdleHint" as LinesIdleHint {
+    + toHint(state: LinesState, allowed: AllowedGestures): IdleHint
+  }
+  class "FitIdleHint" as FitIdleHint {
+    + toHint(state: FitState, allowed: AllowedGestures): IdleHint
+  }
+  class "SortIdleHint" as SortIdleHint {
+    + toHint(state: SortState, allowed: AllowedGestures): IdleHint
+  }
+  class "MergeIdleHint" as MergeIdleHint {
+    + toHint(state: MergeState, allowed: AllowedGestures): IdleHint
+  }
+  class "NoIdleHint<TState>" as NoIdleHint {
+    + toHint(state: TState, allowed: AllowedGestures): IdleHint
   }
 }
 package "Layer 3 · Interface Adapters / Presentation helpers" #C4DAF5 {
@@ -909,6 +936,16 @@ package "Layer 3 · Interface Adapters / Turn animation: how a turn is shown, as
     + at: Duration
     + q: int
     + r: int
+  }
+}
+package "Layer 3 · Interface Adapters / Idle hint: what to suggest to a player who is stuck, as plain data" #C4DAF5 {
+  class "IdleHint" as IdleHint {
+    + none: IdleHint {static}
+    + wiggle: Optional<int>
+    + glow: List<(int, int)>
+    + swipes: List<int>
+    + pulseTurns: bool
+    + isNone: bool
   }
 }
 package "Layer 3 · Interface Adapters / Panel, tray and messages" #C4DAF5 {
@@ -2916,6 +2953,17 @@ FitTurnAnimations --> BoardViewMapper
 SortTurnAnimations --> BoardViewMapper
 MergeTurnAnimations --> BoardViewMapper
 IVariantModule --> ITurnAnimationMapper : creates
+LinesIdleHint ..|> IIdleHintMapper : «bind» <LinesState>
+FitIdleHint ..|> IIdleHintMapper : «bind» <FitState>
+SortIdleHint ..|> IIdleHintMapper : «bind» <SortState>
+MergeIdleHint ..|> IIdleHintMapper : «bind» <MergeState>
+NoIdleHint ..|> IIdleHintMapper
+IVariantModule --> IIdleHintMapper : creates
+IIdleHintMapper --> IdleHint : creates
+IIdleHintMapper --> AllowedGestures
+PlayableVariant --> IIdleHintMapper
+GameViewModel --> IIdleHintMapper
+GameViewModel --> IdleHint
 ITurnAnimationMapper --> TurnAnimation : creates
 ITurnAnimationMapper --> GameEvent
 PlayableVariant --> ITurnAnimationMapper

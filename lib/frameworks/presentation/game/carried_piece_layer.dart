@@ -5,6 +5,7 @@ import '../../rendering/cell_painter.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../rendering/outline_painter.dart';
 import '../../theme/hexa_theme.dart';
+import 'carried_piece.dart';
 import 'piece_drag.dart';
 
 /// Draws the tray item that the player carries, over the whole screen. It
@@ -19,13 +20,16 @@ class CarriedPieceLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
-    return IgnorePointer(
-      child: ListenableBuilder(
-        listenable: drag,
-        builder: (context, _) => switch (drag.piece) {
-          Present(value: final piece) => _draw(piece, tokens),
-          Empty() => const SizedBox.shrink(),
-        },
+    // So that the screen is not painted again with it.
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: ListenableBuilder(
+          listenable: drag,
+          builder: (context, _) => switch (drag.piece) {
+            Present(value: final piece) => _draw(piece, tokens),
+            Empty() => const SizedBox.shrink(),
+          },
+        ),
       ),
     );
   }

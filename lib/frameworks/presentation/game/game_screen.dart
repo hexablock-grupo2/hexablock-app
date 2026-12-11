@@ -18,6 +18,7 @@ import '../widgets/alert_layer.dart';
 import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
+import 'carried_piece.dart';
 import 'carried_piece_layer.dart';
 import 'end_moment.dart';
 import 'game_hud.dart';
@@ -120,6 +121,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       onResume: _end.appResumed,
     );
     _begin();
+  }
+
+  /// When the phone turns, the carried piece is held over the board in its
+  /// new place.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.sizeOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _drag.refresh();
+      }
+    });
   }
 
   @override

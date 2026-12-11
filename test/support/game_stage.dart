@@ -1,3 +1,5 @@
+import 'dart:ui' show GestureSettings;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
@@ -28,6 +30,8 @@ class GameStage {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
+    // Most phones see a drag sooner than the tests of Flutter do.
+    tester.view.gestureSettings = const GestureSettings(physicalTouchSlop: 8);
     await pumpScreen(
       tester,
       GameScreen(

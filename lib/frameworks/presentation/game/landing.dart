@@ -77,14 +77,4 @@ class Landing {
 
   /// Whether it can be outlined: it is over the board and its answer is known.
   bool get isShown => cells.isNotEmpty && answer != GestureAnswer.unknown;
-
-  @override
-  bool operator ==(Object other) =>
-      other is Landing &&
-      other.gesture == gesture &&
-      other.answer == answer &&
-      other.cells.length == cells.length;
-
-  @override
-  int get hashCode => Object.hash(gesture, answer, cells.length);
 }

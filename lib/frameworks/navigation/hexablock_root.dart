@@ -51,6 +51,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
           locale: locale,
           navigatorKey: _navigatorKey,
           alertKey: _alertKey,
+          playSound: dependencies.playSound,
           navigatorObservers: [_navigator.observer, _navigator.routes],
           home: HomeScreen(
             viewModel: dependencies.home,

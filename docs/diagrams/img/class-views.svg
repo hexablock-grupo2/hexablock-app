@@ -55,7 +55,7 @@
 <rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
 <text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
 <text x="30" y="162" font-size="11" fill="#4a5160">· A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.</text>
-<text x="30" y="178" font-size="11" fill="#4a5160">· An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they repeat no rule.</text>
+<text x="30" y="178" font-size="11" fill="#4a5160">· An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they do not decide which moves are legal.</text>
 <rect x="12" y="222" width="1737" height="3500" rx="10" fill="#ECF3FC" stroke="#6E9BD3" stroke-width="1.5"/>
 <rect x="12" y="222" width="1737" height="34" rx="10" fill="#C4DAF5"/><rect x="12" y="246" width="1737" height="10" fill="#C4DAF5"/>
 <text class="band-title" x="28" y="245">Layer 3 · Interface Adapters</text><text class="band-pkg" x="333" y="244">packages/hexa_adapters (pure Dart)</text>

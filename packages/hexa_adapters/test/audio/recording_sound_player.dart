@@ -4,6 +4,9 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 final class RecordingSoundPlayer implements ISoundPlayer {
   final List<String> calls = [];
 
+  /// While it is true, [loop] fails after it is written down.
+  bool loopFails = false;
+
   @override
   Future<void> prepare(Set<String> sounds) async =>
       calls.add('prepare:${sounds.join(',')}');
@@ -12,7 +15,12 @@ final class RecordingSoundPlayer implements ISoundPlayer {
   Future<void> play(String sound) async => calls.add('play:$sound');
 
   @override
-  Future<void> loop(String sound) async => calls.add('loop:$sound');
+  Future<void> loop(String sound) async {
+    calls.add('loop:$sound');
+    if (loopFails) {
+      throw StateError('no audio');
+    }
+  }
 
   @override
   Future<void> stop() async => calls.add('stop');

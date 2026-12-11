@@ -68,8 +68,12 @@ class _World {
       createResult: (game, result) =>
           ResultViewModel(game: game, result: result, levels: levelsQuery),
       online: online,
+      playSound: heard.add,
     );
   }
+
+  /// The sound effects that the screens played.
+  final List<String> heard = [];
 
   final bool online;
   final lines = FakeVariant('hexa-lines');
@@ -862,6 +866,48 @@ void main() {
       // Assert
       expect(find.byType(GameScreen), findsOneWidget);
       expect(find.byType(ResultScreen), findsNothing);
+    });
+  });
+
+  group('sounds', () {
+    testWidgets('should_play_the_sounds_of_a_turn_when_it_is_shown', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+
+      // Act
+      world.linesGame.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          animation: const Optional.of(
+            TurnAnimation(
+              length: Duration(milliseconds: 100),
+              cues: [SoundCue(at: Duration.zero, sound: 'place')],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(world.heard, ['place']);
+    });
+
+    testWidgets('should_sound_a_warning_when_a_card_is_shown', (tester) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      world.linesGame.playFailure = const AppError('new', 'Something new.');
+
+      // Act
+      await tapBoardCell(tester, 0, 0);
+
+      // Assert
+      expect(world.heard, ['warn']);
     });
   });
 

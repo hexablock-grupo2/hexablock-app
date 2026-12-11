@@ -8,19 +8,19 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 - **What needs Flutter or the device stays in layer 4.** The repositories are here, where the statement puts them, but they save through a small interface of this layer, `IKeyValueStore`; layer 4 implements it with `shared_preferences` or `flutter_secure_storage`. The source code dependency points inwards (Dependency Inversion), and the library can change without touching a repository. The bundled level files are read the same way, through `IAssetReader`.
 - **A pure Dart library is used directly.** `HexaApiClient` uses the `http` package with no interface in between: it receives an `http.Client` from outside, so a test passes a fake one, and `http` has no Flutter or device code.
 - **Failures in the type.** Every adapter answers `Result` or `Optional`. A library's exception is caught at the edge and becomes an `AppError`. No `?` in a public signature.
-- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, cell, gesture and panel mappers, leaderboard submissions, the sounds of its events) are separate classes behind small interfaces, and `IVariantModule` is the one object that gathers them for a variant. Each variant has its module, `HexaLinesModule`, `HexaSortModule`, `HexaFitModule` and `HexaMergeModule`, in `lib/src/variants/<variant>/` next to its mappers. A new variant is a new module (Open/Closed): its sounds, for example, come from its module's `sounds()`, which the composition root gives to the audio listener of its games, so the audio code does not change.
+- **One adapter for the four variants.** Nothing here asks which variant it is serving. The variant-specific pieces (state serializers, cell, gesture and panel mappers, turn animations, idle hints, leaderboard submissions, the sounds of its events) are separate classes behind small interfaces, and `IVariantModule` is the one object that gathers them for a variant. Each variant has its module, `HexaLinesModule`, `HexaSortModule`, `HexaFitModule` and `HexaMergeModule`, in `lib/src/variants/<variant>/` next to its mappers. A new variant is a new module (Open/Closed): its sounds, for example, come from its module's `sounds()`, which the composition root gives to the audio listener of its games, so the audio code does not change.
 
 ## Folders
 
 | Folder | What it holds |
 | --- | --- |
-| `lib/src/audio/` | `ISoundPlayer` (the device's player), `AudioFacade` (sound effects and music, each muted on its own) and `AudioEventListener` (plays the sound of each game event) |
+| `lib/src/audio/` | `ISoundPlayer` (the device's player), `AudioFacade` (sound effects and music, each with its own mute and volume, and the music track) and `AudioEventListener` (plays the sound of the events that have a row in its table; the sounds inside a turn are cues of the animation) |
 | `lib/src/catalog/` | `VariantDescriptor` (what the screens know about a variant, as data), `IVariantModule` (everything particular to one variant; one line in layer 4 registers it), `IPlayableVariant` with its one implementation `PlayableVariant`, and `VariantCatalog` (the variants the app offers) |
-| `lib/src/variants/<variant>/` | One folder per variant: its module, its cell, gesture and panel mappers (and the Hexa Fit tray). `shared/` has what several variants use: the sounds every variant has and the shape drawn for a piece |
+| `lib/src/variants/<variant>/` | One folder per variant: its module, its cell, gesture and panel mappers, its turn animations and its idle hint (and the Hexa Fit tray). `shared/` has what several variants use: the sounds every variant has, the steps of a chain (`turn_steps.dart`) and the shape drawn for a piece |
 | `lib/src/levels/` | `ILevelSource` and its sources (the bundled files, the server with a copy on the device, and both joined), `LevelRepository`, the level readers (one per game with levels) and the two factory providers |
 | `lib/src/http/` | `HexaApiClient` (the one place that talks HTTP, with token refresh), the three gateways, `ILeaderboardSubmission` with its three strategies, the ledger of what was already sent, `ApiLimits` (the ranges the API accepts) and `accountIdOf` (the account id inside an access token) |
 | `lib/src/offline/` | `OfflineServer`: the stand-in for the server when the app has no API address |
-| `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`), the mappers from a variant's cells, gestures and tray to those values (`mappers/`), `IGameViewModel`, `GameViewModel` and `GameUseCases` (`game/`), the view models of the home, level selection, result, settings, login and leaderboard screens, and `PresentationErrors` |
+| `lib/src/presentation/` | What the screens of layer 4 code against: `IObservable` and `ObservableViewModel`, the view values (`views/`, including `TurnAnimation`, `IdleHint` and `AllowedGestures`, which are plain data), the mappers from a variant's cells, gestures, tray, turn events and state to those values (`mappers/`), `IGameViewModel`, `GameViewModel`, `GameUseCases` and `GestureCheck` (`game/`), the view models of the home, level selection, result, settings, login and leaderboard screens, and `PresentationErrors` |
 | `lib/src/decorators/` | The aspects (AOP), `UseCaseAspects` that wires them, the formatter of a game for the log, and `PerOwnerCommand` (runs a command for the account that owns the progress) |
 | `lib/src/repositories/` | What is kept on the device: progress, settings, the saved game and the tokens. `OwnerAuthTokenRepository` is the login's view of the tokens |
 | `lib/src/serializers/` | `IStateSerializer` and one serializer per variant, to save and restore a game |
@@ -44,8 +44,8 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `IRemoteProgressGateway` | `HttpProgressGateway`, `OfflineServer` | |
 | `ILeaderboardGateway` | `HttpLeaderboardGateway`, `OfflineServer` | |
 | `IAuthGateway` | `HttpAuthGateway`, `OfflineServer` | |
-| `IAudioControl` | `AudioFacade` | Plays through `ISoundPlayer` |
-| `IGameEventListener` (engine) | `AudioEventListener` | Looks up the sound by `GameEvent.name()` |
+| `IAudioControl` | `AudioFacade` | Plays through `ISoundPlayer`; applies the mutes, the two volumes and the music track |
+| `IGameEventListener` (engine) | `AudioEventListener` | Looks up the sound by `GameEvent.name()`. The table of the app holds only what is heard at once (the refused move); each module gives its own rows with `sounds()` |
 
 **Ports declared here:**
 
@@ -54,7 +54,7 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `IKeyValueStore` | the preferences of the device | Layer 4 |
 | `IKeyValueStore` (second implementation) | `OwnedKeyValueStore` | Here. It wraps another store and puts the owner's prefix in front of every key (Decorator) |
 | `ISecureKeyValueStore` | the keychain or keystore | Layer 4 |
-| `ISoundPlayer` | an audio plugin | Layer 4 |
+| `ISoundPlayer` | an audio plugin (the music through `SeamlessMusic`) | Layer 4 |
 | `IAssetReader` | the app's asset bundle | Layer 4 |
 | `IStateSerializer<TState>` | `LinesStateSerializer`, `SortStateSerializer`, `FitStateSerializer`, `MergeStateSerializer` | Here |
 | `ILevelSource` | `AssetLevelSource`, `CachedRemoteLevelSource`, `CompositeLevelSource` | Here |
@@ -62,6 +62,8 @@ Layer 3 (Interface Adapters) of HexaBlock Suite. It holds the **aspects** that w
 | `ILeaderboardSubmission` | `EndlessScoreSubmission`, `LevelScoreSubmission`, `LevelStarsSubmission` | Here |
 | `IAuthTokenSource` | `SecureAuthTokenRepository` | Here |
 | `ICellViewMapper`, `IGestureToMoveMapper`, `IGamePanelMapper` | four implementations of each, one per variant (for example `SortCellViewMapper`, `FitGestureMapper`, `MergePanelMapper`) | Here |
+| `ITurnAnimationMapper<TState>` | `LinesTurnAnimations`, `FitTurnAnimations`, `SortTurnAnimations`, `MergeTurnAnimations`, and `NoTurnAnimations` for a game that does not animate | Here |
+| `IIdleHintMapper<TState>` | `LinesIdleHint`, `FitIdleHint`, `SortIdleHint`, `MergeIdleHint`, and `NoIdleHint` | Here |
 | `IVariantModule` | `HexaLinesModule`, `HexaSortModule`, `HexaFitModule`, `HexaMergeModule` | Here |
 | `IPlayableVariant` | `PlayableVariant` | Here |
 | `IGameViewModel` | `GameViewModel` | Here |
@@ -101,11 +103,11 @@ The screens of layer 4 code against these, which are pure Dart and tested withou
 
 | View model | Screen | What it does |
 | --- | --- | --- |
-| `GameViewModel` (behind `IGameViewModel`) | The game screen, the same for every variant | Starts, continues, plays gestures, undoes, redoes, pauses. One action runs at a time. It knows no variant: the mappers and the use cases come in from the module |
+| `GameViewModel` (behind `IGameViewModel`) | The game screen, the same for every variant | Starts, continues, plays gestures, undoes, redoes, pauses. One action runs at a time. It knows no variant: the mappers and the use cases come in from the module. After a move it gives the events of the turn to the game's `ITurnAnimationMapper` and keeps the `TurnAnimation` in the state. After each action it asks `GestureCheck` which gestures the game would accept (the `CheckMoves` query) and keeps the answer in `GameScreenState.allowed`; `idleHint()` reads it through the game's `IIdleHintMapper` |
 | `HomeViewModel` | Home | One card per variant of the catalog, with its saved game, then a best-effort sync of progress and leaderboard |
 | `LevelSelectViewModel` | Level selection | The levels of a game with what the player won in each. An answer that arrives after a newer request is ignored |
 | `ResultViewModel` | Result | Finds the next level, plays it or retries, and, when given a publisher, sends the result to the leaderboards (best effort) |
-| `SettingsViewModel` | Settings | Language, the two mute switches and the reset of one game's progress on this device. The mute switches move at once and their commands wait in a queue (`SerialQueue`), so the last tap wins; if a command fails, the switch goes back to what is saved |
+| `SettingsViewModel` | Settings | Language, the two mute switches, the two volumes, the music track, the theme and the reset of one game's progress on this device. The switches and the volumes move at once and their commands wait in a queue (`SerialQueue`), so the last one wins; if a command fails, the control goes back to what is saved |
 | `LoginViewModel` | Account | Asks whether an account is logged in. If not, checks the form, calls the use case, and merges the progress after logging in. If so, offers logging out. It does not know which account: the screen only says that one is signed in |
 | `LeaderboardViewModel` | Leaderboard | The best entries of a game or level, in the unit of the variant (points or stars) |
 
@@ -216,23 +218,23 @@ The view models add their own in `PresentationErrors`: `busy`, `gesture-ignored`
 | `TIn`, `TOut` of the decorators and of `PerOwnerCommand` | none | They only pass them along. `TOut` may be `void` |
 | `TCell` of `ICellViewMapper` and `BoardViewMapper` | `extends Object` | The engine's bound: they read cells from a `HexBoard<TCell>` |
 | `TMove` of `IGestureToMoveMapper` | `extends Object` | `toMove` answers an `Optional<TMove>`, which never holds null |
-| `TState` of `IGestureToMoveMapper` and `IGamePanelMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |
+| `TState` of `IGestureToMoveMapper`, `IGamePanelMapper`, `ITurnAnimationMapper` and `IIdleHintMapper` | none | The variant's mapper reads its own state; the generic code only passes it along |
+| `TMove` of `GestureCheck` | `extends Object` | It asks the gesture mapper for an `Optional<TMove>` and sends the moves as a `CheckMoves<TMove>` query |
 | `TMove`, `TState` of `GameUseCases` | none | The same as the use cases it holds |
 | `TCell`, `TMove` of `GameViewModel` and `PlayableVariant` | `extends Object` | They match the mappers they use, which have those bounds |
 | `TState` of `GameViewModel` and `PlayableVariant` | `extends IGameState<TCell>` | The view model draws the board of any state, and reads it from `IGameState` |
 | `TCell`, `TState`, `TPiece` of `IVariantModule` | the same as `IGameFactoryProvider` | It hands out the variant's factory provider |
 | `TMove` of `IVariantModule` | `extends Object` | It hands out an `IGestureToMoveMapper<TMove, TState>` |
-
 ## Adding a variant
 
 A new variant is new classes, never an edit to the engine, the generic use cases or the aspects (Open/Closed). The rules, state, factory and progress model of the variant belong to layer 1 (`hexa_variants`). In this layer:
 
 1. **State serializer.** Implement `IStateSerializer<TState>` (reuse `BoardSerializer` for the board), so a saved game of the variant can be continued.
-2. **Mappers.** Implement `ICellViewMapper<TCell>`, `IGestureToMoveMapper<TMove, TState>` and `IGamePanelMapper<TState>`, so the generic game screen can draw the variant and play its moves.
+2. **Mappers.** Implement `ICellViewMapper<TCell>`, `IGestureToMoveMapper<TMove, TState>` and `IGamePanelMapper<TState>`, so the generic game screen can draw the variant and play its moves. Also implement `ITurnAnimationMapper<TState>` (how a turn is shown: it turns the state before, the events and the state after into a `TurnAnimation`) and `IIdleHintMapper<TState>` (what to suggest to a player who is stuck, read from the gestures the game allows), or answer `NoTurnAnimations` and `NoIdleHint`.
 3. **Levels.** If the variant has levels, implement an `ILevelReader<TLevel>` for its section and build its provider with `LevelGameFactoryProvider`. If not, use `EndlessGameFactoryProvider`.
 4. **Leaderboard submission.** Reuse one of the three strategies, or implement `ILeaderboardSubmission`: which results of this game are sent, and with which fields.
-5. **Sounds.** Choose a sound id for each event of the variant (`GameEvent.name()`), next to the sounds every variant has.
-6. **Module.** Gather the parts in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
+5. **Sounds.** A sound is either a row of the module's `sounds()` (event name to sound id, next to the sounds every variant has) or a cue of the variant's animation, never both for the same event; a test checks it.
+6. **Module.** Gather the parts (`cells()`, `gestures()`, `panel()`, `animations()`, `hints()`, `serializer()`, `submission()`, `sounds()`, `factories()`) in an `IVariantModule` with its `VariantDescriptor` (the game id, whether it has levels, undo and redo, whether it is timed, the leaderboard unit and the most stars a level can give).
 7. **Register it.** In layer 4, add the module to `lib/frameworks/di/variants.dart`: one line registers it. No use case, decorator or screen changes. The rest is this list:
    - the title and the hint of the game in both ARB files (`lib/frameworks/l10n/arb/`), and two lines for them in `lib/frameworks/l10n/keyed_texts.dart`. A new HUD or tray key needs the same;
    - if it has levels, their folder in the assets of `pubspec.yaml`;

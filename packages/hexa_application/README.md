@@ -42,7 +42,7 @@ Every use case implements one of the two, so one decorator per cross-cutting con
 | `IRemoteProgressGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
 | `ILeaderboardGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
 | `IAuthGateway` | Gateway | Layer 3 (an HTTP gateway, or `OfflineServer` when the app has no server) |
-| `IAudioControl` | Facade over the sound effects and the music, each muted on its own | Layer 3 (`AudioFacade`) |
+| `IAudioControl` | Facade over the sound effects and the music, each with its own mute and volume, and the music track | Layer 3 (`AudioFacade`) |
 | `IClock` | System clock | Layer 4 |
 | `ILogger` | Log | Layer 4 |
 
@@ -52,9 +52,9 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 
 | Feature | Commands | Queries | Responses and data |
 | --- | --- | --- | --- |
-| Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame` | `ActiveGameResponse<TState>` |
+| Game | `StartGame`, `ApplyMove<TMove>`, `UndoMove`, `RedoMove`, `SetPaused` | `GetActiveGame`, `CheckMoves<TMove>` | `ActiveGameResponse<TState>` |
 | Progress | `SyncProgress`, `SyncLeaderboard`, `ResetProgress` | `GetLevelSelection`, `GetLeaderboard` | `LevelRef`, `LevelSlot`, `LeaderboardEntry` |
-| Account | `Login`, `Logout`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted` | `GetAuthStatus`, `GetUserSettings` | `AuthTokens`, `UserSettings` |
+| Account | `Login`, `Logout`, `RegisterUser`, `ChangeLanguage`, `SetSoundMuted`, `SetMusicMuted`, `SetSoundVolume`, `SetMusicVolume`, `ChooseMusic`, `ChooseTheme` | `GetAuthStatus`, `GetUserSettings` | `AuthTokens`, `UserSettings` |
 
 `Login`, `RegisterUser` and `AuthTokens` do not override `toString`, so a password or a token never ends up in a log.
 
@@ -63,11 +63,12 @@ The saved game keeps what restoring needs: the snapshot with its `undos`, the pl
 | Use case | Command or query | What it does |
 | --- | --- | --- |
 | `StartGameUseCase` | `StartGame` | Asks the variant's factory provider for the level (or the endless game), starts a session seeded by the clock and saves it in place of the previous one |
-| `ApplyMoveUseCase` | `ApplyMove<TMove>` | Plays the move and hands the game to `FinishedGameRecorder`. Sent again after a failed recording, it retries the recording |
+| `ApplyMoveUseCase` | `ApplyMove<TMove>` | Plays the move and hands the game to `FinishedGameRecorder`. The answer carries the events of the turn (`ActiveGameResponse.events`), so the screen can show it; the answers of undo, redo, pause and a retried recording carry none. Sent again after a failed recording, it retries the recording |
 | `UndoMoveUseCase` | `UndoMove` | Undoes the last move and saves the game. Undoing never ends a game |
 | `RedoMoveUseCase` | `RedoMove` | Plays the undone move again and saves the game. Redoing never ends a game: a finished game cannot be undone, so the winning move never reaches the redo list |
 | `SetPausedUseCase` | `SetPaused` | Pauses or resumes the game and saves it |
 | `GetActiveGameUseCase` | `GetActiveGame` | The saved game, or empty. Never cached |
+| `CheckMovesUseCase` | `CheckMoves<TMove>` | For a list of moves, whether the active game would accept each one, in the same order (`GameSession.check`, which runs only the first step of a turn). It plays nothing, saves nothing, sends no events and uses no random numbers. Fails with `no-active-game` without a game |
 
 **`FinishedGameRecorder`** is the step after a move, not a use case, so no screen can call it on its own. A game that goes on is saved. A finished game has its result recorded in the progress first (with the variant's `IProgressModel`), and only then is the saved game deleted, so a failure in between never loses the result. If recording fails (the device cannot write), the finished game stays active in memory and the same `ApplyMove` retries the recording; recording a result twice changes nothing, because the progress keeps the best. If the app is closed instead, the saved game is the one before the last move.
 
@@ -89,6 +90,9 @@ A request the game refuses (a move against the rules, a paused or finished game,
 | `GetUserSettingsUseCase` | `GetUserSettings` | The saved settings, or the defaults: for the settings screen and for applying them when the app opens |
 | `ChangeLanguageUseCase` | `ChangeLanguage` | Saves the language and keeps the other settings |
 | `SetSoundMutedUseCase`, `SetMusicMutedUseCase` | `SetSoundMuted`, `SetMusicMuted` | Save the setting, then apply it to the sound effects or the music. If saving fails, the sound is left as it was |
+| `SetSoundVolumeUseCase`, `SetMusicVolumeUseCase` | `SetSoundVolume`, `SetMusicVolume` | Save the volume (kept within 0 to 100), then apply it. If saving fails, the volume is left as it was |
+| `ChooseMusicUseCase` | `ChooseMusic` | Saves the music track, then applies it. If saving fails, the music is left as it was |
+| `ChooseThemeUseCase` | `ChooseTheme` | Saves the theme. Nothing else is told: the screens read it from the settings |
 
 ## Bounded type parameters
 

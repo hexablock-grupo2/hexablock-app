@@ -92,10 +92,10 @@ void main() {
       // Arrange
 
       // Act
-      await effectPlayer.play('game-over');
+      await effectPlayer.play('fit-place');
 
       // Assert
-      expect(effects.played, ['assets/audio/sfx/game-over.wav']);
+      expect(effects.played, ['assets/audio/sfx/fit-place.wav']);
     });
 
     test('should_stop_the_backend_when_stopped', () async {

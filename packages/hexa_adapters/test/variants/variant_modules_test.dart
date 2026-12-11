@@ -92,8 +92,9 @@ const _shared = <GameEvent>[
 ];
 
 /// Events that make no sound on purpose: the joins of a slide are heard, not
-/// the slide, and turning a piece has no sound yet.
-const _silentOnPurpose = {'tiles-slid', 'fit-piece-turned'};
+/// the slide, the screen sounds the end of the game, and turning a piece has
+/// no sound yet.
+const _silentOnPurpose = {'tiles-slid', 'fit-piece-turned', 'game-over'};
 
 /// Events whose sound is a cue of the game's animation, not a row of its
 /// `sounds()`.

@@ -115,6 +115,15 @@ class AppRig {
     }
   }
 
+  /// Lets the player see the last move and then how the game ended, until the
+  /// result opens.
+  Future<void> waitForResult() async {
+    for (var i = 0; i < 2; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    await settle();
+  }
+
   /// Lets every request that the app sends again be sent: opening the home
   /// screen sends two, one after the other.
   Future<void> waitForRetries() async {

@@ -31,10 +31,9 @@ extension can change without touching the games.
 | `spawn`       | `sfx/spawn.wav`       | 90 ms    | A new tile appears                              |
 | `complete`    | `sfx/complete.wav`    | 770 ms   | A line, a stack or a level is completed         |
 | `rejected`    | `sfx/rejected.wav`    | 220 ms   | A move is refused (a low thud)                  |
-| `warn`        | `sfx/warn.wav`        | 460 ms   | A message card appears                          |
+| `warn`        | `sfx/warn.wav`        | 460 ms   | A warning card appears                          |
 | `win`         | `sfx/win.wav`         | 1800 ms  | The game is won                                 |
 | `lose`        | `sfx/lose.wav`        | 1720 ms  | The game is lost                                |
-| `game-over`   | `sfx/game-over.wav`   | 400 ms   | The game ends (until `win` and `lose` replace it) |
 
 The steps are one ladder shared by Sort, Merge and Lines, so there are eight files and not one per
 game. Past step 8 the games stay on step 8.

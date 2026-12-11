@@ -61,6 +61,12 @@ class HexBoardPainter extends CustomPainter {
     return board.cells.any((cell) => (cell.q, cell.r) == hex) ? hex : null;
   }
 
+  /// The cells of [board] that have something on them.
+  static Iterable<CellView> filledCellsOf(BoardView board) => board.cells.where(
+    (cell) =>
+        cell.color.isPresent || cell.label.isPresent || cell.layers.isNotEmpty,
+  );
+
   /// The cells of [board] with chips, from the top row down.
   static List<CellView> _pilesOf(BoardView board) => [
     for (final cell in board.cells)

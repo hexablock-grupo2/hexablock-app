@@ -1,17 +1,14 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexablock_app/frameworks/presentation/game/game_launch.dart';
-import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 
 import '../../../support/board_tap.dart';
 import '../../../support/carry.dart';
 import '../../../support/game_fakes.dart';
-import '../../../support/pump_screen.dart';
+import '../../../support/game_stage.dart';
 
 /// Two rows of three cells, with nothing on them.
 const _board = BoardView([
@@ -70,51 +67,11 @@ GameScreenState _state({
   canUndo: true,
 );
 
-/// A [GameScreen], what was heard and how the phone buzzed.
-class _Stage {
-  _Stage(this.tester);
-
-  final WidgetTester tester;
-  final List<String> heard = [];
-  final List<Object?> buzzes = [];
-  late FakeGameViewModel game;
-
-  Future<void> open({GameScreenState? state, Size size = smallPhone}) async {
-    final messenger = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'HapticFeedback.vibrate') {
-          buzzes.add(call.arguments);
-        }
-        return null;
-      });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    game = FakeGameViewModel(state ?? _state());
-    await pumpScreen(
-      tester,
-      GameScreen(
-        viewModel: game,
-        launch: const ShowRunningGame(),
-        onFinished: (_) {},
-        onExit: () {},
-        playSound: heard.add,
-      ),
-      size: size,
-    );
-  }
-
-  /// What screen readers were told since the last time.
-  List<String> announced() => [
-    for (final said in tester.takeAnnouncements()) said.message,
-  ];
-}
-
 void main() {
   group('the outline', () {
     testWidgets('should_be_solid_when_the_piece_fits', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
 
       // Act
@@ -135,7 +92,7 @@ void main() {
 
     testWidgets('should_be_dashed_when_the_piece_does_not_fit', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
 
       // Act
@@ -149,7 +106,7 @@ void main() {
 
     testWidgets('should_move_when_the_piece_moves', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: 1);
 
@@ -168,7 +125,7 @@ void main() {
 
     testWidgets('should_hide_when_the_piece_is_over_nothing', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 0, r: 0);
 
@@ -183,8 +140,8 @@ void main() {
 
     testWidgets('should_hide_when_the_game_was_not_asked', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
-      await stage.open(state: _state(allowed: const AllowedGestures()));
+      final stage = GameStage(tester, _state(allowed: const AllowedGestures()));
+      await stage.open();
 
       // Act
       final gesture = await carryPiece(tester, q: 0, r: 0);
@@ -197,7 +154,7 @@ void main() {
 
     testWidgets('should_hide_when_the_piece_is_dropped', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 0, r: 0);
 
@@ -213,9 +170,9 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final stage = _Stage(tester);
-      await stage.open(
-        state: _state(
+      final stage = GameStage(
+        tester,
+        _state(
           items: const [_offAnchor],
           allowed: AllowedGestures(
             // ignore: prefer_const_constructors
@@ -223,6 +180,7 @@ void main() {
           ),
         ),
       );
+      await stage.open();
 
       // Act
       final gesture = await carryPiece(tester, q: 1, r: -1);
@@ -242,7 +200,7 @@ void main() {
   group('a drop', () {
     testWidgets('should_place_the_piece_when_it_fits', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: 0);
 
@@ -259,7 +217,7 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: 1);
       final size = outlineOf(tester).cellSize;
@@ -281,12 +239,10 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: 1);
-      stage
-        ..heard.clear()
-        ..buzzes.clear();
+      stage.forget();
 
       // Act
       await gesture.up();
@@ -302,10 +258,10 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: -1);
-      stage.heard.clear();
+      stage.forget();
 
       // Act
       await gesture.up();
@@ -320,7 +276,7 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       final gesture = await carryPiece(tester, q: 1, r: 1);
 
@@ -337,15 +293,16 @@ void main() {
       'should_leave_the_sound_to_the_game_when_it_refuses_an_unknown_drop',
       (tester) async {
         // Arrange
-        final stage = _Stage(tester);
-        await stage.open(state: _state(allowed: const AllowedGestures()));
+        final stage = GameStage(
+          tester,
+          _state(allowed: const AllowedGestures()),
+        );
+        await stage.open();
         stage.game.playFailure = AppError.rejected(
           const RejectionReason('piece-does-not-fit'),
         );
         final gesture = await carryPiece(tester, q: 0, r: 0);
-        stage
-          ..heard.clear()
-          ..buzzes.clear();
+        stage.forget();
 
         // Act
         await gesture.up();
@@ -362,7 +319,7 @@ void main() {
 
     testWidgets('should_show_a_card_when_saving_fails', (tester) async {
       // Arrange
-      final stage = _Stage(tester);
+      final stage = GameStage(tester, _state());
       await stage.open();
       stage.game.playFailure = const AppError.storageUnavailable();
       final gesture = await carryPiece(tester, q: 0, r: 0);

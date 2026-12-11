@@ -5,6 +5,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../rendering/animated_board_painter.dart';
+import '../../rendering/cell_painter.dart';
 import '../../rendering/ending_board_painter.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../theme/hexa_theme.dart';
@@ -24,6 +25,7 @@ class TurnAnimator extends StatefulWidget {
     required this.onCue,
     required this.onEnd,
     this.ending = const Optional.empty(),
+    this.nudge = Offset.zero,
   });
 
   /// The real board: the one after the turn.
@@ -49,6 +51,9 @@ class TurnAnimator extends StatefulWidget {
 
   /// How the game ended, if it did: shown once its last turn was.
   final Optional<BoardEnding> ending;
+
+  /// How far the pieces are pushed from their cells, in hexagon sizes.
+  final Offset nudge;
 
   @override
   State<TurnAnimator> createState() => TurnAnimatorState();
@@ -204,7 +209,16 @@ class TurnAnimatorState extends State<TurnAnimator>
         layout: layout,
         lessMotion: lessMotion,
       ),
-      Empty() => HexBoardPainter(board: widget.board, theme: tokens),
+      Empty() => HexBoardPainter(
+        board: widget.board,
+        theme: tokens,
+        poses: widget.nudge == Offset.zero
+            ? const {}
+            : {
+                for (final cell in HexBoardPainter.filledCellsOf(widget.board))
+                  (cell.q, cell.r): CellPose(offset: widget.nudge),
+              },
+      ),
     };
     return Stack(
       clipBehavior: Clip.none,

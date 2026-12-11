@@ -73,15 +73,17 @@ final class FakeGestureMapper
       };
 }
 
+/// Shows a tray of items that all look like [shape].
 final class FakePanelMapper implements IGamePanelMapper<FakeState> {
+  FakePanelMapper({this.shape = BoardView.empty});
+
+  final BoardView shape;
+
   @override
   PanelView toPanel(FakeState state, Optional<int> selectedTray) => PanelView(
     tray: TrayView('tray.pieces', [
       for (var i = 0; i < state.trayCount; i++)
-        TrayItemView(
-          shape: BoardView.empty,
-          selected: selectedTray == Optional.of(i),
-        ),
+        TrayItemView(shape: shape, selected: selectedTray == Optional.of(i)),
     ]),
     stats: const [],
   );
@@ -164,6 +166,23 @@ final class FakeTurnAnimations implements ITurnAnimationMapper<FakeState> {
   Set<String> sounds() => const {};
 }
 
+/// Answers every check with [allows], and remembers the moves of each one.
+final class FakeMoveCheck
+    implements IQueryService<CheckMoves<FakeMove>, List<bool>> {
+  FakeMoveCheck(this.allows);
+
+  final bool Function(FakeMove move) allows;
+  final List<List<FakeMove>> checks = [];
+
+  @override
+  Future<Result<List<bool>, AppError>> execute(
+    CheckMoves<FakeMove> query,
+  ) async {
+    checks.add(query.moves);
+    return Success([for (final move in query.moves) allows(move)]);
+  }
+}
+
 /// A use case that answers when the test says so, to hold an action in
 /// flight.
 final class GatedCommand<TIn, TOut>
@@ -208,7 +227,7 @@ final class OutOfOrderQuery<TIn, TOut>
 
 typedef FakeResponse = ActiveGameResponse<FakeState>;
 
-/// The six use cases of the fake game, each one a scripted answer.
+/// The use cases of the fake game, each one a scripted answer.
 final class FakeGame {
   FakeGame({
     ScriptedCommand<StartGame, FakeResponse>? start,
@@ -234,10 +253,12 @@ final class FakeGame {
   final ScriptedCommand<GetActiveGame, Optional<FakeResponse>> getActive;
 
   /// The use cases, with [movesBy] and [pausesBy] in place of the scripted
-  /// move and pause commands when given.
+  /// move and pause commands when given. Without [checksBy], every move is
+  /// allowed.
   GameUseCases<FakeMove, FakeState> useCases({
     ICommandService<ApplyMove<FakeMove>, FakeResponse>? movesBy,
     ICommandService<SetPaused, FakeResponse>? pausesBy,
+    IQueryService<CheckMoves<FakeMove>, List<bool>>? checksBy,
   }) => GameUseCases(
     start: start,
     applyMove: movesBy ?? applyMove,
@@ -245,6 +266,7 @@ final class FakeGame {
     redo: redo,
     setPaused: pausesBy ?? setPaused,
     getActive: getActive,
+    checkMoves: checksBy ?? FakeMoveCheck((_) => true),
   );
 
   static ScriptedCommand<TIn, FakeResponse> _answering<TIn>(

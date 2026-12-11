@@ -100,6 +100,21 @@ void main() {
           hasLength(1),
         );
       });
+
+      appTest('should_log_only_how_many_when_the_moves_are_checked', (
+        rig,
+      ) async {
+        // Arrange
+        await rig.open();
+
+        // Act
+        await script.start(rig);
+
+        // Assert
+        final lines = rig.logger.lines.where((l) => l.startsWith('CheckMoves'));
+        expect(lines.first, matches(r' started: \d+ moves$'));
+        expect(lines.last, matches(r' succeeded in \d+ ms: \d+ allowed$'));
+      });
     });
   }
 

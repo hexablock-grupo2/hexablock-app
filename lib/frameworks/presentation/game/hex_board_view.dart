@@ -136,7 +136,8 @@ class HexBoardViewState extends State<HexBoardView>
   /// The outline of the cells where the carried piece would land.
   Widget _outline(HexLayout layout, HexaTheme tokens) =>
       switch (widget.drag.piece) {
-        Present(value: CarriedPiece(:final landing)) when landing.isShown =>
+        Present(value: CarriedPiece(:final landing))
+            when widget.drag.showsLanding =>
           CustomPaint(
             painter: OutlinePainter(
               centers: [

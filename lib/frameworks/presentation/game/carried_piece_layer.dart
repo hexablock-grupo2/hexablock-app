@@ -31,10 +31,9 @@ class CarriedPieceLayer extends StatelessWidget {
   }
 
   Widget _draw(CarriedPiece piece, HexaTheme tokens) {
-    final landing = piece.landing;
-    final place = piece.place;
+    final place = drag.drawnPlaceOf(piece);
     return CustomPaint(
-      foregroundPainter: landing.isShown
+      foregroundPainter: drag.showsLanding
           ? OutlinePainter(
               centers: [
                 for (final cell in piece.shape.cells)
@@ -42,13 +41,13 @@ class CarriedPieceLayer extends StatelessWidget {
                       Offset(0, CellPainter.topOf(cell) * place.size),
               ],
               cellSize: place.size,
-              fits: landing.fits,
+              fits: piece.landing.fits,
               cues: tokens.cues,
               filled: false,
             )
           : null,
       child: Opacity(
-        opacity: landing.isShown ? _opacityOverBoard : 1,
+        opacity: drag.showsLanding ? _opacityOverBoard : 1,
         child: CustomPaint(
           size: Size.infinite,
           painter: HexBoardPainter(

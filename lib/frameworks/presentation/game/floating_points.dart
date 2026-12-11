@@ -81,7 +81,7 @@ class _FloatingPointsState extends State<FloatingPoints>
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: Opacity(
-                  opacity: p < 0.7 ? 1 : (1 - p) / 0.3,
+                  opacity: math.min(1, (1 - p) / 0.3),
                   child: child,
                 ),
               ),
@@ -101,7 +101,7 @@ class _OutlinedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final cues = Theme.of(context).extension<HexaTheme>()!.cues;
     const style = TextStyle(fontSize: 24, fontWeight: FontWeight.w900);
     return Stack(
       children: [
@@ -109,13 +109,13 @@ class _OutlinedText extends StatelessWidget {
           text,
           style: style.copyWith(
             foreground: Paint()
-              ..color = tokens.onAccent
+              ..color = cues.pointsEdge
               ..style = PaintingStyle.stroke
               ..strokeWidth = 5
               ..strokeJoin = StrokeJoin.round,
           ),
         ),
-        Text(text, style: style.copyWith(color: tokens.accent)),
+        Text(text, style: style.copyWith(color: cues.points)),
       ],
     );
   }

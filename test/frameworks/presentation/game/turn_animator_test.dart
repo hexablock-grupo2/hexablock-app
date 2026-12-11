@@ -84,7 +84,13 @@ class _Stage {
   _Stage(this.tester);
 
   final WidgetTester tester;
-  final _shown = ValueNotifier((_old, const Optional<TurnAnimation>.empty()));
+
+  /// The new object makes every value different, so an equal turn is told too.
+  final _shown = ValueNotifier((
+    _old,
+    const Optional<TurnAnimation>.empty(),
+    Object(),
+  ));
   final _animator = GlobalKey<TurnAnimatorState>();
   final List<String> heard = [];
   int ends = 0;
@@ -93,7 +99,7 @@ class _Stage {
   Future<void> open([
     Optional<TurnAnimation> first = const Optional.empty(),
   ]) async {
-    _shown.value = (_old, first);
+    _shown.value = (_old, first, Object());
     await pumpScreen(
       tester,
       Scaffold(
@@ -125,7 +131,7 @@ class _Stage {
     Optional<TurnAnimation> turn, {
     int ms = 0,
   }) async {
-    _shown.value = (board, turn);
+    _shown.value = (board, turn, Object());
     await tester.pump();
     await tester.pump(_ms(ms));
   }
@@ -160,7 +166,7 @@ void main() {
       await stage.open();
 
       // Act
-      await stage.show(_new, _turn(), ms: 400);
+      await stage.show(_new, _turn(), ms: 401);
       await tester.pump();
 
       // Assert

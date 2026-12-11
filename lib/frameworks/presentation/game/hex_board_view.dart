@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../rendering/ending_board_painter.dart';
 import '../../rendering/hex_board_painter.dart';
+import '../../rendering/hex_layout.dart';
+import '../../rendering/outline_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
+import 'landing.dart';
 import 'turn_animator.dart';
 
 /// The board of every variant: it draws [board] and the turns played on it
@@ -19,6 +22,7 @@ class HexBoardView extends StatefulWidget {
     super.key,
     required this.board,
     required this.onGesture,
+    required this.onDrop,
     required this.onCue,
     this.animation = const Optional.empty(),
     this.points = 0,
@@ -26,6 +30,7 @@ class HexBoardView extends StatefulWidget {
     this.ending = const Optional.empty(),
     this.enabled = true,
     this.trayShapes = const [],
+    this.allowed = const AllowedGestures(),
   });
 
   static void _ignore() {}
@@ -33,13 +38,13 @@ class HexBoardView extends StatefulWidget {
   /// Below this speed a drag is not a swipe (logical pixels per second).
   static const double minSwipeSpeed = 200;
 
-  /// How see-through the preview of a dragged piece is.
-  static const double previewOpacity = 0.55;
-
   final BoardView board;
 
   /// Receives the gesture the player made.
   final void Function(BoardGesture gesture) onGesture;
+
+  /// Called when a tray item is let go over the board.
+  final void Function(Landing landing) onDrop;
 
   /// How the last turn is shown, and the points it won.
   final Optional<TurnAnimation> animation;
@@ -59,8 +64,11 @@ class HexBoardView extends StatefulWidget {
 
   /// The shapes of the tray items, by index, as offsets from the cell they
   /// are dropped on. While one is dragged over the board, the cells it would
-  /// cover are previewed, because the finger hides them.
+  /// cover are outlined.
   final List<BoardView> trayShapes;
+
+  /// What the game would say to each gesture.
+  final AllowedGestures allowed;
 
   @override
   State<HexBoardView> createState() => _HexBoardViewState();
@@ -69,45 +77,37 @@ class HexBoardView extends StatefulWidget {
 class _HexBoardViewState extends State<HexBoardView> {
   final _animator = GlobalKey<TurnAnimatorState>();
 
-  /// The tray item being dragged over the board and the cell under it.
-  int? _dragged;
-  (int, int)? _hover;
+  /// Where the tray item being dragged over the board would land.
+  Optional<Landing> _landing = const Optional.empty();
 
   void _play(BoardGesture gesture) {
     _animator.currentState?.finish();
     widget.onGesture(gesture);
   }
 
-  void _clearPreview() {
-    if (_dragged != null || _hover != null) {
-      setState(() {
-        _dragged = null;
-        _hover = null;
-      });
+  void _show(Optional<Landing> landing) {
+    if (_landing != landing) {
+      setState(() => _landing = landing);
     }
   }
 
-  /// The shape of the dragged item moved onto the hovered cell.
-  BoardView? _preview() {
-    final index = _dragged;
-    final hover = _hover;
-    if (index == null ||
-        hover == null ||
-        index < 0 ||
-        index >= widget.trayShapes.length) {
-      return null;
-    }
-    return BoardView([
-      for (final cell in widget.trayShapes[index].cells)
-        CellView(
-          q: cell.q + hover.$1,
-          r: cell.r + hover.$2,
-          color: cell.color,
-          label: cell.label,
-          layers: cell.layers,
-        ),
-    ]);
-  }
+  /// Where the dragged item lands when the finger is at [point].
+  Optional<Landing> _landingAt(
+    DragTargetDetails<int> details,
+    Offset point,
+    HexLayout layout,
+  ) => details.data < widget.trayShapes.length
+      ? Optional.of(
+          Landing.at(
+            point,
+            index: details.data,
+            shape: widget.trayShapes[details.data],
+            board: widget.board,
+            layout: layout,
+            allowed: widget.allowed,
+          ),
+        )
+      : const Optional.empty();
 
   @override
   Widget build(BuildContext context) {
@@ -130,34 +130,24 @@ class _HexBoardViewState extends State<HexBoardView> {
           final size = constraints.biggest;
           // The same layout the painter computes, so taps hit the drawn cells.
           final layout = HexBoardPainter.layoutFor(board, size);
-          final preview = _preview();
           return DragTarget<int>(
             onWillAcceptWithDetails: (_) => widget.enabled,
             onMove: (details) {
               final box = context.findRenderObject()! as RenderBox;
-              final over = HexBoardPainter.cellAt(
-                board,
-                layout,
-                box.globalToLocal(details.offset),
+              _show(
+                _landingAt(details, box.globalToLocal(details.offset), layout),
               );
-              if (_dragged != details.data || _hover != over) {
-                setState(() {
-                  _dragged = details.data;
-                  _hover = over;
-                });
-              }
             },
-            onLeave: (_) => _clearPreview(),
+            onLeave: (_) => _show(const Optional.empty()),
             onAcceptWithDetails: (details) {
-              _clearPreview();
+              _show(const Optional.empty());
               final box = context.findRenderObject()! as RenderBox;
-              final hex = HexBoardPainter.cellAt(
-                board,
-                layout,
-                box.globalToLocal(details.offset),
-              );
-              if (hex != null) {
-                _play(PlaceTrayItem(details.data, hex.$1, hex.$2));
+              final point = box.globalToLocal(details.offset);
+              if (_landingAt(details, point, layout) case Present(
+                :final value,
+              )) {
+                _animator.currentState?.finish();
+                widget.onDrop(value);
               }
             },
             builder: (context, candidates, rejected) => GestureDetector(
@@ -195,16 +185,17 @@ class _HexBoardViewState extends State<HexBoardView> {
                     onEnd: widget.onTurnShown,
                     ending: widget.ending,
                   ),
-                  if (preview != null)
-                    Opacity(
-                      opacity: HexBoardView.previewOpacity,
-                      child: CustomPaint(
-                        size: size,
-                        painter: HexBoardPainter(
-                          board: preview,
-                          theme: tokens,
-                          layout: layout,
-                        ),
+                  if (_landing case Present(value: final landing)
+                      when landing.isShown)
+                    CustomPaint(
+                      painter: OutlinePainter(
+                        centers: [
+                          for (final (q, r) in landing.cells)
+                            layout.centerOf(q, r),
+                        ],
+                        cellSize: layout.size,
+                        fits: landing.fits,
+                        cues: tokens.cues,
                       ),
                     ),
                 ],

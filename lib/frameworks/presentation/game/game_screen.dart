@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -22,6 +23,7 @@ import 'game_hud.dart';
 import 'game_launch.dart';
 import 'game_tray.dart';
 import 'hex_board_view.dart';
+import 'landing.dart';
 import 'pause_menu_screen.dart';
 
 /// The one game screen, the same for every variant. Everything that belongs to
@@ -41,6 +43,9 @@ class GameScreen extends StatefulWidget {
   });
 
   static void _silent(String sound) {}
+
+  /// The sound of a move that the game would refuse.
+  static const String refusedSound = 'rejected';
 
   final IGameViewModel viewModel;
 
@@ -213,18 +218,70 @@ class _GameScreenState extends State<GameScreen>
     if (ignored || !mounted) {
       return;
     }
+    _showText(_reasonOf(error));
+  }
+
+  String _reasonOf(AppError error) {
     final l10n = AppLocalizations.of(context);
-    _showText(errorTextOrNull(l10n, error) ?? l10n.gameMoveRejected);
+    return errorTextOrNull(l10n, error) ?? l10n.gameMoveRejected;
   }
 
   void _showText(String text) {
     AlertLayer.of(context).show(text);
   }
 
-  Future<void> _run(Future<Result<GameScreenState, AppError>> action) async {
+  /// Plays a gesture of the player. One that the game would refuse is not
+  /// played.
+  Future<void> _play(BoardGesture gesture) async {
+    if (_game.state.allowed.answerTo(gesture) == GestureAnswer.refused) {
+      _refuse();
+    } else {
+      await _run(_game.play(gesture), onRefused: _showRefusal);
+    }
+  }
+
+  /// A tray item was let go at [landing].
+  Future<void> _drop(Landing landing) async {
+    if (landing.answer == GestureAnswer.refused) {
+      _refuse();
+    } else {
+      await _play(landing.gesture);
+    }
+  }
+
+  /// The player tried a move that the game would refuse.
+  void _refuse() {
+    widget.playSound(GameScreen.refusedSound);
+    _showRefusal(AppLocalizations.of(context).gameMoveRejected);
+  }
+
+  /// Tells that a move was refused, without a card: the phone buzzes and a
+  /// screen reader says [why]. When the game itself refused, the sound was
+  /// already heard.
+  void _showRefusal(String why) {
+    unawaited(buzzPhone(Buzz.medium));
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        why,
+        Directionality.of(context),
+      ),
+    );
+  }
+
+  /// Shows why [action] fails, if it does. When the rules refuse it, that is
+  /// told with [onRefused] instead, if given.
+  Future<void> _run(
+    Future<Result<GameScreenState, AppError>> action, {
+    void Function(String why)? onRefused,
+  }) async {
     try {
       if (await action case Failure(:final error)) {
-        _showFailure(error);
+        if (mounted && onRefused != null && error.isRefusal) {
+          onRefused(_reasonOf(error));
+        } else {
+          _showFailure(error);
+        }
       }
     } on Object {
       // The game threw instead of answering: tell the player, do not crash.
@@ -314,10 +371,9 @@ class _GameScreenState extends State<GameScreen>
             ending: s.finished
                 ? Optional.of(BoardEnding(won: _won, time: _end.time))
                 : const Optional.empty(),
-            onGesture: (gesture) => _run(_game.play(gesture)),
+            onGesture: _play,
+            onDrop: _drop,
             onSelect: _game.selectTrayItem,
-            onRotate: (index, {required clockwise}) =>
-                _run(_game.play(RotateTrayItem(index, clockwise: clockwise))),
           ),
         ),
         if (s.finished)
@@ -367,8 +423,8 @@ class _GameBody extends StatelessWidget {
     required this.onTurnShown,
     required this.ending,
     required this.onGesture,
+    required this.onDrop,
     required this.onSelect,
-    required this.onRotate,
   });
 
   /// In portrait, the most of the height that the values above the board and
@@ -390,8 +446,8 @@ class _GameBody extends StatelessWidget {
   final VoidCallback onTurnShown;
   final Optional<BoardEnding> ending;
   final void Function(BoardGesture gesture) onGesture;
+  final void Function(Landing landing) onDrop;
   final void Function(Optional<int> index) onSelect;
-  final void Function(int index, {required bool clockwise}) onRotate;
 
   bool get _acting => !state.busy && !state.paused && !state.finished;
 
@@ -411,7 +467,9 @@ class _GameBody extends StatelessWidget {
     ending: ending,
     enabled: _acting,
     onGesture: onGesture,
+    onDrop: onDrop,
     trayShapes: [for (final item in state.panel.tray.items) item.shape],
+    allowed: state.allowed,
   );
 
   Widget _values(BuildContext context) {
@@ -460,7 +518,8 @@ class _GameBody extends StatelessWidget {
     enabled: _acting,
     direction: direction,
     onSelect: onSelect,
-    onRotate: onRotate,
+    onRotate: (index, {required clockwise}) =>
+        onGesture(RotateTrayItem(index, clockwise: clockwise)),
   );
 
   bool get _hasTray => state.panel.tray.items.isNotEmpty;

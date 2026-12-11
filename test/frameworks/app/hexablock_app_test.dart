@@ -18,6 +18,22 @@ void main() {
     expect(Theme.of(context).extension<HexaTheme>(), HexaTheme.dark);
   });
 
+  testWidgets('should_not_show_the_debug_label_when_the_app_opens', (
+    tester,
+  ) async {
+    // Arrange
+    const app = HexaBlockApp(home: Scaffold());
+
+    // Act
+    await tester.pumpWidget(app);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(CheckedModeBanner), findsNothing);
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.debugShowCheckedModeBanner, isFalse);
+  });
+
   testWidgets('should_use_chosen_language_when_locale_is_given', (
     tester,
   ) async {

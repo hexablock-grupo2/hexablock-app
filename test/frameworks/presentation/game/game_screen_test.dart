@@ -10,6 +10,7 @@ import 'package:hexablock_app/frameworks/presentation/game/game_launch.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_tray.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
+import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1533,7 +1534,7 @@ void main() {
       await tapBoardCell(tester, 0, 0);
 
       // Assert
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(AlertLayer.cardKey), findsNothing);
     });
 
     testWidgets('should_say_nothing_when_another_action_is_running', (
@@ -1548,7 +1549,7 @@ void main() {
       await tapBoardCell(tester, 0, 0);
 
       // Assert
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byKey(AlertLayer.cardKey), findsNothing);
     });
 
     testWidgets('should_show_the_storage_text_when_the_device_cannot_save', (

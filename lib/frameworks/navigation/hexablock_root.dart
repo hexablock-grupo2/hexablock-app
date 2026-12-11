@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/hexablock_app.dart';
 import '../presentation/home/home_screen.dart';
+import '../presentation/widgets/alert_layer.dart';
 import '../presentation/widgets/observed_builder.dart';
 import 'app_dependencies.dart';
 import 'app_navigator.dart';
@@ -23,7 +24,7 @@ class HexaBlockRoot extends StatefulWidget {
 
 class _HexaBlockRootState extends State<HexaBlockRoot> {
   final _navigatorKey = GlobalKey<NavigatorState>();
-  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _alertKey = GlobalKey<AlertLayerState>();
   late final AppNavigator _navigator;
 
   @override
@@ -32,7 +33,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
     _navigator = AppNavigator(
       dependencies: widget.dependencies,
       navigatorKey: _navigatorKey,
-      messengerKey: _messengerKey,
+      alertKey: _alertKey,
     );
   }
 
@@ -49,7 +50,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
         return HexaBlockApp(
           locale: locale,
           navigatorKey: _navigatorKey,
-          scaffoldMessengerKey: _messengerKey,
+          alertKey: _alertKey,
           navigatorObservers: [_navigator.observer, _navigator.routes],
           home: HomeScreen(
             viewModel: dependencies.home,

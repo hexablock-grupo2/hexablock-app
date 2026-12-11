@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations_delegates.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../l10n/supported_locales.dart';
+import '../presentation/widgets/alert_layer.dart';
 import '../theme/hexa_theme.dart';
 
 /// App shell: theme, languages and the first screen. What [home] is and
@@ -13,7 +14,7 @@ class HexaBlockApp extends StatelessWidget {
     required this.home,
     this.locale,
     this.navigatorKey,
-    this.scaffoldMessengerKey,
+    this.alertKey,
     this.navigatorObservers = const [],
   });
 
@@ -22,7 +23,9 @@ class HexaBlockApp extends StatelessWidget {
   /// Chosen language; null follows the device.
   final Locale? locale;
   final GlobalKey<NavigatorState>? navigatorKey;
-  final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
+
+  /// Key of the layer that shows the alert cards above every screen.
+  final GlobalKey<AlertLayerState>? alertKey;
 
   /// Watchers of the route changes.
   final List<NavigatorObserver> navigatorObservers;
@@ -30,13 +33,15 @@ class HexaBlockApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: buildHexaThemeData(),
       locale: locale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       navigatorKey: navigatorKey,
-      scaffoldMessengerKey: scaffoldMessengerKey,
+      builder: (context, child) =>
+          AlertLayer(key: alertKey, child: child ?? const SizedBox.shrink()),
       navigatorObservers: navigatorObservers,
       home: home,
     );

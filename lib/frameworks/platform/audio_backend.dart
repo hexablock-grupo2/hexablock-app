@@ -1,3 +1,5 @@
+import 'package:hexa_common/hexa_common.dart';
+
 /// What [PluginSoundPlayer] needs from an audio plugin, so the plugin can be
 /// swapped for a fake in the tests.
 ///
@@ -30,4 +32,25 @@ abstract interface class AudioBackend {
   /// Sets the volume, from 0 to 1, of the loop that plays and of everything
   /// this backend plays next.
   Future<void> setVolume(double volume);
+}
+
+/// An [AudioBackend] made for one loop, as [SeamlessMusic] needs it.
+abstract interface class LoopBackend implements AudioBackend {
+  /// How far the loop is, or nothing when the device does not know.
+  Future<Optional<LoopProgress>> progress();
+
+  /// Stops everything and frees the player of the loop. The backend is not
+  /// used again.
+  Future<void> dispose();
+}
+
+/// How long a loop lasts and where it is now.
+final class LoopProgress {
+  const LoopProgress({required this.length, required this.position});
+
+  final Duration length;
+  final Duration position;
+
+  /// How long until the loop starts again.
+  Duration get left => length - position;
 }

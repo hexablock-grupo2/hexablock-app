@@ -239,6 +239,13 @@ class AppRig {
       if (file.startsWith('sfx/')) file.substring('sfx/'.length),
   ];
 
+  /// Tells the app how long the music is and where it is now.
+  void setMusicTime({required Duration length, required Duration position}) {
+    _audio
+      ..length = length
+      ..position = position;
+  }
+
   /// The calls of [method] to the players of the music, or of the effects.
   int musicCalls(String method) => _calls(method, 'music/');
   int effectCalls(String method) => _calls(method, 'sfx/');

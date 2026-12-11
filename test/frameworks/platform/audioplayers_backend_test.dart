@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_common/hexa_common.dart';
+import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
 import 'package:hexablock_app/frameworks/platform/audioplayers_backend.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 
@@ -24,10 +26,9 @@ void main() {
   group('AudioplayersBackend files', () {
     test('should_load_the_bundled_file_when_given_its_pubspec_path', () async {
       // Arrange
-      final backend = AudioplayersBackend();
 
       // Act
-      final uri = await backend.cache.load(effect);
+      final uri = await AudioplayersBackend.cache.load(effect);
 
       // Assert
       final header = File.fromUri(uri).readAsBytesSync().sublist(0, 4);
@@ -36,21 +37,37 @@ void main() {
 
     test('should_write_the_same_file_when_the_app_is_opened_again', () async {
       // Arrange
-      final before = await AudioplayersBackend().cache.load(music);
+      final before = await AudioplayersBackend.cache.load(music);
+      AudioplayersBackend.cache.loadedFiles.clear();
 
       // Act
-      final after = await AudioplayersBackend().cache.load(music);
+      final after = await AudioplayersBackend.cache.load(music);
 
       // Assert
       expect(after, before);
     });
 
+    test(
+      'should_not_write_the_file_again_when_another_backend_plays_it',
+      () async {
+        // Arrange
+        await AudioplayersBackend().playLooped(music);
+        final file = File.fromUri(await AudioplayersBackend.cache.load(music));
+        file.writeAsStringSync('it is being played');
+
+        // Act
+        await AudioplayersBackend().playLooped(music);
+
+        // Assert
+        expect(file.readAsStringSync(), 'it is being played');
+      },
+    );
+
     test('should_load_the_music_track_when_given_its_pubspec_path', () async {
       // Arrange
-      final backend = AudioplayersBackend();
 
       // Act
-      final uri = await backend.cache.load(music);
+      final uri = await AudioplayersBackend.cache.load(music);
 
       // Assert
       final header = File.fromUri(uri).readAsBytesSync().sublist(0, 4);
@@ -211,6 +228,99 @@ void main() {
         expect(platform.callsOf('resume'), isEmpty);
       },
     );
+  });
+
+  group('AudioplayersBackend progress and dispose', () {
+    test('should_tell_how_far_the_loop_is_when_the_device_knows', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+      platform
+        ..length = const Duration(seconds: 85)
+        ..position = const Duration(seconds: 60);
+
+      // Act
+      final progress = await backend.progress();
+
+      // Assert
+      expect(progress, isA<Present<LoopProgress>>());
+      final value = (progress as Present<LoopProgress>).value;
+      expect(value.length, const Duration(seconds: 85));
+      expect(value.left, const Duration(seconds: 25));
+    });
+
+    test('should_tell_nothing_when_the_device_does_not_know', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+
+      // Act
+      final progress = await backend.progress();
+
+      // Assert
+      expect(progress, const Optional<LoopProgress>.empty());
+    });
+
+    test('should_tell_nothing_when_no_loop_plays', () async {
+      // Arrange
+      platform
+        ..length = const Duration(seconds: 85)
+        ..position = Duration.zero;
+
+      // Act
+      final progress = await AudioplayersBackend().progress();
+
+      // Assert
+      expect(progress, const Optional<LoopProgress>.empty());
+    });
+
+    test('should_stop_and_free_the_player_when_disposed', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.playLooped(music);
+
+      // Act
+      await backend.dispose();
+
+      // Assert
+      expect(platform.callsOf('stop'), hasLength(1));
+      expect(platform.callsOf('dispose'), hasLength(1));
+    });
+
+    test('should_not_sound_when_disposed_while_the_music_prepares', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      final release = platform.hold('setReleaseMode');
+      final playing = backend.playLooped(music);
+      await platform.untilCalled('setReleaseMode');
+
+      // Act
+      await backend.dispose();
+      release();
+      await playing;
+
+      // Assert
+      expect(platform.callsOf('resume'), isEmpty);
+      expect(platform.callsOf('dispose'), hasLength(1));
+    });
+
+    // The plugin answers such a play with an error.
+    test('should_not_sound_when_disposed_while_the_file_loads', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      final release = platform.hold('setSourceUrl');
+      final playing = backend.playLooped(music);
+      final failing = expectLater(playing, throwsException);
+      await platform.untilCalled('setSourceUrl');
+
+      // Act
+      await backend.dispose();
+      release();
+      await failing;
+
+      // Assert
+      expect(platform.callsOf('resume'), isEmpty);
+    });
   });
 
   group('AudioplayersBackend pause and resume', () {

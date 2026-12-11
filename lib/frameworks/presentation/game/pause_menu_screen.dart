@@ -43,7 +43,7 @@ class PauseMenuScreen extends StatelessWidget {
                     l10n.pauseTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: tokens.accent,
+                      color: tokens.accentText,
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2,

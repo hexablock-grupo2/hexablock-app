@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexablock_app/frameworks/presentation/game/carried_piece_layer.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
 import 'package:hexablock_app/frameworks/presentation/game/piece_drag.dart';
+import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
+import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:hexablock_app/frameworks/rendering/outline_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,6 +57,19 @@ CarriedPiece? carriedPiece(WidgetTester tester) =>
       Present(:final value) => value,
       Empty() => null,
     };
+
+/// Where the carried piece is drawn.
+HexLayout drawnPiece(WidgetTester tester) => tester
+    .widgetList<CustomPaint>(
+      find.descendant(
+        of: find.byType(CarriedPieceLayer),
+        matching: find.byType(CustomPaint),
+      ),
+    )
+    .map((paint) => paint.painter)
+    .whereType<HexBoardPainter>()
+    .single
+    .layout!;
 
 /// The outline on the board.
 Finder findOutline() => find.descendant(

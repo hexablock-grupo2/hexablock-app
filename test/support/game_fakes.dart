@@ -114,6 +114,9 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   /// When set, [pause] waits for it before it answers.
   Future<void>? pauseGate;
 
+  /// When set, [play] waits for it before it answers.
+  Future<void>? playGate;
+
   /// When set, [start] and [continueGame] wait for it before they answer.
   Future<void>? startGate;
 
@@ -151,6 +154,9 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
   @override
   Future<Result<GameScreenState, AppError>> play(BoardGesture gesture) async {
     played.add(gesture);
+    if (playGate case final gate?) {
+      await gate;
+    }
     if (playThrows case final thrown?) {
       throw thrown;
     }

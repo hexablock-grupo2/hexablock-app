@@ -134,7 +134,13 @@ class _TrayItem extends StatelessWidget {
   final void Function(int index, {required bool clockwise}) onRotate;
 
   void _touch(PointerDownEvent event) {
-    drag.touch(index, pointer: event.pointer, at: event.position);
+    final slot = (event.position - event.localPosition) & _Piece.size;
+    drag.touch(
+      index,
+      pointer: event.pointer,
+      at: event.position,
+      slot: slot.deflate(_Piece.margin),
+    );
     if (!dragAxis.isPresent) {
       drag.lift(index, item.shape);
     }
@@ -182,9 +188,12 @@ class _TrayItem extends StatelessWidget {
                   onTap: enabled ? toggle : null,
                   child: ListenableBuilder(
                     listenable: drag,
-                    builder: (context, piece) => Opacity(
-                      opacity: drag.carries(index) ? 0.3 : 1,
-                      child: piece,
+                    builder: (context, piece) => Transform.translate(
+                      offset: Offset(drag.shakeOf(index), 0),
+                      child: Opacity(
+                        opacity: drag.carries(index) ? 0.3 : 1,
+                        child: piece,
+                      ),
                     ),
                     child: _Piece(item: item),
                   ),
@@ -221,20 +230,27 @@ class _TrayItem extends StatelessWidget {
 class _Piece extends StatelessWidget {
   const _Piece({required this.item});
 
+  static const Size size = Size(96, 72);
+
+  /// The room around the piece: the border and the padding.
+  static const double margin = _border + _padding;
+  static const double _border = 2;
+  static const double _padding = 6;
+
   final TrayItemView item;
 
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Container(
-      width: 96,
-      height: 72,
-      padding: const EdgeInsets.all(6),
+      width: size.width,
+      height: size.height,
+      padding: const EdgeInsets.all(_padding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         border: Border.all(
           color: item.selected ? tokens.accentText : Colors.transparent,
-          width: 2,
+          width: _border,
         ),
       ),
       child: CustomPaint(

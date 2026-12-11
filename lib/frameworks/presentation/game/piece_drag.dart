@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../rendering/hex_board_painter.dart';
 import '../../rendering/hex_layout.dart';
 import 'landing.dart';
 
@@ -55,41 +57,111 @@ class BoardSpot {
     final share = ((finger - (lowest - _comesDown)) / _comesDown).clamp(0, 1);
     return pickupLift - math.max(0, pickupLift - least) * share;
   }
-
-  /// Where a piece is drawn when the [finger] carries it: as big as on the
-  /// board and centred over the finger.
-  HexLayout placeOf(BoardView shape, Offset finger) => HexLayout.standing(
-    [for (final cell in shape.cells) (cell.q, cell.r)],
-    size: layout.size,
-    on: finger - Offset(0, liftAt(finger.dy)),
-  );
 }
 
 /// The tray item in the hand of the player.
 @immutable
 class CarriedPiece {
-  const CarriedPiece({
-    required this.index,
-    required this.shape,
-    required this.place,
-    required this.landing,
-  });
+  /// The tray item [index], of this [shape], carried by a [finger] over a
+  /// board: as big as on it, and centred over the finger.
+  factory CarriedPiece({
+    required int index,
+    required BoardView shape,
+    required Offset finger,
+    required BoardSpot spot,
+  }) {
+    final foot = finger - Offset(0, spot.liftAt(finger.dy));
+    final place = HexLayout.standing(
+      [for (final cell in shape.cells) (cell.q, cell.r)],
+      size: spot.layout.size,
+      on: foot,
+    );
+    final landing = Landing.at(
+      place.origin,
+      index: index,
+      shape: shape,
+      board: spot.board,
+      layout: spot.layout,
+      allowed: spot.allowed,
+    );
+    return CarriedPiece._(index, shape, foot, place, landing);
+  }
+
+  const CarriedPiece._(
+    this.index,
+    this.shape,
+    this._foot,
+    this.place,
+    this.landing,
+  );
 
   /// Its place in the tray.
   final int index;
 
   final BoardView shape;
 
-  /// Where it is drawn on the screen.
+  /// The middle of its bottom edge.
+  final Offset _foot;
+
+  /// Where it is on the screen.
   final HexLayout place;
 
   final Landing landing;
+
+  /// Its place when it is [scale] times as big.
+  HexLayout placeAt(double scale) => HexLayout(
+    size: place.size * scale,
+    origin: _foot + (place.origin - _foot) * scale,
+  );
 }
 
 /// The tray item that the player carries over the board, from the finger going
-/// down on it until the item lands or goes back. Only one finger carries.
+/// down on it until the item lands or is back in the tray. Only one finger
+/// carries.
 class PieceDrag extends ChangeNotifier {
-  PieceDrag({required this._board, required this._onLift});
+  PieceDrag({
+    required TickerProvider vsync,
+    required this._board,
+    required this._onLift,
+    required this._lessMotion,
+  }) : _clock = AnimationController(
+         vsync: vsync,
+         animationBehavior: AnimationBehavior.preserve,
+       ) {
+    _clock
+      ..addListener(notifyListeners)
+      ..addStatusListener((status) {
+        if (status.isCompleted) {
+          _endAnimation();
+        }
+      });
+  }
+
+  static const Duration _popTime = Duration(milliseconds: 130);
+  static const Duration _returnTime = Duration(milliseconds: 430);
+
+  /// The size of an item that pops up.
+  static final Animatable<double> _popScale = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 0.5, end: 1.07), weight: 75),
+    TweenSequenceItem(tween: Tween(begin: 1.07, end: 1.0), weight: 25),
+  ]).chain(CurveTween(curve: Curves.easeOut));
+
+  /// A refused item shakes first, and then goes to the tray.
+  static const double _shakeShare = 0.425;
+  static const List<double> _shakes = [0, -9, 9, -7, 5, 0];
+
+  static final Animatable<double> _shakeX = TweenSequence([
+    for (var i = 1; i < _shakes.length; i++)
+      TweenSequenceItem(
+        tween: Tween(begin: _shakes[i - 1], end: _shakes[i]),
+        weight: _shakeShare / (_shakes.length - 1),
+      ),
+    TweenSequenceItem(tween: ConstantTween(0.0), weight: 1 - _shakeShare),
+  ]).chain(CurveTween(curve: Curves.easeInOut));
+
+  static final Animatable<double> _wayBack = CurveTween(
+    curve: const Interval(_shakeShare, 1),
+  ).chain(CurveTween(curve: Curves.easeInOut));
 
   /// Finds the board, which moves when the phone turns.
   final Optional<BoardSpot> Function() _board;
@@ -97,34 +169,87 @@ class PieceDrag extends ChangeNotifier {
   /// Called when the player picks an item up.
   final VoidCallback _onLift;
 
+  /// Whether the player asked the phone to remove animations.
+  final bool Function() _lessMotion;
+
+  final AnimationController _clock;
+
   /// The finger that went down on a tray item, and where it is.
   Optional<int> _pointer = const Optional.empty();
   Offset _finger = Offset.zero;
+
+  /// The tray item it went down on, and the room of that item on the screen.
   int _index = 0;
+  Rect _slot = Rect.zero;
 
   /// Whether the finger moved enough to carry the item away.
   bool _moving = false;
 
-  /// Whether the item was let go and the game has not answered.
-  bool _waiting = false;
-
   Optional<CarriedPiece> _piece = const Optional.empty();
+  _Stage _stage = _Stage.held;
+
+  /// The tray item that shakes without having been carried.
+  Optional<int> _shaking = const Optional.empty();
 
   /// The item being carried, if any.
   Optional<CarriedPiece> get piece => _piece;
 
-  /// Whether the player carries the tray item [index].
+  /// Whether the player carries the tray item [index], or it is on its way
+  /// back.
   bool carries(int index) => switch (_piece) {
     Present(value: final piece) => piece.index == index,
     Empty() => false,
   };
 
-  /// A finger went down on the tray item [index].
-  void touch(int index, {required int pointer, required Offset at}) {
+  /// Whether the tray item [index] is in the hand of the player.
+  bool holds(int index) => carries(index) && _stage == _Stage.held;
+
+  /// Whether the cells under the carried item are outlined.
+  bool get showsLanding => switch (_piece) {
+    Present(value: final piece) =>
+      _stage != _Stage.goingBack && piece.landing.isShown,
+    Empty() => false,
+  };
+
+  /// Where [piece] is drawn now.
+  HexLayout drawnPlaceOf(CarriedPiece piece) {
+    if (!_clock.isAnimating) {
+      return piece.place;
+    }
+    final now = _clock.value;
+    if (_stage != _Stage.goingBack) {
+      return piece.placeAt(_popScale.transform(now));
+    }
+    final home = HexBoardPainter.layoutFor(piece.shape, _slot.size);
+    final way = _wayBack.transform(now);
+    final from = piece.place;
+    return HexLayout(
+      size: from.size + (home.size - from.size) * way,
+      origin:
+          Offset.lerp(from.origin, _slot.topLeft + home.origin, way)! +
+          Offset(_shakeX.transform(now), 0),
+    );
+  }
+
+  /// How far the tray item [index] is from its place because it shakes.
+  double shakeOf(int index) =>
+      _shaking == Optional.of(index) ? _shakeX.transform(_clock.value) : 0;
+
+  /// A finger went down on the tray item [index], drawn in [slot].
+  void touch(
+    int index, {
+    required int pointer,
+    required Offset at,
+    required Rect slot,
+  }) {
+    if (_stage == _Stage.goingBack) {
+      clear();
+    }
     if (!_pointer.isPresent && !_piece.isPresent) {
       _pointer = Optional.of(pointer);
       _finger = at;
       _index = index;
+      _slot = slot;
     }
   }
 
@@ -133,7 +258,9 @@ class PieceDrag extends ChangeNotifier {
     if (_pointer.isPresent && _index == index && !_piece.isPresent) {
       _hold(shape);
       if (_piece.isPresent) {
+        _shaking = const Optional.empty();
         _onLift();
+        _animate(_popTime);
       }
     }
   }
@@ -141,7 +268,7 @@ class PieceDrag extends ChangeNotifier {
   /// The tray item [index] leaves the tray.
   void startMoving(int index, BoardView shape) {
     lift(index, shape);
-    _moving = _moving || carries(index);
+    _moving = _moving || holds(index);
   }
 
   void moveFinger(int pointer, Offset to) {
@@ -160,64 +287,96 @@ class PieceDrag extends ChangeNotifier {
 
   /// Looks again at where the item would land.
   void refresh() {
-    if (_piece case Present(value: final piece) when !_waiting) {
+    if (_piece case Present(value: final piece) when _stage == _Stage.held) {
       _hold(piece.shape);
     }
   }
 
   /// The item was let go: it stays where it is until the game answers.
-  void wait() => _waiting = true;
+  void wait() => _stage = _Stage.waiting;
 
   /// The game answered.
   void answered() {
-    if (_waiting) {
+    if (_stage == _Stage.waiting) {
       clear();
+    }
+  }
+
+  /// The item cannot land: it shakes and goes back to the tray.
+  void goBack() {
+    if (!_piece.isPresent) {
+      return;
+    }
+    if (_lessMotion()) {
+      clear();
+    } else {
+      _freeFinger();
+      _stage = _Stage.goingBack;
+      _animate(_returnTime);
+    }
+  }
+
+  /// The tray item [index], which is in the tray, cannot land.
+  void shake(int index) {
+    if (!_piece.isPresent && !_lessMotion()) {
+      _shaking = Optional.of(index);
+      _animate(_returnTime);
     }
   }
 
   /// The drag of the tray item [index] ended without a drop.
   void cancel(int index) {
-    if (carries(index) && !_waiting) {
+    if (holds(index)) {
       clear();
     }
   }
 
   void clear() {
-    _pointer = const Optional.empty();
-    _moving = false;
-    _waiting = false;
+    _freeFinger();
+    _stage = _Stage.held;
     if (_piece.isPresent) {
       _piece = const Optional.empty();
+      _clock.stop();
       notifyListeners();
     }
   }
 
+  void _freeFinger() {
+    _pointer = const Optional.empty();
+    _moving = false;
+  }
+
   void _hold(BoardView shape) {
     if (_board() case Present(value: final spot)) {
-      final place = spot.placeOf(shape, _finger);
       _piece = Optional.of(
-        CarriedPiece(
-          index: _index,
-          shape: shape,
-          place: place,
-          landing: Landing.at(
-            place.origin,
-            index: _index,
-            shape: shape,
-            board: spot.board,
-            layout: spot.layout,
-            allowed: spot.allowed,
-          ),
-        ),
+        CarriedPiece(index: _index, shape: shape, finger: _finger, spot: spot),
       );
       notifyListeners();
     }
   }
 
+  void _animate(Duration time) {
+    if (!_lessMotion()) {
+      _clock.duration = time;
+      unawaited(_clock.forward(from: 0));
+    }
+  }
+
+  void _endAnimation() {
+    _shaking = const Optional.empty();
+    if (_stage == _Stage.goingBack) {
+      clear();
+    }
+  }
+
   @override
   void dispose() {
-    _pointer = const Optional.empty();
+    _freeFinger();
+    _stage = _Stage.held;
     _piece = const Optional.empty();
+    _clock.dispose();
     super.dispose();
   }
 }
+
+enum _Stage { held, waiting, goingBack }

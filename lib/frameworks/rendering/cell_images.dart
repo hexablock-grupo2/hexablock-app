@@ -46,7 +46,7 @@ abstract final class CellImages {
     required void Function(Canvas canvas, double size) paint,
   }) {
     if (!identical(theme, _theme) || _images.length >= _most) {
-      _clear();
+      clear();
       _theme = theme;
     }
     final pixels = blocks > 0 ? blocks : _pixelsFor(size);
@@ -110,7 +110,8 @@ abstract final class CellImages {
     return image;
   }
 
-  static void _clear() {
+  /// Throws every picture away. They are made again when they are needed.
+  static void clear() {
     for (final image in _images.values) {
       image.dispose();
     }

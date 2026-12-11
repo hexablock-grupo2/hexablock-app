@@ -10,8 +10,10 @@ import 'audio_backend.dart';
 /// new player and for a moment both are heard, one fading out and the other
 /// fading in.
 ///
-/// Each player repeats its track by itself, so if an overlap cannot be made
-/// the music goes on as a plain loop.
+/// Each player repeats its track by itself, and the one that is heard is kept
+/// until the next one really plays. So if the next one fails, is slow, or is
+/// thrown away because something else was asked meanwhile, the music goes on
+/// as a plain loop.
 ///
 /// Only a player that starts in silence takes the audio focus of the phone.
 /// Android pauses the player that loses the focus, so a new one that took it
@@ -37,13 +39,20 @@ final class SeamlessMusic implements AudioBackend {
   })
   _newPlayer;
 
-  /// The player of the music, if it was started and not stopped.
+  /// The player of the next loop, until it really plays.
+  LoopBackend? _loading;
+
+  /// The player of the music, once it plays and until it is stopped.
   LoopBackend? _player;
 
   /// The player that fades out. There is one only during an overlap.
   LoopBackend? _leaving;
 
-  String _file = '';
+  /// The track that was asked for and the one that [_player] plays. They
+  /// differ while a track loads and after it could not be played.
+  String _wanted = '';
+  String _playing = '';
+
   double _volume = 1.0;
 
   /// The part of the volume, from 0 to 1, that [_player] has. The rest is for
@@ -62,8 +71,8 @@ final class SeamlessMusic implements AudioBackend {
 
   @override
   Future<void> playLooped(String file) async {
-    unawaited(_held ? stop() : _endOverlap());
-    _file = file;
+    unawaited(_held ? stop() : _keepOnePlayer());
+    _wanted = file;
     await _start(changeOverlap);
   }
 
@@ -71,29 +80,48 @@ final class SeamlessMusic implements AudioBackend {
   Future<void> stop() async {
     final player = _player;
     _player = null;
+    _wanted = '';
+    _playing = '';
     _held = false;
     await Future.wait([
-      _endOverlap(),
+      _keepOnePlayer(),
       if (player != null) _quietly(player.dispose),
     ]);
   }
 
   @override
   Future<void> pause() async {
-    final player = _player;
     _held = true;
-    await Future.wait([_endOverlap(), if (player != null) player.pause()]);
+    await Future.wait([
+      _keepOnePlayer(),
+      if (_player case final player?) player.pause(),
+    ]);
   }
 
+  /// A track that was loading when [pause] came starts again.
   @override
   Future<void> resume() async {
-    if (_held) {
-      final changes = ++_changes;
-      await _player?.resume();
-      if (changes == _changes) {
-        // Cleared only now, so a failed resume is retried.
-        _held = false;
-        await _waitForRepeat();
+    if (!_held) {
+      return;
+    }
+    final changes = ++_changes;
+    await _player?.resume();
+    if (changes != _changes) {
+      return;
+    }
+    // Cleared only now, so a failed resume is retried.
+    _held = false;
+    if (_wanted == _playing) {
+      await _waitForRepeat();
+      return;
+    }
+    try {
+      await _start(changeOverlap);
+    } on Object {
+      // Music that plays is enough. If there is none, resume is retried.
+      if (_player == null) {
+        _held = true;
+        rethrow;
       }
     }
   }
@@ -111,34 +139,39 @@ final class SeamlessMusic implements AudioBackend {
   @override
   Future<void> playOnce(String file) async => _player?.playOnce(file);
 
-  /// Starts [_file] on a new player. Music that plays fades out over
-  /// [overlap], and goes on if the new player fails.
+  /// Starts the wanted track on a new player. Music that plays goes on until
+  /// the new player plays too, and then fades out over [overlap].
   Future<void> _start(Duration overlap) async {
     final changes = _changes;
     final old = _player;
-    _leaving = old;
-    _share = old == null ? 1.0 : 0.0;
-    final player = _newPlayer(
-      volume: _volume * _share,
+    final next = _newPlayer(
+      volume: old == null ? _volume : 0.0,
       mixWithOthers: old != null,
     );
-    _player = player;
+    _loading = next;
     try {
-      await player.playLooped(_file);
+      await next.playLooped(_wanted);
     } on Object {
-      if (changes == _changes && old != null) {
-        _player = old;
-        _leaving = player;
-        await _endOverlap();
+      if (changes == _changes) {
+        unawaited(_keepOnePlayer());
+        rethrow;
       }
-      rethrow;
+      // It was thrown away meanwhile: that it failed means nothing.
     }
-    if (changes == _changes) {
-      if (old == null) {
-        await _waitForRepeat();
-      } else {
-        _overlap(overlap);
-      }
+    if (changes != _changes) {
+      return;
+    }
+    _loading = null;
+    _player = next;
+    _playing = _wanted;
+    if (old == null) {
+      // The volume may have changed while it loaded.
+      unawaited(_applyVolume());
+      await _waitForRepeat();
+    } else {
+      _leaving = old;
+      _share = 0.0;
+      _overlap(overlap);
     }
   }
 
@@ -150,21 +183,27 @@ final class SeamlessMusic implements AudioBackend {
         _share = timer.tick / steps;
         unawaited(_applyVolume());
       } else {
-        unawaited(_endOverlap());
+        unawaited(_keepOnePlayer());
         unawaited(_waitForRepeat());
       }
     });
   }
 
-  /// Leaves one player at full volume and no timer. All but the answer of the
-  /// device happens at once.
-  Future<void> _endOverlap() async {
+  /// Keeps only the player of the music, at full volume, and no timer: the
+  /// one that loads and the one that fades out are thrown away. All but the
+  /// answer of the device happens at once.
+  Future<void> _keepOnePlayer() async {
     _changes++;
     _timer?.cancel();
-    if (_leaving case final leaving?) {
-      _leaving = null;
-      _share = 1.0;
-      await Future.wait([_quietly(leaving.dispose), _applyVolume()]);
+    final others = [?_loading, ?_leaving];
+    _loading = null;
+    _leaving = null;
+    _share = 1.0;
+    if (others.isNotEmpty) {
+      await Future.wait([
+        for (final other in others) _quietly(other.dispose),
+        _applyVolume(),
+      ]);
     }
   }
 

@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 /// programming errors.
 @immutable
 final class AppError {
-  const AppError(this.code, this.message);
+  const AppError(this.code, this.message) : isRefusal = false;
 
   /// There is no saved game to play, undo, redo or pause.
   const AppError.noActiveGame()
@@ -25,7 +25,9 @@ final class AppError {
   /// the game is paused or over, or there is nothing to undo. The code is
   /// the reason's, so the screen can tell the player why.
   AppError.rejected(RejectionReason reason)
-    : this(reason.code, 'The game refused the request: ${reason.code}.');
+    : code = reason.code,
+      message = 'The game refused the request: ${reason.code}.',
+      isRefusal = true;
 
   /// Stable identifier, such as `no-active-game` or `network`. A screen
   /// chooses its translated text from it; it never shows [message].
@@ -33,6 +35,10 @@ final class AppError {
 
   /// Explanation for developers, written to the log.
   final String message;
+
+  /// Whether the game said no, so nothing went wrong. Two errors with the
+  /// same code and message are equal whatever this says.
+  final bool isRefusal;
 
   @override
   bool operator ==(Object other) =>

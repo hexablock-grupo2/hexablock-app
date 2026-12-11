@@ -13,41 +13,42 @@ class _NoSubmission implements ILeaderboardSubmission {
   List<ResultSubmissionDto> resultsOf(PlayerProgress progress) => const [];
 }
 
+final _lines = HexaLinesModule(
+  submission: _NoSubmission(),
+  factories: (_) => throw UnimplementedError(),
+);
+final _fit = HexaFitModule(
+  submission: _NoSubmission(),
+  factories: (_) => throw UnimplementedError(),
+);
+final _sort = HexaSortModule(
+  submission: _NoSubmission(),
+  factories: (_) => throw UnimplementedError(),
+);
+final _merge = HexaMergeModule(
+  submission: _NoSubmission(),
+  factories: (_) => throw UnimplementedError(),
+);
+
 /// The sound ids each variant module declares, as the app registers them.
 List<Map<String, String>> _declaredSounds() => [
-  HexaLinesModule(
-    submission: _NoSubmission(),
-    factories: (_) => throw UnimplementedError(),
-  ).sounds(),
-  HexaFitModule(
-    submission: _NoSubmission(),
-    factories: (_) => throw UnimplementedError(),
-  ).sounds(),
-  HexaSortModule(
-    submission: _NoSubmission(),
-    factories: (_) => throw UnimplementedError(),
-  ).sounds(),
-  HexaMergeModule(
-    submission: _NoSubmission(),
-    factories: (_) => throw UnimplementedError(),
-  ).sounds(),
+  _lines.sounds(),
+  _fit.sounds(),
+  _sort.sounds(),
+  _merge.sounds(),
 ];
 
-/// Sounds that are bundled before any code plays them: the animations and the
-/// end of the game will. Remove an id from here when its user arrives.
-const _notUsedYet = [
-  'pick',
-  'turn',
-  'warn',
-  'win',
-  'lose',
-  'step-2',
-  'step-3',
-  'step-5',
-  'step-6',
-  'step-7',
-  'step-8',
+/// The sound ids the animations of the variant modules may play.
+List<Set<String>> _animationSounds() => [
+  _lines.animations().sounds(),
+  _fit.animations().sounds(),
+  _sort.animations().sounds(),
+  _merge.animations().sounds(),
 ];
+
+/// Sounds that are bundled before any code plays them: the end of the game
+/// and the new moves will. Remove an id from here when its user arrives.
+const _notUsedYet = ['pick', 'turn', 'warn', 'win', 'lose'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +60,7 @@ void main() {
       // Arrange
       final ids = {
         for (final sounds in _declaredSounds()) ...sounds.values,
+        for (final sounds in _animationSounds()) ...sounds,
         ...AudioEventListener.defaultSounds.values,
       };
       final bundled = valueOf(await reader.list('assets/audio/sfx'));
@@ -80,6 +82,8 @@ void main() {
       final used = {
         for (final sounds in _declaredSounds())
           for (final id in sounds.values) PluginSoundPlayer.effectFileOf(id),
+        for (final sounds in _animationSounds())
+          for (final id in sounds) PluginSoundPlayer.effectFileOf(id),
         for (final id in AudioEventListener.defaultSounds.values)
           PluginSoundPlayer.effectFileOf(id),
       };
@@ -100,6 +104,8 @@ void main() {
       final files = {
         for (final sounds in _declaredSounds())
           for (final id in sounds.values) PluginSoundPlayer.effectFileOf(id),
+        for (final sounds in _animationSounds())
+          for (final id in sounds) PluginSoundPlayer.effectFileOf(id),
       };
 
       // Act

@@ -9,6 +9,7 @@ import '../../http/endless_score_submission.dart';
 import '../../http/leaderboard_submission.dart';
 import '../../levels/endless_game_factory_provider.dart';
 import '../../levels/level_source.dart';
+import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
@@ -19,6 +20,7 @@ import '../shared/common_sounds.dart';
 import 'merge_cell_view_mapper.dart';
 import 'merge_gesture_mapper.dart';
 import 'merge_panel_mapper.dart';
+import 'merge_turn_animations.dart';
 
 /// Everything particular to Hexa Merge: an endless game with one undo that
 /// ranks by points.
@@ -72,17 +74,16 @@ final class HexaMergeModule
   IGamePanelMapper<MergeState> panel() => const MergePanelMapper();
 
   @override
-  ITurnAnimationMapper<MergeState> animations() => const NoTurnAnimations();
+  ITurnAnimationMapper<MergeState> animations() =>
+      MergeTurnAnimations(BoardViewMapper(cells()));
 
   @override
   ILeaderboardSubmission submission() => _submission;
 
+  /// Only the shared events: the joins and the new tile are heard through the
+  /// animation.
   @override
-  Map<String, String> sounds() => const {
-    ...commonSounds,
-    'tile-merged': 'step-4',
-    'tile-spawned': 'spawn',
-  };
+  Map<String, String> sounds() => commonSounds;
 
   @override
   IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> factories(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// How a theme finishes the cells of a board: their edge, shading and shape.
@@ -57,6 +59,24 @@ class CellFinish {
 
   /// Whether labels are drawn in blocks too.
   final bool blockDigits;
+
+  /// Whether it is only a colour and an edge, which is quick to draw.
+  bool get isPlain =>
+      cornerRadius == 0 &&
+      roughness == 0 &&
+      shadows.isEmpty &&
+      glow == 0 &&
+      relief.depth == 0 &&
+      gloss.isEmpty &&
+      pixelBlocks == 0;
+
+  /// How far a cell is drawn from its middle: its own size, and what its glow
+  /// and its shadows need around it.
+  double get reach => [
+    1 + 1.5 * glow,
+    for (final shadow in shadows)
+      1 + shadow.offset.distance + 1.5 * shadow.blurRadius,
+  ].reduce(math.max);
 
   /// The inside of a cell of colour [base].
   Color faceOf(Color base) => faceTint.over(base);

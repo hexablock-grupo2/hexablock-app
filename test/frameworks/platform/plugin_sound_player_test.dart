@@ -543,6 +543,60 @@ void main() {
       },
     );
 
+    group('after a resume that failed', () {
+      setUp(() async {
+        await audio.startMusic();
+        await hide();
+        music.failure = StateError('no audio device');
+        await expectLater(musicPlayer.resume(), throwsStateError);
+        music.failure = null;
+      });
+
+      test('should_play_the_track_when_one_is_chosen', () async {
+        // Arrange
+
+        // Act
+        await audio.chooseMusic('piano');
+
+        // Assert
+        expect(music.sounding, isTrue);
+        expect(music.looped.last, 'assets/audio/music/piano.ogg');
+      });
+
+      test('should_play_the_music_when_muted_and_unmuted', () async {
+        // Arrange
+        await audio.setMusicMuted(true);
+
+        // Act
+        await audio.setMusicMuted(false);
+
+        // Assert
+        expect(music.sounding, isTrue);
+      });
+
+      test('should_not_start_it_twice_when_resumed_after_a_choice', () async {
+        // Arrange
+        await audio.chooseMusic('piano');
+
+        // Act
+        await musicPlayer.resume();
+
+        // Assert
+        expect(music.looped, hasLength(2));
+      });
+
+      test('should_hold_the_music_when_hidden_after_a_choice', () async {
+        // Arrange
+        await audio.chooseMusic('piano');
+
+        // Act
+        await hide();
+
+        // Assert
+        expect(music.sounding, isFalse);
+      });
+    });
+
     test('should_ask_the_backend_once_when_paused_twice', () async {
       // Arrange
       await musicPlayer.pause();

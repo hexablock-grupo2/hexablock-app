@@ -546,139 +546,6 @@ void main() {
       expect(viewModel.played, [const PlaceTrayItem(1, 1, 0)]);
     });
 
-    testWidgets(
-      'should_preview_the_cells_when_a_piece_is_dragged_over_the_board',
-      (tester) async {
-        // Arrange
-        final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
-        await _pump(tester, viewModel);
-        final from = tester.getCenter(find.byType(Draggable<int>).first);
-        final preview = find.descendant(
-          of: find.byType(HexBoardView),
-          matching: find.byType(Opacity),
-        );
-
-        // Act
-        final gesture = await tester.startGesture(from);
-        await gesture.moveBy(const Offset(0, -30));
-        await tester.pump();
-        final beforeBoard = preview.evaluate().length;
-        await gesture.moveTo(boardCellCenter(tester, 0, 0));
-        await tester.pump();
-
-        // Assert
-        expect(beforeBoard, 0);
-        expect(preview, findsOneWidget);
-        final painter =
-            tester
-                    .widget<CustomPaint>(
-                      find.descendant(
-                        of: preview,
-                        matching: find.byType(CustomPaint),
-                      ),
-                    )
-                    .painter!
-                as HexBoardPainter;
-        expect(
-          {for (final cell in painter.board.cells) (cell.q, cell.r)},
-          {(0, 0), (1, 0)},
-        );
-        await gesture.up();
-        await tester.pumpAndSettle();
-      },
-    );
-
-    testWidgets(
-      'should_move_the_preview_when_the_piece_moves_to_another_cell',
-      (tester) async {
-        // Arrange
-        final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
-        await _pump(tester, viewModel);
-        final from = tester.getCenter(find.byType(Draggable<int>).first);
-        final preview = find.descendant(
-          of: find.byType(HexBoardView),
-          matching: find.byType(Opacity),
-        );
-        final gesture = await tester.startGesture(from);
-        await gesture.moveBy(const Offset(0, -30));
-        await gesture.moveTo(boardCellCenter(tester, 0, 0));
-        await tester.pump();
-
-        // Act
-        await gesture.moveTo(boardCellCenter(tester, 0, 1));
-        await tester.pump();
-
-        // Assert
-        final painter =
-            tester
-                    .widget<CustomPaint>(
-                      find.descendant(
-                        of: preview,
-                        matching: find.byType(CustomPaint),
-                      ),
-                    )
-                    .painter!
-                as HexBoardPainter;
-        expect(painter.board.cells.first.r, 1);
-        await gesture.up();
-        await tester.pumpAndSettle();
-      },
-    );
-
-    testWidgets('should_hide_the_preview_when_the_piece_leaves_the_board', (
-      tester,
-    ) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
-      await _pump(tester, viewModel);
-      final from = tester.getCenter(find.byType(Draggable<int>).first);
-      final gesture = await tester.startGesture(from);
-      await gesture.moveBy(const Offset(0, -30));
-      await gesture.moveTo(boardCellCenter(tester, 0, 0));
-      await tester.pump();
-
-      // Act
-      await gesture.moveTo(from);
-      await tester.pump();
-
-      // Assert
-      expect(
-        find.descendant(
-          of: find.byType(HexBoardView),
-          matching: find.byType(Opacity),
-        ),
-        findsNothing,
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should_hide_the_preview_when_the_piece_is_dropped', (
-      tester,
-    ) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
-      await _pump(tester, viewModel);
-      final from = tester.getCenter(find.byType(Draggable<int>).first);
-      final gesture = await tester.startGesture(from);
-      await gesture.moveBy(const Offset(0, -30));
-      await gesture.moveTo(boardCellCenter(tester, 0, 0));
-      await tester.pump();
-
-      // Act
-      await gesture.up();
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(
-        find.descendant(
-          of: find.byType(HexBoardView),
-          matching: find.byType(Opacity),
-        ),
-        findsNothing,
-      );
-    });
-
     testWidgets('should_not_place_the_piece_when_it_is_dropped_off_the_board', (
       tester,
     ) async {
@@ -1432,47 +1299,28 @@ void main() {
   });
 
   group('rejected moves', () {
-    testWidgets('should_tell_why_when_the_game_refuses_a_move', (tester) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState())
-        ..playFailure = const AppError('cell-not-empty', 'The cell is taken.');
-      await _pump(tester, viewModel);
+    for (final (locale, reason, text) in const [
+      (Locale('en'), 'cell-not-empty', 'That cell is already taken.'),
+      (Locale('es'), 'nothing-moves', 'Nada se mueve en esa dirección.'),
+      (Locale('en'), 'piece-does-not-fit', 'That piece does not fit there.'),
+      (Locale('en'), 'a-new-reason', 'That move is not allowed.'),
+    ]) {
+      testWidgets('should_tell_why_without_a_card_when_it_is_$reason', (
+        tester,
+      ) async {
+        // Arrange
+        final viewModel = FakeGameViewModel(buildState())
+          ..playFailure = AppError.rejected(RejectionReason(reason));
+        await _pump(tester, viewModel, locale: locale);
 
-      // Act
-      await tapBoardCell(tester, 0, 0);
+        // Act
+        await tapBoardCell(tester, 0, 0);
 
-      // Assert
-      expect(find.text('That cell is already taken.'), findsOneWidget);
-      expect(find.text('That move is not allowed.'), findsNothing);
-    });
-
-    testWidgets('should_tell_why_in_spanish_when_the_game_refuses_a_slide', (
-      tester,
-    ) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState())
-        ..playFailure = const AppError('nothing-moves', 'Nothing would move.');
-      await _pump(tester, viewModel, locale: const Locale('es'));
-
-      // Act
-      await tapBoardCell(tester, 0, 0);
-
-      // Assert
-      expect(find.text('Nada se mueve en esa dirección.'), findsOneWidget);
-    });
-
-    testWidgets('should_tell_why_when_a_piece_does_not_fit', (tester) async {
-      // Arrange
-      final viewModel = FakeGameViewModel(buildState())
-        ..playFailure = const AppError('piece-does-not-fit', 'No fit.');
-      await _pump(tester, viewModel);
-
-      // Act
-      await tapBoardCell(tester, 0, 0);
-
-      // Assert
-      expect(find.text('That piece does not fit there.'), findsOneWidget);
-    });
+        // Assert
+        expect(tester.takeAnnouncements().single.message, text);
+        expect(find.byKey(AlertLayer.cardKey), findsNothing);
+      });
+    }
 
     testWidgets('should_tell_why_when_undo_has_nothing_to_undo', (
       tester,

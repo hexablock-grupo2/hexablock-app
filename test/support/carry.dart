@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
+import 'package:hexablock_app/frameworks/rendering/outline_painter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'board_tap.dart';
+
+/// Picks the tray item [index] up and takes it over the cell ([q], [r]) of
+/// the board, whose middle the anchor of the item is moved to. The finger
+/// stays down.
+Future<TestGesture> carryPiece(
+  WidgetTester tester, {
+  int index = 0,
+  required int q,
+  required int r,
+}) async {
+  final gesture = await pickPiece(tester, index: index);
+  await carryTo(tester, gesture, q: q, r: r);
+  return gesture;
+}
+
+/// Picks the tray item [index] up, towards the board.
+Future<TestGesture> pickPiece(WidgetTester tester, {int index = 0}) async {
+  final from = tester.getCenter(find.byType(Draggable<int>).at(index));
+  final size = tester.view.physicalSize;
+  final gesture = await tester.startGesture(from);
+  await gesture.moveBy(
+    size.width > size.height ? const Offset(-30, 0) : const Offset(0, -30),
+  );
+  await tester.pump();
+  return gesture;
+}
+
+/// Takes the piece of [gesture] over another cell.
+Future<void> carryTo(
+  WidgetTester tester,
+  TestGesture gesture, {
+  required int q,
+  required int r,
+}) async {
+  await gesture.moveTo(boardCellCenter(tester, q, r));
+  await tester.pump();
+}
+
+/// The outline on the board.
+Finder findOutline() => find.descendant(
+  of: find.byType(HexBoardView),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is CustomPaint && widget.painter is OutlinePainter,
+  ),
+);
+
+OutlinePainter outlineOf(WidgetTester tester) =>
+    tester.widget<CustomPaint>(findOutline()).painter! as OutlinePainter;

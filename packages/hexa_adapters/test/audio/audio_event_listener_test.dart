@@ -22,14 +22,14 @@ void main() {
   });
 
   // Every event the table voices, with the sound id each one must play. The
-  // events of Hexa Sort and Hexa Merge are voiced by their animations.
+  // events of Hexa Sort and Hexa Merge are voiced by their animations, and
+  // the end of the game by the screen.
   final expected = <(GameEvent, String)>[
     (const PiecePlaced(3), 'place'),
     (LineCleared(const [], 4), 'complete'),
     (const FitPiecePlaced(PieceId(1)), 'fit-place'),
     (const FitPieceRemoved(PieceId(1)), 'fit-remove'),
     (const MoveWasRejected(RejectionReason('blocked')), 'rejected'),
-    (const GameOver(GameOutcome.defeat), 'game-over'),
   ];
 
   group('default sounds', () {
@@ -75,6 +75,20 @@ void main() {
       expect(effects.calls, isEmpty);
     });
 
+    test('should_play_nothing_when_the_game_ends', () async {
+      // Arrange
+      final listener = AudioEventListener(audio);
+
+      // Act
+      listener
+        ..onEvent(const GameOver(GameOutcome.victory))
+        ..onEvent(const GameOver(GameOutcome.defeat));
+      await Future<void>.value();
+
+      // Assert
+      expect(effects.calls, isEmpty);
+    });
+
     test('should_play_configured_sound_when_table_is_given', () async {
       // Arrange
       final listener = AudioEventListener(audio, const {
@@ -111,7 +125,7 @@ void main() {
       final listener = AudioEventListener(failing);
 
       // Act
-      void act() => listener.onEvent(const GameOver(GameOutcome.victory));
+      void act() => listener.onEvent(const PiecePlaced(3));
 
       // Assert: no error here, and none reaches the zone afterwards.
       expect(act, returnsNormally);

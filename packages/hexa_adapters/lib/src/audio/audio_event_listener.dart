@@ -20,7 +20,6 @@ final class AudioEventListener implements IGameEventListener {
     'fit-piece-placed': 'fit-place',
     'fit-piece-removed': 'fit-remove',
     'move-rejected': 'rejected',
-    'game-over': 'game-over',
   };
 
   final AudioFacade _audio;

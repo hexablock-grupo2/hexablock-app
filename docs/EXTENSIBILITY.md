@@ -99,6 +99,9 @@ ITurnAnimationMapper<FillState> animations() =>
     const NoTurnAnimations();   // the new board appears at once
 
 @override
+IIdleHintMapper<FillState> hints() => const NoIdleHint();   // no suggestion
+
+@override
 Map<String, String> sounds() => const {
   ...commonSounds,
   'cell-painted': 'place',   // event name -> sound file `place.wav`
@@ -110,6 +113,8 @@ Everything else is reused: `HighScoreProgressModel` (best score), `EndlessScoreS
 Add two `export` lines to `packages/hexa_adapters/lib/hexa_adapters.dart`: the serializer and the module. The mappers are not exported.
 
 **Turn animations.** `animations()` is the fourth mapper of the module. It is an `ITurnAnimationMapper<TState>` (Strategy): it gets the state before the turn, the events of the turn and the state after, and answers a `TurnAnimation`, which is plain data (cells that change look, cells that fly, effects, sound cues). The screen plays it; the game and the engine know nothing about it. A game that does not animate answers `NoTurnAnimations`, as above. To animate Hexa Fill, add one file in `variants/fill/`, `fill_turn_animations.dart`, with a class that implements `ITurnAnimationMapper<FillState>` (see `FitTurnAnimations`, the shortest of the four), and return it from `animations()`. It draws its cells with the game's own cell mapper, so they look as on the board.
+
+**Idle hints.** `hints()` is the fifth mapper of the module. It is an `IIdleHintMapper<TState>` (Strategy): it gets the state and the `AllowedGestures` that the game answered for it (the move check), and returns an `IdleHint`, plain data: a tray item that shakes (`wiggle`), cells to light up (`glow`), swipe directions to point at (`swipes`) and whether the turn buttons draw attention (`pulseTurns`). Because it reads what the game allows, a hint mapper repeats no rule. A game without a hint answers `NoIdleHint`, as above. To hint in Hexa Fill, add `fill_idle_hint.dart` in `variants/fill/` (see `FitIdleHint`, the shortest, or `MergeIdleHint`) and return it from `hints()`. `GameViewModel.idleHint()` asks it and shows nothing while the game is busy, paused or over, or if the mapper fails. Only the layer 3 half exists today: the screen does not show the hint yet.
 
 **Sounds.** A sound reaches the player in one of two ways, never both for the same event:
 
@@ -150,6 +155,7 @@ A game that only reuses event names that already have a row needs no new row.
 | --- | --- |
 | Levels | The level files in `assets/levels/<game id>/`, one JSON file per level, and one line in the `assets:` of the root `pubspec.yaml` (`- assets/levels/<game id>/`). The folders of Hexa Fit and Hexa Sort are listed there. Also an `ILevelReader<TLevel>` and a level class in layer 1 (see `SortLevelReader`, `FitLevelReader`, `SortLevelBuilder` and `FitLevelBuilder`), and `LevelGameFactoryProvider` instead of `EndlessGameFactoryProvider` in the module. Hexa Fill has none of this |
 | Animated turns | A class that implements `ITurnAnimationMapper` in `variants/fill/`, returned by `animations()` of the module (see "Turn animations" in step 2). Hexa Fill does not animate |
+| Idle hints | A class that implements `IIdleHintMapper` in `variants/fill/`, returned by `hints()` of the module (see "Idle hints" in step 2). Hexa Fill has none |
 | A new sound | A file `assets/audio/sfx/<sound id>.wav` (the shipped ones are made by `tool/generate_sounds.py`). The folder is already in `pubspec.yaml`, so no change there. The sound id goes in the module's `sounds()` or in the `sounds()` of its animation mapper. Hexa Fill reuses `place.wav` |
 | A new refusal code that should have its own text | A line in `lib/frameworks/l10n/error_texts.dart` and its key in both ARB files. Without it the generic "move refused" text is shown. Hexa Fill's `same-color-neighbor` has no line, so it shows the generic text |
 | A new kind of leaderboard result | A new `ILeaderboardSubmission` in layer 3 (there are three) |
@@ -169,6 +175,7 @@ A new game adds its own tests, and some existing tests list the games by hand. T
 | `packages/hexa_adapters/test/variants/variant_modules_test.dart` | A case for the module (its events, a gesture, the cell count, a result), its tray key and its leaderboard unit. Every event of the case needs a row in `sounds()`, or must be named in `_voicedByAnimation` when the animation sounds it |
 | `packages/hexa_adapters/test/audio/audio_event_listener_test.dart` | The new event in the table of sounds (only if the event name is new) |
 | `packages/hexa_adapters/test/variants/turn_animations_test.dart` | An entry in `_games()`, with a fixture of the game (only if the game animates its turns). It plays 200 turns and checks every animation. The new mapper also gets its own test file next to the others (`variants/<game>/<game>_turn_animations_test.dart`) |
+| `packages/hexa_adapters/test/variants/idle_hints_test.dart` | An entry in `_games()`, with a fixture of the game (only if the game hints). It plays seeded games and checks that every hint points at an existing tray item, cell and direction, and that asking twice gives the same hint. The new mapper also gets its own test (`variants/<game>/<game>_idle_hint_test.dart`) |
 | `test/frameworks/platform/bundled_assets_test.dart` | The module in `_declaredSounds()` and in `_animationSounds()` (only if the game brings a sound). A bundled sound that no module lists makes the test "no unused file" fail |
 | `test/frameworks/di/app_start_test.dart`, `app_online_test.dart`, `app_settings_test.dart`, `variants_test.dart` | The number of games is written in them (cards on the home screen, "Play" buttons, and two texts per game): raise it |
 | `test/support/game_scripts.dart` | A `GameScript` for the game, in `allGames`, so the app-level tests (sound, saved game, best score) also play it |
@@ -195,7 +202,7 @@ The steps were tried on the throwaway branch `feat/hexa-fill-rehearsal`. It is n
 
 So the game needs **11 new files (plus 1 new test) and 10 edited files that are not tests** (3 of them generated), and 22 lines of registration written by hand outside the new files. The steps above are the whole list: nothing else had to change.
 
-The trial was made before the turn animations existed. Since then, `IVariantModule` has one more method, `animations()`, so a game adds **one line to its module** (`NoTurnAnimations`), and the counts above still hold for a game that does not animate. We did not run the trial again with the animations, so the numbers are from the earlier trial and the new step is checked against the code only. An animated game adds one more file and its tests.
+The trial was made before the turn animations and the idle hints existed. Since then, `IVariantModule` has two more methods, `animations()` and `hints()`, so a game adds **two lines to its module** (`NoTurnAnimations` and `NoIdleHint`), and the counts above still hold for a game that neither animates nor hints. We did not run the trial again, so the numbers are from the earlier trial and the new steps are checked against the code only. An animated or hinted game adds one more file for each, and their tests.
 
 After the steps, these commands passed on the trial branch: `dart test` in `hexa_variants` and in `hexa_adapters`, `flutter analyze --fatal-infos`, and `flutter test` (the whole app, with five games on the home screen).
 
@@ -213,7 +220,7 @@ What the trial showed:
 | The generic use cases (`StartGame`, `ApplyMove`, `UndoMove`, `SetPaused`, `GetActiveGame`…) | They take the game's factory and repository as parameters, so they work with any variant |
 | The decorators (`LoggingDecorator`, `ErrorHandlingDecorator`) | They wrap `ICommandService` and `IQueryService`, which every use case implements. `VariantWiring` wraps the use cases of each game the same way |
 | Saving, progress, sync and the HTTP client | A game only gives its `IStateSerializer`, `IProgressModel` and `ILeaderboardSubmission` |
-| The screens and the board painter | They read what the mappers give: cell views, a panel, gestures and the animation of a turn (`TurnAnimation`, plain data). The painter fits any board to the screen. The move check (`GestureCheck`) asks the game's own gesture mapper and rules, so it needs no code per game |
+| The screens and the board painter | They read what the mappers give: cell views, a panel, gestures and the animation of a turn (`TurnAnimation`, plain data). The painter fits any board to the screen. The move check (`GestureCheck`) asks the game's own gesture mapper and rules, and the idle hints read its answer, so neither needs code per game beyond the game's own mappers |
 | The other four variants | Each variant has its own folder and may not import another (`variant_isolation_test.dart`). A new game adds a folder and edits none |
 | The architecture tests | The app test lets only `lib/main.dart` and `lib/frameworks/di/` import `hexa_variants` or name a game id; the new line is in `variants.dart`, which is allowed. Their lists of names only guard the four existing games: a fifth game is not checked by them unless its name is added |
 

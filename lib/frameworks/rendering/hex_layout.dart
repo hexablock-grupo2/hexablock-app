@@ -59,7 +59,10 @@ class HexLayout {
   final Offset origin;
 
   /// Pixel centre of the hexagon at axial ([q], [r]).
-  Offset centerOf(int q, int r) =>
+  Offset centerOf(int q, int r) => pointAt(q.toDouble(), r.toDouble());
+
+  /// Pixel position of any axial point, also one between two hexagons.
+  Offset pointAt(double q, double r) =>
       origin + Offset(size * (_sqrt3 * q + _sqrt3 / 2 * r), size * 1.5 * r);
 
   /// Axial coordinates of the hexagon that contains [point] (pixel to hex

@@ -44,6 +44,19 @@ void main() {
     expect(center.dy, closeTo(15, 1e-9));
   });
 
+  test('should_be_halfway_when_the_point_is_between_two_hexes', () {
+    // Arrange
+    const layout = HexLayout(size: 10, origin: Offset(5, 7));
+    final middle = (layout.centerOf(1, -1) + layout.centerOf(2, 1)) / 2;
+
+    // Act
+    final point = layout.pointAt(1.5, 0);
+
+    // Assert
+    expect(point.dx, closeTo(middle.dx, 1e-9));
+    expect(point.dy, closeTo(middle.dy, 1e-9));
+  });
+
   test('should_have_a_corner_straight_up_when_hexes_are_pointy_top', () {
     // Arrange
     const layout = HexLayout(size: 10);

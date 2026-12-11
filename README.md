@@ -35,7 +35,7 @@ HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It i
 
 The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
 
-Features: offline play with progress saved on the device; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; five themes (Default, Paper, Neon, Candy, Pixel); warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
+Features: offline play with progress saved on the device; pieces that follow the finger and an outline of where they land (solid when they fit, dashed when they do not); animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; five themes (Default, Paper, Neon, Candy, Pixel); warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
 
 Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
@@ -84,13 +84,16 @@ Without `API_BASE_URL`, `AppComposition` uses `OfflineServerGateways` (the app w
 
 The same path serves the four games, and nothing on it asks which game it is:
 
+0. Before that, while the finger is still down: a tray piece that is picked up pops up (with a short sound and a light buzz) and follows the finger, above it so the finger does not cover it, at the size of the cells of the board. `PieceDrag` keeps it, and `Landing` looks in `GameScreenState.allowed` for the nearest cell where it fits, or else the cell under it. The piece is judged where its own cells are, not where the finger is. `OutlinePainter` outlines those cells: a **solid green line** when the game would accept the piece and a **dashed red line** when it would not, so colour is never the only difference. A swipe plays as soon as the finger has moved far enough.
 1. The player drops a piece or swipes. `GameViewModel` turns the gesture into a move with the game's `IGestureToMoveMapper` and calls the `ApplyMove` use case, wrapped by the two aspects.
 2. The engine plays the turn (`GameRulesTemplate.playTurn`) and returns the new state with its **events**: facts such as "a piece was placed" or "these tiles slid". The session is saved, and the audio listener plays the sound of any event that has a row in its table (today only the refused move).
 3. The use case answers with an `ActiveGameResponse`: the new state and the `events`. The answers to undo, redo and pause carry no events, so they are not animated.
 4. `GameViewModel` gives the game's `ITurnAnimationMapper` (a Strategy that the game's module supplies with `animations()`) the state on the screen, the events and the new state. It answers a `TurnAnimation`, which is plain data: how cells look and when, pieces that fly, effects and sound cues. It goes in `GameScreenState.animation`. The view model also asks the `CheckMoves` query which gestures the new state would accept; the answer is `GameScreenState.allowed`. The query runs `IGameRules.check`, which is only the first step of a turn (`validate`): it plays nothing and uses no random numbers.
 5. In layer 4, `TurnAnimator` plays the animation over the board view: while it runs the painter draws the old board plus the steps, and at the end it draws the real board, so a mistake in an animation can never leave a wrong board. The cues play the sounds of the turn. A new move, undo, pause or leaving ends the animation at once, and the player can always act. If the phone asks for less motion, the cells jump to their place.
 
-The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D16, D17, A7, A8, F8 to F10).
+A move that the game refuses gets no warning card. The screen plays the `rejected` sound itself when the move check had already said no (the game is not asked, so the sound is heard once), the phone buzzes, a screen reader announces the reason, and the refusal is shown where it happened: a dropped piece shakes and goes back to the tray, a refused swipe nudges the pieces, and a refused tap shakes the selected piece.
+
+The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D16, D17, A7, A8, F8 to F10, F15 to F17).
 
 ### Sounds and themes
 

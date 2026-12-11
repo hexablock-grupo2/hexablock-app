@@ -21,19 +21,11 @@ void main() {
     audio = AudioFacade(music: RecordingSoundPlayer(), effects: effects);
   });
 
-  // Every event of every variant, plus the two the engine shares, with the
-  // sound id each one must play.
+  // Every event the table voices, with the sound id each one must play. The
+  // events of Hexa Sort and Hexa Merge are voiced by their animations.
   final expected = <(GameEvent, String)>[
     (const PiecePlaced(3), 'place'),
     (LineCleared(const [], 4), 'complete'),
-    (const TileMerged(HexCoord(0, 0), 4), 'step-4'),
-    (const TileSpawned(HexCoord(1, 0), 2), 'spawn'),
-    (const StackPlaced(HexCoord(0, 0)), 'place'),
-    (
-      const StackMerged(HexCoord(0, 0), HexCoord(1, 0), TileColor.red, 3),
-      'step-1',
-    ),
-    (const StackCompleted(HexCoord(0, 0), TileColor.blue), 'complete'),
     (const FitPiecePlaced(PieceId(1)), 'fit-place'),
     (const FitPieceRemoved(PieceId(1)), 'fit-remove'),
     (const MoveWasRejected(RejectionReason('blocked')), 'rejected'),

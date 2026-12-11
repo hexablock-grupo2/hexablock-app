@@ -95,6 +95,16 @@ const _shared = <GameEvent>[
 /// the slide, and turning a piece has no sound yet.
 const _silentOnPurpose = {'tiles-slid', 'fit-piece-turned'};
 
+/// Events whose sound is a cue of the game's animation, not a row of its
+/// `sounds()`.
+const _voicedByAnimation = {
+  'stack-placed',
+  'stack-merged',
+  'stack-completed',
+  'tile-merged',
+  'tile-spawned',
+};
+
 const _trayKeys = {
   'hexa-lines': 'tray.pieces',
   'hexa-merge': 'tray.none',
@@ -276,10 +286,12 @@ void main() {
           final sounds = variant.sounds;
 
           // Act
+          final animated = variant.animationSounds.isNotEmpty;
           final silent = [
             for (final event in variant.events)
               if (!sounds.containsKey(event.name()) &&
-                  !_silentOnPurpose.contains(event.name()))
+                  !_silentOnPurpose.contains(event.name()) &&
+                  !(animated && _voicedByAnimation.contains(event.name())))
                 event.name(),
           ];
 

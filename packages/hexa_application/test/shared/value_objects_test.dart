@@ -14,6 +14,31 @@ void main() {
       // Assert
       expect(error.code, 'cell-taken');
     });
+
+    test('should_be_a_refusal_when_the_game_said_no', () {
+      // Arrange
+      const reason = RejectionReason('cell-taken');
+
+      // Act
+      final refusal = AppError.rejected(reason);
+      const broken = AppError.storageUnavailable();
+
+      // Assert
+      expect(refusal.isRefusal, isTrue);
+      expect(broken.isRefusal, isFalse);
+    });
+
+    test('should_be_equal_when_only_the_refusal_differs', () {
+      // Arrange
+      final refusal = AppError.rejected(const RejectionReason('cell-taken'));
+
+      // Act
+      final copy = AppError(refusal.code, refusal.message);
+
+      // Assert
+      expect(copy, refusal);
+      expect(copy.hashCode, refusal.hashCode);
+    });
   });
 
   group('AuthTokens', () {

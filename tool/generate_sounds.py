@@ -2,10 +2,12 @@
 """Generates the original HexaBlock sound effects and the music loop.
 
 Dev tool only (standard library, no dependencies). Every sound is built from
-sine waves, so the output is original and has no third-party licence.
+sine and triangle waves and a little filtered noise (fixed seed), so the
+output is original and has no third-party licence.
 
-Usage: python3 -I tool/generate_sounds.py [output_dir]
+Usage: python3 -I tool/generate_sounds.py [--no-music] [output_dir]
 Default output_dir: assets/audio (relative to the repository root).
+--no-music skips the loop, which takes most of the time.
 
 Output (22050 Hz, mono, 16-bit PCM WAV):
   sfx/<id>.wav    one file per sound effect id
@@ -13,16 +15,20 @@ Output (22050 Hz, mono, 16-bit PCM WAV):
 """
 
 import math
+import random
 import struct
 import sys
 import wave
 from pathlib import Path
 
 SAMPLE_RATE = 22050
-SFX_PEAK = 0.7
+SFX_PEAK = 0.9
+SFX_RMS = 0.14
+LOUDNESS_WINDOW_S = 0.4
 MUSIC_PEAK = 0.45
-FADE_IN_S = 0.005
-FADE_OUT_S = 0.03
+FADE_IN_S = 0.003
+FADE_OUT_S = 0.025
+NOISE_SEED = 20261211
 
 
 def midi_to_hz(note):
@@ -42,32 +48,6 @@ def tone(freq, duration, decay=6.0):
     return samples
 
 
-def chirp(freq_from, freq_to, duration, decay=3.0):
-    """Sine whose frequency glides linearly from one value to another."""
-    count = int(duration * SAMPLE_RATE)
-    samples = []
-    phase = 0.0
-    for i in range(count):
-        t = i / SAMPLE_RATE
-        freq = freq_from + (freq_to - freq_from) * (i / count)
-        phase += 2 * math.pi * freq / SAMPLE_RATE
-        samples.append(math.sin(phase) * math.exp(-decay * t / duration))
-    return samples
-
-
-def buzz(freq, duration):
-    """Low, slightly rough tone (sine plus odd harmonics) for refusals."""
-    count = int(duration * SAMPLE_RATE)
-    samples = []
-    for i in range(count):
-        t = i / SAMPLE_RATE
-        value = math.sin(2 * math.pi * freq * t)
-        value += 0.4 * math.sin(2 * math.pi * 3 * freq * t)
-        value += 0.2 * math.sin(2 * math.pi * 5 * freq * t)
-        samples.append(value * math.exp(-2.0 * t / duration))
-    return samples
-
-
 def sequence(*parts):
     """Plays the given sample lists one after another."""
     result = []
@@ -76,14 +56,221 @@ def sequence(*parts):
     return result
 
 
-def finish_effect(samples):
-    """Fades the edges (no clicks) and scales the peak to SFX_PEAK."""
-    fade_out = int(FADE_OUT_S * SAMPLE_RATE)
-    result = list(samples)
-    fade_in(result, FADE_IN_S)
-    for i in range(min(fade_out, len(result))):
-        result[len(result) - 1 - i] *= i / fade_out
-    return normalise(result, SFX_PEAK)
+# ---------------------------------------------------------------------------
+# Building blocks of the effects
+# ---------------------------------------------------------------------------
+
+
+def osc(kind, freq_from, freq_to, duration, gain):
+    """Sine or triangle whose pitch glides exponentially from one value to another.
+
+    The volume rises in 6 ms, then falls exponentially to silence.
+    """
+    attack = 0.006
+    floor = 0.0001
+    count = int(duration * SAMPLE_RATE)
+    samples = []
+    phase = 0.0
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        freq = freq_from * (freq_to / freq_from) ** (t / duration)
+        phase += 2 * math.pi * freq / SAMPLE_RATE
+        if kind == "triangle":
+            value = 2 / math.pi * math.asin(math.sin(phase))
+        else:
+            value = math.sin(phase)
+        if t < attack:
+            level = floor + (gain - floor) * t / attack
+        else:
+            level = gain * (floor / gain) ** ((t - attack) / (duration - attack))
+        samples.append(value * level)
+    return samples
+
+
+def biquad(samples, kind, freq):
+    """Filters the samples with a low-pass, high-pass or band-pass biquad."""
+    q = 1.0 if kind == "bandpass" else 0.707
+    w0 = 2 * math.pi * freq / SAMPLE_RATE
+    alpha = math.sin(w0) / (2 * q)
+    cosine = math.cos(w0)
+    if kind == "lowpass":
+        b0, b1, b2 = (1 - cosine) / 2, 1 - cosine, (1 - cosine) / 2
+    elif kind == "highpass":
+        b0, b1, b2 = (1 + cosine) / 2, -(1 + cosine), (1 + cosine) / 2
+    else:
+        b0, b1, b2 = alpha, 0.0, -alpha
+    a0, a1, a2 = 1 + alpha, -2 * cosine, 1 - alpha
+    x1 = x2 = y1 = y2 = 0.0
+    result = []
+    for x in samples:
+        y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0
+        x2, x1 = x1, x
+        y2, y1 = y1, y
+        result.append(y)
+    return result
+
+
+def noise(rng, kind, freq, duration, gain):
+    """Filtered white noise that falls exponentially from `gain` to silence."""
+    count = int(duration * SAMPLE_RATE)
+    floor = 0.0001
+    raw = [rng.uniform(-1.0, 1.0) for _ in range(count)]
+    filtered = biquad(raw, kind, freq)
+    return [
+        value * gain * (floor / gain) ** (i / SAMPLE_RATE / duration)
+        for i, value in enumerate(filtered)
+    ]
+
+
+class Mix:
+    """Sample lists added together, each starting at its own time."""
+
+    def __init__(self):
+        self.samples = []
+
+    def add(self, start_s, signal):
+        start = int(round(start_s * SAMPLE_RATE))
+        missing = start + len(signal) - len(self.samples)
+        if missing > 0:
+            self.samples.extend([0.0] * missing)
+        for i, value in enumerate(signal):
+            self.samples[start + i] += value
+        return self
+
+
+def marimba(mix, rng, freq, at=0.0, gain=0.3, duration=0.4):
+    """A wooden note: a sine, a short bright overtone and a tap of soft noise."""
+    mix.add(at, osc("sine", freq, freq, duration, gain))
+    mix.add(at, osc("sine", freq * 3.98, freq * 3.98, 0.09, gain * 0.3))
+    mix.add(at, noise(rng, "lowpass", 2500, 0.02, gain * 0.25))
+
+
+PENTATONIC = [0, 2, 4, 7, 9]
+
+
+def ladder(k):
+    """Pitch of rung k (0 to 15) of a rising pentatonic ladder from 392 Hz."""
+    k = min(k, 15)
+    semitones = PENTATONIC[k % 5] + 12 * (k // 5)
+    return 392.0 * 2.0 ** (semitones / 12)
+
+
+def step(n):
+    """Step `n` (1 to 8) of the ladder: the same note rises with each step."""
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    marimba(mix, rng, ladder(n - 1), 0, 0.32, 0.4)
+    return mix.samples
+
+
+def pick():
+    mix = Mix()
+    marimba(mix, random.Random(NOISE_SEED), 660, 0, 0.12, 0.12)
+    return mix.samples
+
+
+def place():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    marimba(mix, rng, 330, 0, 0.36, 0.22)
+    mix.add(0, noise(rng, "lowpass", 900, 0.04, 0.25))
+    return mix.samples
+
+
+def fit_place():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    marimba(mix, rng, 392, 0, 0.34, 0.2)
+    marimba(mix, rng, 587, 0.07, 0.34, 0.35)
+    return mix.samples
+
+
+def fit_remove():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    mix.add(0, noise(rng, "bandpass", 900, 0.14, 0.16))
+    marimba(mix, rng, 494, 0.02, 0.16, 0.18)
+    return mix.samples
+
+
+def turn():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    mix.add(0, noise(rng, "highpass", 2000, 0.03, 0.2))
+    marimba(mix, rng, 523, 0, 0.1, 0.08)
+    return mix.samples
+
+
+def spawn():
+    return osc("sine", 620, 990, 0.09, 0.14)
+
+
+def complete():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    for i in range(5):
+        marimba(mix, rng, ladder(3 + i), i * 0.055, 0.28, 0.55)
+    return mix.samples
+
+
+def rejected():
+    """A low thud, clearly lower than every other effect."""
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    mix.add(0, osc("triangle", 175, 75, 0.2, 0.75))
+    mix.add(0, osc("sine", 120, 55, 0.22, 0.5))
+    mix.add(0, noise(rng, "lowpass", 320, 0.07, 0.5))
+    return mix.samples
+
+
+def warn():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    marimba(mix, rng, 440, 0, 0.25, 0.25)
+    marimba(mix, rng, 440, 0.16, 0.25, 0.3)
+    return mix.samples
+
+
+def win():
+    rng = random.Random(NOISE_SEED)
+    mix = Mix()
+    for i, freq in enumerate([523, 659, 784, 1047]):
+        marimba(mix, rng, freq, i * 0.12, 0.34, 0.6)
+    for freq in [523, 659, 784, 1047, 1319]:
+        mix.add(0.5, osc("triangle", freq, freq, 1.3, 0.09))
+        marimba(mix, rng, freq, 0.5, 0.16, 1.2)
+    return mix.samples
+
+
+def lose():
+    mix = Mix()
+    for i, freq in enumerate([392, 330, 262]):
+        mix.add(i * 0.24, osc("triangle", freq, freq * 0.985, 0.5, 0.32))
+    mix.add(0.72, osc("triangle", 131, 128, 1.0, 0.35))
+    mix.add(0.72, osc("sine", 196, 192, 1.0, 0.25))
+    return mix.samples
+
+
+def game_over():
+    return sequence(
+        tone(midi_to_hz(69), 0.09, 4),
+        tone(midi_to_hz(65), 0.09, 4),
+        tone(midi_to_hz(62), 0.09, 4),
+        tone(midi_to_hz(57), 0.13, 4),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Finishing
+# ---------------------------------------------------------------------------
+
+# Loudness of each effect relative to the others (1.0 when not listed).
+LEVELS = {
+    "pick": 0.7,
+    "turn": 0.7,
+    "spawn": 0.8,
+    "rejected": 1.1,
+}
 
 
 def fade_in(samples, seconds):
@@ -91,6 +278,13 @@ def fade_in(samples, seconds):
     count = int(seconds * SAMPLE_RATE)
     for i in range(min(count, len(samples))):
         samples[i] *= i / count
+
+
+def fade_out(samples, seconds):
+    """Ramps the end of the samples linearly down to silence, in place."""
+    count = int(seconds * SAMPLE_RATE)
+    for i in range(min(count, len(samples))):
+        samples[len(samples) - 1 - i] *= i / count
 
 
 def normalise(samples, peak):
@@ -101,34 +295,44 @@ def normalise(samples, peak):
     return [s * peak / highest for s in samples]
 
 
+def rms(samples):
+    return math.sqrt(sum(s * s for s in samples) / len(samples))
+
+
+def finish_effect(effect_id, samples):
+    """Fades the edges (no clicks), then sets the loudness without clipping.
+
+    The loudness is the RMS of the first LOUDNESS_WINDOW_S, so long tails do not
+    make a sound louder. A sound that would pass SFX_PEAK is limited by its peak.
+    """
+    result = list(samples)
+    fade_in(result, FADE_IN_S)
+    fade_out(result, FADE_OUT_S)
+    head = result[: int(LOUDNESS_WINDOW_S * SAMPLE_RATE)]
+    gain = SFX_RMS * LEVELS.get(effect_id, 1.0) / rms(head)
+    gain = min(gain, SFX_PEAK / max(abs(s) for s in result))
+    return [s * gain for s in result]
+
+
 def effects():
     """One entry per sound effect id of the sound contract."""
-    c5, e5, g5, c6, e6 = (midi_to_hz(n) for n in (72, 76, 79, 84, 88))
-    return {
-        "place": sequence(tone(midi_to_hz(67), 0.06), tone(midi_to_hz(72), 0.09)),
-        "clear": sequence(
-            tone(c5, 0.07, 5), tone(e5, 0.07, 5), tone(g5, 0.07, 5), tone(c6, 0.15, 5)
-        ),
-        "merge": sequence(tone(midi_to_hz(64), 0.08), tone(midi_to_hz(71), 0.14)),
-        "spawn": tone(midi_to_hz(79), 0.08, 8),
-        "stack-merge": chirp(300, 650, 0.18),
-        "complete": sequence(
-            tone(c5, 0.08, 4),
-            tone(e5, 0.08, 4),
-            tone(g5, 0.08, 4),
-            tone(c6, 0.08, 4),
-            tone(e6, 0.08, 4),
-        ),
-        "fit-place": sequence(tone(midi_to_hz(60), 0.04, 8), tone(midi_to_hz(67), 0.08, 8)),
-        "fit-remove": chirp(520, 300, 0.12),
-        "rejected": sequence(buzz(130, 0.09), buzz(110, 0.13)),
-        "game-over": sequence(
-            tone(midi_to_hz(69), 0.09, 4),
-            tone(midi_to_hz(65), 0.09, 4),
-            tone(midi_to_hz(62), 0.09, 4),
-            tone(midi_to_hz(57), 0.13, 4),
-        ),
+    table = {
+        "pick": pick(),
+        "place": place(),
+        "fit-place": fit_place(),
+        "fit-remove": fit_remove(),
+        "turn": turn(),
+        "spawn": spawn(),
+        "complete": complete(),
+        "rejected": rejected(),
+        "warn": warn(),
+        "win": win(),
+        "lose": lose(),
+        "game-over": game_over(),
     }
+    for n in range(1, 9):
+        table[f"step-{n}"] = step(n)
+    return table
 
 
 def smoothstep(x):
@@ -175,11 +379,11 @@ def music():
 
         arpeggio = notes + [notes[1]]
         step_s = chord_s / 8
-        for step in range(8):
-            note = arpeggio[step % len(arpeggio)] + 12
+        for step_index in range(8):
+            note = arpeggio[step_index % len(arpeggio)] + 12
             pluck = tone(midi_to_hz(note), 1.0, decay=5.0)
             fade_in(pluck, 0.01)
-            add(start_s + step * step_s, [0.22 * s for s in pluck])
+            add(start_s + step_index * step_s, [0.22 * s for s in pluck])
 
     return normalise(buffer, MUSIC_PEAK)
 
@@ -204,19 +408,23 @@ def report(path, samples):
 
 
 def main():
+    args = sys.argv[1:]
+    with_music = "--no-music" not in args
+    folders = [arg for arg in args if arg != "--no-music"]
     default_dir = Path(__file__).resolve().parent.parent / "assets" / "audio"
-    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else default_dir
+    out_dir = Path(folders[0]) if folders else default_dir
 
     for effect_id, samples in effects().items():
-        finished = finish_effect(samples)
+        finished = finish_effect(effect_id, samples)
         path = out_dir / "sfx" / f"{effect_id}.wav"
         write_wav(path, finished)
         report(path, finished)
 
-    loop = music()
-    path = out_dir / "music" / "loop.wav"
-    write_wav(path, loop)
-    report(path, loop)
+    if with_music:
+        loop = music()
+        path = out_dir / "music" / "loop.wav"
+        write_wav(path, loop)
+        report(path, loop)
 
 
 if __name__ == "__main__":

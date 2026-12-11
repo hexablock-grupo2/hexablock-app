@@ -37,6 +37,11 @@ class FakeAudioPlatform {
   /// Methods whose next call fails.
   final Set<String> _failing = {};
 
+  /// What every player answers about its file: how long it is and where it
+  /// is now. Null until a test sets them, as on a device that cannot tell.
+  Duration? length;
+  Duration? position;
+
   /// Starts answering. Call [uninstall] in a tear-down.
   void install() {
     _temp = Directory.systemTemp.createTempSync('hexablock_audio_');
@@ -148,10 +153,16 @@ class FakeAudioPlatform {
           ),
         );
       case 'setSourceUrl':
-        while (!_sinks.containsKey(playerId)) {
+        // A player that is disposed while its file loads hears nothing more.
+        while (!_sinks.containsKey(playerId) &&
+            callsOf('dispose', playerId: playerId).isEmpty) {
           await Future<void>.delayed(Duration.zero);
         }
-        _sinks[playerId]!.success({'event': 'audio.onPrepared', 'value': true});
+        _sinks[playerId]?.success({'event': 'audio.onPrepared', 'value': true});
+      case 'getDuration':
+        return length?.inMilliseconds;
+      case 'getCurrentPosition':
+        return position?.inMilliseconds;
     }
     return null;
   }

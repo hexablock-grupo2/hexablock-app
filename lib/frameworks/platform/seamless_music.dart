@@ -1,0 +1,215 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:hexa_common/hexa_common.dart';
+
+import 'audio_backend.dart';
+
+/// Plays the music without a gap. Every loop has a player of its own: when a
+/// track is about to repeat, or the track changes, the next loop starts on a
+/// new player and for a moment both are heard, one fading out and the other
+/// fading in.
+///
+/// Each player repeats its track by itself, so if an overlap cannot be made
+/// the music goes on as a plain loop.
+///
+/// Only a player that starts in silence takes the audio focus of the phone.
+/// Android pauses the player that loses the focus, so a new one that took it
+/// would cut the one that fades out.
+final class SeamlessMusic implements AudioBackend {
+  SeamlessMusic(this._newPlayer);
+
+  /// How long both loops are heard when a track repeats.
+  static const Duration repeatOverlap = Duration(seconds: 4);
+
+  /// How long both loops are heard when the track changes.
+  static const Duration changeOverlap = Duration(milliseconds: 500);
+
+  /// A shorter track repeats without an overlap.
+  static const Duration shortestTrack = Duration(seconds: 20);
+
+  /// How often the volumes move during an overlap.
+  static const Duration _step = Duration(milliseconds: 50);
+
+  final LoopBackend Function({
+    required double volume,
+    required bool mixWithOthers,
+  })
+  _newPlayer;
+
+  /// The player of the music, if it was started and not stopped.
+  LoopBackend? _player;
+
+  /// The player that fades out. There is one only during an overlap.
+  LoopBackend? _leaving;
+
+  String _file = '';
+  double _volume = 1.0;
+
+  /// The part of the volume, from 0 to 1, that [_player] has. The rest is for
+  /// [_leaving].
+  double _share = 1.0;
+
+  /// [pause] is holding the music.
+  bool _held = false;
+
+  /// The only timer: it waits for the repeat or it moves the overlap.
+  Timer? _timer;
+
+  /// Grows with everything that is asked. Whoever was waiting for the device
+  /// and sees that it changed must not go on.
+  int _changes = 0;
+
+  @override
+  Future<void> playLooped(String file) async {
+    unawaited(_held ? stop() : _endOverlap());
+    _file = file;
+    await _start(changeOverlap);
+  }
+
+  @override
+  Future<void> stop() async {
+    final player = _player;
+    _player = null;
+    _held = false;
+    await Future.wait([
+      _endOverlap(),
+      if (player != null) _quietly(player.dispose),
+    ]);
+  }
+
+  @override
+  Future<void> pause() async {
+    final player = _player;
+    _held = true;
+    await Future.wait([_endOverlap(), if (player != null) player.pause()]);
+  }
+
+  @override
+  Future<void> resume() async {
+    if (_held) {
+      final changes = ++_changes;
+      await _player?.resume();
+      if (changes == _changes) {
+        // Cleared only now, so a failed resume is retried.
+        _held = false;
+        await _waitForRepeat();
+      }
+    }
+  }
+
+  @override
+  Future<void> setVolume(double volume) {
+    _volume = volume;
+    return _applyVolume();
+  }
+
+  /// Music has no effects of its own: they go to the player that is on.
+  @override
+  Future<void> prepare(List<String> files) async => _player?.prepare(files);
+
+  @override
+  Future<void> playOnce(String file) async => _player?.playOnce(file);
+
+  /// Starts [_file] on a new player. Music that plays fades out over
+  /// [overlap], and goes on if the new player fails.
+  Future<void> _start(Duration overlap) async {
+    final changes = _changes;
+    final old = _player;
+    _leaving = old;
+    _share = old == null ? 1.0 : 0.0;
+    final player = _newPlayer(
+      volume: _volume * _share,
+      mixWithOthers: old != null,
+    );
+    _player = player;
+    try {
+      await player.playLooped(_file);
+    } on Object {
+      if (changes == _changes && old != null) {
+        _player = old;
+        _leaving = player;
+        await _endOverlap();
+      }
+      rethrow;
+    }
+    if (changes == _changes) {
+      if (old == null) {
+        await _waitForRepeat();
+      } else {
+        _overlap(overlap);
+      }
+    }
+  }
+
+  /// Moves the volume from the old player to the new one, little by little.
+  void _overlap(Duration time) {
+    final steps = max(1, time.inMilliseconds ~/ _step.inMilliseconds);
+    _timer = Timer.periodic(_step, (timer) {
+      if (timer.tick < steps) {
+        _share = timer.tick / steps;
+        unawaited(_applyVolume());
+      } else {
+        unawaited(_endOverlap());
+        unawaited(_waitForRepeat());
+      }
+    });
+  }
+
+  /// Leaves one player at full volume and no timer. All but the answer of the
+  /// device happens at once.
+  Future<void> _endOverlap() async {
+    _changes++;
+    _timer?.cancel();
+    if (_leaving case final leaving?) {
+      _leaving = null;
+      _share = 1.0;
+      await Future.wait([_quietly(leaving.dispose), _applyVolume()]);
+    }
+  }
+
+  /// Starts the overlap when the track is about to repeat. When the time
+  /// comes it asks the device again, because the phone may have held the
+  /// music meanwhile, for a call. A device that does not know how long the
+  /// track is just repeats it.
+  Future<void> _waitForRepeat() async {
+    final changes = _changes;
+    final progress = await _progress();
+    if (changes != _changes) {
+      return;
+    }
+    if (progress case Present(value: LoopProgress(:final length, :final left))
+        when length >= shortestTrack) {
+      final wait = left - repeatOverlap;
+      if (wait > _step) {
+        _timer = Timer(wait, () => unawaited(_waitForRepeat()));
+      } else {
+        await _quietly(() => _start(left));
+      }
+    }
+  }
+
+  Future<Optional<LoopProgress>> _progress() async {
+    try {
+      return await _player?.progress() ?? const Optional.empty();
+    } on Object {
+      return const Optional.empty();
+    }
+  }
+
+  Future<void> _applyVolume() => Future.wait([
+    if (_player case final player?)
+      _quietly(() => player.setVolume(_volume * _share)),
+    if (_leaving case final leaving?)
+      _quietly(() => leaving.setVolume(_volume * (1 - _share))),
+  ]);
+
+  /// A volume or an overlap that fails is not worth stopping the music for.
+  Future<void> _quietly(Future<void> Function() call) async {
+    try {
+      await call();
+    } on Object {
+      // See above.
+    }
+  }
+}

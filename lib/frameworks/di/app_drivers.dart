@@ -7,6 +7,7 @@ import '../platform/audioplayers_backend.dart';
 import '../platform/bundle_asset_reader.dart';
 import '../platform/console_logger.dart';
 import '../platform/preferences_key_value_store.dart';
+import '../platform/seamless_music.dart';
 import '../platform/secure_storage_key_value_store.dart';
 import '../platform/system_clock.dart';
 
@@ -26,8 +27,9 @@ final class AppDrivers {
   final ISecureKeyValueStore secrets = const SecureStorageKeyValueStore();
   final IAssetReader assets = BundleAssetReader();
 
-  /// The volumes are set from the saved settings when the app starts.
-  final AudioBackend music = AudioplayersBackend();
+  /// The volumes are set from the saved settings when the app starts. For
+  /// music that just repeats, with no overlap, use `AudioplayersBackend()`.
+  final AudioBackend music = SeamlessMusic(AudioplayersBackend.new);
 
   /// Few players per effect, so that many effect files do not exhaust the
   /// players the phone allows an app.

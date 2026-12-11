@@ -29,7 +29,8 @@ dependencies:
   hexa_variants:
     path: packages/hexa_variants
 
-  # Platform drivers (layer 4 only; the packages never import them).
+  # Platform drivers. The packages import none of the plugins; `http` is the
+  # exception: it is pure Dart, so `hexa_adapters` imports it too (F4, ADR-0002).
   audioplayers: ^6.8.1
   flutter_secure_storage: ^11.2.0
   http: ^1.6.0

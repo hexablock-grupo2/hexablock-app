@@ -121,7 +121,7 @@ export const views = [
     ],
     notes: [
       'A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.',
-      'An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they repeat no rule.'
+      'An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they do not decide which moves are legal.'
     ]
   },
   {
@@ -1303,7 +1303,7 @@ export const rels = [
   ['SortTurnAnimations', 'uses', 'BoardViewMapper'],
   ['MergeTurnAnimations', 'uses', 'BoardViewMapper'],
   ['IVariantModule', 'uses', 'ITurnAnimationMapper', 'creates'],
-  // idle hint: what the game allows -> mapper (Strategy) -> IdleHint (layer 3 only so far)
+  // idle hint: what the game allows -> mapper (Strategy) -> IdleHint -> controller and painters in layer 4
   ['LinesIdleHint', 'impl', 'IIdleHintMapper', '«bind» <LinesState>'],
   ['FitIdleHint', 'impl', 'IIdleHintMapper', '«bind» <FitState>'],
   ['SortIdleHint', 'impl', 'IIdleHintMapper', '«bind» <SortState>'],

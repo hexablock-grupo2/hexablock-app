@@ -63,6 +63,9 @@ class IdleHintController extends ChangeNotifier {
   int _moves = 0;
   int _fingers = 0;
 
+  /// A finger that was down when the screen closed still lets go afterwards.
+  bool _closed = false;
+
   /// The hint being shown, or [IdleHint.none].
   IdleHint get shown => _shown;
 
@@ -116,7 +119,7 @@ class IdleHintController extends ChangeNotifier {
 
   void _wait(Duration time) {
     _timer?.cancel();
-    if (_fingers == 0) {
+    if (_fingers == 0 && !_closed) {
       _timer = Timer(time, _show);
     }
   }
@@ -157,6 +160,7 @@ class IdleHintController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _closed = true;
     _timer?.cancel();
     _clock.dispose();
     super.dispose();

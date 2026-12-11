@@ -288,20 +288,21 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('should_leave_no_timer_when_the_screen_closes_at_four_seconds', (
-      tester,
-    ) async {
-      // Arrange
-      await _open(tester);
-      await tester.pump(const Duration(seconds: 4));
+    testWidgets(
+      'should_leave_no_timer_when_the_screen_closes_at_four_seconds',
+      (tester) async {
+        // Arrange
+        await _open(tester);
+        await tester.pump(const Duration(seconds: 4));
 
-      // Act
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 30));
+        // Act
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 30));
 
-      // Assert: a timer left behind would fail the test, or throw here
-      expect(tester.takeException(), isNull);
-    });
+        // Assert: a timer left behind would fail the test, or throw here
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('should_leave_no_timer_when_the_screen_closes_while_it_shows', (
       tester,
@@ -318,7 +319,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('should_show_nothing_when_the_game_has_no_hint', (tester) async {
+    testWidgets('should_leave_no_timer_when_a_finger_lets_go_after_closing', (
+      tester,
+    ) async {
+      // Arrange
+      await _open(tester);
+      final finger = await tester.startGesture(const Offset(180, 30));
+      await tester.pumpWidget(const SizedBox());
+
+      // Act
+      await finger.up();
+      await tester.pump(const Duration(seconds: 30));
+
+      // Assert
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('should_show_nothing_when_the_game_has_no_hint', (
+      tester,
+    ) async {
       // Arrange
       await _open(tester, hint: IdleHint.none);
 
@@ -346,7 +365,9 @@ void main() {
       // Arrange
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await _open(tester);
       await tester.pump(const Duration(seconds: 5, milliseconds: 100));
 

@@ -242,6 +242,7 @@ void main() {
           'fits': (theme.cues.fits, theme.emptyCell),
           'does not fit': (theme.cues.refused, theme.emptyCell),
           'points': (theme.cues.points, theme.cues.pointsEdge),
+          'idle hint': (theme.cues.hint, theme.cues.hintEdge),
         };
 
         // Act

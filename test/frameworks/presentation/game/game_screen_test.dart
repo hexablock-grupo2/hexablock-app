@@ -16,6 +16,7 @@ import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/board_tap.dart';
+import '../../../support/carry.dart';
 import '../../../support/game_fakes.dart';
 import '../../../support/hexa_fit_15_figure.dart';
 import '../../../support/pump_screen.dart';
@@ -530,15 +531,9 @@ void main() {
       // Arrange
       final viewModel = FakeGameViewModel(buildState(panel: _trayPanel()));
       await _pump(tester, viewModel);
-      final from = tester.getCenter(find.byType(Draggable<int>).at(1));
-      final target = boardCellCenter(tester, 1, 0);
 
       // Act
-      final gesture = await tester.startGesture(from);
-      await gesture.moveBy(const Offset(0, -30));
-      await tester.pump();
-      await gesture.moveTo(target);
-      await tester.pump();
+      final gesture = await carryPiece(tester, index: 1, q: 1, r: 0);
       await gesture.up();
       await tester.pumpAndSettle();
 
@@ -1633,12 +1628,6 @@ void main() {
 
     for (final size in [portrait, landscape]) {
       final name = '${size.width.toInt()}x${size.height.toInt()}';
-      // The way a piece leaves the tray towards the board: up under the
-      // board, sideways beside it.
-      final away = size == portrait
-          ? const Offset(0, -30)
-          : const Offset(-30, 0);
-
       testWidgets('should_place_a_dragged_piece_on_a_cell_at_$name', (
         tester,
       ) async {
@@ -1646,15 +1635,9 @@ void main() {
         final viewModel = full();
         await _pump(tester, viewModel, size: size);
         final (q, r) = hexaFit15Figure.first;
-        final from = tester.getCenter(find.byType(Draggable<int>).first);
-        final target = boardCellCenter(tester, q, r);
 
         // Act
-        final gesture = await tester.startGesture(from);
-        await gesture.moveBy(away);
-        await tester.pump();
-        await gesture.moveTo(target);
-        await tester.pump();
+        final gesture = await carryPiece(tester, q: q, r: r);
         await gesture.up();
         await tester.pumpAndSettle();
 

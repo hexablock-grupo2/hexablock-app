@@ -131,7 +131,11 @@ void main() {
 
       // Assert
       expect(find.byType(ResultScreen), findsOneWidget);
-      expect(rig.heardEffects, ['fit-place.wav', 'fit-place.wav', 'win.wav']);
+      expect(rig.heardEffects.where((file) => file != 'pick.wav'), [
+        'fit-place.wav',
+        'fit-place.wav',
+        'win.wav',
+      ]);
     });
 
     appTest('should_keep_the_result_when_the_player_leaves_before_it_opens', (

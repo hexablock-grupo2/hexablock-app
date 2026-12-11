@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../rendering/hex_board_painter.dart';
-import '../../rendering/hex_layout.dart';
 import '../../theme/hexa_theme.dart';
+import 'piece_drag.dart';
 
 /// The tray under the board: the pieces or stacks the player can pick.
 ///
@@ -15,24 +15,29 @@ import '../../theme/hexa_theme.dart';
 /// has a button for each direction, clockwise and counterclockwise.
 ///
 /// With [direction] horizontal the items line up in a row that scrolls
-/// sideways, under the board: they are dragged up. With it vertical they wrap
-/// in rows and the parent scrolls up and down, beside the board: they are
-/// dragged sideways. Either way the drag starts across the way the tray
-/// scrolls, so scrolling and dragging do not fight.
+/// sideways, under the board. With it vertical they wrap in rows and the
+/// parent scrolls up and down, beside the board. When there is something to
+/// scroll, an item is dragged only across that way, so scrolling and dragging
+/// do not fight; otherwise it is dragged any way, and lifted on a touch.
 class GameTray extends StatelessWidget {
   const GameTray({
     super.key,
     required this.tray,
+    required this.drag,
     required this.onSelect,
     required this.onRotate,
+    required this.scrolls,
     this.enabled = true,
     this.direction = Axis.horizontal,
   });
 
-  /// Size of a hexagon in the drag feedback, in logical pixels.
-  static const double feedbackCellSize = 20;
-
   final TrayView tray;
+
+  /// Follows the item that the player carries.
+  final PieceDrag drag;
+
+  /// Whether the tray has anything to scroll.
+  final bool scrolls;
 
   /// Picks the item at the index, or clears the choice when it is empty.
   final void Function(Optional<int> index) onSelect;
@@ -50,10 +55,11 @@ class GameTray extends StatelessWidget {
       _TrayItem(
         index: i,
         item: tray.items[i],
+        drag: drag,
         enabled: enabled,
-        dragAxis: direction == Axis.horizontal
-            ? Axis.vertical
-            : Axis.horizontal,
+        dragAxis: scrolls
+            ? Optional.of(flipAxis(direction))
+            : const Optional.empty(),
         onSelect: onSelect,
         onRotate: onRotate,
       ),
@@ -109,6 +115,7 @@ class _TrayItem extends StatelessWidget {
   const _TrayItem({
     required this.index,
     required this.item,
+    required this.drag,
     required this.enabled,
     required this.dragAxis,
     required this.onSelect,
@@ -116,17 +123,26 @@ class _TrayItem extends StatelessWidget {
   });
 
   final int index;
-  final Axis dragAxis;
+
+  /// The way it is dragged, or empty when it is any way.
+  final Optional<Axis> dragAxis;
+
+  final PieceDrag drag;
   final TrayItemView item;
   final bool enabled;
   final void Function(Optional<int> index) onSelect;
   final void Function(int index, {required bool clockwise}) onRotate;
 
+  void _touch(PointerDownEvent event) {
+    drag.touch(index, pointer: event.pointer, at: event.position);
+    if (!dragAxis.isPresent) {
+      drag.lift(index, item.shape);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<HexaTheme>()!;
-    final piece = _Piece(item: item);
     void toggle() =>
         onSelect(item.selected ? const Optional.empty() : Optional.of(index));
     return Padding(
@@ -141,26 +157,38 @@ class _TrayItem extends StatelessWidget {
             label: l10n.gameTrayPieceLabel(index + 1),
             excludeSemantics: true,
             onTap: enabled ? toggle : null,
-            child: Draggable<int>(
-              data: index,
-              maxSimultaneousDrags: enabled ? 1 : 0,
-              // Only a drag across the way the tray scrolls picks the item up.
-              affinity: dragAxis,
-              dragAnchorStrategy: pointerDragAnchorStrategy,
-              feedback: IgnorePointer(
-                child: CustomPaint(
-                  painter: HexBoardPainter(
-                    board: item.shape,
-                    theme: tokens,
-                    layout: const HexLayout(size: GameTray.feedbackCellSize),
+            child: Listener(
+              onPointerDown: enabled ? _touch : null,
+              onPointerMove: (event) =>
+                  drag.moveFinger(event.pointer, event.position),
+              onPointerUp: (event) => drag.letGo(event.pointer),
+              onPointerCancel: (event) => drag.letGo(event.pointer),
+              child: Draggable<int>(
+                // The axis is read only once.
+                key: ValueKey(dragAxis),
+                data: index,
+                maxSimultaneousDrags: enabled ? 1 : 0,
+                affinity: switch (dragAxis) {
+                  Present(value: final axis) => axis,
+                  Empty() => null,
+                },
+                dragAnchorStrategy: pointerDragAnchorStrategy,
+                onDragStarted: () => drag.startMoving(index, item.shape),
+                onDraggableCanceled: (_, _) => drag.cancel(index),
+                // The carried piece is drawn over the whole screen instead.
+                feedback: const SizedBox.shrink(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: enabled ? toggle : null,
+                  child: ListenableBuilder(
+                    listenable: drag,
+                    builder: (context, piece) => Opacity(
+                      opacity: drag.carries(index) ? 0.3 : 1,
+                      child: piece,
+                    ),
+                    child: _Piece(item: item),
                   ),
                 ),
-              ),
-              childWhenDragging: Opacity(opacity: 0.3, child: piece),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: enabled ? toggle : null,
-                child: piece,
               ),
             ),
           ),
@@ -199,13 +227,13 @@ class _Piece extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Container(
-      width: 72,
-      height: 56,
+      width: 96,
+      height: 72,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(tokens.buttonRadius),
         border: Border.all(
-          color: item.selected ? tokens.accent : Colors.transparent,
+          color: item.selected ? tokens.accentText : Colors.transparent,
           width: 2,
         ),
       ),

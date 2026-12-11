@@ -30,6 +30,10 @@ final class AudioFacade implements IAudioControl {
   bool _musicMuted = false;
   bool _musicStarted = false;
 
+  /// The last try to play the music failed, so the same track may be chosen
+  /// again.
+  bool _musicFailed = false;
+
   /// Starts the music in a loop, unless it is muted. If it is, it starts
   /// when it is unmuted. Starting music that already started does nothing.
   Future<void> startMusic() async {
@@ -38,7 +42,7 @@ final class AudioFacade implements IAudioControl {
     }
     _musicStarted = true;
     if (!_musicMuted) {
-      await _safely(() => _music.loop(_musicTrack));
+      await _playMusic();
     }
   }
 
@@ -77,7 +81,7 @@ final class AudioFacade implements IAudioControl {
     if (muted) {
       await _safely(_music.stop);
     } else if (_musicStarted) {
-      await _safely(() => _music.loop(_musicTrack));
+      await _playMusic();
     }
   }
 
@@ -91,23 +95,29 @@ final class AudioFacade implements IAudioControl {
 
   @override
   Future<void> chooseMusic(String track) async {
-    if (track == _musicTrack) {
+    if (track == _musicTrack && !_musicFailed) {
       return;
     }
     _musicTrack = track;
     if (_musicStarted && !_musicMuted) {
-      await _safely(() => _music.loop(_musicTrack));
+      await _playMusic();
     }
+  }
+
+  Future<void> _playMusic() async {
+    _musicFailed = !await _safely(() => _music.loop(_musicTrack));
   }
 
   /// A setting from 0 to 100 as a level from 0 to 1.
   double _levelOf(int volume) => volume / UserSettings.maxVolume;
 
-  Future<void> _safely(Future<void> Function() call) async {
+  /// Whether [call] worked. A sound that cannot play is not worth failing for.
+  Future<bool> _safely(Future<void> Function() call) async {
     try {
       await call();
+      return true;
     } on Object {
-      // A sound that cannot play is not worth failing for.
+      return false;
     }
   }
 }

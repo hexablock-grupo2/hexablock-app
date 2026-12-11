@@ -234,6 +234,21 @@ void main() {
       expect(music.calls, ['loop:theme']);
     });
 
+    test('should_try_again_when_a_track_that_failed_is_chosen_again', () async {
+      // Arrange
+      await audio.startMusic();
+      music.loopFails = true;
+      await audio.chooseMusic('piano');
+      music.loopFails = false;
+
+      // Act: the second choice works, so the third one has nothing to do.
+      await audio.chooseMusic('piano');
+      await audio.chooseMusic('piano');
+
+      // Assert
+      expect(music.calls, ['loop:theme', 'loop:piano', 'loop:piano']);
+    });
+
     // should_not_start_the_music_when_a_track_is_chosen_while_muted
     test(
       'should_not_start_the_music_when_a_track_is_chosen_while_muted',

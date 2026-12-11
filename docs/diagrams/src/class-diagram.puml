@@ -103,16 +103,32 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
     + colorFor(token: String?): Color
   }
   class "HexBoardView" as HexBoardView {
+    + swipeDistance: double {static}
     + board: BoardView
+    + drag: PieceDrag
+    + onGesture: void Function
     + animation: Optional<TurnAnimation>
     + points: int
     + onCue: void Function
+    + onTurnShown: VoidCallback
+    + ending: Optional<BoardEnding>
+    + enabled: bool
+  }
+  class "HexBoardViewState" as HexBoardViewState {
+    - _swipeStart: Optional<Offset>
+    - _nudge: AnimationController
+    - _nudgeTo: Offset
+    + nudge(swipe: Swipe): void
+    + finishTurn(): void
+    + layoutOnScreen: Optional<HexLayout>
   }
   class "GameHud" as GameHud {
     + state: GameScreenState
   }
   class "GameTray" as GameTray {
     + tray: TrayView
+    + drag: PieceDrag
+    + scrolls: bool
   }
   class "VariantCard" as VariantCard {
     + card: VariantCardView
@@ -159,6 +175,7 @@ package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the 
     + onCue: void Function
     + onEnd: VoidCallback
     + ending: Optional<BoardEnding>
+    + nudge: Offset
   }
   class "TurnAnimatorState" as TurnAnimatorState {
     - _clock: AnimationController
@@ -193,6 +210,8 @@ package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the 
     + reset(): void
     + gameEnded(turnShows: bool): void
     + turnShown(): void
+    + appHidden(): void
+    + appResumed(): void
     + skip(): void
     + openedFinished(): void
     + dispose(): void
@@ -200,6 +219,68 @@ package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the 
   class "EndMomentLayer" as EndMomentLayer {
     + moment: EndMoment
     + won: bool
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Carrying a piece: it follows the finger, and the cells where it would land are outlined" #D5DAE1 {
+  class "PieceDrag" as PieceDrag {
+    - _board: Optional<BoardSpot> Function
+    - _onLift: VoidCallback
+    - _lessMotion: bool Function
+    - _clock: AnimationController
+    - _piece: Optional<CarriedPiece>
+    - _finger: Offset
+    + piece: Optional<CarriedPiece>
+    + showsLanding: bool
+    + carries(index: int): bool
+    + holds(index: int): bool
+    + drawnPlaceOf(piece: CarriedPiece): HexLayout
+    + shakeOf(index: int): double
+    + touch(index: int, pointer: int, at: Offset, slot: Rect): void
+    + lift(index: int, shape: BoardView): void
+    + startMoving(index: int, shape: BoardView): void
+    + moveFinger(pointer: int, to: Offset): void
+    + letGo(pointer: int): void
+    + refresh(): void
+    + wait(): void
+    + answered(): void
+    + goBack(): void
+    + shake(index: int): void
+    + cancel(index: int): void
+    + clear(): void
+    + dispose(): void
+  }
+  class "BoardSpot" as BoardSpot {
+    + board: BoardView
+    + layout: HexLayout
+    + allowed: AllowedGestures
+    + screenHeight: double
+    + liftAt(finger: double): double
+  }
+  class "CarriedPiece" as CarriedPiece {
+    + index: int
+    + shape: BoardView
+    + place: HexLayout
+    + landing: Landing
+    - _foot: Offset
+    + placeAt(scale: double): HexLayout
+  }
+  class "Landing" as Landing {
+    + gesture: PlaceTrayItem
+    + cells: List<(int, int)>
+    + answer: GestureAnswer
+    + fits: bool
+    + isShown: bool
+  }
+  class "CarriedPieceLayer" as CarriedPieceLayer {
+    + drag: PieceDrag
+  }
+  class "OutlinePainter" as OutlinePainter {
+    + centers: List<Offset>
+    + cellSize: double
+    + fits: bool
+    + cues: BoardCues
+    + filled: bool
+    + paint(canvas: Canvas, size: Size): void
   }
 }
 package "Layer 4 · Frameworks & Drivers / Layers over every screen: alert cards and surface texture" #D5DAE1 {
@@ -3010,6 +3091,31 @@ GameScreen --> EndMoment
 GameScreen --> EndMomentLayer : creates
 GameScreen --> AlertLayer
 EndMomentLayer o-- EndMoment
+GameScreen --> PieceDrag : creates
+GameScreen --> CarriedPieceLayer : creates
+GameScreen --> BoardSpot : creates
+GameScreen --> GameScreenState
+HexBoardView o-- PieceDrag
+HexBoardView --> HexBoardViewState : creates
+HexBoardView --> OutlinePainter : creates
+HexBoardViewState --> Swipe
+GameTray o-- PieceDrag
+CarriedPieceLayer o-- PieceDrag
+CarriedPieceLayer --> OutlinePainter : creates
+CarriedPieceLayer --> HexBoardPainter : creates
+PieceDrag o-- CarriedPiece
+PieceDrag --> BoardSpot
+CarriedPiece o-- Landing
+CarriedPiece --> BoardSpot
+CarriedPiece o-- HexLayout
+CarriedPiece o-- BoardView
+BoardSpot o-- BoardView
+BoardSpot o-- HexLayout
+BoardSpot o-- AllowedGestures
+Landing o-- PlaceTrayItem
+Landing --> GestureAnswer
+Landing --> AllowedGestures
+OutlinePainter o-- BoardCues
 AlertLayer --> AlertLayerState : creates
 AlertLayerState --> AlertKind
 AppNavigator --> AlertLayerState

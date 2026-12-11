@@ -15,10 +15,6 @@ final class AudioEventListener implements IGameEventListener {
   /// Event name to sound id, for the events of the four variants and the
   /// shared ones.
   static const Map<String, String> defaultSounds = {
-    'piece-placed': 'place',
-    'line-cleared': 'complete',
-    'fit-piece-placed': 'fit-place',
-    'fit-piece-removed': 'fit-remove',
     'move-rejected': 'rejected',
   };
 

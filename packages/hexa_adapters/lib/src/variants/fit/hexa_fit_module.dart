@@ -10,6 +10,7 @@ import '../../http/level_stars_submission.dart';
 import '../../levels/fit_level_reader.dart';
 import '../../levels/level_game_factory_provider.dart';
 import '../../levels/level_source.dart';
+import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
@@ -20,6 +21,7 @@ import '../shared/common_sounds.dart';
 import 'fit_cell_view_mapper.dart';
 import 'fit_gesture_mapper.dart';
 import 'fit_panel_mapper.dart';
+import 'fit_turn_animations.dart';
 
 /// Everything particular to Hexa Fit: a game of levels with undo, redo and a
 /// stopwatch, whose leaderboard ranks by stars.
@@ -77,17 +79,16 @@ final class HexaFitModule
   IGamePanelMapper<FitState> panel() => const FitPanelMapper();
 
   @override
-  ITurnAnimationMapper<FitState> animations() => const NoTurnAnimations();
+  ITurnAnimationMapper<FitState> animations() =>
+      FitTurnAnimations(BoardViewMapper(cells()));
 
   @override
   ILeaderboardSubmission submission() => _submission;
 
+  /// Only the shared events: placing, taking off and turning a piece are
+  /// heard through the animation.
   @override
-  Map<String, String> sounds() => const {
-    ...commonSounds,
-    'fit-piece-placed': 'fit-place',
-    'fit-piece-removed': 'fit-remove',
-  };
+  Map<String, String> sounds() => commonSounds;
 
   @override
   IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> factories(

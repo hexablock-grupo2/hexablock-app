@@ -57,7 +57,7 @@ const _screenSounds = [
 
 /// Sounds that are bundled before any code plays them: the new moves will.
 /// Remove an id from here when its user arrives.
-const _notUsedYet = ['pick', 'turn'];
+const _notUsedYet = ['pick'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

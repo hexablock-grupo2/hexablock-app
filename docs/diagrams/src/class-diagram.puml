@@ -115,10 +115,11 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
     + enabled: bool
   }
   class "HexBoardViewState" as HexBoardViewState {
-    - _swipeStart: Optional<Offset>
+    - _swiped: Optional<Offset>
     - _nudge: AnimationController
     - _nudgeTo: Offset
     + nudge(swipe: Swipe): void
+    + isAnimating: bool
     + finishTurn(): void
     + layoutOnScreen: Optional<HexLayout>
   }
@@ -182,6 +183,7 @@ package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the 
     - _turn: TurnAnimation
     - _before: BoardView
     - _cues: List<SoundCue>
+    + isAnimating: bool
     + finish(): void
   }
   class "FloatingPoints" as FloatingPoints {
@@ -227,9 +229,16 @@ package "Layer 4 · Frameworks & Drivers / Carrying a piece: it follows the fing
     - _onLift: VoidCallback
     - _lessMotion: bool Function
     - _clock: AnimationController
-    - _piece: Optional<CarriedPiece>
+    - _pointer: Optional<int>
     - _finger: Offset
+    - _index: int
+    - _slot: Rect
+    - _moving: bool
+    - _piece: Optional<CarriedPiece>
+    - _shaking: Optional<int>
+    - _trayLook: ValueNotifier<(Optional<int>, double)>
     + piece: Optional<CarriedPiece>
+    + trayLook: Listenable
     + showsLanding: bool
     + carries(index: int): bool
     + holds(index: int): bool
@@ -238,7 +247,7 @@ package "Layer 4 · Frameworks & Drivers / Carrying a piece: it follows the fing
     + touch(index: int, pointer: int, at: Offset, slot: Rect): void
     + lift(index: int, shape: BoardView): void
     + startMoving(index: int, shape: BoardView): void
-    + moveFinger(pointer: int, to: Offset): void
+    + moveFinger(index: int, pointer: int, to: Offset): void
     + letGo(pointer: int): void
     + refresh(): void
     + wait(): void
@@ -280,6 +289,59 @@ package "Layer 4 · Frameworks & Drivers / Carrying a piece: it follows the fing
     + fits: bool
     + cues: BoardCues
     + filled: bool
+    + paint(canvas: Canvas, size: Size): void
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Idle hint: when to show what the game suggested, and how it is drawn" #D5DAE1 {
+  class "IdleHintController" as IdleHintController {
+    + quietTime: Duration {static}
+    + showTime: Duration {static}
+    + againTime: Duration {static}
+    + retryTime: Duration {static}
+    + most: int {static}
+    - _hint: IdleHint Function
+    - _canShow: bool Function
+    - _clock: AnimationController
+    - _timer: Timer?
+    - _shown: IdleHint
+    - _count: int
+    - _moves: int
+    - _fingers: int
+    + shown: IdleHint
+    + isShowing: bool
+    + progress: double
+    + opacity: double
+    + gameChanged(moves: int): void
+    + touchStarted(): void
+    + touchEnded(): void
+    + stop(): void
+    + dispose(): void
+  }
+  class "IdleHintScope" as IdleHintScope {
+    + controller: IdleHintController
+    + maybeOf(context: BuildContext): IdleHintController? {static}
+  }
+  class "IdleHintLayer" as IdleHintLayer {
+    + controller: IdleHintController
+    + child: Widget
+  }
+  class "HintedTrayItem" as HintedTrayItem {
+    + index: int
+    + child: Widget
+  }
+  class "TurnButtonsHint" as TurnButtonsHint {
+    + index: int
+    + builder: Widget Function
+  }
+  class "IdleHintPainter" as IdleHintPainter {
+    + glow: List<(int, int)>
+    + swipes: List<int>
+    + layout: HexLayout
+    + cells: List<(int, int)>
+    + cues: BoardCues
+    + opacity: double
+    + progress: double
+    + calm: bool
     + paint(canvas: Canvas, size: Size): void
   }
 }
@@ -476,10 +538,16 @@ package "Layer 4 · Frameworks & Drivers / Music: the tracks and the player that
     + changeOverlap: Duration {static}
     + shortestTrack: Duration {static}
     - _newPlayer: LoopBackend Function
+    - _loading: LoopBackend?
     - _player: LoopBackend?
     - _leaving: LoopBackend?
+    - _wanted: String
+    - _playing: String
+    - _volume: double
     - _share: double
     - _held: bool
+    - _timer: Timer?
+    - _changes: int
     + playLooped(file: String): Promise<void>
     + stop(): Promise<void>
     + pause(): Promise<void>
@@ -3116,6 +3184,21 @@ Landing o-- PlaceTrayItem
 Landing --> GestureAnswer
 Landing --> AllowedGestures
 OutlinePainter o-- BoardCues
+GameScreen --> IdleHintController : creates
+GameScreen --> IdleHintLayer : creates
+IdleHintController --> IdleHint
+IdleHintLayer o-- IdleHintController
+IdleHintLayer --> IdleHintScope : creates
+IdleHintScope o-- IdleHintController
+HintedTrayItem --> IdleHintScope
+TurnButtonsHint --> IdleHintScope
+GameTray --> HintedTrayItem : creates
+GameTray --> TurnButtonsHint : creates
+HexBoardView --> IdleHintScope
+HexBoardView --> IdleHintPainter : creates
+IdleHintPainter o-- BoardCues
+IdleHintPainter o-- HexLayout
+HexBoardViewState --> TurnAnimatorState
 AlertLayer --> AlertLayerState : creates
 AlertLayerState --> AlertKind
 AppNavigator --> AlertLayerState

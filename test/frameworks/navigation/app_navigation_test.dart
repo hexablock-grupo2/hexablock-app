@@ -15,8 +15,10 @@ import 'package:hexablock_app/frameworks/presentation/leaderboard/leaderboard_sc
 import 'package:hexablock_app/frameworks/presentation/levels/level_select_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/result/result_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/settings/settings_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/board_tap.dart';
 import '../../support/game_fakes.dart';
 import '../../support/pump_screen.dart';
 import '../../support/stub_services.dart';
@@ -105,12 +107,12 @@ Future<AppNavigator> _bareNavigator(WidgetTester tester, _World world) async {
   final navigator = AppNavigator(
     dependencies: world.dependencies,
     navigatorKey: GlobalKey<NavigatorState>(),
-    messengerKey: GlobalKey<ScaffoldMessengerState>(),
+    alertKey: GlobalKey<AlertLayerState>(),
   );
   await tester.pumpWidget(
     HexaBlockApp(
       navigatorKey: navigator.navigatorKey,
-      scaffoldMessengerKey: navigator.messengerKey,
+      alertKey: navigator.alertKey,
       navigatorObservers: [navigator.observer, navigator.routes],
       home: const SizedBox(),
     ),
@@ -879,6 +881,43 @@ void main() {
       // Assert
       expect(find.byType(GameScreen), findsNothing);
       expect(find.text('VICTORY!'), findsOneWidget);
+    });
+
+    testWidgets('should_stay_above_the_result_when_a_card_is_shown', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+      final game = world.linesGame
+        ..playFailure = const AppError('a-new-reason', 'Something new.');
+      await tapBoardCell(tester, 0, 0);
+      expect(find.text('That move is not allowed.'), findsOneWidget);
+
+      // Act
+      game.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Assert
+      expect(find.byType(GameScreen), findsNothing);
+      expect(find.text('VICTORY!'), findsOneWidget);
+      expect(find.text('That move is not allowed.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(Navigator),
+          matching: find.byKey(AlertLayer.cardKey),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('should_start_another_game_when_new_game_is_tapped', (

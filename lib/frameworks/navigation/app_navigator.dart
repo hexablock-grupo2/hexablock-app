@@ -13,6 +13,7 @@ import '../presentation/levels/level_select_screen.dart';
 import '../presentation/login/login_screen.dart';
 import '../presentation/result/result_screen.dart';
 import '../presentation/settings/settings_screen.dart';
+import '../presentation/widgets/alert_layer.dart';
 import 'app_dependencies.dart';
 
 /// Moves between the screens: what each button opens, the question before a
@@ -21,12 +22,14 @@ class AppNavigator {
   AppNavigator({
     required this.dependencies,
     required this.navigatorKey,
-    required this.messengerKey,
+    required this.alertKey,
   });
 
   final AppDependencies dependencies;
   final GlobalKey<NavigatorState> navigatorKey;
-  final GlobalKey<ScaffoldMessengerState> messengerKey;
+
+  /// The layer that shows the alert cards above every screen.
+  final GlobalKey<AlertLayerState> alertKey;
 
   /// Refreshes the home cards whenever the player comes back to the home
   /// screen, so a new save or a new star shows at once.
@@ -171,13 +174,9 @@ class AppNavigator {
             _navigator.pop();
             final context = navigatorKey.currentContext;
             if (context != null) {
-              messengerKey.currentState
-                ?..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(AppLocalizations.of(context).authSignedIn),
-                  ),
-                );
+              alertKey.currentState?.show(
+                AppLocalizations.of(context).authSignedIn,
+              );
             }
           },
         ),

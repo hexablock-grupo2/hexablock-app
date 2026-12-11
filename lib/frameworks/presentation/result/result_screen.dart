@@ -10,6 +10,7 @@ import '../../l10n/error_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../theme/hexa_theme.dart';
+import '../widgets/alert_layer.dart';
 import '../widgets/observed_builder.dart';
 import '../widgets/star_row.dart';
 
@@ -74,13 +75,8 @@ class _ResultScreenState extends State<ResultScreen> {
       case Success():
         widget.onStarted();
       case Failure(:final error):
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(errorText(AppLocalizations.of(context), error)),
-            ),
-          );
+        AlertLayer.of(context)
+            .show(errorText(AppLocalizations.of(context), error));
     }
   }
 

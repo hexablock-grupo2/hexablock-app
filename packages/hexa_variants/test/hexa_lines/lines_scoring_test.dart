@@ -1,3 +1,4 @@
+import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:test/test.dart';
@@ -36,6 +37,23 @@ void main() {
 
       // Assert
       expect(points, const Score(3));
+    });
+
+    test('should_not_change_the_score_when_events_carry_more', () {
+      // Arrange
+      const plain = PiecePlaced(2);
+      const detailed = PiecePlaced(
+        2,
+        at: [HexCoord(0, 0), HexCoord(1, 0)],
+        color: Optional.of(TileColor.red),
+      );
+
+      // Act
+      final plainPoints = score([plain], streak: 0);
+      final detailedPoints = score([detailed], streak: 0);
+
+      // Assert
+      expect(detailedPoints, plainPoints);
     });
 
     test('should_score_cleared_cells_times_ten_when_one_line_clears', () {

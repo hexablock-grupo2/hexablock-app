@@ -11,7 +11,7 @@ void main() {
       await rig.open();
 
       // Assert
-      expect(rig.heard, ['music/loop.wav']);
+      expect(rig.heard, ['music/guitar.ogg']);
     });
 
     appTest('should_draw_nothing_new_when_only_the_music_plays', (rig) async {
@@ -19,7 +19,7 @@ void main() {
       await rig.open();
 
       // Assert
-      expect(rig.heard, ['music/loop.wav']);
+      expect(rig.heard, ['music/guitar.ogg']);
       expect(rig.tester.binding.hasScheduledFrame, isFalse);
     });
 
@@ -35,7 +35,7 @@ void main() {
 
       // Assert
       expect(beforeTheTap, isEmpty);
-      expect(rig.heard, ['music/loop.wav']);
+      expect(rig.heard, ['music/guitar.ogg']);
     });
 
     appTest('should_stay_silent_when_the_music_was_muted_before', (rig) async {
@@ -69,7 +69,7 @@ void main() {
       await rig.toggleSetting('Mute music');
 
       // Assert
-      expect(rig.heard, ['music/loop.wav', 'music/loop.wav']);
+      expect(rig.heard, ['music/guitar.ogg', 'music/guitar.ogg']);
     });
 
     appTest('should_hold_the_music_when_the_app_is_hidden', (rig) async {
@@ -117,6 +117,192 @@ void main() {
       // Assert
       expect(rig.musicCalls('stop'), 1);
     });
+
+    appTest('should_play_the_saved_track_when_the_app_starts', (rig) async {
+      // Arrange
+      rig.preferences.saveSettings(musicTrack: 'piano');
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.heard, ['music/piano.ogg']);
+    });
+
+    appTest('should_play_the_first_track_when_the_saved_id_is_unknown', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings(musicTrack: 'removed-track');
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.heard, ['music/guitar.ogg']);
+    });
+
+    appTest('should_stay_silent_when_a_version_1_0_0_file_muted_the_music', (
+      rig,
+    ) async {
+      // Arrange: the exact file that version 1.0.0 wrote.
+      rig.preferences.data['settings'] =
+          '{"language":"es","soundMuted":true,"musicMuted":true}';
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.heard, isEmpty);
+    });
+
+    appTest('should_play_the_new_track_when_one_is_chosen', (rig) async {
+      // Arrange
+      await rig.open();
+      final first = [...rig.heard];
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await rig.tap(find.text('Piano'));
+
+      // Assert: one loop player, started twice, whose file is now the piano's.
+      expect(first, ['music/guitar.ogg']);
+      expect(rig.heard, ['music/piano.ogg', 'music/piano.ogg']);
+    });
+
+    appTest('should_keep_the_chosen_track_when_the_app_is_opened_again', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+      await rig.tap(find.text('Ukulele'));
+      await rig.close();
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.heard.last, 'music/uke.ogg');
+    });
+
+    appTest('should_stay_silent_when_a_track_is_chosen_while_muted', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings(musicMuted: true);
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await rig.tap(find.text('Piano'));
+
+      // Assert
+      expect(rig.heard, isEmpty);
+    });
+  });
+
+  group('volume', () {
+    /// Taps the bar [which] (0 for the sounds, 1 for the music) at [share] of
+    /// its track, from 0 to 1.
+    Future<void> tapBar(AppRig rig, int which, double share) async {
+      final bar = find.byType(Slider).at(which);
+      final rect = rig.tester.getRect(bar);
+      const margin = 24.0;
+      final x = rect.left + margin + share * (rect.width - 2 * margin);
+      await rig.tester.tapAt(Offset(x, rect.center.dy));
+      await rig.settle();
+    }
+
+    appTest('should_play_the_music_at_the_saved_volume_when_the_app_starts', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings(musicVolume: 50);
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.volumesOf('music/guitar.ogg').last, closeTo(0.5 * 0.6, 1e-9));
+    });
+
+    appTest('should_play_the_music_close_to_the_old_volume_when_never_set', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings();
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(rig.volumesOf('music/guitar.ogg').last, closeTo(0.4, 0.05));
+    });
+
+    // should_play_a_sample_when_the_sounds_bar_is_released
+    appTest(
+      'should_play_the_sample_at_the_new_volume_when_the_bar_is_released',
+      (rig) async {
+        // Arrange
+        await rig.open();
+        await rig.tap(find.byTooltip('Settings'));
+
+        // Act
+        await tapBar(rig, 0, 0.3);
+
+        // Assert
+        expect(rig.tester.widget<Slider>(find.byType(Slider).first).value, 30);
+        expect(rig.heardEffects, ['place.wav']);
+        expect(rig.volumesOf('sfx/place.wav').last, closeTo(0.3, 1e-9));
+      },
+    );
+
+    appTest('should_play_no_sample_when_the_sounds_are_muted', (rig) async {
+      // Arrange
+      rig.preferences.saveSettings(soundMuted: true);
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await tapBar(rig, 0, 0.3);
+
+      // Assert
+      expect(rig.heardEffects, isEmpty);
+    });
+
+    appTest('should_play_no_sample_when_the_music_bar_is_released', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await tapBar(rig, 1, 0.3);
+
+      // Assert
+      expect(rig.heardEffects, isEmpty);
+      expect(rig.volumesOf('music/guitar.ogg').last, closeTo(0.3 * 0.6, 1e-9));
+    });
+
+    appTest('should_keep_the_volumes_when_the_app_is_opened_again', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+      await tapBar(rig, 1, 0.3);
+      await rig.close();
+
+      // Act
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Assert
+      expect(rig.tester.widget<Slider>(find.byType(Slider).at(1)).value, 30);
+      expect(rig.tester.widget<Slider>(find.byType(Slider).first).value, 100);
+    });
   });
 
   group('effects', () {
@@ -133,7 +319,7 @@ void main() {
 
       // Assert
       expect(rig.game.moves, 1);
-      expect(rig.heard, ['music/loop.wav']);
+      expect(rig.heard, ['music/guitar.ogg']);
     });
 
     appTest('should_cut_the_effects_when_the_sound_is_muted', (rig) async {

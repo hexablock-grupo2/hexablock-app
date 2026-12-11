@@ -144,6 +144,7 @@ class AppNavigator {
           viewModel: dependencies.settings,
           catalog: dependencies.catalog,
           offlineBuild: !dependencies.online,
+          playSound: dependencies.playSound,
         ),
       );
     }

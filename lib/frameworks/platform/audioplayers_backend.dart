@@ -8,10 +8,11 @@ import 'audio_backend.dart';
 /// Use one instance for the effects and another for the music: each has its
 /// own volume and its own audio focus.
 final class AudioplayersBackend implements AudioBackend {
-  /// [volume] goes from 0 to 1. With [mixWithOthers] the sound does not take
-  /// the audio focus, so an effect never pauses the music or another app.
+  /// [volume] goes from 0 to 1 and is the volume until [setVolume] changes
+  /// it. With [mixWithOthers] the sound does not take the audio focus, so an
+  /// effect never pauses the music or another app.
   AudioplayersBackend({
-    this.volume = 1.0,
+    this._volume = 1.0,
     bool mixWithOthers = false,
     this.readyPlayers = 2,
     this.keptPlayers = 4,
@@ -21,7 +22,10 @@ final class AudioplayersBackend implements AudioBackend {
              : AudioContextConfigFocus.gain,
        ).build();
 
-  final double volume;
+  /// The volume of the loop and of the next effects, from 0 to 1.
+  double get volume => _volume;
+
+  double _volume;
 
   /// How many players of one effect are loaded before the effect is first
   /// played, so two copies of it can start at once without waiting.
@@ -64,7 +68,7 @@ final class AudioplayersBackend implements AudioBackend {
       // stop() arrived while the pool was loading and has disposed it.
       return;
     }
-    final halt = await pool.start(volume: volume);
+    final halt = await pool.start(volume: _volume);
     if (generation != _generation) {
       // stop() arrived while the player was starting: it may have missed it.
       await halt();
@@ -82,7 +86,7 @@ final class AudioplayersBackend implements AudioBackend {
     if (generation != _generation) {
       return;
     }
-    await player.play(AssetSource(file), volume: volume, ctx: _context);
+    await player.play(AssetSource(file), volume: _volume, ctx: _context);
     if (generation != _generation) {
       await player.stop();
     } else if (_suspended) {
@@ -106,6 +110,12 @@ final class AudioplayersBackend implements AudioBackend {
       await _looping?.resume();
       _suspended = false;
     }
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    _volume = volume;
+    await _looping?.setVolume(volume);
   }
 
   @override

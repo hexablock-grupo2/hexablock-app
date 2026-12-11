@@ -3,6 +3,7 @@ import 'package:hexa_common/hexa_common.dart';
 
 import '../l10n/supported_locales.dart';
 import '../navigation/app_dependencies.dart';
+import '../platform/music_tracks.dart';
 import 'app_use_cases.dart';
 
 /// Gives each screen its view model.
@@ -10,9 +11,11 @@ AppDependencies composeScreens({
   required VariantCatalog catalog,
   required AppUseCases useCases,
   required bool online,
+  required void Function(String sound) playSound,
 }) => AppDependencies(
   catalog: catalog,
   online: online,
+  playSound: playSound,
   home: HomeViewModel(
     catalog: catalog,
     syncProgress: useCases.syncProgress,
@@ -23,10 +26,14 @@ AppDependencies composeScreens({
     changeLanguage: useCases.changeLanguage,
     setSoundMuted: useCases.setSoundMuted,
     setMusicMuted: useCases.setMusicMuted,
+    setSoundVolume: useCases.setSoundVolume,
+    setMusicVolume: useCases.setMusicVolume,
+    chooseMusic: useCases.chooseMusic,
     resetProgress: useCases.resetProgress,
     supportedLanguages: [
       for (final locale in appSupportedLocales) locale.languageCode,
     ],
+    musicTracks: [for (final track in MusicTracks.all) track.id],
   ),
   login: LoginViewModel(
     login: useCases.login,

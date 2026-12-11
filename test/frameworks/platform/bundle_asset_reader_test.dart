@@ -46,7 +46,7 @@ void main() {
       'assets/levels/hexa-fit/b.json': '{}',
       'assets/levels/hexa-fit/extra/c.json': '{}',
       'assets/levels/hexa-fit-old/d.json': '{}',
-      'assets/audio/music/loop.wav': 'RIFF',
+      'assets/audio/music/guitar.ogg': 'OggS',
     });
 
     test(

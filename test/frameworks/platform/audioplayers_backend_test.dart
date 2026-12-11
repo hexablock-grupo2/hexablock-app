@@ -11,7 +11,7 @@ import '../../support/fake_audio_platform.dart';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   final effect = PluginSoundPlayer.effectFileOf('place');
-  final music = PluginSoundPlayer.musicFileOf(PluginSoundPlayer.musicId);
+  final music = PluginSoundPlayer.musicFileOf('guitar');
 
   late FakeAudioPlatform platform;
 
@@ -45,7 +45,7 @@ void main() {
       expect(after, before);
     });
 
-    test('should_load_the_music_loop_when_given_its_pubspec_path', () async {
+    test('should_load_the_music_track_when_given_its_pubspec_path', () async {
       // Arrange
       final backend = AudioplayersBackend();
 
@@ -54,7 +54,7 @@ void main() {
 
       // Assert
       final header = File.fromUri(uri).readAsBytesSync().sublist(0, 4);
-      expect(String.fromCharCodes(header), 'RIFF');
+      expect(String.fromCharCodes(header), 'OggS');
     });
   });
 
@@ -83,7 +83,10 @@ void main() {
       // Assert
       final source = platform.callsOf('setSourceUrl').single;
       expect(source.arguments['isLocal'], isTrue);
-      expect(source.arguments['url'], endsWith('assets/audio/music/loop.wav'));
+      expect(
+        source.arguments['url'],
+        endsWith('assets/audio/music/guitar.ogg'),
+      );
     });
 
     test('should_use_the_given_volume_when_the_music_loops', () async {
@@ -96,6 +99,33 @@ void main() {
       // Assert
       expect(platform.callsOf('setVolume').single.arguments['volume'], 0.4);
     });
+
+    test('should_change_the_loop_volume_when_the_volume_is_set', () async {
+      // Arrange
+      final backend = AudioplayersBackend(volume: 0.4);
+      await backend.playLooped(music);
+
+      // Act
+      await backend.setVolume(0.2);
+
+      // Assert
+      expect(platform.callsOf('setVolume').last.arguments['volume'], 0.2);
+    });
+
+    test(
+      'should_play_the_next_loop_at_the_new_volume_when_it_was_set',
+      () async {
+        // Arrange
+        final backend = AudioplayersBackend(volume: 0.4);
+        await backend.setVolume(0.1);
+
+        // Act
+        await backend.playLooped(music);
+
+        // Assert
+        expect(platform.callsOf('setVolume').single.arguments['volume'], 0.1);
+      },
+    );
 
     test('should_take_the_audio_focus_when_the_music_loops', () async {
       // Arrange
@@ -351,6 +381,29 @@ void main() {
       // Assert
       expect(platform.callsOf('setVolume').single.arguments['volume'], 0.7);
       expect(platform.callsOf('resume'), hasLength(1));
+    });
+
+    test('should_play_at_the_new_volume_when_it_was_set_before', () async {
+      // Arrange
+      final backend = AudioplayersBackend();
+      await backend.setVolume(0.3);
+
+      // Act
+      await backend.playOnce(effect);
+
+      // Assert
+      expect(platform.callsOf('setVolume').single.arguments['volume'], 0.3);
+    });
+
+    test('should_load_one_player_when_the_ready_players_is_one', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1, keptPlayers: 2);
+
+      // Act
+      await backend.playOnce(effect);
+
+      // Assert
+      expect(platform.playerIds, hasLength(1));
     });
 
     test(

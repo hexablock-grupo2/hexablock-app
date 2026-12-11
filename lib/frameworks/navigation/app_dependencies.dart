@@ -12,7 +12,10 @@ class AppDependencies {
     required this.levels,
     required this.createResult,
     this.online = true,
+    this.playSound = _silent,
   });
+
+  static void _silent(String sound) {}
 
   /// The games of the suite.
   final VariantCatalog catalog;
@@ -30,4 +33,8 @@ class AppDependencies {
   /// Whether this build talks to a server. When it does not, the
   /// leaderboard and the account are not offered.
   final bool online;
+
+  /// Plays a sound effect by id. It plays nothing while the effects are
+  /// muted.
+  final void Function(String sound) playSound;
 }

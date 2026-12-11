@@ -10,6 +10,7 @@ import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 class _FakeBackend implements AudioBackend {
   final List<String> played = [];
   final List<String> looped = [];
+  final List<double> volumes = [];
   int stops = 0;
   int pauses = 0;
   int resumes = 0;
@@ -53,6 +54,9 @@ class _FakeBackend implements AudioBackend {
     _looping = true;
     _held = false;
   }
+
+  @override
+  Future<void> setVolume(double volume) async => volumes.add(volume);
 
   @override
   Future<void> stop() async {
@@ -124,35 +128,60 @@ void main() {
   });
 
   group('PluginSoundPlayer music', () {
-    test('should_loop_the_music_file_when_the_music_id_is_looped', () async {
+    test('should_loop_the_track_file_when_a_track_id_is_looped', () async {
       // Arrange
 
       // Act
-      await musicPlayer.loop(PluginSoundPlayer.musicId);
+      await musicPlayer.loop('piano');
 
       // Assert
-      expect(music.looped, ['assets/audio/music/loop.wav']);
+      expect(music.looped, ['assets/audio/music/piano.ogg']);
     });
 
-    test('should_use_the_id_the_audio_facade_asks_for_when_music_starts', () {
+    // should_play_the_first_track_when_the_id_is_unknown
+    test('should_play_the_first_track_when_the_id_is_unknown', () async {
       // Arrange
 
       // Act
-      const id = PluginSoundPlayer.musicId;
+      await musicPlayer.loop('place');
 
       // Assert
-      expect(id, AudioFacade.defaultMusicSound);
+      expect(music.looped, ['assets/audio/music/guitar.ogg']);
     });
 
-    test('should_fail_without_looping_when_the_id_is_not_music', () async {
+    test('should_play_at_the_bar_times_the_music_level_when_looped', () async {
+      // Arrange
+      await musicPlayer.setVolume(0.7);
+
+      // Act
+      await musicPlayer.loop('guitar');
+
+      // Assert
+      expect(music.volumes.last, closeTo(0.7 * 0.6, 1e-9));
+    });
+
+    test(
+      'should_follow_the_bar_when_the_volume_changes_while_playing',
+      () async {
+        // Arrange
+        await musicPlayer.loop('guitar');
+
+        // Act
+        await musicPlayer.setVolume(0.3);
+
+        // Assert
+        expect(music.volumes.last, closeTo(0.3 * 0.6, 1e-9));
+      },
+    );
+
+    test('should_pass_the_bar_as_it_is_when_it_is_an_effect_volume', () async {
       // Arrange
 
       // Act
-      final attempt = musicPlayer.loop('place');
+      await effectPlayer.setVolume(0.3);
 
       // Assert
-      await expectLater(attempt, throwsArgumentError);
-      expect(music.looped, isEmpty);
+      expect(effects.volumes, [0.3]);
     });
   });
 
@@ -279,6 +308,48 @@ void main() {
       expect(music.looped, isEmpty);
     });
 
+    // should_stay_silent_when_a_track_or_volume_is_set_before_or_while_hidden
+    test('should_stay_silent_when_a_track_or_volume_is_set_before_the_music_starts', () async {
+      // Arrange
+      await audio.chooseMusic('piano');
+      await audio.setMusicVolume(30);
+      await audio.chooseMusic('uke');
+
+      // Act
+      final silentBefore = music.looped.isEmpty && !music.sounding;
+      await audio.startMusic();
+
+      // Assert
+      expect(silentBefore, isTrue);
+      expect(music.looped, ['assets/audio/music/uke.ogg']);
+      expect(music.volumes.last, closeTo(0.3 * 0.6, 1e-9));
+    });
+
+    test(
+      'should_stay_silent_when_a_track_or_volume_is_set_while_hidden',
+      () async {
+        // Arrange
+        await audio.startMusic();
+        await hide();
+
+        // Act
+        await audio.chooseMusic('piano');
+        await audio.setMusicVolume(30);
+        await audio.chooseMusic('uke');
+        final silentWhileHidden = !music.sounding && music.looped.length == 1;
+        await show();
+
+        // Assert
+        expect(silentWhileHidden, isTrue);
+        expect(music.sounding, isTrue);
+        expect(music.looped, [
+          'assets/audio/music/guitar.ogg',
+          'assets/audio/music/uke.ogg',
+        ]);
+        expect(music.volumes.last, closeTo(0.3 * 0.6, 1e-9));
+      },
+    );
+
     test('should_stay_silent_when_the_music_was_muted_before_hiding', () async {
       // Arrange
       await audio.startMusic();
@@ -375,7 +446,7 @@ void main() {
 
         // Assert
         expect(music.sounding, isTrue);
-        expect(music.looped, ['assets/audio/music/loop.wav']);
+        expect(music.looped, ['assets/audio/music/guitar.ogg']);
       },
     );
 

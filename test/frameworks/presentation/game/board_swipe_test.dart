@@ -48,9 +48,9 @@ void main() {
     );
 
     // Act
-    await finger.moveBy(const Offset(-30, 0));
+    await finger.moveBy(const Offset(-33, 0));
     final near = [...stage.game.played];
-    await finger.moveBy(const Offset(-10, 0));
+    await finger.moveBy(const Offset(-1, 0));
     final far = [...stage.game.played];
     await finger.up();
     await tester.pumpAndSettle();
@@ -128,6 +128,63 @@ void main() {
       await tester.drag(find.byType(HexBoardView), const Offset(60, 0));
       await tester.pumpAndSettle();
     }
+
+    // Assert
+    expect(stage.heard, ['rejected', 'rejected']);
+  });
+
+  testWidgets(
+    'should_swipe_the_way_of_a_finger_when_another_rests_on_the_board',
+    (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final center = tester.getCenter(find.byType(HexBoardView));
+      final resting = await tester.startGesture(
+        center - const Offset(100, 0),
+        pointer: 8,
+      );
+      final swiping = await tester.startGesture(
+        center + const Offset(100, 0),
+        pointer: 9,
+      );
+
+      // Act
+      await swiping.moveBy(const Offset(-20, 0));
+      final near = [...stage.game.played];
+      await swiping.moveBy(const Offset(-20, 0));
+      await swiping.up();
+      await resting.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(near, isEmpty);
+      expect(stage.game.played, [const Swipe(math.pi)]);
+      expect(stage.heard, isEmpty);
+    },
+  );
+
+  testWidgets('should_swipe_again_when_another_finger_rests_on_the_board', (
+    tester,
+  ) async {
+    // Arrange
+    final stage = GameStage(tester, _state());
+    await stage.open();
+    final center = tester.getCenter(find.byType(HexBoardView));
+    final resting = await tester.startGesture(
+      center - const Offset(100, 0),
+      pointer: 8,
+    );
+
+    // Act
+    for (final pointer in const [9, 10]) {
+      final swiping = await tester.startGesture(center, pointer: pointer);
+      await swiping.moveBy(const Offset(30, 0));
+      await swiping.moveBy(const Offset(30, 0));
+      await swiping.up();
+    }
+    await resting.up();
+    await tester.pumpAndSettle();
 
     // Assert
     expect(stage.heard, ['rejected', 'rejected']);

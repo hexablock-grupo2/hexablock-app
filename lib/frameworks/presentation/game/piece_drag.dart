@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -7,113 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../rendering/hex_board_painter.dart';
 import '../../rendering/hex_layout.dart';
-import 'landing.dart';
-
-/// How far above the finger a carried piece is drawn, in logical pixels, so
-/// the finger does not cover it.
-const double pickupLift = 70;
-
-/// The board on the screen, where a carried piece can land.
-@immutable
-class BoardSpot {
-  const BoardSpot({
-    required this.board,
-    required this.layout,
-    required this.allowed,
-    required this.screenHeight,
-  });
-
-  /// The least room between the finger and the bottom of the screen.
-  static const double _margin = 16;
-
-  /// How much lower than the finger a piece may be.
-  static const double _mostBelow = 40;
-
-  /// How far above the lowest place of the finger the piece starts to come
-  /// closer to it.
-  static const double _comesDown = 200;
-
-  final BoardView board;
-
-  /// Where the cells are on the screen.
-  final HexLayout layout;
-
-  /// What the game would say to each gesture.
-  final AllowedGestures allowed;
-
-  final double screenHeight;
-
-  /// How far above a [finger] at this height a piece is drawn. It is less near
-  /// the bottom of a screen with no room under the board, so that the piece
-  /// can reach the last row.
-  double liftAt(double finger) {
-    final bottom = board.cells.fold(
-      0.0,
-      (low, cell) =>
-          math.max(low, layout.centerOf(cell.q, cell.r).dy + layout.size),
-    );
-    final lowest = math.min(screenHeight - _margin, bottom + pickupLift);
-    final least = math.max(-_mostBelow, lowest - bottom);
-    final share = ((finger - (lowest - _comesDown)) / _comesDown).clamp(0, 1);
-    return pickupLift - math.max(0, pickupLift - least) * share;
-  }
-}
-
-/// The tray item in the hand of the player.
-@immutable
-class CarriedPiece {
-  /// The tray item [index], of this [shape], carried by a [finger] over a
-  /// board: as big as on it, and centred over the finger.
-  factory CarriedPiece({
-    required int index,
-    required BoardView shape,
-    required Offset finger,
-    required BoardSpot spot,
-  }) {
-    final foot = finger - Offset(0, spot.liftAt(finger.dy));
-    final place = HexLayout.standing(
-      [for (final cell in shape.cells) (cell.q, cell.r)],
-      size: spot.layout.size,
-      on: foot,
-    );
-    final landing = Landing.at(
-      place.origin,
-      index: index,
-      shape: shape,
-      board: spot.board,
-      layout: spot.layout,
-      allowed: spot.allowed,
-    );
-    return CarriedPiece._(index, shape, foot, place, landing);
-  }
-
-  const CarriedPiece._(
-    this.index,
-    this.shape,
-    this._foot,
-    this.place,
-    this.landing,
-  );
-
-  /// Its place in the tray.
-  final int index;
-
-  final BoardView shape;
-
-  /// The middle of its bottom edge.
-  final Offset _foot;
-
-  /// Where it is on the screen.
-  final HexLayout place;
-
-  final Landing landing;
-
-  /// Its place when it is [scale] times as big.
-  HexLayout placeAt(double scale) => HexLayout(
-    size: place.size * scale,
-    origin: _foot + (place.origin - _foot) * scale,
-  );
-}
+import 'carried_piece.dart';
 
 /// The tray item that the player carries over the board, from the finger going
 /// down on it until the item lands or is back in the tray. Only one finger
@@ -191,8 +84,18 @@ class PieceDrag extends ChangeNotifier {
   /// The tray item that shakes without having been carried.
   Optional<int> _shaking = const Optional.empty();
 
+  /// The item missing from the tray, and how far one shakes.
+  final ValueNotifier<(Optional<int>, double)> _trayLook = ValueNotifier((
+    const Optional.empty(),
+    0,
+  ));
+
   /// The item being carried, if any.
   Optional<CarriedPiece> get piece => _piece;
+
+  /// Tells when the items look different in the tray, so that the tray is not
+  /// drawn again each time the carried one moves.
+  Listenable get trayLook => _trayLook;
 
   /// Whether the player carries the tray item [index], or it is on its way
   /// back.
@@ -271,7 +174,12 @@ class PieceDrag extends ChangeNotifier {
     _moving = _moving || holds(index);
   }
 
-  void moveFinger(int pointer, Offset to) {
+  /// A finger that went down on the tray item [index] moved. When there are
+  /// several, the one that moves carries the item away.
+  void moveFinger(int index, {required int pointer, required Offset to}) {
+    if (_pointer.isPresent && _index == index && !_moving) {
+      _pointer = Optional.of(pointer);
+    }
     if (_pointer == Optional.of(pointer)) {
       _finger = to;
       refresh();
@@ -370,11 +278,24 @@ class PieceDrag extends ChangeNotifier {
   }
 
   @override
+  void notifyListeners() {
+    _trayLook.value = (
+      switch (_piece) {
+        Present(value: final piece) => Optional.of(piece.index),
+        Empty() => const Optional.empty(),
+      },
+      _shaking.isPresent ? _shakeX.transform(_clock.value) : 0,
+    );
+    super.notifyListeners();
+  }
+
+  @override
   void dispose() {
     _freeFinger();
     _stage = _Stage.held;
     _piece = const Optional.empty();
     _clock.dispose();
+    _trayLook.dispose();
     super.dispose();
   }
 }

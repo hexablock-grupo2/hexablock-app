@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../../rendering/hex_layout.dart';
 import '../../rendering/outline_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
+import 'carried_piece.dart';
 import 'piece_drag.dart';
 import 'turn_animator.dart';
 
@@ -70,8 +72,8 @@ class HexBoardViewState extends State<HexBoardView>
     with SingleTickerProviderStateMixin {
   final _animator = GlobalKey<TurnAnimatorState>();
 
-  /// Where the finger that may swipe went down, until it swipes.
-  Optional<Offset> _swipeStart = const Optional.empty();
+  /// How far the last finger that went down has gone, until it swipes.
+  Optional<Offset> _swiped = const Optional.empty();
 
   late final AnimationController _nudge;
 
@@ -122,13 +124,16 @@ class HexBoardViewState extends State<HexBoardView>
   }
 
   /// Plays a swipe once the finger is far enough from where it went down, so
-  /// only one for each time it does.
-  void _swipeTo(Offset finger) {
-    if (_swipeStart case Present(value: final start)) {
-      final way = finger - start;
+  /// only one for each time it does. Adding up each [step] ignores another
+  /// finger that rests on the board.
+  void _swipeBy(Offset step) {
+    if (_swiped case Present(value: final before)) {
+      final way = before + step;
       if (widget.enabled && way.distance >= HexBoardView.swipeDistance) {
-        _swipeStart = const Optional.empty();
+        _swiped = const Optional.empty();
         widget.onGesture(Swipe(swipeAngleOf(way)));
+      } else {
+        _swiped = Optional.of(way);
       }
     }
   }
@@ -160,56 +165,63 @@ class HexBoardViewState extends State<HexBoardView>
     return Semantics(
       label: l10n.gameBoardLabel,
       value: l10n.gameBoardSummary(filled, board.cells.length),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final size = constraints.biggest;
-          // The same layout the painter computes, so taps hit the drawn cells.
-          final layout = HexBoardPainter.layoutFor(board, size);
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: widget.enabled
-                ? (details) {
-                    final hex = HexBoardPainter.cellAt(
-                      board,
-                      layout,
-                      details.localPosition,
-                    );
-                    if (hex != null) {
-                      widget.onGesture(TapCell(hex.$1, hex.$2));
-                    }
-                  }
-                : null,
-            onPanDown: (details) =>
-                _swipeStart = Optional.of(details.localPosition),
-            onPanStart: (details) => _swipeTo(details.localPosition),
-            onPanUpdate: (details) => _swipeTo(details.localPosition),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ListenableBuilder(
-                  listenable: _nudge,
-                  builder: (context, _) => TurnAnimator(
-                    key: _animator,
-                    board: board,
-                    size: size,
-                    animation: widget.animation,
-                    points: widget.points,
-                    onCue: widget.onCue,
-                    onEnd: widget.onTurnShown,
-                    ending: widget.ending,
-                    nudge: _nudge.isAnimating
-                        ? _nudgeTo * math.sin(math.pi * _nudge.value)
-                        : Offset.zero,
-                  ),
+      // What is built again inside a LayoutBuilder makes all of it paint again:
+      // it stops here, so a carried piece only paints the board again.
+      child: RepaintBoundary(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = constraints.biggest;
+            // The same layout the painter computes, so taps hit the drawn cells.
+            final layout = HexBoardPainter.layoutFor(board, size);
+            return Listener(
+              onPointerDown: (_) => _swiped = const Optional.of(Offset.zero),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: widget.enabled
+                    ? (details) {
+                        final hex = HexBoardPainter.cellAt(
+                          board,
+                          layout,
+                          details.localPosition,
+                        );
+                        if (hex != null) {
+                          widget.onGesture(TapCell(hex.$1, hex.$2));
+                        }
+                      }
+                    : null,
+                // The first update tells the whole way since the finger went
+                // down.
+                dragStartBehavior: DragStartBehavior.down,
+                onPanUpdate: (details) => _swipeBy(details.delta),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ListenableBuilder(
+                      listenable: _nudge,
+                      builder: (context, _) => TurnAnimator(
+                        key: _animator,
+                        board: board,
+                        size: size,
+                        animation: widget.animation,
+                        points: widget.points,
+                        onCue: widget.onCue,
+                        onEnd: widget.onTurnShown,
+                        ending: widget.ending,
+                        nudge: _nudge.isAnimating
+                            ? _nudgeTo * math.sin(math.pi * _nudge.value)
+                            : Offset.zero,
+                      ),
+                    ),
+                    ListenableBuilder(
+                      listenable: widget.drag,
+                      builder: (context, _) => _outline(layout, tokens),
+                    ),
+                  ],
                 ),
-                ListenableBuilder(
-                  listenable: widget.drag,
-                  builder: (context, _) => _outline(layout, tokens),
-                ),
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

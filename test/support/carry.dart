@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexablock_app/frameworks/presentation/game/carried_piece.dart';
 import 'package:hexablock_app/frameworks/presentation/game/carried_piece_layer.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
-import 'package:hexablock_app/frameworks/presentation/game/piece_drag.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
 import 'package:hexablock_app/frameworks/rendering/outline_painter.dart';

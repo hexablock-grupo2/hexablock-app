@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/frameworks/l10n/generated/app_localizations_en.dart';
+import 'package:hexablock_app/frameworks/l10n/generated/app_localizations_es.dart';
 import 'package:hexablock_app/frameworks/rendering/cell_palette.dart';
 import 'package:hexablock_app/frameworks/theme/cell_finish.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
@@ -18,6 +21,53 @@ void main() {
     // Assert
     expect(ids.toSet(), hasLength(ids.length));
     expect(ids.first, HexaTheme.dark.id);
+  });
+
+  test('should_name_every_theme_in_both_languages_when_themes_are_listed', () {
+    // Arrange
+    final ids = [for (final theme in hexaThemes) theme.id];
+
+    // Act
+    final names = [
+      for (final id in ids) AppLocalizationsEn().themeName(id),
+      for (final id in ids) AppLocalizationsEs().themeName(id),
+    ];
+
+    // Assert
+    expect(names.toSet().intersection(ids.toSet()), isEmpty);
+  });
+
+  test('should_find_the_theme_when_its_id_is_known', () {
+    // Arrange
+    const ids = ['default', 'pixel'];
+
+    // Act
+    final found = [for (final id in ids) hexaThemeOf(id).id];
+
+    // Assert
+    expect(found, ids);
+  });
+
+  test('should_use_the_default_theme_when_the_id_is_unknown', () {
+    // Arrange
+    const id = 'removed-theme';
+
+    // Act
+    final theme = hexaThemeOf(id);
+
+    // Assert
+    expect(theme, HexaTheme.dark);
+  });
+
+  test('should_start_with_the_default_theme_when_nothing_was_chosen', () {
+    // Arrange
+    const settings = UserSettings.defaults();
+
+    // Act
+    final theme = settings.theme;
+
+    // Assert
+    expect(theme, HexaTheme.dark.id);
   });
 
   group('the default theme', () {
@@ -126,6 +176,43 @@ void main() {
 
         // Assert
         expect(tooWeak, isEmpty);
+      });
+
+      test('should_make_empty_cells_visible_when_the_theme_is_on', () {
+        // Arrange
+        final edge = theme.emptyCellBorder;
+        final pairs = {
+          'edge on background': (edge, theme.background),
+          'edge on surface': (edge, theme.surface),
+          'edge on empty cell': (edge, theme.emptyCell),
+        };
+
+        // Act
+        final tooWeak = _below(3, veils, pairs);
+
+        // Assert
+        expect(tooWeak, isEmpty);
+      });
+
+      test('should_fit_the_steps_in_the_tile_when_there_is_a_texture', () {
+        // Arrange
+        final texture = theme.texture;
+
+        // Act
+        final counts = [
+          for (final layer in texture.lines) texture.tileSize / layer.step,
+          for (final layer in texture.marks) texture.tileSize / layer.step,
+        ];
+        final roomy = [
+          for (final layer in texture.marks)
+            layer.maxLength + layer.width <= layer.step,
+        ];
+
+        // Assert
+        for (final count in counts) {
+          expect(count, moreOrLessEquals(count.roundToDouble()));
+        }
+        expect(roomy, everyElement(isTrue));
       });
 
       test('should_make_the_cues_visible_when_they_are_over_empty_cells', () {

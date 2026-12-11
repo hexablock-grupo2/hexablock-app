@@ -13,8 +13,8 @@ import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
 
 /// The settings: language, the two mute switches with their volume bars, the
-/// music track, and the reset of the progress of each game of the catalog on
-/// this device.
+/// music track, the theme, and the reset of the progress of each game of the
+/// catalog on this device.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -203,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.only(top: 8, bottom: 8),
           child: Text(
             l10n.settingsMusicTrack,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: tokens.text),
           ),
         ),
         Wrap(
@@ -215,6 +215,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: keyedText(l10n, 'music.$track'),
                 selected: settings.musicTrack == track,
                 onSelected: () => _run(widget.viewModel.chooseMusic(track)),
+              ),
+          ],
+        ),
+        SectionLabel(l10n.settingsThemeSection, color: tokens.hudLabel),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final theme in widget.viewModel.themes)
+              _OptionChip(
+                label: l10n.themeName(theme),
+                selected: settings.theme == theme,
+                onSelected: () => _run(widget.viewModel.chooseTheme(theme)),
               ),
           ],
         ),
@@ -262,7 +275,7 @@ class _OptionChip extends StatelessWidget {
       selectedColor: tokens.accent,
       checkmarkColor: tokens.onAccent,
       labelStyle: TextStyle(
-        color: selected ? tokens.onAccent : Colors.white,
+        color: selected ? tokens.onAccent : tokens.text,
         fontWeight: FontWeight.w800,
       ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -287,10 +300,10 @@ class _MuteSwitch extends StatelessWidget {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(label, style: const TextStyle(color: Colors.white)),
+      title: Text(label, style: TextStyle(color: tokens.text)),
       value: value,
-      activeThumbColor: tokens.onAccent,
-      activeTrackColor: tokens.accent,
+      activeThumbColor: tokens.background,
+      activeTrackColor: tokens.accentText,
       onChanged: onChanged,
     );
   }
@@ -319,13 +332,13 @@ class _VolumeBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white)),
+        Text(label, style: TextStyle(color: tokens.text)),
         Slider(
           value: volume.toDouble(),
           max: UserSettings.maxVolume.toDouble(),
           divisions: _steps,
           label: '$volume',
-          activeColor: tokens.accent,
+          activeColor: tokens.accentText,
           onChanged: (value) => onChanged(value.round()),
           onChangeEnd: (value) => onReleased?.call(value.round()),
         ),
@@ -343,6 +356,7 @@ class _ResetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -350,10 +364,7 @@ class _ResetTile extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-              ),
+              style: TextStyle(color: tokens.text, fontWeight: FontWeight.w800),
             ),
           ),
           Semantics(

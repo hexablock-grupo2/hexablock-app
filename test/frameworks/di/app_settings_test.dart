@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_rig.dart';
@@ -49,6 +51,74 @@ void main() {
 
       // Assert
       expect(find.text('Jugar'), findsNWidgets(4));
+    });
+  });
+
+  group('theme', () {
+    HexaTheme shown(AppRig rig) =>
+        Theme.of(rig.tester.element(find.byType(Scaffold).first))
+            .extension<HexaTheme>()!;
+
+    appTest('should_change_every_screen_when_another_theme_is_chosen', (
+      rig,
+    ) async {
+      // Arrange
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await rig.tap(find.text('Paper'));
+
+      // Assert
+      expect(shown(rig), hexaThemeOf('paper'));
+      await rig.goBack();
+      expect(shown(rig), hexaThemeOf('paper'));
+    });
+
+    appTest('should_keep_the_theme_when_the_app_is_opened_again', (rig) async {
+      // Arrange
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+      await rig.tap(find.text('Pixel'));
+      await rig.close();
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(shown(rig), hexaThemeOf('pixel'));
+    });
+
+    appTest('should_keep_the_mutes_when_a_theme_is_chosen_over_an_old_file', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings(soundMuted: true);
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+
+      // Act
+      await rig.tap(find.text('Candy'));
+
+      // Assert
+      expect(shown(rig), hexaThemeOf('candy'));
+      final switches = rig.tester.widgetList<SwitchListTile>(
+        find.byType(SwitchListTile),
+      );
+      expect(switches.map((tile) => tile.value), [true, false]);
+    });
+
+    appTest('should_use_the_default_theme_when_the_saved_one_is_unknown', (
+      rig,
+    ) async {
+      // Arrange
+      rig.preferences.saveSettings(theme: 'removed-theme');
+
+      // Act
+      await rig.open();
+
+      // Assert
+      expect(shown(rig), HexaTheme.dark);
     });
   });
 

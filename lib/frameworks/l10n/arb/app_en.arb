@@ -355,6 +355,19 @@
   "@musicTrackPiano": {
     "description": "Name of the piano background music track."
   },
+  "settingsThemeSection": "THEME",
+  "@settingsThemeSection": {
+    "description": "Section header for the theme choice, uppercase like the mockup HUD labels."
+  },
+  "themeName": "{theme, select, default{Default} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}",
+  "@themeName": {
+    "description": "Name of a theme of the screens, by its id.",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
   "settingsResetProgress": "Reset progress on this device",
   "@settingsResetProgress": {
     "description": "Section header of the buttons that delete the progress of each game on this device."

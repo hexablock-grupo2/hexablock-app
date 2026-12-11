@@ -17,6 +17,7 @@ final class SettingsView {
     this.soundVolume = UserSettings.defaultSoundVolume,
     this.musicVolume = UserSettings.defaultMusicVolume,
     this.musicTrack = UserSettings.defaultMusicTrack,
+    this.theme = UserSettings.defaultTheme,
   });
 
   /// The settings before anything is loaded: the device's language, with
@@ -42,6 +43,9 @@ final class SettingsView {
   /// The id of the music track the player chose.
   final String musicTrack;
 
+  /// The id of the theme the player chose.
+  final String theme;
+
   /// A copy with [language] instead.
   SettingsView withLanguage(Optional<String> language) =>
       _copy(language: language);
@@ -61,6 +65,9 @@ final class SettingsView {
   /// A copy with the music [track] instead.
   SettingsView withMusicTrack(String track) => _copy(musicTrack: track);
 
+  /// A copy with the [theme] instead.
+  SettingsView withTheme(String theme) => _copy(theme: theme);
+
   static int _kept(int volume) =>
       volume.clamp(UserSettings.minVolume, UserSettings.maxVolume);
 
@@ -71,6 +78,7 @@ final class SettingsView {
     int? soundVolume,
     int? musicVolume,
     String? musicTrack,
+    String? theme,
   }) => SettingsView(
     language: language ?? this.language,
     soundMuted: soundMuted ?? this.soundMuted,
@@ -78,6 +86,7 @@ final class SettingsView {
     soundVolume: soundVolume ?? this.soundVolume,
     musicVolume: musicVolume ?? this.musicVolume,
     musicTrack: musicTrack ?? this.musicTrack,
+    theme: theme ?? this.theme,
   );
 
   @override
@@ -88,7 +97,8 @@ final class SettingsView {
       other.musicMuted == musicMuted &&
       other.soundVolume == soundVolume &&
       other.musicVolume == musicVolume &&
-      other.musicTrack == musicTrack;
+      other.musicTrack == musicTrack &&
+      other.theme == theme;
 
   @override
   int get hashCode => Object.hash(
@@ -98,11 +108,12 @@ final class SettingsView {
     soundVolume,
     musicVolume,
     musicTrack,
+    theme,
   );
 }
 
 /// The settings screen: language, the two mute switches, the two volumes,
-/// the music track and the reset of one game's progress.
+/// the music track, the theme and the reset of one game's progress.
 ///
 /// Only one action runs at a time: while one is in flight, every other action
 /// answers `busy` and does nothing. The audio settings (mutes, volumes and
@@ -117,14 +128,18 @@ final class SettingsViewModel extends ObservableViewModel {
     required this._setSoundVolume,
     required this._setMusicVolume,
     required this._chooseMusic,
+    required this._chooseTheme,
     required this._resetProgress,
     required List<String> supportedLanguages,
     required List<String> musicTracks,
+    required List<String> themes,
   }) : _supportedLanguages = List.unmodifiable(supportedLanguages),
-       _musicTracks = List.unmodifiable(musicTracks);
+       _musicTracks = List.unmodifiable(musicTracks),
+       _themes = List.unmodifiable(themes);
 
   final List<String> _supportedLanguages;
   final List<String> _musicTracks;
+  final List<String> _themes;
 
   /// The language codes the app has translations for. They come from the
   /// composition root, so a new translation needs no edit here.
@@ -134,6 +149,10 @@ final class SettingsViewModel extends ObservableViewModel {
   /// They come from the composition root, so a new track needs no edit here.
   List<String> get musicTracks => _musicTracks;
 
+  /// The ids of the themes the app has, in the order to show them. They come
+  /// from the composition root, so a new theme needs no edit here.
+  List<String> get themes => _themes;
+
   final IQueryService<GetUserSettings, UserSettings> _getSettings;
   final ICommandService<ChangeLanguage, void> _changeLanguage;
   final ICommandService<SetSoundMuted, void> _setSoundMuted;
@@ -141,6 +160,7 @@ final class SettingsViewModel extends ObservableViewModel {
   final ICommandService<SetSoundVolume, void> _setSoundVolume;
   final ICommandService<SetMusicVolume, void> _setMusicVolume;
   final ICommandService<ChooseMusic, void> _chooseMusic;
+  final ICommandService<ChooseTheme, void> _chooseTheme;
   final ICommandService<ResetProgress, void> _resetProgress;
 
   SettingsView _state = SettingsView.defaults;
@@ -167,6 +187,7 @@ final class SettingsViewModel extends ObservableViewModel {
           soundVolume: settings.soundVolume,
           musicVolume: settings.musicVolume,
           musicTrack: settings.musicTrack,
+          theme: settings.theme,
         );
         _state = _saved;
         notifyListeners();
@@ -219,6 +240,16 @@ final class SettingsViewModel extends ObservableViewModel {
     () => _chooseMusic.execute(ChooseMusic(track)),
     (view) => view.withMusicTrack(track),
   );
+
+  /// Chooses the theme with this id, one of [themes].
+  Future<Result<void, AppError>> chooseTheme(String theme) => _run(() async {
+    final answer = await _chooseTheme.execute(ChooseTheme(theme));
+    if (answer.isSuccess) {
+      _saved = _saved.withTheme(theme);
+      _show(_saved);
+    }
+    return answer;
+  });
 
   /// Deletes the progress of [gameId] on this device. The settings do not
   /// change, so the screen reads the answer: a success, or the failure to

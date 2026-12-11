@@ -255,19 +255,21 @@ class SavedData {
   bool broken = false;
 
   /// Saves the settings the way version 1.0.0 did: the mutes only. The
-  /// volumes and the track are written only when given.
+  /// volumes, the track and the theme are written only when given.
   void saveSettings({
     bool soundMuted = false,
     bool musicMuted = false,
     int? soundVolume,
     int? musicVolume,
     String? musicTrack,
+    String? theme,
   }) => data['settings'] = jsonEncode({
     'soundMuted': soundMuted,
     'musicMuted': musicMuted,
     'soundVolume': ?soundVolume,
     'musicVolume': ?musicVolume,
     'musicTrack': ?musicTrack,
+    'theme': ?theme,
   });
 
   Map<String, String> read() =>

@@ -546,6 +546,18 @@ abstract class AppLocalizations {
   /// **'Piano'**
   String get musicTrackPiano;
 
+  /// Section header for the theme choice, uppercase like the mockup HUD labels.
+  ///
+  /// In en, this message translates to:
+  /// **'THEME'**
+  String get settingsThemeSection;
+
+  /// Name of a theme of the screens, by its id.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme, select, default{Default} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}'**
+  String themeName(String theme);
+
   /// Section header of the buttons that delete the progress of each game on this device.
   ///
   /// In en, this message translates to:

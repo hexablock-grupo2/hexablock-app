@@ -122,6 +122,10 @@ final class AppUseCases {
     ChooseMusicUseCase(_storage.settings, _audio),
   );
 
+  late final ICommandService<ChooseTheme, void> chooseTheme = _aspects.command(
+    ChooseThemeUseCase(_storage.settings),
+  );
+
   late final ICommandService<ResetProgress, void> resetProgress = _aspects
       .command(ResetProgressUseCase(_storage.progress));
 }

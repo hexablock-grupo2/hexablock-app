@@ -18,6 +18,7 @@ PlayableVariant<FakeCell, FakeMove, FakeState> _variant(
   cells: FakeCellMapper(),
   gestures: FakeGestureMapper(),
   panel: FakePanelMapper(),
+  animations: const NoTurnAnimations(),
   clock: FixedClock(DateTime.utc(2026, 12, 10)),
 );
 

@@ -5,11 +5,13 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../mappers/board_view_mapper.dart';
 import '../mappers/game_panel_mapper.dart';
 import '../mappers/gesture_to_move_mapper.dart';
+import '../mappers/turn_animation_mapper.dart';
 import '../observable_view_model.dart';
 import '../presentation_errors.dart';
 import '../views/board_gesture.dart';
 import '../views/game_message_view.dart';
 import '../views/game_screen_state.dart';
+import '../views/turn_animation.dart';
 import '../../catalog/variant_descriptor.dart';
 import 'game_use_cases.dart';
 import 'game_view_model_contract.dart';
@@ -36,6 +38,7 @@ final class GameViewModel<
     required this._board,
     required this._gestures,
     required this._panel,
+    required this._animations,
     required this._clock,
   }) : _state = GameScreenState.initial(_variant, _clock.now());
 
@@ -47,6 +50,7 @@ final class GameViewModel<
   final BoardViewMapper<TCell> _board;
   final IGestureToMoveMapper<TMove, TState> _gestures;
   final IGamePanelMapper<TState> _panel;
+  final ITurnAnimationMapper<TState> _animations;
   final IClock _clock;
 
   GameScreenState _state;
@@ -232,11 +236,33 @@ final class GameViewModel<
           Present(value: final afterPause) => afterPause,
           Empty() => response,
         };
+        // Before the game on screen is replaced: the animation starts there.
+        final animation = _animationOf(shown);
         _gameState = Optional.of(shown.snapshot.state);
-        _state = _describe(shown, gained > 0 ? gained : 0, selected);
+        _state = _describe(shown, gained > 0 ? gained : 0, selected, animation);
         notifyListeners();
         return Success(_state);
     }
+  }
+
+  /// How the turn in [response] is shown, starting from the game on screen.
+  /// Empty when it is the answer to something else, such as a pause, or when
+  /// the screen missed the move before it because saving it failed.
+  Optional<TurnAnimation> _animationOf(ActiveGameResponse<TState> response) {
+    final followsTheScreen = response.snapshot.moves == _state.moves + 1;
+    if (response.events.isEmpty || !followsTheScreen) {
+      return const Optional.empty();
+    }
+    return switch (_gameState) {
+      Present(value: final before) => Optional.of(
+        _animations.toAnimation(
+          before,
+          response.events,
+          response.snapshot.state,
+        ),
+      ),
+      Empty() => const Optional.empty(),
+    };
   }
 
   /// Pauses the game when a pause was asked for during the action. Its
@@ -274,12 +300,13 @@ final class GameViewModel<
 
   /// The screen state for [response]. The tray selection is cleared,
   /// because the tray changed, unless [selected] names an item the new tray
-  /// still has.
+  /// still has. [animation] is how the turn just played is shown, if any.
   GameScreenState _describe(
     ActiveGameResponse<TState> response,
     int gained,
-    Optional<int> selected,
-  ) {
+    Optional<int> selected, [
+    Optional<TurnAnimation> animation = const Optional.empty(),
+  ]) {
     final snapshot = response.snapshot;
     final finished = snapshot.outcome != GameOutcome.inProgress;
     final plain = _panel.toPanel(snapshot.state, const Optional.empty());
@@ -316,6 +343,7 @@ final class GameViewModel<
             )
           : const Optional.empty(),
       result: response.result,
+      animation: animation,
     );
   }
 }

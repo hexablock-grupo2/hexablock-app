@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_common/hexa_common.dart';
 import 'package:hexablock_app/frameworks/presentation/game/hex_board_view.dart';
+import 'package:hexablock_app/frameworks/presentation/game/piece_drag.dart';
 import 'package:hexablock_app/frameworks/rendering/outline_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,16 +33,27 @@ Future<TestGesture> pickPiece(WidgetTester tester, {int index = 0}) async {
   return gesture;
 }
 
-/// Takes the piece of [gesture] over another cell.
+/// Takes the piece of [gesture] over another cell. The piece is not under the
+/// finger, and how far it is depends on where the finger is.
 Future<void> carryTo(
   WidgetTester tester,
   TestGesture gesture, {
   required int q,
   required int r,
 }) async {
-  await gesture.moveTo(boardCellCenter(tester, q, r));
+  final cell = boardCellCenter(tester, q, r);
+  for (var i = 0; i < 5; i++) {
+    await gesture.moveBy(cell - carriedPiece(tester)!.place.origin);
+  }
   await tester.pump();
 }
+
+/// The piece in the hand of the player.
+CarriedPiece? carriedPiece(WidgetTester tester) =>
+    switch (tester.widget<HexBoardView>(find.byType(HexBoardView)).drag.piece) {
+      Present(:final value) => value,
+      Empty() => null,
+    };
 
 /// The outline on the board.
 Finder findOutline() => find.descendant(

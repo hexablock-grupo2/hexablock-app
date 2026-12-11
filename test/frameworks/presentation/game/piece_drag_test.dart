@@ -3,12 +3,15 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexablock_app/frameworks/presentation/game/piece_drag.dart';
 import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../support/board_tap.dart';
 import '../../../support/carry.dart';
 import '../../../support/game_fakes.dart';
 import '../../../support/game_stage.dart';
+import '../../../support/pump_screen.dart';
 
 /// Two rows of three cells, with nothing on them.
 const _board = BoardView([
@@ -56,13 +59,15 @@ GameScreenState _state({
   List<TrayItemView> items = const [_pair],
   AllowedGestures? allowed,
   Optional<int> selectedTray = const Optional.empty(),
-  bool paused = false,
+  bool busy = false,
+  Optional<TurnAnimation> animation = const Optional.empty(),
 }) => buildState(
   board: _board,
   panel: _tray(items),
   allowed: allowed ?? _allowed,
   selectedTray: selectedTray,
-  paused: paused,
+  busy: busy,
+  animation: animation,
   showUndo: true,
   canUndo: true,
 );
@@ -331,6 +336,402 @@ void main() {
       // Assert
       expect(find.byKey(AlertLayer.cardKey), findsOneWidget);
       expect(stage.announced(), isEmpty);
+    });
+
+    testWidgets('should_end_the_last_animation_when_the_piece_is_placed', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      stage.game.emit(
+        _state(
+          animation: const Optional.of(
+            TurnAnimation(
+              length: Duration(seconds: 2),
+              cues: [SoundCue(at: Duration(seconds: 1), sound: 'late')],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Act
+      await gesture.up();
+      await tester.pump(const Duration(seconds: 3));
+
+      // Assert
+      expect(stage.game.played, [const PlaceTrayItem(0, 0, 0)]);
+      expect(stage.heard, isNot(contains('late')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_not_place_when_the_drag_is_cancelled', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+      stage.forget();
+
+      // Act
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.played, isEmpty);
+      expect(stage.heard, isEmpty);
+      expect(carriedPiece(tester), isNull);
+    });
+
+    testWidgets('should_be_quiet_when_it_is_over_the_top_bar', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+      stage.forget();
+
+      // Act
+      await gesture.moveTo(tester.getCenter(find.byType(AppBar)));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.played, isEmpty);
+      expect(stage.heard, isEmpty);
+      expect(carriedPiece(tester), isNull);
+    });
+
+    testWidgets('should_place_nothing_when_the_game_is_busy', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+      stage.game.emit(_state(busy: true));
+      await tester.pump();
+      final outlines = findOutline().evaluate().length;
+
+      // Act
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(outlines, 1);
+      expect(stage.game.played, isEmpty);
+      expect(carriedPiece(tester), isNull);
+    });
+
+    testWidgets('should_place_nothing_when_the_tray_changes_during_a_drag', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Act
+      await tester.tap(find.byTooltip('Undo'), pointer: 9);
+      stage.game.emit(_state(items: const [_offAnchor]));
+      await tester.pump();
+      final outlines = findOutline().evaluate().length;
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.undone, 1);
+      expect(outlines, 0);
+      expect(stage.game.played, isEmpty);
+      expect(stage.heard, isNot(contains('rejected')));
+    });
+
+    testWidgets('should_forget_the_drag_when_the_game_is_paused', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Act
+      await tester.tap(find.byTooltip('Pause'), pointer: 9);
+      await tester.pump();
+      final forgotten = carriedPiece(tester) == null;
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(forgotten, isTrue);
+      expect(stage.game.played, isEmpty);
+    });
+
+    testWidgets('should_forget_the_drag_when_the_screen_closes', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Act
+      await tester.pumpWidget(const SizedBox());
+      await gesture.moveBy(const Offset(10, 10));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.takeException(), isNull);
+      expect(stage.game.played, isEmpty);
+    });
+
+    testWidgets(
+      'should_keep_the_first_piece_when_a_second_finger_drags_another',
+      (tester) async {
+        // Arrange
+        final stage = GameStage(
+          tester,
+          _state(items: const [_pair, _offAnchor]),
+        );
+        await stage.open();
+        final first = await carryPiece(tester, q: 1, r: 0);
+        final slot = tester.getCenter(find.byType(Draggable<int>).at(1));
+
+        // Act
+        final second = await tester.startGesture(slot, pointer: 9);
+        await second.moveTo(boardCellCenter(tester, 0, 1));
+        await tester.pump();
+        final carried = carriedPiece(tester)!.index;
+        await second.up();
+        await tester.pump();
+        final playedBySecond = [...stage.game.played];
+        await first.up();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(carried, 0);
+        expect(playedBySecond, isEmpty);
+        expect(stage.game.played, [const PlaceTrayItem(0, 1, 0)]);
+        expect(stage.heard, ['pick']);
+      },
+    );
+  });
+
+  group('a carried piece', () {
+    testWidgets('should_land_where_the_piece_is_when_it_is_dropped', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      final gesture = await pickPiece(tester);
+      final board = boardCellCenter(tester, 1, 0);
+      final size = boardCellCenter(tester, 0, 1).dy - board.dy;
+
+      // Act
+      // The finger is under the middle of the two cells, 70 pixels below
+      // their bottom edge.
+      final width = boardCellCenter(tester, 2, 0).dx - board.dx;
+      await gesture.moveTo(board + Offset(width / 2, size / 1.5 + pickupLift));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.played, [const PlaceTrayItem(0, 1, 0)]);
+    });
+
+    for (final (name, screen) in [
+      ('portrait', smallPhone),
+      ('landscape', smallPhone.flipped),
+    ]) {
+      testWidgets('should_reach_the_last_row_when_in_$name', (tester) async {
+        // Arrange
+        // A board as high as its room, so its last row is at the bottom.
+        final stage = GameStage(
+          tester,
+          buildState(
+            board: BoardView([
+              for (var r = 0; r < 9; r++) CellView(q: -r ~/ 2, r: r),
+            ]),
+            panel: _tray(const [_pair]),
+            allowed: AllowedGestures(refused: {const PlaceTrayItem(0, -4, 8)}),
+          ),
+        );
+        await stage.open(size: screen);
+        final gesture = await pickPiece(tester);
+        final last =
+            (boardCellCenter(tester, -4, 8) + boardCellCenter(tester, -3, 8)) /
+            2;
+
+        // Act
+        final landings = <BoardGesture>[];
+        for (var y = last.dy; y < screen.height - 8; y += 4) {
+          await gesture.moveTo(Offset(last.dx, y));
+          landings.add(carriedPiece(tester)!.landing.gesture);
+        }
+
+        // Assert
+        expect(landings, contains(const PlaceTrayItem(0, -4, 8)));
+        await gesture.cancel();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('should_start_in_any_direction_when_the_tray_does_not_scroll', (
+      tester,
+    ) async {
+      for (final way in const [
+        Offset(30, 0),
+        Offset(-30, 0),
+        Offset(0, 30),
+        Offset(0, -30),
+      ]) {
+        // Arrange
+        final stage = GameStage(tester, _state());
+        await stage.open();
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byType(Draggable<int>)),
+        );
+
+        // Act
+        await gesture.moveBy(way);
+        await carryTo(tester, gesture, q: 0, r: 0);
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(stage.game.played, [const PlaceTrayItem(0, 0, 0)]);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('should_still_scroll_when_the_tray_has_many_pieces', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state(items: List.filled(8, _pair)));
+      await stage.open();
+      final slot = find.byType(Draggable<int>).at(1);
+      final before = tester.getCenter(slot);
+
+      // Act
+      await tester.drag(slot, const Offset(-100, 0));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(tester.getCenter(slot).dx, lessThan(before.dx));
+      expect(stage.heard, isEmpty);
+    });
+
+    testWidgets('should_be_picked_up_when_the_finger_goes_down', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+
+      // Act
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(Draggable<int>)),
+      );
+      await tester.pump();
+
+      // Assert
+      final piece = carriedPiece(tester)!;
+      final width =
+          boardCellCenter(tester, 1, 0) - boardCellCenter(tester, 0, 0);
+      expect(
+        piece.place.centerOf(1, 0) - piece.place.origin,
+        offsetMoreOrLessEquals(width, epsilon: 0.01),
+      );
+      expect(stage.heard, ['pick']);
+      expect(stage.buzzes, ['HapticFeedbackType.lightImpact']);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_only_be_selected_when_the_finger_does_not_move', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+
+      // Act
+      await tester.tap(find.byType(Draggable<int>));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(stage.game.selected, [const Optional.of(0)]);
+      expect(stage.game.played, isEmpty);
+      expect(stage.heard, ['pick']);
+      expect(carriedPiece(tester), isNull);
+    });
+
+    for (final count in [1, 8]) {
+      testWidgets('should_play_pick_once_when_one_of_${count}_is_dragged', (
+        tester,
+      ) async {
+        // Arrange
+        final stage = GameStage(
+          tester,
+          _state(items: List.filled(count, _pair)),
+        );
+        await stage.open();
+
+        // Act
+        final gesture = await carryPiece(tester, q: 0, r: 0);
+
+        // Assert
+        expect(stage.heard, ['pick']);
+        await gesture.cancel();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('should_not_be_picked_up_when_the_tray_is_disabled', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = GameStage(tester, _state(busy: true));
+      await stage.open();
+
+      // Act
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(Draggable<int>)),
+      );
+      await gesture.moveBy(const Offset(0, -100));
+      await tester.pump();
+
+      // Assert
+      expect(stage.heard, isEmpty);
+      expect(carriedPiece(tester), isNull);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('should_fade_in_the_tray_when_it_is_carried', (tester) async {
+      // Arrange
+      final stage = GameStage(tester, _state());
+      await stage.open();
+      double opacity() => tester
+          .widget<Opacity>(
+            find.descendant(
+              of: find.byType(Draggable<int>),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .opacity;
+      final before = opacity();
+
+      // Act
+      final gesture = await carryPiece(tester, q: 0, r: 0);
+
+      // Assert
+      expect(before, 1);
+      expect(opacity(), 0.3);
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      expect(opacity(), 1);
     });
   });
 }

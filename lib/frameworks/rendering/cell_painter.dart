@@ -79,6 +79,10 @@ class CellPainter {
   /// hexagon sizes.
   static double heightOver(int under) => under * riseOf(under + 1);
 
+  /// How high the top chip of [cell] is over it, in hexagon sizes.
+  static double topOf(CellView cell) =>
+      cell.layers.isEmpty ? 0 : heightOver(cell.layers.length - 1);
+
   /// Draws [cell] around [center], with hexagons of [size] pixels. The
   /// coordinates of the cell are not used, so it can be drawn between cells.
   void paint(

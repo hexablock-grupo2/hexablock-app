@@ -6,6 +6,7 @@ import 'package:hexablock_app/frameworks/platform/bundle_asset_reader.dart';
 import 'package:hexablock_app/frameworks/platform/music_tracks.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 import 'package:hexablock_app/frameworks/presentation/game/end_moment.dart';
+import 'package:hexablock_app/frameworks/presentation/game/game_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 
 import '../../support/results.dart';
@@ -53,11 +54,13 @@ const _screenSounds = [
   AlertLayer.warningSound,
   EndMoment.winSound,
   EndMoment.loseSound,
+  GameScreen.refusedSound,
+  GameScreen.pickedSound,
 ];
 
 /// Sounds that are bundled before any code plays them: the new moves will.
 /// Remove an id from here when its user arrives.
-const _notUsedYet = ['pick'];
+const _notUsedYet = <String>[];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

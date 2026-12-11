@@ -20,14 +20,21 @@ class _Setup {
        language = StubCommand<ChangeLanguage, void>.success(null),
        sound = StubCommand<SetSoundMuted, void>.success(null),
        music = StubCommand<SetMusicMuted, void>.success(null),
+       soundVolume = StubCommand<SetSoundVolume, void>.success(null),
+       musicVolume = StubCommand<SetMusicVolume, void>.success(null),
+       track = StubCommand<ChooseMusic, void>.success(null),
        reset = StubCommand<ResetProgress, void>.success(null) {
     viewModel = SettingsViewModel(
       getSettings: get,
       changeLanguage: language,
       setSoundMuted: sound,
       setMusicMuted: music,
+      setSoundVolume: soundVolume,
+      setMusicVolume: musicVolume,
+      chooseMusic: track,
       resetProgress: reset,
       supportedLanguages: languages,
+      musicTracks: const ['guitar', 'uke', 'piano'],
     );
   }
 
@@ -35,8 +42,14 @@ class _Setup {
   final StubCommand<ChangeLanguage, void> language;
   final StubCommand<SetSoundMuted, void> sound;
   final StubCommand<SetMusicMuted, void> music;
+  final StubCommand<SetSoundVolume, void> soundVolume;
+  final StubCommand<SetMusicVolume, void> musicVolume;
+  final StubCommand<ChooseMusic, void> track;
   final StubCommand<ResetProgress, void> reset;
   late final SettingsViewModel viewModel;
+
+  /// The sounds the screen asked to play, in order.
+  final List<String> played = [];
 
   final VariantCatalog catalog = catalogOf([
     FakeVariant('hexa-lines'),
@@ -49,6 +62,7 @@ class _Setup {
     viewModel: viewModel,
     catalog: catalog,
     offlineBuild: offline,
+    playSound: played.add,
   );
 }
 
@@ -251,6 +265,117 @@ void main() {
     });
   });
 
+  group('volume and music', () {
+    Future<void> tapBar(WidgetTester tester, int which, double share) async {
+      final rect = tester.getRect(find.byType(Slider).at(which));
+      const margin = 24.0;
+      await tester.tapAt(
+        Offset(
+          rect.left + margin + share * (rect.width - 2 * margin),
+          rect.center.dy,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    double valueOf(WidgetTester tester, int which) =>
+        tester.widget<Slider>(find.byType(Slider).at(which)).value;
+
+    testWidgets('should_show_the_bars_as_the_settings_say', (tester) async {
+      // Arrange
+      final setup = _Setup(
+        settings: const UserSettings.defaults()
+            .withSoundVolume(30)
+            .withMusicVolume(80),
+      );
+
+      // Act
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Assert
+      expect(valueOf(tester, 0), 30);
+      expect(valueOf(tester, 1), 80);
+      expect(find.text('Game sounds volume'), findsOneWidget);
+      expect(find.text('Music volume'), findsOneWidget);
+    });
+
+    testWidgets('should_move_in_ten_steps_when_a_bar_is_shown', (tester) async {
+      // Arrange
+      final setup = _Setup();
+
+      // Act
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Assert
+      final bars = tester.widgetList<Slider>(find.byType(Slider));
+      expect(bars.map((bar) => bar.divisions), [10, 10]);
+    });
+
+    // should_play_a_sample_when_the_sounds_bar_is_released
+    testWidgets('should_play_a_sample_when_the_sounds_bar_is_released', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tapBar(tester, 0, 0.3);
+
+      // Assert
+      expect(setup.soundVolume.calls.last.volume, 30);
+      expect(setup.played, ['place']);
+    });
+
+    testWidgets('should_play_no_sample_when_the_music_bar_is_released', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tapBar(tester, 1, 0.3);
+
+      // Assert
+      expect(setup.musicVolume.calls.last.volume, 30);
+      expect(setup.played, isEmpty);
+    });
+
+    testWidgets('should_offer_every_track_and_mark_the_chosen_one', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(
+        settings: const UserSettings.defaults().withMusicTrack('uke'),
+      );
+
+      // Act
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Assert
+      expect(_selected(tester, 'Guitar'), isFalse);
+      expect(_selected(tester, 'Ukulele'), isTrue);
+      expect(_selected(tester, 'Piano'), isFalse);
+    });
+
+    testWidgets('should_choose_the_track_when_a_track_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Piano'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(setup.track.calls.single.track, 'piano');
+      expect(_selected(tester, 'Piano'), isTrue);
+    });
+  });
+
   group('reset progress', () {
     testWidgets('should_offer_a_reset_for_every_game_of_the_catalog', (
       tester,
@@ -259,7 +384,7 @@ void main() {
       final setup = _Setup();
 
       // Act
-      await pumpScreen(tester, setup.screen(), size: const Size(360, 900));
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
 
       // Assert
       expect(find.text('Reset progress on this device'), findsOneWidget);
@@ -275,7 +400,7 @@ void main() {
       final setup = _Setup();
 
       // Act
-      await pumpScreen(tester, setup.screen());
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
 
       // Assert
       expect(
@@ -292,7 +417,7 @@ void main() {
     ) async {
       // Arrange
       final setup = _Setup();
-      await pumpScreen(tester, setup.screen());
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
 
       // Act
       await tester.tap(find.text('Reset').at(1));
@@ -312,7 +437,7 @@ void main() {
     ) async {
       // Arrange
       final setup = _Setup();
-      await pumpScreen(tester, setup.screen());
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
       await tester.tap(find.text('Reset').at(1));
       await tester.pumpAndSettle();
 
@@ -330,7 +455,7 @@ void main() {
     ) async {
       // Arrange
       final setup = _Setup();
-      await pumpScreen(tester, setup.screen());
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
       await tester.tap(find.text('Reset').at(2));
       await tester.pumpAndSettle();
 
@@ -353,7 +478,7 @@ void main() {
       final setup = _Setup();
       setup.reset.handler = (_) async =>
           const Failure(AppError.storageUnavailable());
-      await pumpScreen(tester, setup.screen());
+      await pumpScreen(tester, setup.screen(), size: const Size(360, 1400));
       await tester.tap(find.text('Reset').first);
       await tester.pumpAndSettle();
 
@@ -469,7 +594,7 @@ void main() {
         tester,
         setup.screen(),
         locale: const Locale('es'),
-        size: const Size(360, 900),
+        size: const Size(360, 1400),
       );
 
       // Assert
@@ -496,6 +621,33 @@ void main() {
 
           // Assert
           expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    for (final locale in const [Locale('en'), Locale('es')]) {
+      // should_fit_on_a_small_screen_when_the_text_is_large
+      testWidgets(
+        'should_fit_on_a_small_screen_when_the_text_is_large_in_${locale.languageCode}',
+        (tester) async {
+          // Arrange
+          final setup = _Setup();
+
+          // Act
+          await pumpScreen(
+            tester,
+            setup.screen(offline: true),
+            locale: locale,
+            textScale: 2.0,
+          );
+          await tester.scrollUntilVisible(find.byType(Slider).first, 200);
+          final soundsBarSeen = find.byType(Slider).evaluate().isNotEmpty;
+          await tester.drag(find.byType(ListView), const Offset(0, -3000));
+          await tester.pumpAndSettle();
+
+          // Assert
+          expect(tester.takeException(), isNull);
+          expect(soundsBarSeen, isTrue);
         },
       );
     }

@@ -2,6 +2,7 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 
 import 'audio_backend.dart';
 import 'audio_lifecycle_observer.dart';
+import 'music_tracks.dart';
 
 /// Plays sounds by id: it finds the bundled file of each id and gives it to an
 /// [AudioBackend].
@@ -15,25 +16,34 @@ import 'audio_lifecycle_observer.dart';
 /// mute of `AudioFacade` is never touched: a loop that was stopped while the
 /// app was hidden is not played by [resume].
 final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
-  PluginSoundPlayer(this._backend, this._fileOf);
+  PluginSoundPlayer(this._backend, this._fileOf, {this._levelOf = _fullLevel});
 
   /// The player of the sound effects: the id `place` is the file
   /// `assets/audio/sfx/place.wav`.
   PluginSoundPlayer.effects(AudioBackend backend) : this(backend, effectFileOf);
 
-  /// The player of the background music: the id `music` is the file
-  /// `assets/audio/music/loop.wav`.
-  PluginSoundPlayer.music(AudioBackend backend) : this(backend, musicFileOf);
-
-  /// The id of the background music, the one `AudioFacade` asks for.
-  static const String musicId = AudioFacade.defaultMusicSound;
+  /// The player of the background music: the id of a track, such as
+  /// `guitar`, is its file under `assets/audio/music`. An id that is not a
+  /// track plays the first one. Each track has its own top level.
+  PluginSoundPlayer.music(AudioBackend backend)
+    : this(backend, musicFileOf, levelOf: MusicTracks.levelOf);
 
   static const String _effectFolder = 'assets/audio/sfx';
-  static const String _musicFile = 'assets/audio/music/loop.wav';
   static final RegExp _effectId = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
+
+  static double _fullLevel(String id) => 1.0;
 
   final AudioBackend _backend;
   final String Function(String id) _fileOf;
+
+  /// How loud, from 0 to 1, a sound may be at the top of the volume bar.
+  final double Function(String id) _levelOf;
+
+  /// The volume the player asked for, from 0 to 1.
+  double _volume = 1.0;
+
+  /// The id of the last loop, whose level applies to the volume.
+  String _loopId = '';
 
   /// The file of the effect [id], or [ArgumentError] when [id] is not a name
   /// made of lowercase words joined by hyphens.
@@ -44,14 +54,9 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
     return '$_effectFolder/$id.wav';
   }
 
-  /// The file of the music [id], or [ArgumentError] when it is not
-  /// [musicId].
-  static String musicFileOf(String id) {
-    if (id != musicId) {
-      throw ArgumentError.value(id, 'sound', 'is not the music id');
-    }
-    return _musicFile;
-  }
+  /// The file of the music track [id], or the first track's when [id] is not
+  /// a track.
+  static String musicFileOf(String id) => MusicTracks.of(id).file;
 
   bool _paused = false;
 
@@ -74,6 +79,8 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   Future<void> loop(String sound) async {
     final file = _fileOf(sound);
     _changes++;
+    _loopId = sound;
+    await _backend.setVolume(_volume * _levelOf(sound));
     if (_paused) {
       _pendingLoop = file;
     } else {
@@ -86,6 +93,12 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
     _changes++;
     _pendingLoop = null;
     await _backend.stop();
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    _volume = volume;
+    await _backend.setVolume(_volume * _levelOf(_loopId));
   }
 
   @override

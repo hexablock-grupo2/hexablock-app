@@ -112,6 +112,16 @@ final class AppUseCases {
   late final ICommandService<SetMusicMuted, void> setMusicMuted = _aspects
       .command(SetMusicMutedUseCase(_storage.settings, _audio));
 
+  late final ICommandService<SetSoundVolume, void> setSoundVolume = _aspects
+      .command(SetSoundVolumeUseCase(_storage.settings, _audio));
+
+  late final ICommandService<SetMusicVolume, void> setMusicVolume = _aspects
+      .command(SetMusicVolumeUseCase(_storage.settings, _audio));
+
+  late final ICommandService<ChooseMusic, void> chooseMusic = _aspects.command(
+    ChooseMusicUseCase(_storage.settings, _audio),
+  );
+
   late final ICommandService<ResetProgress, void> resetProgress = _aspects
       .command(ResetProgressUseCase(_storage.progress));
 }

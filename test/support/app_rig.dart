@@ -232,6 +232,13 @@ class AppRig {
       .where((call) => _fileOf(call.playerId).startsWith(folder))
       .length;
 
+  /// The volumes the players of the file under `assets/audio/` were given,
+  /// in order. An effect gets its volume each time it starts.
+  List<double> volumesOf(String file) => [
+    for (final call in _audio.callsOf('setVolume'))
+      if (_fileOf(call.playerId) == file) call.arguments['volume']! as double,
+  ];
+
   String _fileOf(String playerId) {
     final sources = _audio.callsOf('setSourceUrl', playerId: playerId);
     return sources.isEmpty
@@ -247,11 +254,21 @@ class SavedData {
   /// While it is true, every call fails.
   bool broken = false;
 
-  void saveSettings({bool soundMuted = false, bool musicMuted = false}) =>
-      data['settings'] = jsonEncode({
-        'soundMuted': soundMuted,
-        'musicMuted': musicMuted,
-      });
+  /// Saves the settings the way version 1.0.0 did: the mutes only. The
+  /// volumes and the track are written only when given.
+  void saveSettings({
+    bool soundMuted = false,
+    bool musicMuted = false,
+    int? soundVolume,
+    int? musicVolume,
+    String? musicTrack,
+  }) => data['settings'] = jsonEncode({
+    'soundMuted': soundMuted,
+    'musicMuted': musicMuted,
+    'soundVolume': ?soundVolume,
+    'musicVolume': ?musicVolume,
+    'musicTrack': ?musicTrack,
+  });
 
   Map<String, String> read() =>
       broken ? throw PlatformException(code: 'broken') : data;

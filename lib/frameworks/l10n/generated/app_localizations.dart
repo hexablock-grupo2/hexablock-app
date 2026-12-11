@@ -510,6 +510,42 @@ abstract class AppLocalizations {
   /// **'Mute music'**
   String get settingsMuteMusic;
 
+  /// Label of the slider that sets the volume of the sound effects.
+  ///
+  /// In en, this message translates to:
+  /// **'Game sounds volume'**
+  String get settingsSoundVolume;
+
+  /// Label of the slider that sets the volume of the background music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music volume'**
+  String get settingsMusicVolume;
+
+  /// Label of the choice of background music track.
+  ///
+  /// In en, this message translates to:
+  /// **'Background music'**
+  String get settingsMusicTrack;
+
+  /// Name of the guitar background music track.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar'**
+  String get musicTrackGuitar;
+
+  /// Name of the ukulele background music track.
+  ///
+  /// In en, this message translates to:
+  /// **'Ukulele'**
+  String get musicTrackUkulele;
+
+  /// Name of the piano background music track.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get musicTrackPiano;
+
   /// Section header of the buttons that delete the progress of each game on this device.
   ///
   /// In en, this message translates to:

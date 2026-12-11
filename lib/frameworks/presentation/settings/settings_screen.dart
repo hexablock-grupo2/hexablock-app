@@ -328,20 +328,23 @@ class _VolumeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(color: tokens.text)),
-        Slider(
-          value: volume.toDouble(),
-          max: UserSettings.maxVolume.toDouble(),
-          divisions: _steps,
-          label: '$volume',
-          activeColor: tokens.accentText,
-          onChanged: (value) => onChanged(value.round()),
-          onChangeEnd: (value) => onReleased?.call(value.round()),
-        ),
-      ],
+    // One node for a screen reader: the name of the bar and its slider.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(color: tokens.text)),
+          Slider(
+            value: volume.toDouble(),
+            max: UserSettings.maxVolume.toDouble(),
+            divisions: _steps,
+            label: '$volume',
+            activeColor: tokens.accentText,
+            onChanged: (value) => onChanged(value.round()),
+            onChangeEnd: (value) => onReleased?.call(value.round()),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
+import 'package:hexablock_app/frameworks/platform/music_tracks.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 
 /// Records what it is asked and plays nothing. It keeps the state a real
@@ -165,6 +167,18 @@ void main() {
 
       // Assert
       expect(music.looped, ['assets/audio/music/guitar.ogg']);
+    });
+
+    // The settings only know the name of the default track.
+    test('should_be_the_first_track_when_it_is_the_default_setting', () {
+      // Arrange
+      const id = UserSettings.defaultMusicTrack;
+
+      // Act
+      final first = MusicTracks.all.first.id;
+
+      // Assert
+      expect(first, id);
     });
 
     test('should_play_at_the_bar_times_the_music_level_when_looped', () async {

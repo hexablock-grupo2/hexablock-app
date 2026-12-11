@@ -165,8 +165,11 @@ class _TrayItem extends StatelessWidget {
             onTap: enabled ? toggle : null,
             child: Listener(
               onPointerDown: enabled ? _touch : null,
-              onPointerMove: (event) =>
-                  drag.moveFinger(event.pointer, event.position),
+              onPointerMove: (event) => drag.moveFinger(
+                index,
+                pointer: event.pointer,
+                to: event.position,
+              ),
               onPointerUp: (event) => drag.letGo(event.pointer),
               onPointerCancel: (event) => drag.letGo(event.pointer),
               child: Draggable<int>(
@@ -187,7 +190,7 @@ class _TrayItem extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: enabled ? toggle : null,
                   child: ListenableBuilder(
-                    listenable: drag,
+                    listenable: drag.trayLook,
                     builder: (context, piece) => Transform.translate(
                       offset: Offset(drag.shakeOf(index), 0),
                       child: Opacity(

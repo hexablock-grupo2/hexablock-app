@@ -87,6 +87,10 @@ const _shared = <GameEvent>[
   GameOver(GameOutcome.defeat),
 ];
 
+/// Events that make no sound on purpose: the joins of a slide are heard, not
+/// the slide, and turning a piece has no sound yet.
+const _silentOnPurpose = {'tiles-slid', 'fit-piece-turned'};
+
 const _trayKeys = {
   'hexa-lines': 'tray.pieces',
   'hexa-merge': 'tray.none',
@@ -170,6 +174,7 @@ List<_ModuleCase> _cases() => [
     ),
     factory: const HexaMergeFactory(),
     events: [
+      TilesSlid(const []),
       const TileMerged(HexCoord.origin, 4),
       const TileSpawned(HexCoord.origin, 2),
     ],
@@ -214,6 +219,7 @@ List<_ModuleCase> _cases() => [
     events: [
       const FitPiecePlaced(PieceId(1)),
       const FitPieceRemoved(PieceId(1)),
+      const FitPieceTurned(PieceId(1)),
     ],
     gesture: const PlaceTrayItem(0, 0, 0),
     cellCount: 7,
@@ -267,7 +273,9 @@ void main() {
           // Act
           final silent = [
             for (final event in variant.events)
-              if (!sounds.containsKey(event.name())) event.name(),
+              if (!sounds.containsKey(event.name()) &&
+                  !_silentOnPurpose.contains(event.name()))
+                event.name(),
           ];
 
           // Assert

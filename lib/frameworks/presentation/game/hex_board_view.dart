@@ -1,13 +1,16 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
+import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../rendering/swipe_angle.dart';
 import '../../theme/hexa_theme.dart';
+import 'turn_animator.dart';
 
-/// The board of every variant: it draws [board] with [HexBoardPainter] and
-/// turns taps, swipes and dropped tray items into gestures. It never asks
+/// The board of every variant: it draws [board] and the turns played on it
+/// with a [TurnAnimator] and turns taps, swipes and dropped tray items into
+/// gestures. A gesture ends the animation that is playing. It never asks
 /// which variant it shows; the variant's gesture mapper decides which
 /// gestures are moves.
 class HexBoardView extends StatefulWidget {
@@ -15,9 +18,15 @@ class HexBoardView extends StatefulWidget {
     super.key,
     required this.board,
     required this.onGesture,
+    required this.onCue,
+    this.animation = const Optional.empty(),
+    this.points = 0,
+    this.onTurnShown = _ignore,
     this.enabled = true,
     this.trayShapes = const [],
   });
+
+  static void _ignore() {}
 
   /// Below this speed a drag is not a swipe (logical pixels per second).
   static const double minSwipeSpeed = 200;
@@ -29,6 +38,16 @@ class HexBoardView extends StatefulWidget {
 
   /// Receives the gesture the player made.
   final void Function(BoardGesture gesture) onGesture;
+
+  /// How the last turn is shown, and the points it won.
+  final Optional<TurnAnimation> animation;
+  final int points;
+
+  /// Called when a sound of the animation is due.
+  final void Function(SoundCue cue) onCue;
+
+  /// Called once when the animation of a turn has ended.
+  final VoidCallback onTurnShown;
 
   /// Whether the board reacts to the player; it does not while the game waits.
   final bool enabled;
@@ -43,9 +62,16 @@ class HexBoardView extends StatefulWidget {
 }
 
 class _HexBoardViewState extends State<HexBoardView> {
+  final _animator = GlobalKey<TurnAnimatorState>();
+
   /// The tray item being dragged over the board and the cell under it.
   int? _dragged;
   (int, int)? _hover;
+
+  void _play(BoardGesture gesture) {
+    _animator.currentState?.finish();
+    widget.onGesture(gesture);
+  }
 
   void _clearPreview() {
     if (_dragged != null || _hover != null) {
@@ -126,7 +152,7 @@ class _HexBoardViewState extends State<HexBoardView> {
                 box.globalToLocal(details.offset),
               );
               if (hex != null) {
-                widget.onGesture(PlaceTrayItem(details.data, hex.$1, hex.$2));
+                _play(PlaceTrayItem(details.data, hex.$1, hex.$2));
               }
             },
             builder: (context, candidates, rejected) => GestureDetector(
@@ -139,7 +165,7 @@ class _HexBoardViewState extends State<HexBoardView> {
                         details.localPosition,
                       );
                       if (hex != null) {
-                        widget.onGesture(TapCell(hex.$1, hex.$2));
+                        _play(TapCell(hex.$1, hex.$2));
                       }
                     }
                   : null,
@@ -147,16 +173,21 @@ class _HexBoardViewState extends State<HexBoardView> {
                   ? (details) {
                       final velocity = details.velocity.pixelsPerSecond;
                       if (velocity.distance >= HexBoardView.minSwipeSpeed) {
-                        widget.onGesture(Swipe(swipeAngleOf(velocity)));
+                        _play(Swipe(swipeAngleOf(velocity)));
                       }
                     }
                   : null,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CustomPaint(
+                  TurnAnimator(
+                    key: _animator,
+                    board: board,
                     size: size,
-                    painter: HexBoardPainter(board: board, theme: tokens),
+                    animation: widget.animation,
+                    points: widget.points,
+                    onCue: widget.onCue,
+                    onEnd: widget.onTurnShown,
                   ),
                   if (preview != null)
                     Opacity(

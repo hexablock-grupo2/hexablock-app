@@ -120,6 +120,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       vsync: this,
       hint: _game.idleHint,
       canShow: _hintMayShow,
+      unannounced: _hintWaitsForTheBoard,
     )..gameChanged(_game.state.moves);
     _notifier = ViewModelNotifier(_game)
       ..addListener(_watchEnd)
@@ -128,7 +129,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _lifecycle = AppLifecycleListener(
       onHide: _leaveApp,
       onPause: _pauseIfPlaying,
-      onResume: _end.appResumed,
+      onResume: _appResumed,
     );
     _begin();
   }
@@ -177,6 +178,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         !_drag.piece.isPresent &&
         !(_board.currentState?.isAnimating ?? false) &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
+
+  /// Whether the hint is held back by a turn on the board or a carried piece:
+  /// neither tells when it ends.
+  bool _hintWaitsForTheBoard() =>
+      _drag.piece.isPresent || (_board.currentState?.isAnimating ?? false);
+
+  void _appResumed() {
+    _end.appResumed();
+    _hint.restart();
   }
 
   /// The board hears that the app is hidden after this, and then it ends the
@@ -230,6 +241,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           _loadError = error;
       }
     });
+    if (_ready) {
+      _hint.restart();
+    }
     if (_ready && _game.state.finished) {
       _end.openedFinished();
     }

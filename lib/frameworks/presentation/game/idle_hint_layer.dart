@@ -18,6 +18,7 @@ class IdleHintController extends ChangeNotifier {
     required TickerProvider vsync,
     required this._hint,
     required this._canShow,
+    required this._unannounced,
   }) : _clock = AnimationController(
          vsync: vsync,
          duration: showTime,
@@ -54,6 +55,10 @@ class IdleHintController extends ChangeNotifier {
 
   /// Whether nothing is going on that the hint would get in the way of.
   final bool Function() _canShow;
+
+  /// Whether what blocks the hint will end without telling anyone, like an
+  /// animation or a held piece.
+  final bool Function() _unannounced;
 
   final AnimationController _clock;
   Timer? _timer;
@@ -92,6 +97,12 @@ class IdleHintController extends ChangeNotifier {
       _moves = moves;
       _count = 0;
     }
+    restart();
+  }
+
+  /// Something that kept the hint away is over: hides the hint and waits for
+  /// the quiet time anew.
+  void restart() {
     _stopShowing();
     _wait(quietTime);
   }
@@ -111,12 +122,6 @@ class IdleHintController extends ChangeNotifier {
     }
   }
 
-  /// Hides the hint and waits for nothing.
-  void stop() {
-    _stopShowing();
-    _timer?.cancel();
-  }
-
   void _wait(Duration time) {
     _timer?.cancel();
     if (_fingers == 0 && !_closed) {
@@ -129,7 +134,11 @@ class IdleHintController extends ChangeNotifier {
       return;
     }
     if (!_canShow()) {
-      _wait(retryTime);
+      // Only what nobody announces is looked at again. A change of the game
+      // or the return of the app calls [restart].
+      if (_unannounced()) {
+        _wait(retryTime);
+      }
       return;
     }
     _count++;

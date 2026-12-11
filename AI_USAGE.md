@@ -693,6 +693,135 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from a guide that was tried on a throwaway fifth game and from diagrams checked against the code, or what did the AI get wrong or leave out (for example the audit that failed on stale claims)?
 - **Related commits / PR:** [#41](https://github.com/hexablock-grupo2/hexablock-app/pull/41), commits by subject, grouped: `docs(readme): write the project readme`; `docs(repo): write the extensibility guide`; `docs(docs): redraw the client architecture diagrams from the code`; `docs(docs): check the composition root box and the extensibility drawing`; `docs(adr): update what layer 4 now has and the resolved issues`; `docs(repo): add the MIT license and the rebase-only merge rule`; `docs(repo): fix texts that said layer 4 and the diagrams were missing`; `docs(readme): say how the home screen behaves offline and drop web claims`; `docs(repo): align the docs with what exists and what is claimed`; `docs(repo): add the merge target answer and fix the stale files`; `docs(repo): describe log out and what the main rules enforce`; `docs(readme): write the real test counts`; and the `docs(repo): log the ai usage of the playable app` commit that adds the entries of PR #40.
 
+### 2026-12-11 — Look and feel: orchestrating the work on one branch (client)
+
+- **Task / problem:** After playing v1.0.0 on a phone, the owner asked for 17 changes so that it feels like a game: animations in the four games, clear good and bad sounds, no alerts over the controls, easier pickup, better music with volumes, hints, the end of a game, and themes. Another Claude Code session wrote the design and a clickable simulator; this one built it.
+- **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents on Claude Opus 5.5 for the units with design risk and Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the rest; quality-control sub-agents on Opus 5.5 and an architecture reviewer on Sonnet 5.5, all with effort high. At most four at once. The model of the planning session is not recorded here.
+- **Prompt (literal or faithful paraphrase):** Owner, literal (shortened): "You are tasked to execute the implementation plan that is currently being generated y the other session. [...] Then you should /orchestrate the implementation. You must ensure everything gets onto the look and feel branch [...] and also that you dont stop halfway waiting for PRs to be approved. [...] the bar is high. When done, log with /ai-usage-entry your work in the same push. [...] ensure that work is quality work and that these changes dont break our class diagrams. [...] The team values diagrams and documentation so at the end keep them up to date too."
+- **Result obtained:**
+  - The plan was split into 15 units with their dependencies. Each ran in its own git worktree and was joined to `look-and-feel` in one straight line of commits. A quality-control agent read the plan before any code, found 4 contradictions in it and proposed about 25 extra tests.
+  - Decisions the owner took on Telegram: the four new themes are in, one floating "+N" per turn, and a test version tagged from this branch.
+  - No pull request and nothing on `main`, as the owner asked: the team tests the app first.
+- **Modifications made by the team:** TODO(team): after playing this version on the phone, which of the 17 changes did you keep, adjust or reject?
+- **Lessons learned / limitations found:** TODO(team): what did you learn from asking for a playable simulator before the code, or what did the AI plan badly?
+- **Related commits / PR:** branch `look-and-feel`, no pull request yet. The entries below list the commits by subject.
+
+### 2026-12-11 — A turn reports its events, and a move can be checked without playing it (client)
+
+- **Task / problem:** To animate a turn the screen must know what happened in it, and to outline a piece it must know whether it fits, without copying any rule into the screen.
+- **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): return the events of a played move in `ActiveGameResponse`; make the generic slider record where every cell went; add a check of a move to the rules, the engine and the session; expose it through one query and give the screen the set of accepted gestures. No branch on the game.
+- **Result obtained:**
+  - Layer 1: `CellSlide` and `SlideOutcome.moves` (generic), the events `TilesSlid` and `FitPieceTurned`, `PiecePlaced` with its cells and colour, and `IGameRules.check`, which the rules template answers with the same validation that a real move uses.
+  - Layer 2: `ActiveGameResponse.events`, and the query `CheckMoves` with its use case. `AppError.isRefusal` tells a refused move from a failure.
+  - Layer 3: `AllowedGestures`, kept in `GameScreenState`, and `GestureCheck`, which asks about every possible placement after each turn.
+  - Measured before joining it: the check took up to 69 ms in the largest Hexa Fit level, because the state searched the whole board each time. Keeping the placed pieces in the state brought it under 3 ms (agent-run, on the server).
+- **Modifications made by the team:** TODO(team): can you explain why the preview and the real move can never disagree, and what did you change or reject?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about putting a question to the rules instead of copying them, or what did the AI get wrong or leave out?
+- **Related commits / PR:** `feat(engine): record where every cell of a slide went`; `feat(hexa-lines): tell which cells a placed piece filled and their color`; `feat(hexa-merge): report where each tile went when a move is played`; `feat(hexa-fit): report when a piece is turned`; `feat(application): answer the events of a played move`; `test(audio): name the events that are silent on purpose`; `feat(engine): check a move without playing it`; `feat(application): tell which moves the active game would accept`; `feat(ui): know which gestures the game would accept`; `perf(hexa-fit): read the placed pieces from the board only once`.
+
+### 2026-12-11 — The animation of a turn as data, and the mappers of the four games (client)
+
+- **Task / problem:** Pieces jumped to the final board, so nobody could see what a move did. Every game needs its own animation, and a fifth game must not change the shared screen.
+- **Tool and model:** Claude Code. Developer sub-agents: Claude Opus 5.5 (`claude-opus-5-5`) for the contract and Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the mappers, both with effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): describe the animation of a turn as plain data in layer 3, made by one Strategy per game that its module supplies; a game with none still works; a move is always saved before its animation starts; then write the mappers of the four games with the timings of the simulator.
+- **Result obtained:**
+  - `TurnAnimation` holds only data: what each cell shows and when, what flies, the effects, the sounds and where the "+N" goes. `ITurnAnimationMapper` is the Strategy, `NoTurnAnimations` the null object, and `IVariantModule.animations()` supplies it.
+  - `SortTurnAnimations`, `MergeTurnAnimations`, `LinesTurnAnimations` and `FitTurnAnimations`. The step sounds rise with each link of a chain, and long chains speed up.
+  - The sound of a turn moved from the sound tables to the animation, so that it plays when it is seen. A test checks over 200 seeded turns of each game that an event is never voiced twice, and that the last frame of the animation is the real board.
+- **Modifications made by the team:** TODO(team): can you follow one turn from its event to the screen, and which timings did you change after playing?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about describing an animation as data instead of drawing it in each game, or what did the AI get wrong?
+- **Related commits / PR:** `feat(ui): describe the animation of a turn as plain data`; `feat(ui): give the game screen the animation of each turn`; `test(ui): check that an animation ends on the real board in any game`; `feat(hexa-sort): animate a turn of hexa sort and hexa merge`; `feat(audio): voice sort and merge through their animations`; `refactor(hexa-sort): share the step sound and the animation length`; `feat(hexa-lines): animate a turn of hexa lines and hexa fit`; `feat(audio): voice lines and fit through their animations`.
+
+### 2026-12-11 — Drawing the animations, and the moment when a game ends (client)
+
+- **Task / problem:** Play the animation data on the board without ever locking the player out, and show how the game ended before the result screen covers it.
+- **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): move the drawing of one cell to a single class; draw the board at any instant of an animation; end it at once when the player acts, pauses or leaves; respect the phone's "remove animations" setting; then add the win and lose moments, which a tap skips and which never delay a game that was already over.
+- **Result obtained:**
+  - Layer 4 only: `CellPainter` (the only place that draws a cell), `AnimatedBoardPainter`, `TurnAnimator`, `FloatingPoints`, `EndMoment`, `EndingBoardPainter` and `ConfettiPainter`. The existing painter tests pass unchanged.
+  - The result is saved before the moment starts. Working on it uncovered an older fault: a finished game could have replaced the wrong screen while the player was going back.
+  - An audit found that pressing Home on the last move played the win sound while the app was leaving; the moment now waits for the player.
+- **Modifications made by the team:** TODO(team): can you explain what happens when the player moves during an animation, and what did you change or reject?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about animations that can be cut at any moment, or what did only a real phone show?
+- **Related commits / PR:** `refactor(ui): draw one cell in its own painter`; `feat(ui): play the animation of each turn on the board`; `test(ui): check the animation of a turn and its sounds`; `fix(ui): keep the floating points visible and in the colours of the theme`; `feat(ui): show how the game ended before the result`; `refactor(audio): drop the game over sound`; `test(ui): check the end of a game and the two kinds of alert card`; `fix(ui): keep the win or lose moment for when the player is back`.
+
+### 2026-12-11 — Alert cards and a new set of sounds (client)
+
+- **Task / problem:** Alerts covered the controls at the bottom of the screen, and good and bad sounds were hard to tell apart.
+- **Tool and model:** Claude Code. Developer sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the cards and the sounds, and Claude Opus 5.5 (`claude-opus-5-5`) for the two kinds of card, all with effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): replace every bottom alert with a card above all screens, as wide as its text, that lets touches through and outlives a change of screen; hide the debug label; generate a sound set in which good rises, bad is a low thud and each step of a chain is higher than the last.
+- **Result obtained:**
+  - `AlertLayer` shows the cards, with a kind for warnings and another for good news, so that only a warning sounds like one. No `SnackBar` is left.
+  - 19 effects made by `tool/generate_sounds.py`, with a ladder of eight steps. Unused sounds were deleted, and a test checks that every bundled sound is used.
+- **Modifications made by the team:** TODO(team): can you tell the sounds apart on the phone, and which would you change?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about sounds made by an AI that cannot hear them?
+- **Related commits / PR:** `feat(ui): show alert cards above every screen and hide the debug label`; `feat(ui): sound a warning with every alert card`; `feat(ui): tell good news from warnings in the alert cards`; `feat(audio): generate the new sound set with a marimba-like ladder`; `feat(audio): point the module sound tables at the new files`; `refactor(audio): stop generating the music loop`.
+
+### 2026-12-11 — Volumes, a choice of music, and music without a gap (client)
+
+- **Task / problem:** The music was a short synthetic loop that audibly chopped, and the volume was fixed.
+- **Tool and model:** Claude Code. Developer sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the settings and Claude Opus 5.5 (`claude-opus-5-5`) for the overlap, both with effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): add two volume bars and a choice between three CC0 tracks, saved on the device and applied at once, and keep settings saved by v1.0.0 working; then load each game's sounds when it opens and overlap the music where it repeats, falling back to the plain loop whenever anything goes wrong.
+- **Result obtained:**
+  - Layer 2: `SetSoundVolume`, `SetMusicVolume` and `ChooseMusic` with their use cases. Layers 3 and 4: the settings screen, `MusicTracks` and three recorded tracks.
+  - `SeamlessMusic` gives each loop its own player, fades the new one in over 4 seconds at a repeat or 0.5 at a change of track, and frees the old one.
+  - Known limit: after the first overlap the music holds no audio focus, so a call that does not hide the app will not pause it. Tested only against fake players.
+- **Modifications made by the team:** TODO(team): did you hear a track repeat on the phone, check that nobody sings in them and that their licences are right, and what did you change?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about testing audio with fakes?
+- **Related commits / PR:** `feat(account): add volumes and music track to the settings`; `feat(audio): apply volumes and the music track in the adapters`; `feat(assets): add three music tracks and list their licence`; `feat(settings): add volume bars and a music choice`; `feat(audio): load the sounds of a game when it opens`; `feat(audio): overlap the music where it repeats or changes`.
+
+### 2026-12-11 — Outlines, refusals and easier pickup (client)
+
+- **Task / problem:** The finger hid the piece, the piece landed where the finger was, and the preview looked the same whether it fitted or not.
+- **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): outline the landing place in solid green when the piece fits and in dashed red when it does not, so that colour-blind players can tell too; lift the piece above the finger at the size of the board and drop it where it is seen; a wrong drop thuds, shakes and flies back, with no text; a swipe in Hexa Merge plays as soon as the finger moved.
+- **Result obtained:** `PieceDrag`, `Landing`, `CarriedPieceLayer` and `OutlinePainter`, all in layer 4. The outline and the drop use the same gesture, and the answer comes from the rules through `AllowedGestures`. Drag tests were replaced by tests of the new behaviour.
+- **Modifications made by the team:** TODO(team): does picking up and dropping feel right on your phones, and which distances or times did you change?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about designing for a finger that hides what it touches?
+- **Related commits / PR:** `feat(ui): outline where a piece lands and refuse a move without a card`; `feat(ui): swipe as soon as the finger moved and nudge a refused swipe`; `feat(ui): carry a piece above the finger at the size of the board`; `feat(ui): pop a piece up when it is picked and send it back when refused`.
+
+### 2026-12-11 — Five themes as data (client)
+
+- **Task / problem:** A teammate's idea: let the player change the look of the game. The owner asked for Paper, Neon, Candy and Pixel besides today's look.
+- **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): describe each theme as data (colours, finish of the cells, texture), so that no drawing code asks which theme is on; the default must stay exactly as today; save the choice like the music; keep the drawing cheap and the colour-blind marks visible.
+- **Result obtained:**
+  - `HexaTheme` grew with `CellFinish`, `BoardCues` and `SurfaceTexture`; `hexaThemes` lists the five. A sixth theme is one entry plus its name in the two ARB files, and a test checks that no code outside the theme folder names one.
+  - A test compares the default theme with a copy of the old drawing, pixel by pixel. Others check the contrast of every theme.
+  - Each kind of cell is drawn once into a picture and reused. The pictures are made again when the app comes back, because Android may throw them away.
+- **Modifications made by the team:** TODO(team): which themes do you keep, and which colours did you change after seeing them on a phone?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about a theme as data, or what did the AI get wrong?
+- **Related commits / PR:** `feat(theme): describe five themes as plain data`; `feat(account): add the theme to the settings`; `feat(theme): lay the texture of the theme over the screens`; `feat(settings): add a theme choice`; `feat(theme): draw cells with the finish of the theme`; `feat(theme): take the colours of the score and the pause menu from the theme`; `fix(theme): draw the pictures again when the app comes back`.
+
+### 2026-12-11 — A hint for a player who does not move (client)
+
+- **Task / problem:** When the player does nothing for five seconds, show a small hint, different in each game, that any touch hides.
+- **Tool and model:** Claude Code. Developer sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): one Strategy per game, supplied by its module, works out the hint as data only when asked; whether a move fits comes from `AllowedGestures`, never from a rule copied into the screen; the screen adds the timer and the drawing, with no branch on the game, no frames while waiting and no timer left after it closes.
+- **Result obtained:**
+  - Layer 3: `IIdleHintMapper` with `LinesIdleHint`, `SortIdleHint`, `MergeIdleHint` and `FitIdleHint`, the null object `NoIdleHint`, and the value `IdleHint`. Tests play seeded games and check that every hinted move is one the game accepts.
+  - Layer 4: the controller of the wait, the layer that hears every touch without keeping it, and `IdleHintPainter`.
+  - Limit to know: to choose the best placement, the Lines hint works out by itself which one completes a line, so that idea is written in two places.
+- **Modifications made by the team:** TODO(team): are the hints useful or annoying on the phone, and what did you change?
+- **Lessons learned / limitations found:** TODO(team): what did you learn about a hint that asks the rules instead of knowing them, or what did the AI get wrong?
+- **Related commits / PR:** `feat(adapters): add idle hints for the four games`; `test(adapters): check every idle hint against the rules of each game`; `feat(ui): show an idle hint over the board and the tray`; `test(ui): check the idle hint in the screen, the painter, every game and every theme`.
+
+### 2026-12-11 — Audits of the look and feel, and its diagrams and documents (client)
+
+- **Task / problem:** Find the bugs before a person plays it on a phone, check that the architecture still holds, and keep the class diagrams and documents true.
+- **Tool and model:** Claude Code. Quality-control sub-agents: Claude Opus 5.5 (`claude-opus-5-5`). Architecture reviewer, and the developer sub-agents for the fixes of the first audit and for the documents: Claude Sonnet 5.5 (`claude-sonnet-5-5`). All with effort high. Orchestrator: Claude Opus 5.5.
+- **Prompt (literal or faithful paraphrase):** AI-written briefs (paraphrased): audit the finished code without editing it, looking first for what a player would meet (a frozen or wrong board, lost pieces, silent or stuck music, leaked timers) and for tests that pass for the wrong reason; review the four layers and what a fifth game would need; then bring the class diagram and every document up to date with the code.
+- **Result obtained:**
+  - Three audits and an architecture review, with no blocker. Two real bugs were found by reading and fixed: the music could stay silent if the app was hidden while the next loop was loading, and in Hexa Merge a thumb resting on the board could cause a swipe that nobody made. The swipe tests had passed for the wrong reason, because the test finger behaves differently from a phone's.
+  - The dependency rule, the single engine and the decorators hold. A fifth game still changes no engine, use case or screen.
+  - Left for the team, as design decisions: grouping the per-game screen strategies in one value, splitting `AudioBackend` into effects and loop, removing `SettingsView`, which repeats `UserSettings`, and logging a failed animation or move check. `docs/KNOWN_ISSUES.md` lists the main ones.
+  - The class diagram matches the code (`check-model.mjs`). New rows in `docs/DESIGN_DECISIONS.md`, all Proposed. The wording of several rejected alternatives is the AI's and the team should read it.
+  - Not checked: nothing in this version had run on a phone, and nobody had heard its sounds, when this was written.
+- **Modifications made by the team:** TODO(team): which of the design decisions left open did you take, and which Proposed rows did you accept, change or reject?
+- **Lessons learned / limitations found:** TODO(team): what did you learn from tests that passed for the wrong reason, or what did the audits miss that you found on the phone?
+- **Related commits / PR:** `fix(sort): burst on three chips so the last one keeps its colour`; `refactor(rendering): key cell pictures on an enum and use markOn`; `fix(settings): give each volume slider an accessible name`; `test(adapters): prove each event is voiced in one place`; `fix(audio): keep the music that plays until the next loop is ready`; `fix(audio): let a track that failed be chosen again`; `test(audio): link the default settings with the first track and theme`; the touch fixes in `lib/frameworks/presentation/game`; and the `docs(...)` commits of the branch.
+
 ## 3. Critical evaluation
 
 > Fill in near the end of the project.

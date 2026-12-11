@@ -55,6 +55,9 @@ final class PebbleRig {
   GetActiveGameUseCase<Pebble, PebbleMove, PebbleState> get getActiveGame =>
       GetActiveGameUseCase(sessions, clock);
 
+  CheckMovesUseCase<Pebble, PebbleMove, PebbleState> get checkMoves =>
+      CheckMovesUseCase(sessions);
+
   /// Puts a new game (seed 42) in the repository, as if it was started
   /// before the test, and forgets the journal of doing so.
   void withSavedGame() {

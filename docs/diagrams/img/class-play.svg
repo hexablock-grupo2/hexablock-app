@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2888" height="4863" viewBox="0 0 2888 4863" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 4: the game screen, turn animation, carrying a piece and hints</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">lib/frameworks/presentation/game and rendering: what the player sees and touches while a game runs. The same classes serve the four games.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<text x="30" y="162" font-size="11" fill="#4a5160">· A turn is played by TurnAnimator: it draws the board before the turn with the steps of the TurnAnimation on top, and at the end the real board.</text>
+<text x="30" y="178" font-size="11" fill="#4a5160">· A piece is carried by PieceDrag: it follows the finger above it, at the size of the board. Landing asks the move answer in GameScreenState.allowed whether the piece fits where its cells are, and OutlinePainter shows the answer: a solid line when it fits, a dashed one when it does not.</text>
+<text x="30" y="194" font-size="11" fill="#4a5160">· A player who is stuck gets a hint: after a quiet time IdleHintController asks GameViewModel.idleHint() (layer 3) and the board, the tray item and the turn buttons draw the IdleHint they read from IdleHintScope. Any touch hides it.</text>
+<rect x="12" y="238" width="2864" height="4407" rx="10" fill="#F4F5F7" stroke="#8A93A2" stroke-width="1.5"/>
+<rect x="12" y="238" width="2864" height="34" rx="10" fill="#D5DAE1"/><rect x="12" y="262" width="2864" height="10" fill="#D5DAE1"/>
+<text class="band-title" x="28" y="261">Layer 4 · Frameworks &amp; Drivers</text><text class="band-pkg" x="354" y="260">lib/frameworks/ (Flutter) · composition root</text>
+<rect x="22" y="286" width="2844" height="631" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="301">The game screen: the board, the tray and the status</text>
+<rect x="22" y="969" width="2844" height="809" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="984">Turn animation, cell drawing and the end of a game</text>
+<rect x="22" y="1830" width="2844" height="774" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1845">Turn animation, cell drawing and the end of a game (continued)</text>
+<rect x="22" y="2656" width="2844" height="986" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2671">Carrying a piece: it follows the finger, and the cells where it would land are outlined</text>
+<rect x="22" y="3694" width="2844" height="805" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="3709">Idle hint: when to show what the game suggested, and how it is drawn</text>
+<rect x="22" y="4551" width="2844" height="88" rx="6" fill="none" stroke="#8A93A2" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="4566">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<rect x="12" y="4691" width="2864" height="142" rx="10" fill="#ECF3FC" stroke="#6E9BD3" stroke-width="1.5"/>
+<rect x="12" y="4691" width="2864" height="34" rx="10" fill="#C4DAF5"/><rect x="12" y="4715" width="2864" height="10" fill="#C4DAF5"/>
+<text class="band-title" x="28" y="4714">Layer 3 · Interface Adapters</text><text class="band-pkg" x="333" y="4713">packages/hexa_adapters (pure Dart)</text>
+<rect x="22" y="4739" width="2844" height="88" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="4754">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<g id="edges">
+<g class="edge" data-s="GameScreen" data-t="IGameViewModel" data-k="uses"><path d="M1710.0,382.0 L1710.0,396.0 L105.0,396.0 L105.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameScreen" data-t="GameLaunch" data-k="uses"><path d="M1848.0,382.0 L1848.0,414.0 L2604.0,414.0 L2604.0,4579.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="HexaTheme" data-k="aggregation"><path d="M1014.0,1361.0 L1014.0,1384.0 L788.0,1384.0 L788.0,1602.0 L659.0,1602.0 L659.0,4514.0 L598.0,4514.0 L598.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="604.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="HexLayout" data-k="aggregation"><path d="M1152.0,1361.0 L1152.0,1402.0 L1412.0,1402.0 L1412.0,1644.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1418.0" y="1626.0">1</text>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="CellPainter" data-k="aggregation"><path d="M987.0,1361.0 L987.0,1375.0 L653.0,1375.0 L653.0,1434.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="659.0" y="1416.0">1</text>
+</g>
+<g class="edge" data-s="CellPainter" data-t="CellPalette" data-k="aggregation"><path d="M556.0,1588.0 L556.0,1602.0 L523.0,1602.0 L523.0,1653.3" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="529.0" y="1635.3">1</text>
+</g>
+<g class="edge" data-s="CellPainter" data-t="HexaTheme" data-k="aggregation"><path d="M628.0,1588.0 L628.0,1602.0 L649.0,1602.0 L649.0,4505.0 L583.0,4505.0 L583.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="649.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="CellPalette" data-t="HexaTheme" data-k="aggregation"><path d="M485.0,1765.3 L485.0,1784.0 L552.0,1784.0 L552.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="558.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="HexBoardView" data-k="uses"><path d="M1785.0,382.0 L1785.0,450.0 L1659.0,450.0 L1659.0,464.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameScreen" data-t="GameHud" data-k="uses"><path d="M1860.0,382.0 L1860.0,405.0 L2703.0,405.0 L2703.0,812.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameScreen" data-t="GameTray" data-k="uses"><path d="M1810.0,382.0 L1810.0,667.0 L1905.0,667.0 L1905.0,815.4" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="HexBoardPainter" data-k="uses"><path d="M1598.0,644.0 L1598.0,667.0 L1143.0,667.0 L1143.0,1235.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1096" y="842.5">creates</text>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="HexLayout" data-k="uses"><path d="M1180.0,1361.0 L1180.0,1384.0 L1507.0,1384.0 L1507.0,1644.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="CellPose" data-k="uses"><path d="M1042.0,1361.0 L1042.0,1393.0 L798.0,1393.0 L798.0,1602.0 L795.0,1602.0 L795.0,1644.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardPainter" data-t="BoardView" data-k="uses"><path d="M1125.0,1361.0 L1125.0,1784.0 L1142.0,1784.0 L1142.0,4645.0 L1145.0,4645.0 L1145.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="CellPalette" data-t="HexaTheme" data-k="uses"><path d="M560.0,1765.3 L560.0,1784.0 L562.0,1784.0 L562.0,4505.0 L567.0,4505.0 L567.0,4579.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameTray" data-t="TrayView" data-k="uses"><path d="M1892.0,897.4 L1892.0,941.0 L1972.0,941.0 L1972.0,4645.0 L2094.0,4645.0 L2094.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameHud" data-t="GameScreenState" data-k="uses"><path d="M2703.0,866.0 L2703.0,923.0 L2758.0,923.0 L2758.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="TurnAnimator" data-k="uses"><path d="M1568.0,644.0 L1568.0,658.0 L944.0,658.0 L944.0,1420.0 L1009.0,1420.0 L1009.0,1784.0 L1067.0,1784.0 L1067.0,1858.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="897" y="1091.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="TurnAnimatorState" data-k="uses"><path d="M1093.0,2010.0 L1093.0,2024.0 L1480.0,2024.0 L1480.0,2346.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1433" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="AnimatedBoardPainter" data-k="uses"><path d="M578.0,1179.0 L578.0,1411.0 L934.0,1411.0 L934.0,1784.0 L945.0,1784.0 L945.0,1858.0" stroke="#4a5568"  marker-start="url(#arr-C4)" />
+<text x="887" y="1514.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="EndingBoardPainter" data-k="uses"><path d="M919.0,2010.0 L919.0,2024.0 L934.0,2024.0 L934.0,2313.0 L858.0,2313.0 L858.0,2346.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="887" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="HexBoardPainter" data-k="uses"><path d="M1097.0,1361.0 L1097.0,1411.0 L994.0,1411.0 L994.0,1793.0 L1006.0,1793.0 L1006.0,1858.0" stroke="#4a5568"  marker-start="url(#arr-C4)" />
+<text x="947" y="1514.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="FloatingPoints" data-k="uses"><path d="M989.0,2010.0 L989.0,2051.0 L1042.0,2051.0 L1042.0,2346.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="995" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="BoardEnding" data-k="aggregation"><path d="M954.0,2010.0 L954.0,2024.0 L964.0,2024.0 L964.0,2528.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="970.0" y="2510.0">0..1</text>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="TurnAnimation" data-k="uses"><path d="M1023.0,2010.0 L1023.0,2042.0 L1119.0,2042.0 L1119.0,4645.0 L413.0,4645.0 L413.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="TurnAnimator" data-t="SoundCue" data-k="uses"><path d="M1058.0,2010.0 L1058.0,2033.0 L1129.0,2033.0 L1129.0,4654.0 L1039.0,4654.0 L1039.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="AnimatedBoardPainter" data-t="CellPainter" data-k="aggregation"><path d="M531.0,1179.0 L531.0,1434.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="537.0" y="1416.0">1</text>
+</g>
+<g class="edge" data-s="AnimatedBoardPainter" data-t="HexaTheme" data-k="aggregation"><path d="M483.0,1179.0 L483.0,1202.0 L395.0,1202.0 L395.0,4505.0 L537.0,4505.0 L537.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="693.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="AnimatedBoardPainter" data-t="HexLayout" data-k="aggregation"><path d="M673.0,1179.0 L673.0,1193.0 L1316.0,1193.0 L1316.0,1644.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1322.0" y="1626.0">1</text>
+</g>
+<g class="edge" data-s="AnimatedBoardPainter" data-t="TurnAnimation" data-k="uses"><path d="M436.0,1179.0 L436.0,1193.0 L375.0,1193.0 L375.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="AnimatedBoardPainter" data-t="HexBoardPainter" data-k="uses"><path d="M626.0,1179.0 L626.0,1202.0 L1051.0,1202.0 L1051.0,1235.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="EndingBoardPainter" data-t="BoardEnding" data-k="aggregation"><path d="M858.0,2472.0 L858.0,2486.0 L901.0,2486.0 L901.0,2528.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="907.0" y="2510.0">1</text>
+</g>
+<g class="edge" data-s="EndingBoardPainter" data-t="HexaTheme" data-k="aggregation"><path d="M766.0,2472.0 L766.0,4523.0 L613.0,4523.0 L613.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="739.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="EndingBoardPainter" data-t="HexBoardPainter" data-k="uses"><path d="M1069.0,1361.0 L1069.0,1402.0 L869.0,1402.0 L869.0,2304.0 L766.0,2304.0 L766.0,2346.0" stroke="#4a5568"  marker-start="url(#arr-C4)" />
+</g>
+<g class="edge" data-s="CellPainter" data-t="CellPose" data-k="uses"><path d="M701.0,1588.0 L701.0,1611.0 L734.0,1611.0 L734.0,1644.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="CellPainter" data-t="CellFinish" data-k="uses"><path d="M483.0,1588.0 L483.0,1602.0 L385.0,1602.0 L385.0,4514.0 L443.0,4514.0 L443.0,4579.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameScreen" data-t="EndMoment" data-k="uses"><path d="M1735.0,382.0 L1735.0,414.0 L209.0,414.0 L209.0,2024.0 L207.0,2024.0 L207.0,2066.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameScreen" data-t="EndMomentLayer" data-k="uses"><path d="M1748.0,382.0 L1748.0,423.0 L361.0,423.0 L361.0,1784.0 L293.0,1784.0 L293.0,1900.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="314" y="1091.5">creates</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="AlertLayer" data-k="uses"><path d="M1723.0,382.0 L1723.0,405.0 L115.0,405.0 L115.0,4505.0 L173.0,4505.0 L173.0,4579.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="EndMomentLayer" data-t="EndMoment" data-k="aggregation"><path d="M293.0,1968.0 L293.0,2024.0 L284.0,2024.0 L284.0,2066.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="290.0" y="2048.0">1</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="PieceDrag" data-k="uses"><path d="M1773.0,382.0 L1773.0,441.0 L1259.0,441.0 L1259.0,1602.0 L1205.0,1602.0 L1205.0,1784.0 L1213.0,1784.0 L1213.0,2752.0 L1301.0,2752.0 L1301.0,2794.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1212" y="1514.5">creates</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="CarriedPieceLayer" data-k="uses"><path d="M1798.0,382.0 L1798.0,932.0 L1777.0,932.0 L1777.0,1602.0 L1754.0,1602.0 L1754.0,2610.0 L1757.0,2610.0 L1757.0,2684.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1730" y="1514.5">creates</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="BoardSpot" data-k="uses"><path d="M1760.0,382.0 L1760.0,432.0 L1249.0,432.0 L1249.0,1393.0 L1194.0,1393.0 L1194.0,1602.0 L1190.0,1602.0 L1190.0,1784.0 L1183.0,1784.0 L1183.0,2304.0 L1152.0,2304.0 L1152.0,3489.0 L1257.0,3489.0 L1257.0,3522.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1143" y="1710.5">creates</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="GameScreenState" data-k="uses"><path d="M1873.0,382.0 L1873.0,396.0 L2801.0,396.0 L2801.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="PieceDrag" data-k="aggregation"><path d="M1629.0,644.0 L1629.0,676.0 L1519.0,676.0 L1519.0,923.0 L1627.0,923.0 L1627.0,2752.0 L1384.0,2752.0 L1384.0,2794.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1390.0" y="2776.0">1</text>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="HexBoardViewState" data-k="uses"><path d="M1659.0,644.0 L1659.0,769.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1612" y="710">creates</text>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="OutlinePainter" data-k="uses"><path d="M1720.0,644.0 L1720.0,676.0 L1827.0,676.0 L1827.0,1375.0 L1873.0,1375.0 L1873.0,3298.0 L1856.0,3298.0 L1856.0,3340.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1826" y="1710.5">creates</text>
+</g>
+<g class="edge" data-s="HexBoardViewState" data-t="Swipe" data-k="uses"><path d="M1701.0,909.0 L1701.0,950.0 L1962.0,950.0 L1962.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameTray" data-t="PieceDrag" data-k="aggregation"><path d="M1867.0,897.4 L1867.0,923.0 L1637.0,923.0 L1637.0,2761.0 L1467.0,2761.0 L1467.0,2794.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1473.0" y="2776.0">1</text>
+</g>
+<g class="edge" data-s="CarriedPieceLayer" data-t="PieceDrag" data-k="aggregation"><path d="M1710.0,2738.0 L1710.0,2770.0 L1550.0,2770.0 L1550.0,2794.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1556.0" y="2776.0">1</text>
+</g>
+<g class="edge" data-s="CarriedPieceLayer" data-t="OutlinePainter" data-k="uses"><path d="M1757.0,2738.0 L1757.0,3298.0 L1764.0,3298.0 L1764.0,3340.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1710" y="3042.5">creates</text>
+</g>
+<g class="edge" data-s="CarriedPieceLayer" data-t="HexBoardPainter" data-k="uses"><path d="M1207.0,1361.0 L1207.0,1375.0 L1712.0,1375.0 L1712.0,2610.0 L1710.0,2610.0 L1710.0,2684.0" stroke="#4a5568"  marker-start="url(#arr-C4)" />
+<text x="1665" y="1937.5">creates</text>
+</g>
+<g class="edge" data-s="PieceDrag" data-t="CarriedPiece" data-k="aggregation"><path d="M1356.0,3284.0 L1356.0,3307.0 L1326.0,3307.0 L1326.0,3340.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1332.0" y="3322.0">0..1</text>
+</g>
+<g class="edge" data-s="PieceDrag" data-t="BoardSpot" data-k="uses"><path d="M1495.0,3284.0 L1495.0,3498.0 L1388.0,3498.0 L1388.0,3522.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="CarriedPiece" data-t="Landing" data-k="aggregation"><path d="M1346.0,3466.0 L1346.0,3480.0 L1546.0,3480.0 L1546.0,3522.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1552.0" y="3504.0">1</text>
+</g>
+<g class="edge" data-s="CarriedPiece" data-t="BoardSpot" data-k="uses"><path d="M1286.0,3466.0 L1286.0,3480.0 L1301.0,3480.0 L1301.0,3522.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="CarriedPiece" data-t="HexLayout" data-k="aggregation"><path d="M1316.0,1770.0 L1316.0,1793.0 L1193.0,1793.0 L1193.0,3307.0 L1246.0,3307.0 L1246.0,3340.0" stroke="#4a5568"   marker-end="url(#odia-C4)"/>
+<text class="mult" x="1322.0" y="1796.0">1</text>
+</g>
+<g class="edge" data-s="CarriedPiece" data-t="BoardView" data-k="aggregation"><path d="M1227.0,3466.0 L1227.0,3480.0 L1198.0,3480.0 L1198.0,4767.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1204.0" y="4749.0">1</text>
+</g>
+<g class="edge" data-s="BoardSpot" data-t="BoardView" data-k="aggregation"><path d="M1286.0,3634.0 L1286.0,3648.0 L1188.0,3648.0 L1188.0,4645.0 L1171.0,4645.0 L1171.0,4767.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1237.0" y="4749.0">1</text>
+</g>
+<g class="edge" data-s="BoardSpot" data-t="HexLayout" data-k="aggregation"><path d="M1412.0,1770.0 L1412.0,1802.0 L1203.0,1802.0 L1203.0,3298.0 L1419.0,3298.0 L1419.0,3489.0 L1344.0,3489.0 L1344.0,3522.0" stroke="#4a5568"   marker-end="url(#odia-C4)"/>
+<text class="mult" x="1418.0" y="1796.0">1</text>
+</g>
+<g class="edge" data-s="BoardSpot" data-t="AllowedGestures" data-k="aggregation"><path d="M1359.0,3634.0 L1359.0,4645.0 L1462.0,4645.0 L1462.0,4767.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1468.0" y="4749.0">1</text>
+</g>
+<g class="edge" data-s="Landing" data-t="PlaceTrayItem" data-k="aggregation"><path d="M1589.0,3634.0 L1589.0,3657.0 L1820.0,3657.0 L1820.0,4767.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1826.0" y="4749.0">1</text>
+</g>
+<g class="edge" data-s="Landing" data-t="GestureAnswer" data-k="uses"><path d="M1502.0,3634.0 L1502.0,3648.0 L1336.0,3648.0 L1336.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="Landing" data-t="AllowedGestures" data-k="uses"><path d="M1546.0,3634.0 L1546.0,3657.0 L1505.0,3657.0 L1505.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="OutlinePainter" data-t="BoardCues" data-k="aggregation"><path d="M1810.0,3466.0 L1810.0,4505.0 L1771.0,4505.0 L1771.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1777.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="IdleHintController" data-k="uses"><path d="M1835.0,382.0 L1835.0,423.0 L2589.0,423.0 L2589.0,4099.0 L2537.0,4099.0 L2537.0,4141.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="2542" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="GameScreen" data-t="IdleHintLayer" data-k="uses"><path d="M1823.0,382.0 L1823.0,432.0 L2172.0,432.0 L2172.0,3648.0 L2466.0,3648.0 L2466.0,3788.7" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="2125" y="1937.5">creates</text>
+</g>
+<g class="edge" data-s="IdleHintController" data-t="IdleHint" data-k="uses"><path d="M2484.0,4491.0 L2484.0,4767.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="IdleHintLayer" data-t="IdleHintController" data-k="aggregation"><path d="M2502.0,3856.7 L2502.0,4099.0 L2484.0,4099.0 L2484.0,4141.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="2490.0" y="4123.0">1</text>
+</g>
+<g class="edge" data-s="IdleHintLayer" data-t="IdleHintScope" data-k="uses"><path d="M2429.0,3856.7 L2429.0,3904.0 L2321.0,3904.0 L2321.0,4015.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="2274" y="3956">creates</text>
+</g>
+<g class="edge" data-s="IdleHintScope" data-t="IdleHintController" data-k="aggregation"><path d="M2199.0,4085.0 L2199.0,4099.0 L2431.0,4099.0 L2431.0,4141.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="2437.0" y="4123.0">1</text>
+</g>
+<g class="edge" data-s="HintedTrayItem" data-t="IdleHintScope" data-k="uses"><path d="M2060.0,3840.0 L2060.0,3904.0 L2158.0,3904.0 L2158.0,4015.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="TurnButtonsHint" data-t="IdleHintScope" data-k="uses"><path d="M2240.0,3840.0 L2240.0,4015.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="GameTray" data-t="HintedTrayItem" data-k="uses"><path d="M1918.0,897.4 L1918.0,932.0 L2047.0,932.0 L2047.0,3648.0 L2060.0,3648.0 L2060.0,3772.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="2000" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="GameTray" data-t="TurnButtonsHint" data-k="uses"><path d="M1943.0,897.4 L1943.0,923.0 L2107.0,923.0 L2107.0,3657.0 L2240.0,3657.0 L2240.0,3772.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="2060" y="2181.5">creates</text>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="IdleHintScope" data-k="uses"><path d="M1751.0,644.0 L1751.0,658.0 L1982.0,658.0 L1982.0,3973.0 L2077.0,3973.0 L2077.0,4015.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+<g class="edge" data-s="HexBoardView" data-t="IdleHintPainter" data-k="uses"><path d="M1690.0,644.0 L1690.0,685.0 L1808.0,685.0 L1808.0,1784.0 L1819.0,1784.0 L1819.0,2779.0 L1657.0,2779.0 L1657.0,3648.0 L1704.0,3648.0 L1704.0,3722.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+<text x="1772" y="1937.5">creates</text>
+</g>
+<g class="edge" data-s="IdleHintPainter" data-t="BoardCues" data-k="aggregation"><path d="M1658.0,3890.0 L1658.0,3904.0 L1735.0,3904.0 L1735.0,4579.0" stroke="#4a5568"  marker-start="url(#odia-C4)" />
+<text class="mult" x="1741.0" y="4561.0">1</text>
+</g>
+<g class="edge" data-s="IdleHintPainter" data-t="HexLayout" data-k="aggregation"><path d="M1507.0,1770.0 L1507.0,1784.0 L1647.0,1784.0 L1647.0,3648.0 L1612.0,3648.0 L1612.0,3722.0" stroke="#4a5568"   marker-end="url(#odia-C4)"/>
+<text class="mult" x="1513.0" y="1796.0">1</text>
+</g>
+<g class="edge" data-s="HexBoardViewState" data-t="TurnAnimatorState" data-k="uses"><path d="M1617.0,909.0 L1617.0,2304.0 L1546.0,2304.0 L1546.0,2346.0" stroke="#4a5568"   marker-end="url(#arr-C4)"/>
+</g>
+</g>
+<g id="nodes">
+<g class="stub" data-id="GameLaunch" data-view="shell" transform="translate(2551.0,4579.0)"><title>GameLaunch</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#D5DAE1" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="53" y="31" text-anchor="middle">GameLaunch</text><text class="cap" x="53" y="43" text-anchor="middle">[shell]</text></g></g>
+<g class="cls node" data-id="GameScreen" transform="translate(1698.0,314.0)"><title>GameScreen</title><g transform="translate(0,0)"><rect class="box" width="187" height="68" rx="3"/><rect width="187" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="93.5" y="20" text-anchor="middle">GameScreen</text><line x1="0" y1="26" x2="187" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ viewModel: IGameViewModel</text><text class="mem" x="8" y="55">+ launch: GameLaunch</text><line x1="0" y1="62" x2="187" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="HexBoardPainter" transform="translate(959.0,1235.0)"><title>HexBoardPainter</title><g transform="translate(0,0)"><rect class="box" width="276" height="126" rx="3"/><rect width="276" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="138" y="20" text-anchor="middle">HexBoardPainter</text><line x1="0" y1="26" x2="276" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ board: BoardView</text><text class="mem" x="8" y="55">+ theme: HexaTheme</text><text class="mem" x="8" y="69">+ layout: HexLayout?</text><text class="mem" x="8" y="83">+ poses: Map&lt;(int, int), CellPose&gt;</text><text class="mem" x="8" y="97">- _cells: CellPainter</text><line x1="0" y1="104" x2="276" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ paint(canvas: Canvas, size: Size): void</text></g></g>
+<g class="cls node" data-id="HexLayout" transform="translate(1220.0,1644.0)"><title>HexLayout</title><g transform="translate(0,0)"><rect class="box" width="383" height="126" rx="3"/><rect width="383" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="191.5" y="20" text-anchor="middle">HexLayout</text><line x1="0" y1="26" x2="383" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ size: double</text><text class="mem" x="8" y="55">+ origin: Offset</text><line x1="0" y1="62" x2="383" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ centerOf(q: int, r: int): Offset</text><text class="mem" x="8" y="91">+ pointAt(q: double, r: double): Offset</text><text class="mem" x="8" y="105">+ hexAt(point: Offset): (int, int)</text><text class="mem" x="8" y="119">+ cornersOf(q: int, r: int, {double inset: ): List&lt;Offset&gt;</text></g></g>
+<g class="cls node" data-id="CellPalette" transform="translate(410.0,1653.3)"><title>CellPalette</title><g transform="translate(0,0)"><rect class="box" width="225" height="112" rx="3"/><rect width="225" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="112.5" y="20" text-anchor="middle">CellPalette</text><line x1="0" y1="26" x2="225" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _scale: , </text><text class="mem" x="8" y="55">- _theme: HexaTheme</text><text class="mem" x="8" y="69">- _named: Map&lt;String, Color&gt;</text><text class="mem" x="8" y="83">- _scale: List&lt;Color&gt;</text><line x1="0" y1="90" x2="225" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ colorFor(token: String?): Color</text></g></g>
+<g class="cls node" data-id="HexBoardView" transform="translate(1537.0,464.0)"><title>HexBoardView</title><g transform="translate(0,0)"><rect class="box" width="244" height="180" rx="3"/><rect width="244" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="122" y="20" text-anchor="middle">HexBoardView</text><line x1="0" y1="26" x2="244" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ swipeDistance: double {static}</text><text class="mem" x="8" y="55">+ board: BoardView</text><text class="mem" x="8" y="69">+ drag: PieceDrag</text><text class="mem" x="8" y="83">+ onGesture: void Function</text><text class="mem" x="8" y="97">+ animation: Optional&lt;TurnAnimation&gt;</text><text class="mem" x="8" y="111">+ points: int</text><text class="mem" x="8" y="125">+ onCue: void Function</text><text class="mem" x="8" y="139">+ onTurnShown: VoidCallback</text><text class="mem" x="8" y="153">+ ending: Optional&lt;BoardEnding&gt;</text><text class="mem" x="8" y="167">+ enabled: bool</text><line x1="0" y1="174" x2="244" y2="174" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="HexBoardViewState" transform="translate(1534.0,769.0)"><title>HexBoardViewState</title><g transform="translate(0,0)"><rect class="box" width="250" height="140" rx="3"/><rect width="250" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="125" y="20" text-anchor="middle">HexBoardViewState</text><line x1="0" y1="26" x2="250" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _swiped: Optional&lt;Offset&gt;</text><text class="mem" x="8" y="55">- _nudge: AnimationController</text><text class="mem" x="8" y="69">- _nudgeTo: Offset</text><line x1="0" y1="76" x2="250" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ nudge(swipe: Swipe): void</text><text class="mem" x="8" y="105">+ isAnimating: bool</text><text class="mem" x="8" y="119">+ finishTurn(): void</text><text class="mem" x="8" y="133">+ layoutOnScreen: Optional&lt;HexLayout&gt;</text></g></g>
+<g class="cls node" data-id="GameHud" transform="translate(2619.0,812.0)"><title>GameHud</title><g transform="translate(0,0)"><rect class="box" width="168" height="54" rx="3"/><rect width="168" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="84" y="20" text-anchor="middle">GameHud</text><line x1="0" y1="26" x2="168" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ state: GameScreenState</text><line x1="0" y1="48" x2="168" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="GameTray" transform="translate(1842.0,815.4)"><title>GameTray</title><g transform="translate(0,0)"><rect class="box" width="126" height="82" rx="3"/><rect width="126" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">GameTray</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ tray: TrayView</text><text class="mem" x="8" y="55">+ drag: PieceDrag</text><text class="mem" x="8" y="69">+ scrolls: bool</text><line x1="0" y1="76" x2="126" y2="76" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="CellPainter" transform="translate(410.0,1434.0)"><title>CellPainter</title><g transform="translate(0,0)"><rect class="box" width="364" height="154" rx="3"/><rect width="364" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="182" y="20" text-anchor="middle">CellPainter</text><line x1="0" y1="26" x2="364" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ chipStep: double {static}</text><text class="mem" x="8" y="55">+ maxRise: double {static}</text><text class="mem" x="8" y="69">- _theme: HexaTheme</text><text class="mem" x="8" y="83">- _palette: CellPalette</text><line x1="0" y1="90" x2="364" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ riseOf(count: int): double {static}</text><text class="mem" x="8" y="119">+ heightOver(under: int): double {static}</text><text class="mem" x="8" y="133">+ paint(canvas: Canvas, cell: CellView, center: Offset,</text><text class="mem" x="8" y="147">    size: double, pose: CellPose): void</text></g></g>
+<g class="cls node" data-id="CellPose" transform="translate(674.0,1644.0)"><title>CellPose</title><g transform="translate(0,0)"><rect class="box" width="181" height="124" rx="3"/><rect width="181" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="90.5" y="20" text-anchor="middle">CellPose</text><line x1="0" y1="26" x2="181" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ still: CellPose {static}</text><text class="mem" x="8" y="55">+ scale: double</text><text class="mem" x="8" y="69">+ opacity: double</text><text class="mem" x="8" y="83">+ flash: double</text><text class="mem" x="8" y="97">+ lost: double</text><text class="mem" x="8" y="111">+ offset: Offset</text><line x1="0" y1="118" x2="181" y2="118" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="AnimatedBoardPainter" transform="translate(388.0,997.0)"><title>AnimatedBoardPainter</title><g transform="translate(0,0)"><rect class="box" width="333" height="182" rx="3"/><rect width="333" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="166.5" y="20" text-anchor="middle">AnimatedBoardPainter</text><line x1="0" y1="26" x2="333" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ before: BoardView</text><text class="mem" x="8" y="55">+ after: BoardView</text><text class="mem" x="8" y="69">+ turn: TurnAnimation</text><text class="mem" x="8" y="83">+ time: Animation&lt;Duration&gt;</text><text class="mem" x="8" y="97">+ theme: HexaTheme</text><text class="mem" x="8" y="111">+ layout: HexLayout</text><text class="mem" x="8" y="125">+ lessMotion: bool</text><text class="mem" x="8" y="139">- _cells: CellPainter</text><line x1="0" y1="146" x2="333" y2="146" stroke="#5b5b5b"/><text class="mem" x="8" y="161">+ lengthOf(turn: TurnAnimation): Duration {static}</text><text class="mem" x="8" y="175">+ paint(canvas: Canvas, size: Size): void</text></g></g>
+<g class="cls node" data-id="TurnAnimator" transform="translate(884.0,1858.0)"><title>TurnAnimator</title><g transform="translate(0,0)"><rect class="box" width="244" height="152" rx="3"/><rect width="244" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="122" y="20" text-anchor="middle">TurnAnimator</text><line x1="0" y1="26" x2="244" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ board: BoardView</text><text class="mem" x="8" y="55">+ size: Size</text><text class="mem" x="8" y="69">+ animation: Optional&lt;TurnAnimation&gt;</text><text class="mem" x="8" y="83">+ points: int</text><text class="mem" x="8" y="97">+ onCue: void Function</text><text class="mem" x="8" y="111">+ onEnd: VoidCallback</text><text class="mem" x="8" y="125">+ ending: Optional&lt;BoardEnding&gt;</text><text class="mem" x="8" y="139">+ nudge: Offset</text><line x1="0" y1="146" x2="244" y2="146" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="TurnAnimatorState" transform="translate(1413.0,2346.0)"><title>TurnAnimatorState</title><g transform="translate(0,0)"><rect class="box" width="200" height="126" rx="3"/><rect width="200" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="100" y="20" text-anchor="middle">TurnAnimatorState</text><line x1="0" y1="26" x2="200" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _clock: AnimationController</text><text class="mem" x="8" y="55">- _turn: TurnAnimation</text><text class="mem" x="8" y="69">- _before: BoardView</text><text class="mem" x="8" y="83">- _cues: List&lt;SoundCue&gt;</text><line x1="0" y1="90" x2="200" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ isAnimating: bool</text><text class="mem" x="8" y="119">+ finish(): void</text></g></g>
+<g class="cls node" data-id="FloatingPoints" transform="translate(979.0,2346.0)"><title>FloatingPoints</title><g transform="translate(0,0)"><rect class="box" width="126" height="82" rx="3"/><rect width="126" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">FloatingPoints</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ points: int</text><text class="mem" x="8" y="55">+ at: Offset</text><text class="mem" x="8" y="69">+ width: double</text><line x1="0" y1="76" x2="126" y2="76" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="BoardEnding" transform="translate(839.0,2528.0)"><title>BoardEnding</title><g transform="translate(0,0)"><rect class="box" width="187" height="68" rx="3"/><rect width="187" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="93.5" y="20" text-anchor="middle">BoardEnding</text><line x1="0" y1="26" x2="187" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ won: bool</text><text class="mem" x="8" y="55">+ time: Animation&lt;Duration&gt;</text><line x1="0" y1="62" x2="187" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="EndingBoardPainter" transform="translate(674.0,2346.0)"><title>EndingBoardPainter</title><g transform="translate(0,0)"><rect class="box" width="276" height="126" rx="3"/><rect width="276" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="138" y="20" text-anchor="middle">EndingBoardPainter</text><line x1="0" y1="26" x2="276" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ board: BoardView</text><text class="mem" x="8" y="55">+ ending: BoardEnding</text><text class="mem" x="8" y="69">+ theme: HexaTheme</text><text class="mem" x="8" y="83">+ layout: HexLayout</text><text class="mem" x="8" y="97">+ lessMotion: bool</text><line x1="0" y1="104" x2="276" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ paint(canvas: Canvas, size: Size): void</text></g></g>
+<g class="cls node" data-id="EndMoment" transform="translate(130.0,2066.0)"><title>EndMoment</title><g transform="translate(0,0)"><rect class="box" width="231" height="224" rx="3"/><rect width="231" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="115.5" y="20" text-anchor="middle">EndMoment</text><line x1="0" y1="26" x2="231" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ winSound: String {static}</text><text class="mem" x="8" y="55">+ loseSound: String {static}</text><text class="mem" x="8" y="69">+ time: Animation&lt;Duration&gt;</text><text class="mem" x="8" y="83">- _clock: AnimationController</text><line x1="0" y1="90" x2="231" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ isShowing: bool</text><text class="mem" x="8" y="119">+ reset(): void</text><text class="mem" x="8" y="133">+ gameEnded(turnShows: bool): void</text><text class="mem" x="8" y="147">+ turnShown(): void</text><text class="mem" x="8" y="161">+ appHidden(): void</text><text class="mem" x="8" y="175">+ appResumed(): void</text><text class="mem" x="8" y="189">+ skip(): void</text><text class="mem" x="8" y="203">+ openedFinished(): void</text><text class="mem" x="8" y="217">+ dispose(): void</text></g></g>
+<g class="cls node" data-id="EndMomentLayer" transform="translate(224.0,1900.0)"><title>EndMomentLayer</title><g transform="translate(0,0)"><rect class="box" width="137" height="68" rx="3"/><rect width="137" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="68.5" y="20" text-anchor="middle">EndMomentLayer</text><line x1="0" y1="26" x2="137" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ moment: EndMoment</text><text class="mem" x="8" y="55">+ won: bool</text><line x1="0" y1="62" x2="137" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="PieceDrag" transform="translate(1218.0,2794.0)"><title>PieceDrag</title><g transform="translate(0,0)"><rect class="box" width="415" height="490" rx="3"/><rect width="415" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="207.5" y="20" text-anchor="middle">PieceDrag</text><line x1="0" y1="26" x2="415" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _board: Optional&lt;BoardSpot&gt; Function</text><text class="mem" x="8" y="55">- _onLift: VoidCallback</text><text class="mem" x="8" y="69">- _lessMotion: bool Function</text><text class="mem" x="8" y="83">- _clock: AnimationController</text><text class="mem" x="8" y="97">- _pointer: Optional&lt;int&gt;</text><text class="mem" x="8" y="111">- _finger: Offset</text><text class="mem" x="8" y="125">- _index: int</text><text class="mem" x="8" y="139">- _slot: Rect</text><text class="mem" x="8" y="153">- _moving: bool</text><text class="mem" x="8" y="167">- _piece: Optional&lt;CarriedPiece&gt;</text><text class="mem" x="8" y="181">- _shaking: Optional&lt;int&gt;</text><text class="mem" x="8" y="195">- _trayLook: ValueNotifier&lt;(Optional&lt;int&gt;, double)&gt;</text><line x1="0" y1="202" x2="415" y2="202" stroke="#5b5b5b"/><text class="mem" x="8" y="217">+ piece: Optional&lt;CarriedPiece&gt;</text><text class="mem" x="8" y="231">+ trayLook: Listenable</text><text class="mem" x="8" y="245">+ showsLanding: bool</text><text class="mem" x="8" y="259">+ carries(index: int): bool</text><text class="mem" x="8" y="273">+ holds(index: int): bool</text><text class="mem" x="8" y="287">+ drawnPlaceOf(piece: CarriedPiece): HexLayout</text><text class="mem" x="8" y="301">+ shakeOf(index: int): double</text><text class="mem" x="8" y="315">+ touch(index: int, pointer: int, at: Offset, slot: Rect): void</text><text class="mem" x="8" y="329">+ lift(index: int, shape: BoardView): void</text><text class="mem" x="8" y="343">+ startMoving(index: int, shape: BoardView): void</text><text class="mem" x="8" y="357">+ moveFinger(index: int, pointer: int, to: Offset): void</text><text class="mem" x="8" y="371">+ letGo(pointer: int): void</text><text class="mem" x="8" y="385">+ refresh(): void</text><text class="mem" x="8" y="399">+ wait(): void</text><text class="mem" x="8" y="413">+ answered(): void</text><text class="mem" x="8" y="427">+ goBack(): void</text><text class="mem" x="8" y="441">+ shake(index: int): void</text><text class="mem" x="8" y="455">+ cancel(index: int): void</text><text class="mem" x="8" y="469">+ clear(): void</text><text class="mem" x="8" y="483">+ dispose(): void</text></g></g>
+<g class="cls node" data-id="BoardSpot" transform="translate(1213.0,3522.0)"><title>BoardSpot</title><g transform="translate(0,0)"><rect class="box" width="219" height="112" rx="3"/><rect width="219" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="109.5" y="20" text-anchor="middle">BoardSpot</text><line x1="0" y1="26" x2="219" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ board: BoardView</text><text class="mem" x="8" y="55">+ layout: HexLayout</text><text class="mem" x="8" y="69">+ allowed: AllowedGestures</text><text class="mem" x="8" y="83">+ screenHeight: double</text><line x1="0" y1="90" x2="219" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ liftAt(finger: double): double</text></g></g>
+<g class="cls node" data-id="CarriedPiece" transform="translate(1167.0,3340.0)"><title>CarriedPiece</title><g transform="translate(0,0)"><rect class="box" width="238" height="126" rx="3"/><rect width="238" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="119" y="20" text-anchor="middle">CarriedPiece</text><line x1="0" y1="26" x2="238" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ index: int</text><text class="mem" x="8" y="55">+ shape: BoardView</text><text class="mem" x="8" y="69">+ place: HexLayout</text><text class="mem" x="8" y="83">+ landing: Landing</text><text class="mem" x="8" y="97">- _foot: Offset</text><line x1="0" y1="104" x2="238" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ placeAt(scale: double): HexLayout</text></g></g>
+<g class="cls node" data-id="Landing" transform="translate(1458.0,3522.0)"><title>Landing</title><g transform="translate(0,0)"><rect class="box" width="175" height="112" rx="3"/><rect width="175" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="87.5" y="20" text-anchor="middle">Landing</text><line x1="0" y1="26" x2="175" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ gesture: PlaceTrayItem</text><text class="mem" x="8" y="55">+ cells: List&lt;(int, int)&gt;</text><text class="mem" x="8" y="69">+ answer: GestureAnswer</text><line x1="0" y1="76" x2="175" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ fits: bool</text><text class="mem" x="8" y="105">+ isShown: bool</text></g></g>
+<g class="cls node" data-id="CarriedPieceLayer" transform="translate(1662.0,2684.0)"><title>CarriedPieceLayer</title><g transform="translate(0,0)"><rect class="box" width="143" height="54" rx="3"/><rect width="143" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="71.5" y="20" text-anchor="middle">CarriedPieceLayer</text><line x1="0" y1="26" x2="143" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ drag: PieceDrag</text><line x1="0" y1="48" x2="143" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="OutlinePainter" transform="translate(1672.0,3340.0)"><title>OutlinePainter</title><g transform="translate(0,0)"><rect class="box" width="276" height="126" rx="3"/><rect width="276" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="138" y="20" text-anchor="middle">OutlinePainter</text><line x1="0" y1="26" x2="276" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ centers: List&lt;Offset&gt;</text><text class="mem" x="8" y="55">+ cellSize: double</text><text class="mem" x="8" y="69">+ fits: bool</text><text class="mem" x="8" y="83">+ cues: BoardCues</text><text class="mem" x="8" y="97">+ filled: bool</text><line x1="0" y1="104" x2="276" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ paint(canvas: Canvas, size: Size): void</text></g></g>
+<g class="cls node" data-id="IdleHintController" transform="translate(2378.0,4141.0)"><title>IdleHintController</title><g transform="translate(0,0)"><rect class="box" width="212" height="350" rx="3"/><rect width="212" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="106" y="20" text-anchor="middle">IdleHintController</text><line x1="0" y1="26" x2="212" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ quietTime: Duration {static}</text><text class="mem" x="8" y="55">+ showTime: Duration {static}</text><text class="mem" x="8" y="69">+ againTime: Duration {static}</text><text class="mem" x="8" y="83">+ retryTime: Duration {static}</text><text class="mem" x="8" y="97">+ most: int {static}</text><text class="mem" x="8" y="111">- _hint: IdleHint Function</text><text class="mem" x="8" y="125">- _canShow: bool Function</text><text class="mem" x="8" y="139">- _clock: AnimationController</text><text class="mem" x="8" y="153">- _timer: Timer?</text><text class="mem" x="8" y="167">- _shown: IdleHint</text><text class="mem" x="8" y="181">- _count: int</text><text class="mem" x="8" y="195">- _moves: int</text><text class="mem" x="8" y="209">- _fingers: int</text><line x1="0" y1="216" x2="212" y2="216" stroke="#5b5b5b"/><text class="mem" x="8" y="231">+ shown: IdleHint</text><text class="mem" x="8" y="245">+ isShowing: bool</text><text class="mem" x="8" y="259">+ progress: double</text><text class="mem" x="8" y="273">+ opacity: double</text><text class="mem" x="8" y="287">+ gameChanged(moves: int): void</text><text class="mem" x="8" y="301">+ touchStarted(): void</text><text class="mem" x="8" y="315">+ touchEnded(): void</text><text class="mem" x="8" y="329">+ stop(): void</text><text class="mem" x="8" y="343">+ dispose(): void</text></g></g>
+<g class="cls node" data-id="IdleHintScope" transform="translate(1995.0,4015.0)"><title>IdleHintScope</title><g transform="translate(0,0)"><rect class="box" width="408" height="70" rx="3"/><rect width="408" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="204" y="20" text-anchor="middle">IdleHintScope</text><line x1="0" y1="26" x2="408" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ controller: IdleHintController</text><line x1="0" y1="48" x2="408" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ maybeOf(context: BuildContext): IdleHintController? {static}</text></g></g>
+<g class="cls node" data-id="IdleHintLayer" transform="translate(2356.0,3788.7)"><title>IdleHintLayer</title><g transform="translate(0,0)"><rect class="box" width="219" height="68" rx="3"/><rect width="219" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="109.5" y="20" text-anchor="middle">IdleHintLayer</text><line x1="0" y1="26" x2="219" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ controller: IdleHintController</text><text class="mem" x="8" y="55">+ child: Widget</text><line x1="0" y1="62" x2="219" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="HintedTrayItem" transform="translate(1997.0,3772.0)"><title>HintedTrayItem</title><g transform="translate(0,0)"><rect class="box" width="126" height="68" rx="3"/><rect width="126" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">HintedTrayItem</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ index: int</text><text class="mem" x="8" y="55">+ child: Widget</text><line x1="0" y1="62" x2="126" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="TurnButtonsHint" transform="translate(2149.0,3772.0)"><title>TurnButtonsHint</title><g transform="translate(0,0)"><rect class="box" width="181" height="68" rx="3"/><rect width="181" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="90.5" y="20" text-anchor="middle">TurnButtonsHint</text><line x1="0" y1="26" x2="181" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ index: int</text><text class="mem" x="8" y="55">+ builder: Widget Function</text><line x1="0" y1="62" x2="181" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="IdleHintPainter" transform="translate(1520.0,3722.0)"><title>IdleHintPainter</title><g transform="translate(0,0)"><rect class="box" width="276" height="168" rx="3"/><rect width="276" height="26" rx="3" fill="#D5DAE1" stroke="#5b5b5b"/><text class="nm" x="138" y="20" text-anchor="middle">IdleHintPainter</text><line x1="0" y1="26" x2="276" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ glow: List&lt;(int, int)&gt;</text><text class="mem" x="8" y="55">+ swipes: List&lt;int&gt;</text><text class="mem" x="8" y="69">+ layout: HexLayout</text><text class="mem" x="8" y="83">+ cells: List&lt;(int, int)&gt;</text><text class="mem" x="8" y="97">+ cues: BoardCues</text><text class="mem" x="8" y="111">+ opacity: double</text><text class="mem" x="8" y="125">+ progress: double</text><text class="mem" x="8" y="139">+ calm: bool</text><line x1="0" y1="146" x2="276" y2="146" stroke="#5b5b5b"/><text class="mem" x="8" y="161">+ paint(canvas: Canvas, size: Size): void</text></g></g>
+<g class="stub" data-id="AlertLayer" data-view="shell" transform="translate(120.0,4579.0)"><title>AlertLayer</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#D5DAE1" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">AlertLayer</text><text class="cap" x="53" y="32" text-anchor="middle">[shell]</text></g></g>
+<g class="stub" data-id="HexaTheme" data-view="shell" transform="translate(522.0,4579.0)"><title>HexaTheme</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#D5DAE1" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">HexaTheme</text><text class="cap" x="53" y="32" text-anchor="middle">[shell]</text></g></g>
+<g class="stub" data-id="CellFinish" data-view="shell" transform="translate(390.0,4579.0)"><title>CellFinish</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#D5DAE1" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">CellFinish</text><text class="cap" x="53" y="32" text-anchor="middle">[shell]</text></g></g>
+<g class="stub" data-id="BoardCues" data-view="shell" transform="translate(1700.0,4579.0)"><title>BoardCues</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#D5DAE1" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">BoardCues</text><text class="cap" x="53" y="32" text-anchor="middle">[shell]</text></g></g>
+<g class="stub" data-id="IGameViewModel" data-view="presentation" transform="translate(44.0,4767.0)"><title>IGameViewModel</title><g transform="translate(0,0)"><rect class="box" width="122" height="52" rx="3"/><rect width="122" height="52" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="61" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="61" y="31" text-anchor="middle">IGameViewModel</text><text class="cap" x="61" y="43" text-anchor="middle">[presentation]</text></g></g>
+<g class="stub" data-id="GameScreenState" data-view="views" transform="translate(2715.0,4767.0)"><title>GameScreenState</title><g transform="translate(0,0)"><rect class="box" width="129" height="38" rx="3"/><rect width="129" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="64.5" y="20" text-anchor="middle">GameScreenState</text><text class="cap" x="64.5" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="BoardView" data-view="views" transform="translate(1118.0,4767.0)"><title>BoardView</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">BoardView</text><text class="cap" x="53" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="PlaceTrayItem" data-view="views" transform="translate(1763.0,4767.0)"><title>PlaceTrayItem</title><g transform="translate(0,0)"><rect class="box" width="114" height="38" rx="3"/><rect width="114" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="57" y="20" text-anchor="middle">PlaceTrayItem</text><text class="cap" x="57" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="Swipe" data-view="views" transform="translate(1909.0,4767.0)"><title>Swipe</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">Swipe</text><text class="cap" x="53" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="IdleHint" data-view="views" transform="translate(2431.0,4767.0)"><title>IdleHint</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">IdleHint</text><text class="cap" x="53" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="AllowedGestures" data-view="views" transform="translate(1419.0,4767.0)"><title>AllowedGestures</title><g transform="translate(0,0)"><rect class="box" width="129" height="38" rx="3"/><rect width="129" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="64.5" y="20" text-anchor="middle">AllowedGestures</text><text class="cap" x="64.5" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="GestureAnswer" data-view="views" transform="translate(1279.0,4767.0)"><title>GestureAnswer</title><g transform="translate(0,0)"><rect class="box" width="114" height="52" rx="3"/><rect width="114" height="52" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="57" y="17" text-anchor="middle">«enum»</text><text class="nm" x="57" y="31" text-anchor="middle">GestureAnswer</text><text class="cap" x="57" y="43" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="TurnAnimation" data-view="views" transform="translate(337.0,4767.0)"><title>TurnAnimation</title><g transform="translate(0,0)"><rect class="box" width="114" height="38" rx="3"/><rect width="114" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="57" y="20" text-anchor="middle">TurnAnimation</text><text class="cap" x="57" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="SoundCue" data-view="views" transform="translate(986.0,4767.0)"><title>SoundCue</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">SoundCue</text><text class="cap" x="53" y="32" text-anchor="middle">[views]</text></g></g>
+<g class="stub" data-id="TrayView" data-view="views" transform="translate(2041.0,4767.0)"><title>TrayView</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">TrayView</text><text class="cap" x="53" y="32" text-anchor="middle">[views]</text></g></g>
+</g>
+</svg>

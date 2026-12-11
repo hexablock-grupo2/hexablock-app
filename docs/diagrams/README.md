@@ -5,7 +5,7 @@
 | `viewer.html` | Interactive viewer with one tab per diagram. Open it in a browser: click a class to highlight its relations, type a class name to jump to the sheet that defines it, click a dashed box to open its own sheet. |
 | `img/clean-architecture-layers.svg` | The four layers as rings, with the ports and the classes that implement them. |
 | `img/extensibility-diagram.svg` | The engine, the extension points a variant fills, the four variants and a fifth one that only exists on paper. |
-| `img/class-<sheet>.svg` | The class diagram, split into sheets by package: `shell`, `drivers`, `presentation`, `modules`, `views`, `storage`, `serializers`, `server`, `levels`, `ports`, `usecases`, `variants`, `moves`, `contracts`, `session`, `board`. Vector images: zoom in as much as needed. |
+| `img/class-<sheet>.svg` | The class diagram, split into sheets by package: `shell`, `play`, `drivers`, `presentation`, `modules`, `views`, `storage`, `serializers`, `server`, `levels`, `ports`, `usecases`, `variants`, `moves`, `contracts`, `session`, `board`. Vector images: zoom in as much as needed. |
 | `src/clean-architecture-layers.svg`, `src/extensibility-diagram.svg` | **Sources of the two drawings above.** Hand-written SVG: edit them with any text or vector editor. The build copies them to `img/`. |
 | `src/class-model.mjs` | **Source of the class diagram.** Every class, attribute, operation and relation is written here. |
 | `src/class-diagram.puml` | PlantUML copy of the same model, generated. Edit the model, not this file. |

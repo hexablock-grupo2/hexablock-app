@@ -76,7 +76,7 @@ final class HexaLinesModule
   Map<String, String> sounds() => const {
     ...commonSounds,
     'piece-placed': 'place',
-    'line-cleared': 'clear',
+    'line-cleared': 'complete',
   };
 
   @override

@@ -76,7 +76,7 @@ final class HexaMergeModule
   @override
   Map<String, String> sounds() => const {
     ...commonSounds,
-    'tile-merged': 'merge',
+    'tile-merged': 'step-4',
     'tile-spawned': 'spawn',
   };
 

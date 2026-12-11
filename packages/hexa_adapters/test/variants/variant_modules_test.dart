@@ -283,7 +283,7 @@ void main() {
         });
 
         test(
-          'should_have_a_sound_file_for_every_sound_id_when_built',
+          'should_have_a_file_when_a_module_or_animation_names_a_sound',
           () async {
             // Arrange
             final folder = await _sfxFolder();

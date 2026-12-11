@@ -55,6 +55,10 @@ class CellPainter {
   static double riseOf(int count) =>
       math.min(chipStep, maxRise / math.max(1, count - 1));
 
+  /// How high a chip is over its cell when [under] chips are below it, in
+  /// hexagon sizes.
+  static double heightOver(int under) => under * riseOf(under + 1);
+
   /// Draws [cell] around [center], with hexagons of [size] pixels. The
   /// coordinates of the cell are not used, so it can be drawn between cells.
   void paint(

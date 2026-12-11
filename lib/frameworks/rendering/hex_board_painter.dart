@@ -11,8 +11,12 @@ import 'hex_layout.dart';
 class HexBoardPainter extends CustomPainter {
   /// Draws [board] fitted into the canvas, or with [layout] when it is given
   /// (the tray feedback draws a piece at the size of the board's cells).
-  HexBoardPainter({required this.board, required this.theme, this.layout})
-    : _cells = CellPainter(theme);
+  HexBoardPainter({
+    required this.board,
+    required this.theme,
+    this.layout,
+    this.poses = const {},
+  }) : _cells = CellPainter(theme);
 
   /// How far one chip of a pile rises above the one below, in hexagon sizes.
   static const double chipStep = CellPainter.chipStep;
@@ -23,6 +27,11 @@ class HexBoardPainter extends CustomPainter {
   final BoardView board;
   final HexaTheme theme;
   final HexLayout? layout;
+
+  /// The cells that are moving, by their coordinates. The empty cell is seen
+  /// under each one.
+  final Map<(int, int), CellPose> poses;
+
   final CellPainter _cells;
 
   /// The layout that fits [board] into [size]. A board whose cells can stack
@@ -65,28 +74,45 @@ class HexBoardPainter extends CustomPainter {
       return;
     }
     // Flat cells first, then stacks from the top row down, so a stack that
-    // rises over the row above is never covered by it.
+    // rises over the row above is never covered by it. A flat cell that moves
+    // can grow over its neighbours, so it is last.
+    final moving = <CellView>[];
     for (final cell in board.cells) {
+      final moves = poses.containsKey((cell.q, cell.r));
+      if (moves) {
+        _drawCell(canvas, fitted, CellView(q: cell.q, r: cell.r));
+      }
       if (cell.layers.isEmpty) {
-        _drawCell(canvas, fitted, cell);
+        moves ? moving.add(cell) : _drawCell(canvas, fitted, cell);
       }
     }
-    for (final cell in _pilesOf(board)) {
-      _drawCell(canvas, fitted, cell);
+    for (final cell in [..._pilesOf(board), ...moving]) {
+      _drawCell(
+        canvas,
+        fitted,
+        cell,
+        poses[(cell.q, cell.r)] ?? CellPose.still,
+      );
     }
   }
 
-  void _drawCell(Canvas canvas, HexLayout layout, CellView cell) =>
-      _cells.paint(
-        canvas,
-        cell,
-        center: layout.centerOf(cell.q, cell.r),
-        size: layout.size,
-      );
+  void _drawCell(
+    Canvas canvas,
+    HexLayout layout,
+    CellView cell, [
+    CellPose pose = CellPose.still,
+  ]) => _cells.paint(
+    canvas,
+    cell,
+    center: layout.centerOf(cell.q, cell.r),
+    size: layout.size,
+    pose: pose,
+  );
 
   @override
   bool shouldRepaint(HexBoardPainter oldDelegate) =>
       oldDelegate.board != board ||
       oldDelegate.theme != theme ||
-      oldDelegate.layout != layout;
+      oldDelegate.layout != layout ||
+      oldDelegate.poses != poses;
 }

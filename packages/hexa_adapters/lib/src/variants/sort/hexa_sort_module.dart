@@ -13,6 +13,7 @@ import '../../levels/sort_level_reader.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
+import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../serializers/sort_state_serializer.dart';
 import '../../serializers/state_serializer.dart';
 import '../shared/common_sounds.dart';
@@ -73,6 +74,9 @@ final class HexaSortModule
 
   @override
   IGamePanelMapper<SortState> panel() => const SortPanelMapper();
+
+  @override
+  ITurnAnimationMapper<SortState> animations() => const NoTurnAnimations();
 
   @override
   ILeaderboardSubmission submission() => _submission;

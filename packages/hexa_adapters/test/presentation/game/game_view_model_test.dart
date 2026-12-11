@@ -16,12 +16,14 @@ _ViewModel _viewModel(
   FakeGame game, {
   VariantDescriptor? descriptor,
   GameUseCases<FakeMove, FakeState>? useCases,
+  ITurnAnimationMapper<FakeState> animations = const NoTurnAnimations(),
 }) => GameViewModel(
   variant: descriptor ?? fakeDescriptor(),
   useCases: useCases ?? game.useCases(),
   board: BoardViewMapper<FakeCell>(FakeCellMapper()),
   gestures: FakeGestureMapper(),
   panel: FakePanelMapper(),
+  animations: animations,
   clock: FixedClock(DateTime.utc(2026, 12, 10)),
 );
 
@@ -1146,6 +1148,135 @@ void main() {
 
       // Assert
       expect(game.setPaused.requests.map((r) => r.paused), [true, false]);
+    });
+  });
+
+  group('GameViewModel animation', () {
+    test('should_animate_the_turn_when_a_move_is_played', () async {
+      // Arrange
+      final started = fakeResponse();
+      final played = fakeResponse(moves: 1, events: const [FakeEvent()]);
+      final animations = FakeTurnAnimations();
+      final viewModel = _viewModel(
+        FakeGame(start: _answering(started), applyMove: _answering(played)),
+        animations: animations,
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final state = valueOf(await viewModel.play(const TapCell(0, 0)));
+
+      // Assert
+      final turn = animations.turns.single;
+      expect(turn.before, same(started.snapshot.state));
+      expect(turn.events, played.events);
+      expect(turn.after, same(played.snapshot.state));
+      expect(
+        state.animation,
+        const Optional.of(TurnAnimation(length: Duration(milliseconds: 100))),
+      );
+    });
+
+    test('should_not_animate_when_the_game_was_paused', () async {
+      // Arrange
+      final game = FakeGame(
+        setPaused: _answering(fakeResponse(moves: 1, paused: true)),
+      );
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final animations = FakeTurnAnimations();
+      final viewModel = _viewModel(
+        game,
+        useCases: game.useCases(movesBy: gate),
+        animations: animations,
+      );
+      await viewModel.start(const Optional.empty());
+      final inFlight = viewModel.play(const TapCell(0, 0));
+      await viewModel.pause();
+
+      // Act
+      gate.release(
+        Success(fakeResponse(moves: 1, events: const [FakeEvent()])),
+      );
+      final state = valueOf(await inFlight);
+
+      // Assert
+      expect(state.paused, isTrue);
+      expect(state.animation.isPresent, isFalse);
+      expect(animations.turns, isEmpty);
+    });
+
+    test('should_forget_the_animation_when_the_move_is_undone', () async {
+      // Arrange
+      final viewModel = _viewModel(
+        FakeGame(
+          applyMove: _answering(
+            fakeResponse(moves: 1, events: const [FakeEvent()]),
+          ),
+          undo: _answering(fakeResponse(moves: 2)),
+        ),
+        animations: FakeTurnAnimations(),
+      );
+      await viewModel.start(const Optional.empty());
+      await viewModel.play(const TapCell(0, 0));
+
+      // Act
+      final state = valueOf(await viewModel.undo());
+
+      // Assert
+      expect(state.animation.isPresent, isFalse);
+    });
+
+    test('should_show_the_new_board_without_animation_when_the_move_before_was_not_saved', () async {
+      // Arrange: the first move is played but not saved, so the screen
+      // still shows the board before it
+      final second = fakeResponse(
+        points: 20,
+        moves: 2,
+        events: const [FakeEvent()],
+      );
+      final animations = FakeTurnAnimations();
+      final viewModel = _viewModel(
+        FakeGame(
+          applyMove: ScriptedCommand([
+            const Failure<FakeResponse, AppError>(
+              AppError.storageUnavailable(),
+            ),
+            Success<FakeResponse, AppError>(second),
+          ]),
+        ),
+        animations: animations,
+      );
+      await viewModel.start(const Optional.empty());
+      await viewModel.play(const TapCell(0, 0));
+
+      // Act
+      final state = valueOf(await viewModel.play(const TapCell(1, 0)));
+
+      // Assert
+      expect(state.score, 20);
+      expect(state.animation.isPresent, isFalse);
+      expect(animations.turns, isEmpty);
+      expect(state.busy, isFalse);
+    });
+
+    test('should_keep_the_same_animation_when_the_board_stays', () async {
+      // Arrange
+      final viewModel = _viewModel(
+        FakeGame(
+          applyMove: _answering(
+            fakeResponse(moves: 1, trayCount: 2, events: const [FakeEvent()]),
+          ),
+        ),
+        animations: FakeTurnAnimations(),
+      );
+      await viewModel.start(const Optional.empty());
+      final played = valueOf(await viewModel.play(const TapCell(0, 0)));
+
+      // Act
+      viewModel.selectTrayItem(const Optional.of(1));
+
+      // Assert
+      expect(viewModel.state.animation, same(played.animation));
     });
   });
 

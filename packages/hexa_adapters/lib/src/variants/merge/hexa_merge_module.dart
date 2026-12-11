@@ -12,6 +12,7 @@ import '../../levels/level_source.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
+import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../serializers/merge_state_serializer.dart';
 import '../../serializers/state_serializer.dart';
 import '../shared/common_sounds.dart';
@@ -69,6 +70,9 @@ final class HexaMergeModule
 
   @override
   IGamePanelMapper<MergeState> panel() => const MergePanelMapper();
+
+  @override
+  ITurnAnimationMapper<MergeState> animations() => const NoTurnAnimations();
 
   @override
   ILeaderboardSubmission submission() => _submission;

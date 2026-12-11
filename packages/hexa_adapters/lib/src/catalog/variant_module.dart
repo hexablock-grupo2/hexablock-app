@@ -6,6 +6,7 @@ import '../levels/level_source.dart';
 import '../presentation/mappers/cell_view_mapper.dart';
 import '../presentation/mappers/game_panel_mapper.dart';
 import '../presentation/mappers/gesture_to_move_mapper.dart';
+import '../presentation/mappers/turn_animation_mapper.dart';
 import '../serializers/state_serializer.dart';
 import 'variant_descriptor.dart';
 
@@ -33,6 +34,10 @@ abstract interface class IVariantModule<
   IGestureToMoveMapper<TMove, TState> gestures();
 
   IGamePanelMapper<TState> panel();
+
+  /// How a turn of this variant is animated. A variant without animations
+  /// answers [NoTurnAnimations].
+  ITurnAnimationMapper<TState> animations();
 
   /// Which results go to this variant's leaderboard.
   ILeaderboardSubmission submission();

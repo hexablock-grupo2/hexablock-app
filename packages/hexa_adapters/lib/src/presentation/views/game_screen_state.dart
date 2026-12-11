@@ -6,6 +6,7 @@ import '../../catalog/variant_descriptor.dart';
 import 'board_view.dart';
 import 'game_message_view.dart';
 import 'panel_view.dart';
+import 'turn_animation.dart';
 
 /// Everything the single game screen draws, for any variant.
 ///
@@ -34,6 +35,7 @@ final class GameScreenState {
     required this.busy,
     required this.message,
     required this.result,
+    this.animation = const Optional.empty(),
   });
 
   /// The screen of [variant] before any game is loaded, at [now].
@@ -115,6 +117,11 @@ final class GameScreenState {
   /// How the game ended, once it has.
   final Optional<GameResult> result;
 
+  /// How the turn just played is shown, or empty when there is none, such as
+  /// after an undo or a pause. It stays until the next action ends, and two
+  /// turns may look the same, so a new turn is a different object.
+  final Optional<TurnAnimation> animation;
+
   /// Whether the game ended in a victory or a defeat.
   bool get finished => outcome != GameOutcome.inProgress;
 
@@ -145,5 +152,6 @@ final class GameScreenState {
     busy: busy ?? this.busy,
     message: message,
     result: result,
+    animation: animation,
   );
 }

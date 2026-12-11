@@ -61,6 +61,7 @@ final class _SortTurn {
   static const int _chipsToComplete = 10;
   static const double _flash = 140;
   static const double _completeSound = 120;
+
   /// The chips that start a burst. The tenth leaves with the cell under it
   /// already showing, so a burst on the last chips would take its colour.
   static const Set<int> _burstChips = {0, 3, 6};

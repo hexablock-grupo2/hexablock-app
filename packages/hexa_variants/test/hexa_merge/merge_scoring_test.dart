@@ -53,6 +53,22 @@ void main() {
       expect(score, const Score(4));
     });
 
+    test('should_not_change_the_score_when_events_carry_more', () {
+      // Arrange
+      const merged = TileMerged(HexCoord(2, 0), 4);
+      final slid = TilesSlid(const [
+        CellSlide(HexCoord(1, 0), HexCoord(2, 0)),
+        CellSlide(HexCoord(0, 0), HexCoord(2, 0)),
+      ]);
+
+      // Act
+      final plain = scoreOf(const [merged]);
+      final detailed = scoreOf([slid, merged]);
+
+      // Assert
+      expect(detailed, plain);
+    });
+
     test(
       'should_score_the_merge_of_the_turn_when_playing_through_the_engine',
       () {

@@ -19,7 +19,7 @@ const List<HexaTheme> hexaThemes = [
     surface: Color(0xFFE8D9BA),
     surfaceBorder: Color(0xFFBDA475),
     emptyCell: Color(0xFFE6D8BA),
-    emptyCellBorder: Color(0xFFA08A5E),
+    emptyCellBorder: Color(0xFF816F4C),
     text: Color(0xFF2B2118),
     hudLabel: Color(0xFF5C4932),
     hintText: Color(0xFF4A3B28),
@@ -81,6 +81,7 @@ const List<HexaTheme> hexaThemes = [
     ),
     // Paper grain, and a few fibres.
     texture: SurfaceTexture(
+      tileSize: 192,
       marks: [
         TextureMarks(
           colors: [
@@ -92,12 +93,12 @@ const List<HexaTheme> hexaThemes = [
           ],
           step: 4,
           width: 1,
-          minLength: 1,
-          maxLength: 1,
+          minLength: 0.5,
+          maxLength: 0.5,
         ),
         TextureMarks(
           colors: [Color(0x12604218)],
-          step: 38,
+          step: 38.4,
           width: 0.7,
           minLength: 4,
           maxLength: 12,
@@ -114,7 +115,7 @@ const List<HexaTheme> hexaThemes = [
     surface: Color(0xFF10101F),
     surfaceBorder: Color(0xFF34346B),
     emptyCell: Color(0xFF0C0C18),
-    emptyCellBorder: Color(0xFF57579C),
+    emptyCellBorder: Color(0xFF5F5FA6),
     text: Color(0xFFF2F5FF),
     hudLabel: Color(0xFF9FB4FF),
     hintText: Color(0xFFC5CEF5),
@@ -170,6 +171,7 @@ const List<HexaTheme> hexaThemes = [
     ),
     // A faint blue grid.
     texture: SurfaceTexture(
+      tileSize: 28,
       lines: [
         TextureLines(
           color: Color(0x1C5A78FF),
@@ -189,7 +191,7 @@ const List<HexaTheme> hexaThemes = [
     surface: Color(0xFFFFF4FA),
     surfaceBorder: Color(0xFFE7A3C8),
     emptyCell: Color(0xFFF0CBE0),
-    emptyCellBorder: Color(0xFFB9709A),
+    emptyCellBorder: Color(0xFFA65182),
     text: Color(0xFF4A1038),
     hudLabel: Color(0xFF7A2F62),
     hintText: Color(0xFF65295A),
@@ -271,6 +273,7 @@ const List<HexaTheme> hexaThemes = [
     ),
     // Sugar sprinkles.
     texture: SurfaceTexture(
+      tileSize: 240,
       marks: [
         TextureMarks(
           colors: [
@@ -297,7 +300,7 @@ const List<HexaTheme> hexaThemes = [
     surface: Color(0xFF0D2B1C),
     surfaceBorder: Color(0xFF2F6B45),
     emptyCell: Color(0xFF0B2418),
-    emptyCellBorder: Color(0xFF3F8558),
+    emptyCellBorder: Color(0xFF469361),
     text: Color(0xFFE8F8D8),
     hudLabel: Color(0xFF9FD08A),
     hintText: Color(0xFFC4E6AE),
@@ -361,6 +364,7 @@ const List<HexaTheme> hexaThemes = [
     ),
     // The dark rows of an old screen.
     texture: SurfaceTexture(
+      tileSize: 3,
       lines: [
         TextureLines(color: Color(0x33000000), step: 3, horizontal: true),
       ],
@@ -370,3 +374,10 @@ const List<HexaTheme> hexaThemes = [
     fontFamily: 'monospace',
   ),
 ];
+
+/// The theme with this [id], or the default one when there is none: a theme
+/// that was removed in a later version cannot break the app.
+HexaTheme hexaThemeOf(String id) => hexaThemes.firstWhere(
+  (theme) => theme.id == id,
+  orElse: () => HexaTheme.dark,
+);

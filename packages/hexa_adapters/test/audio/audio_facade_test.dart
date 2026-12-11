@@ -14,7 +14,7 @@ void main() {
   setUp(() {
     music = RecordingSoundPlayer();
     effects = RecordingSoundPlayer();
-    audio = AudioFacade(music: music, effects: effects, musicSound: 'theme');
+    audio = AudioFacade(music: music, effects: effects, musicTrack: 'theme');
   });
 
   group('effects', () {
@@ -155,6 +155,120 @@ void main() {
     });
   });
 
+  group('volume', () {
+    test('should_set_the_effects_level_when_sound_volume_changes', () async {
+      // Arrange: nothing yet.
+
+      // Act
+      await audio.setSoundVolume(40);
+
+      // Assert
+      expect(effects.calls, ['volume:0.4']);
+      expect(music.calls, isEmpty);
+    });
+
+    test('should_set_the_music_level_when_music_volume_changes', () async {
+      // Arrange: nothing yet.
+
+      // Act
+      await audio.setMusicVolume(70);
+
+      // Assert
+      expect(music.calls, ['volume:0.7']);
+      expect(effects.calls, isEmpty);
+    });
+
+    test('should_set_the_level_when_the_volume_is_zero', () async {
+      // Arrange: nothing yet.
+
+      // Act
+      await audio.setMusicVolume(0);
+
+      // Assert
+      expect(music.calls, ['volume:0.0']);
+    });
+  });
+
+  group('track', () {
+    test('should_loop_the_new_track_when_chosen_while_playing', () async {
+      // Arrange
+      await audio.startMusic();
+
+      // Act
+      await audio.chooseMusic('piano');
+
+      // Assert
+      expect(music.calls, ['loop:theme', 'loop:piano']);
+    });
+
+    test('should_do_nothing_when_the_track_is_already_playing', () async {
+      // Arrange
+      await audio.startMusic();
+
+      // Act
+      await audio.chooseMusic('theme');
+
+      // Assert
+      expect(music.calls, ['loop:theme']);
+    });
+
+    // should_not_start_the_music_when_a_track_is_chosen_while_muted
+    test(
+      'should_not_start_the_music_when_a_track_is_chosen_while_muted',
+      () async {
+        // Arrange
+        await audio.startMusic();
+        await audio.setMusicMuted(true);
+
+        // Act
+        await audio.chooseMusic('piano');
+
+        // Assert
+        expect(music.calls, ['loop:theme', 'stop']);
+      },
+    );
+
+    test('should_play_the_chosen_track_when_unmuted_after_choosing', () async {
+      // Arrange
+      await audio.startMusic();
+      await audio.setMusicMuted(true);
+      await audio.chooseMusic('piano');
+
+      // Act
+      await audio.setMusicMuted(false);
+
+      // Assert
+      expect(music.calls.last, 'loop:piano');
+    });
+
+    test(
+      'should_not_start_the_music_when_a_track_is_chosen_before_start',
+      () async {
+        // Arrange: the app has not asked for music yet.
+
+        // Act
+        await audio.chooseMusic('piano');
+
+        // Assert
+        expect(music.calls, isEmpty);
+      },
+    );
+
+    test(
+      'should_start_with_the_chosen_track_when_music_starts_later',
+      () async {
+        // Arrange
+        await audio.chooseMusic('piano');
+
+        // Act
+        await audio.startMusic();
+
+        // Assert
+        expect(music.calls, ['loop:piano']);
+      },
+    );
+  });
+
   group('failing players', () {
     final failing = <String, ISoundPlayer Function()>{
       'asynchronously': FailingSoundPlayer.new,
@@ -173,6 +287,9 @@ void main() {
           await broken.setSoundMuted(true);
           await broken.setMusicMuted(true);
           await broken.setMusicMuted(false);
+          await broken.setSoundVolume(30);
+          await broken.setMusicVolume(30);
+          await broken.chooseMusic('piano');
         }
 
         // Assert

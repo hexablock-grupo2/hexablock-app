@@ -36,16 +36,38 @@ final class LocalSettingsRepository implements ISettingsRepository {
       if (settings.language case Present(value: final code)) 'language': code,
       'soundMuted': settings.soundMuted,
       'musicMuted': settings.musicMuted,
+      'soundVolume': settings.soundVolume,
+      'musicVolume': settings.musicVolume,
+      'musicTrack': settings.musicTrack,
     }),
   );
 
+  /// The mutes are required. The volumes and the track are not, because a
+  /// file saved by an older version has none: a missing or unreadable one is
+  /// replaced by its default and never loses the mutes or the language.
   static UserSettings _read(JsonMap json) => switch (json) {
     {'soundMuted': final bool sound, 'musicMuted': final bool music} =>
       UserSettings(
-        language: readOptionalField(json, 'language'),
-        soundMuted: sound,
-        musicMuted: music,
-      ),
+            language: readOptionalField(json, 'language'),
+            soundMuted: sound,
+            musicMuted: music,
+          )
+          .withSoundVolume(
+            _readVolume(json, 'soundVolume', UserSettings.defaultSoundVolume),
+          )
+          .withMusicVolume(
+            _readVolume(json, 'musicVolume', UserSettings.defaultMusicVolume),
+          )
+          .withMusicTrack(switch (json['musicTrack']) {
+            final String track when track.isNotEmpty => track,
+            _ => UserSettings.defaultMusicTrack,
+          }),
     _ => const UserSettings.defaults(),
   };
+
+  static int _readVolume(JsonMap json, String key, int fallback) =>
+      switch (json[key]) {
+        final num volume => volume.round(),
+        _ => fallback,
+      };
 }

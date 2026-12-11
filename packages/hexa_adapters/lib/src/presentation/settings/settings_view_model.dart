@@ -14,10 +14,13 @@ final class SettingsView {
     required this.language,
     required this.soundMuted,
     required this.musicMuted,
+    this.soundVolume = UserSettings.defaultSoundVolume,
+    this.musicVolume = UserSettings.defaultMusicVolume,
+    this.musicTrack = UserSettings.defaultMusicTrack,
   });
 
   /// The settings before anything is loaded: the device's language, with
-  /// sound and music on.
+  /// sound and music on at their usual volumes.
   static const SettingsView defaults = SettingsView(
     language: Optional.empty(),
     soundMuted: false,
@@ -30,25 +33,51 @@ final class SettingsView {
   final bool soundMuted;
   final bool musicMuted;
 
+  /// The volume of the sound effects, from 0 to 100.
+  final int soundVolume;
+
+  /// The volume of the music, from 0 to 100.
+  final int musicVolume;
+
+  /// The id of the music track the player chose.
+  final String musicTrack;
+
   /// A copy with [language] instead.
-  SettingsView withLanguage(Optional<String> language) => SettingsView(
-    language: language,
-    soundMuted: soundMuted,
-    musicMuted: musicMuted,
-  );
+  SettingsView withLanguage(Optional<String> language) =>
+      _copy(language: language);
 
   /// A copy with the sound effects [muted] or not.
-  SettingsView withSoundMuted(bool muted) => SettingsView(
-    language: language,
-    soundMuted: muted,
-    musicMuted: musicMuted,
-  );
+  SettingsView withSoundMuted(bool muted) => _copy(soundMuted: muted);
 
   /// A copy with the music [muted] or not.
-  SettingsView withMusicMuted(bool muted) => SettingsView(
-    language: language,
-    soundMuted: soundMuted,
-    musicMuted: muted,
+  SettingsView withMusicMuted(bool muted) => _copy(musicMuted: muted);
+
+  /// A copy with the sound effects at [volume], kept within 0 to 100.
+  SettingsView withSoundVolume(int volume) => _copy(soundVolume: _kept(volume));
+
+  /// A copy with the music at [volume], kept within 0 to 100.
+  SettingsView withMusicVolume(int volume) => _copy(musicVolume: _kept(volume));
+
+  /// A copy with the music [track] instead.
+  SettingsView withMusicTrack(String track) => _copy(musicTrack: track);
+
+  static int _kept(int volume) =>
+      volume.clamp(UserSettings.minVolume, UserSettings.maxVolume);
+
+  SettingsView _copy({
+    Optional<String>? language,
+    bool? soundMuted,
+    bool? musicMuted,
+    int? soundVolume,
+    int? musicVolume,
+    String? musicTrack,
+  }) => SettingsView(
+    language: language ?? this.language,
+    soundMuted: soundMuted ?? this.soundMuted,
+    musicMuted: musicMuted ?? this.musicMuted,
+    soundVolume: soundVolume ?? this.soundVolume,
+    musicVolume: musicVolume ?? this.musicVolume,
+    musicTrack: musicTrack ?? this.musicTrack,
   );
 
   @override
@@ -56,50 +85,73 @@ final class SettingsView {
       other is SettingsView &&
       other.language == language &&
       other.soundMuted == soundMuted &&
-      other.musicMuted == musicMuted;
+      other.musicMuted == musicMuted &&
+      other.soundVolume == soundVolume &&
+      other.musicVolume == musicVolume &&
+      other.musicTrack == musicTrack;
 
   @override
-  int get hashCode => Object.hash(language, soundMuted, musicMuted);
+  int get hashCode => Object.hash(
+    language,
+    soundMuted,
+    musicMuted,
+    soundVolume,
+    musicVolume,
+    musicTrack,
+  );
 }
 
-/// The settings screen: language, the two mute switches and the reset of one
-/// game's progress.
+/// The settings screen: language, the two mute switches, the two volumes,
+/// the music track and the reset of one game's progress.
 ///
 /// Only one action runs at a time: while one is in flight, every other action
-/// answers `busy` and does nothing. The mute switches are the exception: they
-/// move at once and their commands wait in a queue, so however fast the player
-/// taps, the last tap wins.
+/// answers `busy` and does nothing. The audio settings (mutes, volumes and
+/// track) are the exception: they move at once and their commands wait in a
+/// queue, so however fast the player taps, the last change wins.
 final class SettingsViewModel extends ObservableViewModel {
   SettingsViewModel({
     required this._getSettings,
     required this._changeLanguage,
     required this._setSoundMuted,
     required this._setMusicMuted,
+    required this._setSoundVolume,
+    required this._setMusicVolume,
+    required this._chooseMusic,
     required this._resetProgress,
     required List<String> supportedLanguages,
-  }) : _supportedLanguages = List.unmodifiable(supportedLanguages);
+    required List<String> musicTracks,
+  }) : _supportedLanguages = List.unmodifiable(supportedLanguages),
+       _musicTracks = List.unmodifiable(musicTracks);
 
   final List<String> _supportedLanguages;
+  final List<String> _musicTracks;
 
   /// The language codes the app has translations for. They come from the
   /// composition root, so a new translation needs no edit here.
   List<String> get supportedLanguages => _supportedLanguages;
 
+  /// The ids of the music tracks the app has, in the order to show them.
+  /// They come from the composition root, so a new track needs no edit here.
+  List<String> get musicTracks => _musicTracks;
+
   final IQueryService<GetUserSettings, UserSettings> _getSettings;
   final ICommandService<ChangeLanguage, void> _changeLanguage;
   final ICommandService<SetSoundMuted, void> _setSoundMuted;
   final ICommandService<SetMusicMuted, void> _setMusicMuted;
+  final ICommandService<SetSoundVolume, void> _setSoundVolume;
+  final ICommandService<SetMusicVolume, void> _setMusicVolume;
+  final ICommandService<ChooseMusic, void> _chooseMusic;
   final ICommandService<ResetProgress, void> _resetProgress;
 
   SettingsView _state = SettingsView.defaults;
 
-  /// The settings that are really saved. [_state] is ahead of them while a
-  /// mute command is in flight.
+  /// The settings that are really saved. [_state] is ahead of them while an
+  /// audio command is in flight.
   SettingsView _saved = SettingsView.defaults;
 
   bool _running = false;
-  final SerialQueue _mutes = SerialQueue();
-  int _mutesInFlight = 0;
+  final SerialQueue _audioChanges = SerialQueue();
+  int _audioChangesInFlight = 0;
 
   SettingsView get state => _state;
 
@@ -112,6 +164,9 @@ final class SettingsViewModel extends ObservableViewModel {
           language: settings.language,
           soundMuted: settings.soundMuted,
           musicMuted: settings.musicMuted,
+          soundVolume: settings.soundVolume,
+          musicVolume: settings.musicVolume,
+          musicTrack: settings.musicTrack,
         );
         _state = _saved;
         notifyListeners();
@@ -137,14 +192,32 @@ final class SettingsViewModel extends ObservableViewModel {
     });
   }
 
-  Future<Result<void, AppError>> setSoundMuted(bool muted) => _mute(
+  Future<Result<void, AppError>> setSoundMuted(bool muted) => _change(
     () => _setSoundMuted.execute(SetSoundMuted(muted)),
     (view) => view.withSoundMuted(muted),
   );
 
-  Future<Result<void, AppError>> setMusicMuted(bool muted) => _mute(
+  Future<Result<void, AppError>> setMusicMuted(bool muted) => _change(
     () => _setMusicMuted.execute(SetMusicMuted(muted)),
     (view) => view.withMusicMuted(muted),
+  );
+
+  /// Sets the volume of the sound effects, from 0 to 100.
+  Future<Result<void, AppError>> setSoundVolume(int volume) => _change(
+    () => _setSoundVolume.execute(SetSoundVolume(volume)),
+    (view) => view.withSoundVolume(volume),
+  );
+
+  /// Sets the volume of the music, from 0 to 100.
+  Future<Result<void, AppError>> setMusicVolume(int volume) => _change(
+    () => _setMusicVolume.execute(SetMusicVolume(volume)),
+    (view) => view.withMusicVolume(volume),
+  );
+
+  /// Chooses the music track with this id, one of [musicTracks].
+  Future<Result<void, AppError>> chooseMusic(String track) => _change(
+    () => _chooseMusic.execute(ChooseMusic(track)),
+    (view) => view.withMusicTrack(track),
   );
 
   /// Deletes the progress of [gameId] on this device. The settings do not
@@ -154,27 +227,31 @@ final class SettingsViewModel extends ObservableViewModel {
   Future<Result<void, AppError>> resetProgress(GameId gameId) =>
       _run(() => _resetProgress.execute(ResetProgress(gameId)));
 
-  /// Moves the switch at once, then runs [command] after the mute commands
-  /// before it. When the last one ends, the switches show what was really
-  /// saved, so a command that failed moves its switch back.
-  Future<Result<void, AppError>> _mute(
+  /// Moves the control at once, then runs [command] after the audio commands
+  /// before it. When the last one ends, the controls show what was really
+  /// saved, so a command that failed moves its control back.
+  Future<Result<void, AppError>> _change(
     Future<Result<void, AppError>> Function() command,
     SettingsView Function(SettingsView view) change,
   ) async {
     if (_running) {
       return const Failure(PresentationErrors.busy);
     }
-    _mutesInFlight++;
+    _audioChangesInFlight++;
     _show(change(_state));
     try {
-      final answer = await _mutes.add(command);
-      if (answer.isSuccess) {
-        _saved = change(_saved);
-      }
-      return answer;
+      // The saved view changes inside the queue, so it follows the order of
+      // the commands and not the order in which the callers wake up.
+      return await _audioChanges.add(() async {
+        final answer = await command();
+        if (answer.isSuccess) {
+          _saved = change(_saved);
+        }
+        return answer;
+      });
     } finally {
-      _mutesInFlight--;
-      if (_mutesInFlight == 0) {
+      _audioChangesInFlight--;
+      if (_audioChangesInFlight == 0) {
         _show(_saved);
       }
     }
@@ -192,7 +269,7 @@ final class SettingsViewModel extends ObservableViewModel {
   Future<Result<void, AppError>> _run(
     Future<Result<void, AppError>> Function() action,
   ) async {
-    if (_running || _mutesInFlight > 0) {
+    if (_running || _audioChangesInFlight > 0) {
       return const Failure(PresentationErrors.busy);
     }
     _running = true;

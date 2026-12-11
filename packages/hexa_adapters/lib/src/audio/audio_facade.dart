@@ -3,11 +3,12 @@ import 'package:hexa_application/hexa_application.dart';
 import 'sound_player.dart';
 
 /// The one place that decides what is heard (Facade): it drives the music
-/// player and the effects player and keeps each one's mute.
+/// player and the effects player and keeps each one's mute, volume and the
+/// music track.
 ///
 /// Muting stops what is playing. Unmuting the music starts it again only if
 /// the music was started, so unmuting before the app asked for music is
-/// silent.
+/// silent. Choosing a track while the music is muted only remembers it.
 ///
 /// A player that fails never stops the game or the settings: the failure is
 /// swallowed here, the only place that does it. Layer 4 can observe failures
@@ -16,15 +17,14 @@ final class AudioFacade implements IAudioControl {
   AudioFacade({
     required this._music,
     required this._effects,
-    this._musicSound = defaultMusicSound,
+    this._musicTrack = UserSettings.defaultMusicTrack,
   });
-
-  /// The id of the background music.
-  static const String defaultMusicSound = 'music';
 
   final ISoundPlayer _music;
   final ISoundPlayer _effects;
-  final String _musicSound;
+
+  /// The id of the track the music plays, or will play when it starts.
+  String _musicTrack;
 
   bool _soundMuted = false;
   bool _musicMuted = false;
@@ -38,7 +38,7 @@ final class AudioFacade implements IAudioControl {
     }
     _musicStarted = true;
     if (!_musicMuted) {
-      await _safely(() => _music.loop(_musicSound));
+      await _safely(() => _music.loop(_musicTrack));
     }
   }
 
@@ -69,9 +69,31 @@ final class AudioFacade implements IAudioControl {
     if (muted) {
       await _safely(_music.stop);
     } else if (_musicStarted) {
-      await _safely(() => _music.loop(_musicSound));
+      await _safely(() => _music.loop(_musicTrack));
     }
   }
+
+  @override
+  Future<void> setSoundVolume(int volume) =>
+      _safely(() => _effects.setVolume(_levelOf(volume)));
+
+  @override
+  Future<void> setMusicVolume(int volume) =>
+      _safely(() => _music.setVolume(_levelOf(volume)));
+
+  @override
+  Future<void> chooseMusic(String track) async {
+    if (track == _musicTrack) {
+      return;
+    }
+    _musicTrack = track;
+    if (_musicStarted && !_musicMuted) {
+      await _safely(() => _music.loop(_musicTrack));
+    }
+  }
+
+  /// A setting from 0 to 100 as a level from 0 to 1.
+  double _levelOf(int volume) => volume / UserSettings.maxVolume;
 
   Future<void> _safely(Future<void> Function() call) async {
     try {

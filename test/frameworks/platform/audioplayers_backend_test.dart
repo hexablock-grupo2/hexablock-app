@@ -352,6 +352,79 @@ void main() {
     );
   });
 
+  group('AudioplayersBackend prepare', () {
+    final other = PluginSoundPlayer.effectFileOf('complete');
+
+    test('should_load_without_sounding_when_effects_are_prepared', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1);
+
+      // Act
+      await backend.prepare([effect, other]);
+
+      // Assert
+      expect(platform.playerIds, hasLength(2));
+      expect(platform.callsOf('resume'), isEmpty);
+    });
+
+    test('should_load_nothing_more_when_a_prepared_effect_plays', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1);
+      await backend.prepare([effect]);
+
+      // Act
+      await backend.playOnce(effect);
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(1));
+      expect(platform.playerIds, hasLength(1));
+    });
+
+    test('should_let_go_of_the_rest_when_other_effects_are_prepared', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1);
+      await backend.prepare([effect]);
+      final first = platform.playerIds.single;
+
+      // Act
+      await backend.prepare([other]);
+
+      // Assert
+      await platform.untilCalled('dispose');
+      expect(platform.callsOf('dispose').single.playerId, first);
+    });
+
+    test('should_load_the_rest_when_one_effect_cannot_be_loaded', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1);
+      platform.failNext('setReleaseMode');
+
+      // Act
+      await backend.prepare([effect, other]);
+      await backend.playOnce(other);
+
+      // Assert
+      expect(platform.callsOf('resume'), hasLength(1));
+    });
+
+    test('should_load_no_more_when_stop_arrives_while_preparing', () async {
+      // Arrange
+      final backend = AudioplayersBackend(readyPlayers: 1);
+      final release = platform.hold('setSourceUrl');
+      final preparing = backend.prepare([effect, other]);
+      await platform.untilCalled('setSourceUrl');
+
+      // Act
+      final stopping = backend.stop();
+      release();
+      await Future.wait([preparing, stopping]);
+
+      // Assert
+      expect(platform.playerIds, hasLength(1));
+      expect(platform.callsOf('dispose'), hasLength(1));
+    });
+  });
+
   group('AudioplayersBackend effects', () {
     test(
       'should_take_no_audio_focus_when_an_effect_mixes_with_others',

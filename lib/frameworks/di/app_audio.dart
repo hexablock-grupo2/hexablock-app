@@ -5,12 +5,23 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import '../platform/audio_backend.dart';
 import '../platform/audio_lifecycle_observer.dart';
 import '../platform/plugin_sound_player.dart';
+import '../presentation/game/end_moment.dart';
+import '../presentation/widgets/alert_layer.dart';
 
 /// The music and the sound effects of the app.
 final class AppAudio {
   AppAudio({required AudioBackend music, required AudioBackend effects})
     : _music = PluginSoundPlayer.music(music),
       _effects = PluginSoundPlayer.effects(effects);
+
+  /// The effects that any game may play, whatever its own sounds are.
+  static const Set<String> sharedEffects = {
+    'pick',
+    'rejected',
+    AlertLayer.warningSound,
+    EndMoment.winSound,
+    EndMoment.loseSound,
+  };
 
   final PluginSoundPlayer _music;
   final PluginSoundPlayer _effects;
@@ -38,6 +49,11 @@ final class AppAudio {
     await facade.setSoundMuted(soundMuted);
     await facade.setMusicMuted(musicMuted);
   }
+
+  /// Loads the effects of a game that opens: its own [sounds] and the shared
+  /// ones. Nobody waits for it.
+  void prepareGame(Set<String> sounds) =>
+      unawaited(facade.prepareEffects({...sounds, ...sharedEffects}));
 
   /// Plays a sound effect. Nobody waits for it.
   void playEffect(String sound) => unawaited(facade.playEffect(sound));

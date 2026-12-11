@@ -8,6 +8,7 @@ import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 /// Records what it is asked and plays nothing. It keeps the state a real
 /// backend has for the loop: started, held by a pause, or stopped.
 class _FakeBackend implements AudioBackend {
+  final List<String> prepared = [];
   final List<String> played = [];
   final List<String> looped = [];
   final List<double> volumes = [];
@@ -39,6 +40,9 @@ class _FakeBackend implements AudioBackend {
     resumes++;
     _held = false;
   }
+
+  @override
+  Future<void> prepare(List<String> files) async => prepared.addAll(files);
 
   @override
   Future<void> playOnce(String file) async {
@@ -96,6 +100,20 @@ void main() {
 
       // Assert
       expect(effects.played, ['assets/audio/sfx/fit-place.wav']);
+    });
+
+    test('should_load_the_sfx_files_when_effects_are_prepared', () async {
+      // Arrange
+
+      // Act
+      await effectPlayer.prepare({'pick', 'fit-place'});
+
+      // Assert
+      expect(effects.prepared, [
+        'assets/audio/sfx/pick.wav',
+        'assets/audio/sfx/fit-place.wav',
+      ]);
+      expect(effects.played, isEmpty);
     });
 
     test('should_stop_the_backend_when_stopped', () async {

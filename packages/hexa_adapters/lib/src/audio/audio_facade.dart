@@ -42,6 +42,14 @@ final class AudioFacade implements IAudioControl {
     }
   }
 
+  /// Loads the effects [sounds] of a game that opens, so the first one is not
+  /// late. Loads nothing while the effects are muted.
+  Future<void> prepareEffects(Set<String> sounds) async {
+    if (!_soundMuted) {
+      await _safely(() => _effects.prepare(sounds));
+    }
+  }
+
   /// Plays [sound] as an effect. Plays nothing while the effects are muted.
   Future<void> playEffect(String sound) async {
     if (!_soundMuted) {

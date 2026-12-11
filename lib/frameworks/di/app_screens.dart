@@ -1,5 +1,6 @@
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 
 import '../l10n/supported_locales.dart';
 import '../navigation/app_dependencies.dart';
@@ -13,10 +14,12 @@ AppDependencies composeScreens({
   required AppUseCases useCases,
   required bool online,
   required void Function(String sound) playSound,
+  required void Function(GameId game) prepareSounds,
 }) => AppDependencies(
   catalog: catalog,
   online: online,
   playSound: playSound,
+  prepareSounds: prepareSounds,
   home: HomeViewModel(
     catalog: catalog,
     syncProgress: useCases.syncProgress,

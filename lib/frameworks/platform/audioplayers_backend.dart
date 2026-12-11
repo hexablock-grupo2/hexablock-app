@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
@@ -54,11 +56,37 @@ final class AudioplayersBackend implements AudioBackend {
   /// [stop] arrived sees that it changed and must not sound.
   int _generation = 0;
 
+  /// The files of the last [prepare], unless [stop] came after it.
+  List<String> _preparing = const [];
+
   /// A loop was started and [stop] has not come since.
   bool _loopRequested = false;
 
   /// [pause] is holding the loop.
   bool _suspended = false;
+
+  /// One file after the other, so that opening a game does not stutter.
+  @override
+  Future<void> prepare(List<String> files) async {
+    _preparing = files;
+    final others = _pools.keys.where((file) => !files.contains(file)).toList();
+    for (final file in others) {
+      if (_pools.remove(file) case final pool?) {
+        unawaited(_disposeQuietly(pool));
+      }
+    }
+    for (final file in files) {
+      if (!identical(_preparing, files)) {
+        // stop() or another prepare() arrived while a file was loading.
+        return;
+      }
+      try {
+        await _poolOf(file);
+      } on Object {
+        // playOnce() tries again.
+      }
+    }
+  }
 
   @override
   Future<void> playOnce(String file) async {
@@ -121,6 +149,7 @@ final class AudioplayersBackend implements AudioBackend {
   @override
   Future<void> stop() async {
     _generation++;
+    _preparing = const [];
     _loopRequested = false;
     _suspended = false;
     final pools = _pools.values.toList();
@@ -166,7 +195,7 @@ final class AudioplayersBackend implements AudioBackend {
   }
 
   /// Disposes a pool and swallows what goes wrong. If the pool could not be
-  /// created, the caller of [playOnce] already got that error and there is
+  /// created, whoever asked for it already got that error and there is
   /// nothing to dispose. If disposing fails, [stop] still has to finish: a
   /// mute must not be left half done.
   Future<void> _disposeQuietly(Future<AudioPool> pool) async {

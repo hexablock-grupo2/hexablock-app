@@ -5,6 +5,10 @@ final class RecordingSoundPlayer implements ISoundPlayer {
   final List<String> calls = [];
 
   @override
+  Future<void> prepare(Set<String> sounds) async =>
+      calls.add('prepare:${sounds.join(',')}');
+
+  @override
   Future<void> play(String sound) async => calls.add('play:$sound');
 
   @override
@@ -20,6 +24,9 @@ final class RecordingSoundPlayer implements ISoundPlayer {
 /// A sound player whose every call throws at once, before any future.
 final class ThrowingSoundPlayer implements ISoundPlayer {
   @override
+  Future<void> prepare(Set<String> sounds) => throw StateError('no audio');
+
+  @override
   Future<void> play(String sound) => throw StateError('no audio');
 
   @override
@@ -34,6 +41,10 @@ final class ThrowingSoundPlayer implements ISoundPlayer {
 
 /// A sound player whose every call fails, like a plugin without a device.
 final class FailingSoundPlayer implements ISoundPlayer {
+  @override
+  Future<void> prepare(Set<String> sounds) =>
+      Future.error(StateError('no audio'));
+
   @override
   Future<void> play(String sound) => Future.error(StateError('no audio'));
 

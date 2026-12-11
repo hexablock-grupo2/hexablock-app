@@ -127,6 +127,9 @@ class TurnAnimatorState extends State<TurnAnimator>
     }
   }
 
+  /// Whether a turn is being shown.
+  bool get isAnimating => _clock.isAnimating;
+
   /// Shows the real board now. The sounds that were left are not heard.
   void finish() {
     if (!_clock.isAnimating) {

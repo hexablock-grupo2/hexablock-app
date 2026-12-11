@@ -25,6 +25,7 @@ import 'game_hud.dart';
 import 'game_launch.dart';
 import 'game_tray.dart';
 import 'hex_board_view.dart';
+import 'idle_hint_layer.dart';
 import 'pause_menu_screen.dart';
 import 'piece_drag.dart';
 
@@ -92,6 +93,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// The tray item that the player carries over the board.
   late final PieceDrag _drag;
 
+  /// When the idle hint shows.
+  late final IdleHintController _hint;
+
   /// Whether the app was hidden before the game was loaded: it is paused as
   /// soon as it is.
   bool _pauseWhenLoaded = false;
@@ -112,9 +116,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       onLift: _pickedUp,
       lessMotion: () => MediaQuery.disableAnimationsOf(context),
     );
+    _hint = IdleHintController(
+      vsync: this,
+      hint: _game.idleHint,
+      canShow: _hintMayShow,
+    )..gameChanged(_game.state.moves);
     _notifier = ViewModelNotifier(_game)
       ..addListener(_watchEnd)
-      ..addListener(_watchDrag);
+      ..addListener(_watchDrag)
+      ..addListener(() => _hint.gameChanged(_game.state.moves));
     _lifecycle = AppLifecycleListener(
       onHide: _leaveApp,
       onPause: _pauseIfPlaying,
@@ -142,6 +152,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _pauseIfPlaying();
     _lifecycle.dispose();
     _notifier.dispose();
+    _hint.dispose();
     _drag.dispose();
     _end.dispose();
     super.dispose();
@@ -153,6 +164,20 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// paused (the board is hidden) or finished.
   bool _canPlay(GameScreenState state) =>
       _ready && !state.busy && !state.paused && !state.finished;
+
+  /// Whether nothing is going on that the idle hint would get in the way of:
+  /// the game is loaded and being played, no piece is chosen or carried, and
+  /// the board shows no turn.
+  bool _hintMayShow() {
+    final state = _game.state;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return _ready &&
+        _canPlay(state) &&
+        !state.selectedTray.isPresent &&
+        !_drag.piece.isPresent &&
+        !(_board.currentState?.isAnimating ?? false) &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
 
   /// The board hears that the app is hidden after this, and then it ends the
   /// animation of the last move.
@@ -391,21 +416,24 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ObservedBuilder(
-      viewModel: _game,
-      builder: (context) {
-        final state = _game.state;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Scaffold(
-              appBar: _bar(l10n, state),
-              body: _body(context, l10n, state),
-            ),
-            CarriedPieceLayer(drag: _drag),
-          ],
-        );
-      },
+    return IdleHintLayer(
+      controller: _hint,
+      child: ObservedBuilder(
+        viewModel: _game,
+        builder: (context) {
+          final state = _game.state;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Scaffold(
+                appBar: _bar(l10n, state),
+                body: _body(context, l10n, state),
+              ),
+              CarriedPieceLayer(drag: _drag),
+            ],
+          );
+        },
+      ),
     );
   }
 

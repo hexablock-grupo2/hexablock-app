@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexablock_app/frameworks/platform/audio_backend.dart';
+import 'package:hexablock_app/frameworks/platform/audio_lifecycle_observer.dart';
+import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 import 'package:hexablock_app/frameworks/platform/seamless_music.dart';
 
 const Duration _length = Duration(seconds: 85);
@@ -496,28 +499,71 @@ void main() {
 
       // Act
       await phone.music.resume();
+      await phone.wait(const Duration(seconds: 1));
 
       // Assert
       expect(hidden, 0);
       expect(phone.sounding.single.file, 'guitar');
     });
 
-    _musicTest('should_try_again_when_the_first_load_fails_on_every_show', (
+    _musicTest('should_try_again_when_the_first_load_failed_on_every_show', (
       phone,
     ) async {
       // Arrange
       phone.failing = true;
       await expectLater(phone.music.playLooped('guitar'), throwsStateError);
       await phone.music.pause();
-      await expectLater(phone.music.resume(), throwsStateError);
+      await phone.music.resume();
+      await phone.wait(const Duration(seconds: 1));
+      await phone.music.pause();
       phone.failing = false;
 
       // Act
       await phone.music.resume();
+      await phone.wait(const Duration(seconds: 1));
 
       // Assert
       expect(phone.sounding.single.file, 'guitar');
     });
+
+    // The app tells the sounds that it is hidden or shown one at a time, so
+    // showing it must not wait for a load.
+    for (final change in [false, true]) {
+      _musicTest('should_stay_silent_when_shown_and_hidden_at_once_in_a_'
+          '${change ? 'change' : 'repeat'}', (phone) async {
+        // Arrange
+        final player = PluginSoundPlayer.music(phone.music);
+        final lifecycle = AudioLifecycleObserver([player]);
+        await player.loop('guitar');
+        phone.loadGate = Completer<void>();
+        if (change) {
+          unawaited(player.loop('piano'));
+        } else {
+          await phone.wait(_length - const Duration(seconds: 4));
+        }
+        await phone.wait(const Duration(seconds: 1));
+
+        // Act
+        lifecycle
+          ..didChangeAppLifecycleState(AppLifecycleState.hidden)
+          ..didChangeAppLifecycleState(AppLifecycleState.resumed)
+          ..didChangeAppLifecycleState(AppLifecycleState.hidden);
+        await phone.wait(_tenSeconds);
+        final hidden = phone.sounding.length;
+        phone.loadGate!.complete();
+        phone.loadGate = null;
+        lifecycle.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await phone.wait(_tenSeconds);
+
+        // Assert
+        expect(hidden, 0);
+        expect(
+          phone.sounding.single.file,
+          contains(change ? 'piano' : 'guitar'),
+        );
+        expect(phone.alive, hasLength(1));
+      });
+    }
 
     _musicTest('should_be_silent_when_hidden_again_after_a_failed_change', (
       phone,

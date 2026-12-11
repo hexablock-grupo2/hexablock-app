@@ -246,7 +246,7 @@ Offline or online: a release talks to the server only if it was built with an `A
 
 ### Run from the source
 
-Prerequisites: Flutter 3.50.2 (stable, with Dart 3.14.2). To run on a phone or an emulator you also need the Android SDK. The team's machine keeps the SDK at `/root/HexaBlock/.tools/flutter` and calls it by its absolute path, without putting it on `PATH`; elsewhere, use `flutter` from your `PATH`.
+Prerequisites: Flutter 3.50.2 (stable, with Dart 3.14.2). To run on a phone or an emulator you also need the Android SDK. Every command below uses `flutter` from your `PATH`.
 
 ```bash
 git clone https://github.com/hexablock-grupo2/hexablock-app.git

@@ -60,6 +60,7 @@ final class AppComposition {
     dependencies = composeScreens(
       catalog: games.catalog,
       online: _server.isOnline,
+      playSound: _audio.playEffect,
       useCases: AppUseCases(
         storage: _storage,
         server: _server,
@@ -94,6 +95,9 @@ final class AppComposition {
         await _audio.start(
           soundMuted: settings.soundMuted,
           musicMuted: settings.musicMuted,
+          soundVolume: settings.soundVolume,
+          musicVolume: settings.musicVolume,
+          musicTrack: settings.musicTrack,
         );
         if (!_musicWaitsForTap) {
           _audio.startMusic();

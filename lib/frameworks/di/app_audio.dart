@@ -22,15 +22,25 @@ final class AppAudio {
     _effects,
   ]);
 
-  /// Applies the saved mutes before anything can sound.
+  /// Applies the saved mutes, volumes and music track before anything can
+  /// sound.
   Future<void> start({
     required bool soundMuted,
     required bool musicMuted,
+    required int soundVolume,
+    required int musicVolume,
+    required String musicTrack,
   }) async {
     _lifecycle.start();
+    await facade.setSoundVolume(soundVolume);
+    await facade.setMusicVolume(musicVolume);
+    await facade.chooseMusic(musicTrack);
     await facade.setSoundMuted(soundMuted);
     await facade.setMusicMuted(musicMuted);
   }
+
+  /// Plays a sound effect. Nobody waits for it.
+  void playEffect(String sound) => unawaited(facade.playEffect(sound));
 
   /// Starts the music, unless it already started. Nobody waits for it: a slow
   /// device must not hold the app.

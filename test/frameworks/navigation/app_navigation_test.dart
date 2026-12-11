@@ -43,8 +43,12 @@ class _World {
         changeLanguage: StubCommand<ChangeLanguage, void>.success(null),
         setSoundMuted: StubCommand<SetSoundMuted, void>.success(null),
         setMusicMuted: StubCommand<SetMusicMuted, void>.success(null),
+        setSoundVolume: StubCommand<SetSoundVolume, void>.success(null),
+        setMusicVolume: StubCommand<SetMusicVolume, void>.success(null),
+        chooseMusic: StubCommand<ChooseMusic, void>.success(null),
         resetProgress: StubCommand<ResetProgress, void>.success(null),
         supportedLanguages: const ['es', 'en'],
+        musicTracks: const ['guitar', 'uke', 'piano'],
       ),
       login: LoginViewModel(
         login: loginCommand,

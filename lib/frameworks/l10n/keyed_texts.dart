@@ -28,6 +28,9 @@ final Map<String, _Text> _texts = {
       l10n.messagePointsGained(args['points'] ?? 0),
   'language.es': (l10n, _) => l10n.languageEs,
   'language.en': (l10n, _) => l10n.languageEn,
+  'music.guitar': (l10n, _) => l10n.musicTrackGuitar,
+  'music.uke': (l10n, _) => l10n.musicTrackUkulele,
+  'music.piano': (l10n, _) => l10n.musicTrackPiano,
 };
 
 /// The text of [key] in the current language, or the key itself when there is

@@ -331,6 +331,30 @@
   "@settingsMuteMusic": {
     "description": "Switch that mutes the background music."
   },
+  "settingsSoundVolume": "Game sounds volume",
+  "@settingsSoundVolume": {
+    "description": "Label of the slider that sets the volume of the sound effects."
+  },
+  "settingsMusicVolume": "Music volume",
+  "@settingsMusicVolume": {
+    "description": "Label of the slider that sets the volume of the background music."
+  },
+  "settingsMusicTrack": "Background music",
+  "@settingsMusicTrack": {
+    "description": "Label of the choice of background music track."
+  },
+  "musicTrackGuitar": "Guitar",
+  "@musicTrackGuitar": {
+    "description": "Name of the guitar background music track."
+  },
+  "musicTrackUkulele": "Ukulele",
+  "@musicTrackUkulele": {
+    "description": "Name of the ukulele background music track."
+  },
+  "musicTrackPiano": "Piano",
+  "@musicTrackPiano": {
+    "description": "Name of the piano background music track."
+  },
   "settingsResetProgress": "Reset progress on this device",
   "@settingsResetProgress": {
     "description": "Section header of the buttons that delete the progress of each game on this device."

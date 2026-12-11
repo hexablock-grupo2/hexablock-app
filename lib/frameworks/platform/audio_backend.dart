@@ -21,4 +21,8 @@ abstract interface class AudioBackend {
   /// Continues the loop that [pause] held. Does nothing when [pause] held
   /// none, or when [stop] came after it.
   Future<void> resume();
+
+  /// Sets the volume, from 0 to 1, of the loop that plays and of everything
+  /// this backend plays next.
+  Future<void> setVolume(double volume);
 }

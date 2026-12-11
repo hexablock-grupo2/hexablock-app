@@ -12,17 +12,22 @@ import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
 
-/// The settings: language, the two mute switches, and the reset of the
-/// progress of each game of the catalog on this device.
+/// The settings: language, the two mute switches with their volume bars, the
+/// music track, and the reset of the progress of each game of the catalog on
+/// this device.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.viewModel,
     required this.catalog,
     this.offlineBuild = false,
+    required this.playSound,
   });
 
   final SettingsViewModel viewModel;
+
+  /// Plays a sound effect by id.
+  final void Function(String sound) playSound;
 
   /// The games whose progress can be reset.
   final VariantCatalog catalog;
@@ -37,6 +42,9 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   /// The segment value of "follow the device". It is not a language code.
   static const String _automatic = '';
+
+  /// The effect that plays when the sounds bar is released.
+  static const String _sampleSound = 'place';
 
   /// Null while loading.
   Result<SettingsView, AppError>? _loaded;
@@ -71,6 +79,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _run(Future<Result<void, AppError>> action) async {
     if (await action case Failure(:final error)) {
       _showFailure(error);
+    }
+  }
+
+  /// Lets the player hear the new volume of the sound effects: the sample
+  /// plays once that volume is saved and applied.
+  Future<void> _playSample(int volume) async {
+    await _run(widget.viewModel.setSoundVolume(volume));
+    if (mounted) {
+      widget.playSound(_sampleSound);
     }
   }
 
@@ -145,14 +162,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _LanguageChip(
+            _OptionChip(
               label: l10n.settingsLanguageSystem,
               selected: chosen == _automatic,
               onSelected: () =>
                   _run(widget.viewModel.changeLanguage(const Optional.empty())),
             ),
             for (final code in widget.viewModel.supportedLanguages)
-              _LanguageChip(
+              _OptionChip(
                 label: keyedText(l10n, 'language.$code'),
                 selected: chosen == code,
                 onSelected: () =>
@@ -166,10 +183,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
           value: settings.soundMuted,
           onChanged: (muted) => _run(widget.viewModel.setSoundMuted(muted)),
         ),
+        _VolumeBar(
+          label: l10n.settingsSoundVolume,
+          volume: settings.soundVolume,
+          onChanged: (volume) => _run(widget.viewModel.setSoundVolume(volume)),
+          onReleased: _playSample,
+        ),
         _MuteSwitch(
           label: l10n.settingsMuteMusic,
           value: settings.musicMuted,
           onChanged: (muted) => _run(widget.viewModel.setMusicMuted(muted)),
+        ),
+        _VolumeBar(
+          label: l10n.settingsMusicVolume,
+          volume: settings.musicVolume,
+          onChanged: (volume) => _run(widget.viewModel.setMusicVolume(volume)),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 8),
+          child: Text(
+            l10n.settingsMusicTrack,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final track in widget.viewModel.musicTracks)
+              _OptionChip(
+                label: keyedText(l10n, 'music.$track'),
+                selected: settings.musicTrack == track,
+                onSelected: () => _run(widget.viewModel.chooseMusic(track)),
+              ),
+          ],
         ),
         SectionLabel(l10n.settingsResetProgress, color: tokens.hudLabel),
         Text(
@@ -195,8 +242,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-class _LanguageChip extends StatelessWidget {
-  const _LanguageChip({
+class _OptionChip extends StatelessWidget {
+  const _OptionChip({
     required this.label,
     required this.selected,
     required this.onSelected,
@@ -245,6 +292,44 @@ class _MuteSwitch extends StatelessWidget {
       activeThumbColor: tokens.onAccent,
       activeTrackColor: tokens.accent,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// A volume from 0 to 100 in ten steps. It saves on every change and calls
+/// [onReleased] with the last value when the finger lets go.
+class _VolumeBar extends StatelessWidget {
+  const _VolumeBar({
+    required this.label,
+    required this.volume,
+    required this.onChanged,
+    this.onReleased,
+  });
+
+  static const int _steps = 10;
+
+  final String label;
+  final int volume;
+  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onReleased;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white)),
+        Slider(
+          value: volume.toDouble(),
+          max: UserSettings.maxVolume.toDouble(),
+          divisions: _steps,
+          label: '$volume',
+          activeColor: tokens.accent,
+          onChanged: (value) => onChanged(value.round()),
+          onChangeEnd: (value) => onReleased?.call(value.round()),
+        ),
+      ],
     );
   }
 }

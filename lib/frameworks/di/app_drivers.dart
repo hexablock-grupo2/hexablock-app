@@ -22,14 +22,20 @@ final class AppDrivers {
     this.logger = const ConsoleLogger(),
   }) : preferences = preferences ?? PreferencesKeyValueStore();
 
-  /// The music stays behind the effects, which play at full volume.
-  static const double _musicVolume = 0.4;
-
   final IKeyValueStore preferences;
   final ISecureKeyValueStore secrets = const SecureStorageKeyValueStore();
   final IAssetReader assets = BundleAssetReader();
-  final AudioBackend music = AudioplayersBackend(volume: _musicVolume);
-  final AudioBackend effects = AudioplayersBackend(mixWithOthers: true);
+
+  /// The volumes are set from the saved settings when the app starts.
+  final AudioBackend music = AudioplayersBackend();
+
+  /// Few players per effect, so that many effect files do not exhaust the
+  /// players the phone allows an app.
+  final AudioBackend effects = AudioplayersBackend(
+    mixWithOthers: true,
+    readyPlayers: 1,
+    keptPlayers: 2,
+  );
 
   /// Opens the connection to the server. Not called when there is none.
   final http.Client Function() httpClient;

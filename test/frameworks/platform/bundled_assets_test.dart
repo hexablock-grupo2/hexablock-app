@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/platform/bundle_asset_reader.dart';
+import 'package:hexablock_app/frameworks/platform/music_tracks.dart';
 import 'package:hexablock_app/frameworks/platform/plugin_sound_player.dart';
 
 import '../../support/results.dart';
@@ -110,16 +111,42 @@ void main() {
       }
     });
 
-    test('should_find_the_music_loop_when_the_music_id_is_resolved', () async {
+    // should_have_a_file_when_a_track_is_listed
+    test('should_have_a_file_when_a_track_is_listed', () async {
       // Arrange
-      final file = PluginSoundPlayer.musicFileOf(PluginSoundPlayer.musicId);
+      final bundled = valueOf(await reader.list('assets/audio/music'));
+
+      // Act
+      final files = [for (final track in MusicTracks.all) track.file];
+
+      // Assert
+      expect(files, hasLength(3));
+      for (final file in files) {
+        expect(bundled, contains(file));
+      }
+    });
+
+    test('should_bundle_only_the_listed_tracks_when_music_is_listed', () async {
+      // Arrange
+      final listed = {for (final track in MusicTracks.all) track.file};
 
       // Act
       final bundled = valueOf(await reader.list('assets/audio/music'));
 
       // Assert
-      expect(file, 'assets/audio/music/loop.wav');
-      expect(bundled, [file]);
+      expect(bundled.toSet(), listed);
+    });
+
+    test('should_bundle_an_ogg_file_when_a_track_is_read', () async {
+      // Arrange
+      final file = MusicTracks.all.first.file;
+
+      // Act
+      final data = await rootBundle.load(file);
+
+      // Assert
+      final header = data.buffer.asUint8List(0, 4);
+      expect(String.fromCharCodes(header), 'OggS');
     });
   });
 

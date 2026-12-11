@@ -257,6 +257,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMuteMusic => 'Mute music';
 
   @override
+  String get settingsSoundVolume => 'Game sounds volume';
+
+  @override
+  String get settingsMusicVolume => 'Music volume';
+
+  @override
+  String get settingsMusicTrack => 'Background music';
+
+  @override
+  String get musicTrackGuitar => 'Guitar';
+
+  @override
+  String get musicTrackUkulele => 'Ukulele';
+
+  @override
+  String get musicTrackPiano => 'Piano';
+
+  @override
   String get settingsResetProgress => 'Reset progress on this device';
 
   @override

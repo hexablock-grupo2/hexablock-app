@@ -39,14 +39,20 @@ final class ApplyMoveUseCase<
         return Failure(error);
       case Success(value: final session):
         final now = _clock.now();
+        var events = const <GameEvent>[];
         if (session.result() case Empty()) {
-          if (session.play(command.move, now) case Failure(:final error)) {
-            return Failure(AppError.rejected(error));
+          switch (session.play(command.move, now)) {
+            case Failure(:final error):
+              return Failure(AppError.rejected(error));
+            case Success(value: final turn):
+              events = turn.events;
           }
         }
         return switch (await _recorder.persist(session)) {
           Failure(:final error) => Failure(error),
-          Success() => Success(describeActiveGame(session, now)),
+          Success() => Success(
+            describeActiveGame(session, now, events: events),
+          ),
         };
     }
   }

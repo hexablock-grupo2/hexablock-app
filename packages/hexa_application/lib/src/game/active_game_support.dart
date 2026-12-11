@@ -21,12 +21,17 @@ Future<Result<GameSession<TCell, TMove, TState>, AppError>> requireActiveGame<
       Success(value: Empty()) => const Failure(AppError.noActiveGame()),
     };
 
-/// [session] at [at] as immutable values for the screen.
+/// [session] at [at] as immutable values for the screen, with the [events]
+/// of the turn just played, if any.
 ActiveGameResponse<TState> describeActiveGame<
   TCell extends Object,
   TMove,
   TState extends IGameState<TCell>
->(GameSession<TCell, TMove, TState> session, DateTime at) => ActiveGameResponse(
+>(
+  GameSession<TCell, TMove, TState> session,
+  DateTime at, {
+  List<GameEvent> events = const [],
+}) => ActiveGameResponse(
   levelId: session.levelId(),
   snapshot: session.current(),
   paused: session.isPaused(),
@@ -43,4 +48,5 @@ ActiveGameResponse<TState> describeActiveGame<
     Empty() => false,
   },
   result: session.result(),
+  events: events,
 );

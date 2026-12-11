@@ -110,6 +110,23 @@ void main() {
       expect(rig.progress.saved, isEmpty);
     });
 
+    test('should_answer_the_events_when_a_move_is_played', () async {
+      // Arrange
+      final rig = PebbleRig()..withSavedGame();
+      rig.play([PebbleRig.first, PebbleRig.second]);
+
+      // Act
+      final result = await rig.applyMove.execute(
+        const ApplyMove(PebbleRig.third),
+      );
+
+      // Assert
+      expect(
+        [for (final event in valueOf(result).events) event.name()],
+        ['pebble-placed', 'game-over'],
+      );
+    });
+
     test(
       'should_record_progress_then_delete_saved_game_when_move_ends_the_game',
       () async {
@@ -271,6 +288,23 @@ void main() {
         );
       },
     );
+
+    test('should_answer_no_events_when_only_the_save_is_retried', () async {
+      // Arrange
+      final rig = PebbleRig()..withSavedGame();
+      rig.play([PebbleRig.first, PebbleRig.second]);
+      rig.progress.saveFailure = storageDown;
+      await mustFail(rig.applyMove.execute(const ApplyMove(PebbleRig.third)));
+      rig.progress.saveFailure = null;
+
+      // Act
+      final result = await rig.applyMove.execute(
+        const ApplyMove(PebbleRig.third),
+      );
+
+      // Assert
+      expect(valueOf(result).events, isEmpty);
+    });
 
     test(
       'should_record_again_without_changing_best_when_delete_failed',

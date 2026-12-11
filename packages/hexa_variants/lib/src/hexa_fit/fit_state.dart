@@ -21,19 +21,25 @@ final class FitState implements IGameState<PieceId> {
   @override
   HexBoard<PieceId> board() => _board;
 
-  /// Whether [piece] is on the figure. The walk stops at the first cell
-  /// that holds it.
-  bool isPlaced(PieceId piece) {
+  /// Whether [piece] is on the figure.
+  bool isPlaced(PieceId piece) => _placed.contains(piece);
+
+  /// The pieces on the board, read from it only once, the first time they
+  /// are asked for: the state never changes.
+  late final Set<PieceId> _placed = _piecesOnBoard();
+
+  Set<PieceId> _piecesOnBoard() {
+    final placed = <PieceId>{};
     final cells = _board.cells();
     for (
       var next = cells.next();
       next is Present<HexCoord>;
       next = cells.next()
     ) {
-      if (_board.cellAt(next.value) == Optional.of(piece)) {
-        return true;
+      if (_board.cellAt(next.value) case Present(value: final piece)) {
+        placed.add(piece);
       }
     }
-    return false;
+    return placed;
   }
 }

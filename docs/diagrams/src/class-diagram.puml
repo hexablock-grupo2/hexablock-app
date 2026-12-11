@@ -57,10 +57,6 @@ package "Layer 4 · Frameworks & Drivers / Screens" #D5DAE1 {
     + viewModel: LevelSelectViewModel
     + gameId: GameId
   }
-  class "GameScreen" as GameScreen {
-    + viewModel: IGameViewModel
-    + launch: GameLaunch
-  }
   class "PauseMenuScreen" as PauseMenuScreen {
   }
   class "ResultScreen" as ResultScreen {
@@ -78,29 +74,18 @@ package "Layer 4 · Frameworks & Drivers / Screens" #D5DAE1 {
     + catalog: VariantCatalog
   }
 }
-package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
-  class "HexBoardPainter" as HexBoardPainter {
-    + board: BoardView
-    + theme: HexaTheme
-    + layout: HexLayout?
-    + poses: Map<(int, int), CellPose>
-    - _cells: CellPainter
-    + paint(canvas: Canvas, size: Size): void
+package "Layer 4 · Frameworks & Drivers / Widgets of the other screens" #D5DAE1 {
+  class "VariantCard" as VariantCard {
+    + card: VariantCardView
   }
-  class "HexLayout" as HexLayout {
-    + size: double
-    + origin: Offset
-    + centerOf(q: int, r: int): Offset
-    + pointAt(q: double, r: double): Offset
-    + hexAt(point: Offset): (int, int)
-    + cornersOf(q: int, r: int, {double inset: ): List<Offset>
+  class "ObservedBuilder" as ObservedBuilder {
+    + viewModel: IObservable
   }
-  class "CellPalette" as CellPalette {
-    - _scale: , 
-    - _theme: HexaTheme
-    - _named: Map<String, Color>
-    - _scale: List<Color>
-    + colorFor(token: String?): Color
+}
+package "Layer 4 · Frameworks & Drivers / The game screen: the board, the tray and the status" #D5DAE1 {
+  class "GameScreen" as GameScreen {
+    + viewModel: IGameViewModel
+    + launch: GameLaunch
   }
   class "HexBoardView" as HexBoardView {
     + swipeDistance: double {static}
@@ -131,14 +116,31 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
     + drag: PieceDrag
     + scrolls: bool
   }
-  class "VariantCard" as VariantCard {
-    + card: VariantCardView
-  }
-  class "ObservedBuilder" as ObservedBuilder {
-    + viewModel: IObservable
-  }
 }
 package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the end of a game" #D5DAE1 {
+  class "HexBoardPainter" as HexBoardPainter {
+    + board: BoardView
+    + theme: HexaTheme
+    + layout: HexLayout?
+    + poses: Map<(int, int), CellPose>
+    - _cells: CellPainter
+    + paint(canvas: Canvas, size: Size): void
+  }
+  class "HexLayout" as HexLayout {
+    + size: double
+    + origin: Offset
+    + centerOf(q: int, r: int): Offset
+    + pointAt(q: double, r: double): Offset
+    + hexAt(point: Offset): (int, int)
+    + cornersOf(q: int, r: int, {double inset: ): List<Offset>
+  }
+  class "CellPalette" as CellPalette {
+    - _scale: , 
+    - _theme: HexaTheme
+    - _named: Map<String, Color>
+    - _scale: List<Color>
+    + colorFor(token: String?): Color
+  }
   class "CellPainter" as CellPainter {
     + chipStep: double {static}
     + maxRise: double {static}

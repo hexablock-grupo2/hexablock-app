@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Runs the sound generator (without the music) into a new temporary folder
+/// Runs the sound generator into a new temporary folder
 /// and returns the `sfx` folder it wrote.
 Directory _generate() {
   final out = Directory.systemTemp.createTempSync('hexablock_sounds_');
@@ -11,7 +11,6 @@ Directory _generate() {
   final result = Process.runSync('python3', [
     '-I',
     'tool/generate_sounds.py',
-    '--no-music',
     out.path,
   ]);
   expect(result.exitCode, 0, reason: '${result.stderr}');

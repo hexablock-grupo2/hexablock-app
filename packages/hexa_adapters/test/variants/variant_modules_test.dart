@@ -31,6 +31,7 @@ final class _ModuleCase {
     required this.name,
     required this.descriptor,
     required this.sounds,
+    required this.animationSounds,
     required this.factoryId,
     required this.capabilities,
     required this.hasLevels,
@@ -50,6 +51,9 @@ final class _ModuleCase {
   final String name;
   final VariantDescriptor descriptor;
   final Map<String, String> sounds;
+
+  /// The sound ids its animations may play. Empty when it has none.
+  final Set<String> animationSounds;
   final GameId factoryId;
   final VariantCapabilities capabilities;
   final bool hasLevels;
@@ -122,6 +126,7 @@ _ModuleCase _caseOf<
     name: factory.gameId().value,
     descriptor: module.descriptor(),
     sounds: module.sounds(),
+    animationSounds: module.animations().sounds(),
     factoryId: factory.gameId(),
     capabilities: factory.capabilities(),
     hasLevels: factory.levelId().isPresent,
@@ -282,6 +287,17 @@ void main() {
           expect(silent, isEmpty);
         });
 
+        test('should_voice_each_event_once_when_a_module_lists_its_sounds', () {
+          // Arrange
+          final heardAtOnce = variant.sounds.values.toSet();
+
+          // Act
+          final heardTwice = heardAtOnce.intersection(variant.animationSounds);
+
+          // Assert
+          expect(heardTwice, isEmpty);
+        });
+
         test(
           'should_have_a_file_when_a_module_or_animation_names_a_sound',
           () async {
@@ -290,7 +306,10 @@ void main() {
 
             // Act
             final missing = [
-              for (final id in variant.sounds.values.toSet())
+              for (final id in {
+                ...variant.sounds.values,
+                ...variant.animationSounds,
+              })
                 if (!File('${folder.path}/$id.wav').existsSync()) id,
             ];
 

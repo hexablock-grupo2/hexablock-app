@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:meta/meta.dart';
 
 import '../../catalog/variant_descriptor.dart';
+import 'allowed_gestures.dart';
 import 'board_view.dart';
 import 'game_message_view.dart';
 import 'panel_view.dart';
@@ -36,6 +37,7 @@ final class GameScreenState {
     required this.message,
     required this.result,
     this.animation = const Optional.empty(),
+    this.allowed = const AllowedGestures(),
   });
 
   /// The screen of [variant] before any game is loaded, at [now].
@@ -122,6 +124,10 @@ final class GameScreenState {
   /// turns may look the same, so a new turn is a different object.
   final Optional<TurnAnimation> animation;
 
+  /// What the game would say to each gesture on [board]. While [busy] it is
+  /// still about the board being shown, not about the one to come.
+  final AllowedGestures allowed;
+
   /// Whether the game ended in a victory or a defeat.
   bool get finished => outcome != GameOutcome.inProgress;
 
@@ -131,6 +137,7 @@ final class GameScreenState {
     PanelView? panel,
     Optional<int>? selectedTray,
     bool? busy,
+    AllowedGestures? allowed,
   }) => GameScreenState(
     gameId: gameId,
     levelId: levelId,
@@ -153,5 +160,6 @@ final class GameScreenState {
     message: message,
     result: result,
     animation: animation,
+    allowed: allowed ?? this.allowed,
   );
 }

@@ -70,6 +70,7 @@ export 'src/presentation/observable_view_model.dart';
 export 'src/presentation/presentation_errors.dart';
 export 'src/presentation/result/result_view_model.dart';
 export 'src/presentation/settings/settings_view_model.dart';
+export 'src/presentation/views/allowed_gestures.dart';
 export 'src/presentation/views/board_gesture.dart';
 export 'src/presentation/views/board_view.dart';
 export 'src/presentation/views/cell_view.dart';

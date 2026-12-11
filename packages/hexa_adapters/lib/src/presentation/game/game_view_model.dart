@@ -8,6 +8,7 @@ import '../mappers/gesture_to_move_mapper.dart';
 import '../mappers/turn_animation_mapper.dart';
 import '../observable_view_model.dart';
 import '../presentation_errors.dart';
+import '../views/allowed_gestures.dart';
 import '../views/board_gesture.dart';
 import '../views/game_message_view.dart';
 import '../views/game_screen_state.dart';
@@ -15,6 +16,7 @@ import '../views/turn_animation.dart';
 import '../../catalog/variant_descriptor.dart';
 import 'game_use_cases.dart';
 import 'game_view_model_contract.dart';
+import 'gesture_check.dart';
 
 /// The game view model for every variant. It knows no variant: what is
 /// particular to one comes in through the mappers and the use cases.
@@ -40,7 +42,8 @@ final class GameViewModel<
     required this._panel,
     required this._animations,
     required this._clock,
-  }) : _state = GameScreenState.initial(_variant, _clock.now());
+  }) : _state = GameScreenState.initial(_variant, _clock.now()),
+       _gestureCheck = GestureCheck(_useCases.checkMoves, _gestures);
 
   /// The key of the message that tells the points a move won.
   static const String pointsGainedKey = 'message.pointsGained';
@@ -52,6 +55,7 @@ final class GameViewModel<
   final IGamePanelMapper<TState> _panel;
   final ITurnAnimationMapper<TState> _animations;
   final IClock _clock;
+  final GestureCheck<TMove, TState> _gestureCheck;
 
   GameScreenState _state;
 
@@ -201,6 +205,9 @@ final class GameViewModel<
   /// [keepSelection] keeps the tray selection after the action, as long as
   /// the tray still has an item at that place.
   ///
+  /// Before the new game is shown, its rules are asked which gestures they
+  /// would accept.
+  ///
   /// If a pause came in meanwhile, the game is paused before this returns,
   /// whatever the action answered.
   Future<Result<GameScreenState, AppError>> _perform(
@@ -220,49 +227,95 @@ final class GameViewModel<
     try {
       answer = await action();
     } catch (_) {
-      _showWithoutAnswer(await _pauseIfRequested());
+      _showWithoutAnswer(await _pauseIfRequested(), const AllowedGestures());
       rethrow;
     }
     final paused = await _pauseIfRequested();
     switch (answer) {
       case Failure(:final error):
-        _showWithoutAnswer(paused);
+        // A refusal changes nothing, so what was allowed still is. After any
+        // other failure the game may not be the one on screen.
+        _showWithoutAnswer(
+          paused,
+          error.isRefusal ? _state.allowed : const AllowedGestures(),
+        );
         return Failure(error);
       case Success(value: final response):
         final gained = showsGain
             ? response.snapshot.score.points - _state.score
             : 0;
-        final shown = switch (paused) {
-          Present(value: final afterPause) => afterPause,
-          Empty() => response,
-        };
+        var shown = _latest(response, paused);
+        var allowed = await _allowedIn(shown);
+        // The app may have been hidden while the moves were checked.
+        final pausedLater = await _pauseIfRequested();
+        if (pausedLater.isPresent) {
+          shown = _latest(shown, pausedLater);
+          allowed = const AllowedGestures();
+        }
         // Before the game on screen is replaced: the animation starts there.
         final animation = _animationOf(shown);
         _gameState = Optional.of(shown.snapshot.state);
-        _state = _describe(shown, gained > 0 ? gained : 0, selected, animation);
+        _state = _describe(
+          shown,
+          gained > 0 ? gained : 0,
+          selected,
+          animation,
+          allowed,
+        );
         notifyListeners();
         return Success(_state);
     }
   }
 
+  /// The answer of the pause that followed [response], or [response] when
+  /// there was no pause.
+  ActiveGameResponse<TState> _latest(
+    ActiveGameResponse<TState> response,
+    Optional<ActiveGameResponse<TState>> paused,
+  ) => switch (paused) {
+    Present(value: final afterPause) => afterPause,
+    Empty() => response,
+  };
+
+  /// What the game in [response] would say to each gesture. While it is
+  /// paused or over it refuses them all, so it is not asked.
+  Future<AllowedGestures> _allowedIn(
+    ActiveGameResponse<TState> response,
+  ) async {
+    final snapshot = response.snapshot;
+    if (response.paused || snapshot.outcome != GameOutcome.inProgress) {
+      return const AllowedGestures();
+    }
+    return _gestureCheck.ask(
+      _board.map(snapshot.state.board()),
+      _panel.toPanel(snapshot.state, const Optional.empty()).tray,
+      snapshot.state,
+    );
+  }
+
   /// How the turn in [response] is shown, starting from the game on screen.
   /// Empty when it is the answer to something else, such as a pause, or when
-  /// the screen missed the move before it because saving it failed.
+  /// the screen missed the move before it because saving it failed. Also
+  /// empty when drawing it fails: a picture must never stop a game.
   Optional<TurnAnimation> _animationOf(ActiveGameResponse<TState> response) {
     final followsTheScreen = response.snapshot.moves == _state.moves + 1;
     if (response.events.isEmpty || !followsTheScreen) {
       return const Optional.empty();
     }
-    return switch (_gameState) {
-      Present(value: final before) => Optional.of(
-        _animations.toAnimation(
-          before,
-          response.events,
-          response.snapshot.state,
+    try {
+      return switch (_gameState) {
+        Present(value: final before) => Optional.of(
+          _animations.toAnimation(
+            before,
+            response.events,
+            response.snapshot.state,
+          ),
         ),
-      ),
-      Empty() => const Optional.empty(),
-    };
+        Empty() => const Optional.empty(),
+      };
+    } catch (_) {
+      return const Optional.empty();
+    }
   }
 
   /// Pauses the game when a pause was asked for during the action. Its
@@ -286,26 +339,32 @@ final class GameViewModel<
   }
 
   /// Ends an action that gave no new game: the screen keeps what it shows,
-  /// except that it is paused when [paused] says so.
-  void _showWithoutAnswer(Optional<ActiveGameResponse<TState>> paused) {
+  /// except that it is paused when [paused] says so, and that [allowed] is
+  /// what is known of the gestures while it is not.
+  void _showWithoutAnswer(
+    Optional<ActiveGameResponse<TState>> paused,
+    AllowedGestures allowed,
+  ) {
     switch (paused) {
       case Present(value: final response):
         _gameState = Optional.of(response.snapshot.state);
         _state = _describe(response, 0, _state.selectedTray);
       case Empty():
-        _state = _state.copyWith(busy: false);
+        _state = _state.copyWith(busy: false, allowed: allowed);
     }
     notifyListeners();
   }
 
   /// The screen state for [response]. The tray selection is cleared,
   /// because the tray changed, unless [selected] names an item the new tray
-  /// still has. [animation] is how the turn just played is shown, if any.
+  /// still has. [animation] is how the turn just played is shown, if any,
+  /// and [allowed] what the game would say to the next gesture.
   GameScreenState _describe(
     ActiveGameResponse<TState> response,
     int gained,
     Optional<int> selected, [
     Optional<TurnAnimation> animation = const Optional.empty(),
+    AllowedGestures allowed = const AllowedGestures(),
   ]) {
     final snapshot = response.snapshot;
     final finished = snapshot.outcome != GameOutcome.inProgress;
@@ -344,6 +403,7 @@ final class GameViewModel<
           : const Optional.empty(),
       result: response.result,
       animation: animation,
+      allowed: allowed,
     );
   }
 }

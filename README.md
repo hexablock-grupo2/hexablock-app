@@ -35,7 +35,7 @@ HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It i
 
 The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
 
-Features: offline play with progress saved on the device; sound effects and music with separate mute switches; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
+Features: offline play with progress saved on the device; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; five themes (Default, Paper, Neon, Candy, Pixel); warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
 
 Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
@@ -53,8 +53,8 @@ Clean Architecture with four layers. Dependencies point inwards only: an outer l
 | --- | --- | --- |
 | 1. Entities | [`packages/hexa_engine`](packages/hexa_engine), [`packages/hexa_variants`](packages/hexa_variants) | The generic engine, and the four variants (each in its own folder). The variants depend on the engine, never the reverse |
 | 2. Use cases | [`packages/hexa_application`](packages/hexa_application) | Generic use cases (`StartGame`, `ApplyMove`, `UndoMove`, …) and the **ports** (interfaces) they need |
-| 3. Interface adapters | [`packages/hexa_adapters`](packages/hexa_adapters) | View models, mappers, serializers, repositories, the HTTP client, level sources, the aspects (decorators) and one module per variant |
-| 4. Frameworks and UI | [`lib/`](lib) | Screens, board painter, plugins (storage, sound, secure storage), translations and the composition root |
+| 3. Interface adapters | [`packages/hexa_adapters`](packages/hexa_adapters) | View models, mappers (including the turn animations), serializers, repositories, the HTTP client, level sources, the aspects (decorators) and one module per variant |
+| 4. Frameworks and UI | [`lib/`](lib) | Screens, board painter and turn animator, themes, plugins (storage, sound, music, secure storage), translations and the composition root |
 | Shared kernel | [`packages/hexa_common`](packages/hexa_common) | `Optional<T>` and `Result<T, E>`. Depends on nothing |
 
 How the rule is checked:
@@ -79,6 +79,24 @@ wiring.register(const HexaMergeModule());
 ```
 
 Without `API_BASE_URL`, `AppComposition` uses `OfflineServerGateways` (the app works offline); with it, `HttpServerGateways`.
+
+### How a turn reaches the screen
+
+The same path serves the four games, and nothing on it asks which game it is:
+
+1. The player drops a piece or swipes. `GameViewModel` turns the gesture into a move with the game's `IGestureToMoveMapper` and calls the `ApplyMove` use case, wrapped by the two aspects.
+2. The engine plays the turn (`GameRulesTemplate.playTurn`) and returns the new state with its **events**: facts such as "a piece was placed" or "these tiles slid". The session is saved, and the audio listener plays the sound of any event that has a row in its table (today only the refused move).
+3. The use case answers with an `ActiveGameResponse`: the new state and the `events`. The answers to undo, redo and pause carry no events, so they are not animated.
+4. `GameViewModel` gives the game's `ITurnAnimationMapper` (a Strategy that the game's module supplies with `animations()`) the state on the screen, the events and the new state. It answers a `TurnAnimation`, which is plain data: how cells look and when, pieces that fly, effects and sound cues. It goes in `GameScreenState.animation`. The view model also asks the `CheckMoves` query which gestures the new state would accept; the answer is `GameScreenState.allowed`. The query runs `IGameRules.check`, which is only the first step of a turn (`validate`): it plays nothing and uses no random numbers.
+5. In layer 4, `TurnAnimator` plays the animation over the board view: while it runs the painter draws the old board plus the steps, and at the end it draws the real board, so a mistake in an animation can never leave a wrong board. The cues play the sounds of the turn. A new move, undo, pause or leaving ends the animation at once, and the player can always act. If the phone asks for less motion, the cells jump to their place.
+
+The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D16, D17, A7, A8, F8 to F10).
+
+### Sounds and themes
+
+- **Sound effects.** The 19 files in `assets/audio/sfx/` were made by the team with [`tool/generate_sounds.py`](tool/generate_sounds.py). A sound plays in one of two ways, never both for the same event: as a cue inside a turn animation, or as a row of the audio table for an event heard at once (`AudioEventListener`). The sound and music volume bars and the mute switches are saved in the settings. See [`assets/audio/README.md`](assets/audio/README.md).
+- **Music.** Three tracks, chosen in the settings. They are CC0 works by other authors, listed in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md). `SeamlessMusic` overlaps the end of a track with its start, so the repeat has no gap. Known limit: after the first overlap the music holds no audio focus (see [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)).
+- **Themes.** A theme is data: `HexaTheme` holds the colours, the cell finish, the board cues and the texture, and the list `hexaThemes` ([`hexa_themes.dart`](lib/frameworks/theme/hexa_themes.dart)) holds the five themes. The painters read the theme and never ask which one is on. A sixth theme is one entry in that list and its name in the two ARB files ([`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)).
 
 ## Generic Engine
 
@@ -135,7 +153,7 @@ Only patterns that exist in the code are listed.
 | Structural | Adapter | [`ViewModelNotifier`](lib/frameworks/platform/view_model_notifier.dart) | Adapts our `IObservable` to Flutter's `ChangeNotifier` |
 | Structural | Composite | [`CompositeLevelSource`](packages/hexa_adapters/lib/src/levels/composite_level_source.dart) | The bundled levels and the server's levels are used as one source |
 | Structural | Facade | [`AudioFacade`](packages/hexa_adapters/lib/src/audio/audio_facade.dart) | One simple interface over music, effects and the two mute switches |
-| Behavioural | **Strategy** (mandatory) | [`IGameRules`](packages/hexa_engine/lib/src/contracts/game_rules.dart), [`IScoringPolicy`](packages/hexa_engine/lib/src/contracts/scoring_policy.dart), [`IPieceSource`](packages/hexa_engine/lib/src/contracts/piece_source.dart), [`IProgressModel`](packages/hexa_engine/lib/src/capabilities/progress_model.dart), [`IStateSerializer`](packages/hexa_adapters/lib/src/serializers/state_serializer.dart), [`ILeaderboardSubmission`](packages/hexa_adapters/lib/src/http/leaderboard_submission.dart) | Everything that changes between games is an interchangeable class, with no `if` on the variant |
+| Behavioural | **Strategy** (mandatory) | [`IGameRules`](packages/hexa_engine/lib/src/contracts/game_rules.dart), [`IScoringPolicy`](packages/hexa_engine/lib/src/contracts/scoring_policy.dart), [`IPieceSource`](packages/hexa_engine/lib/src/contracts/piece_source.dart), [`IProgressModel`](packages/hexa_engine/lib/src/capabilities/progress_model.dart), [`IStateSerializer`](packages/hexa_adapters/lib/src/serializers/state_serializer.dart), [`ITurnAnimationMapper`](packages/hexa_adapters/lib/src/presentation/mappers/turn_animation_mapper.dart), [`ILeaderboardSubmission`](packages/hexa_adapters/lib/src/http/leaderboard_submission.dart) | Everything that changes between games is an interchangeable class, with no `if` on the variant |
 | Behavioural | Template Method | [`GameRulesTemplate.playTurn`](packages/hexa_engine/lib/src/contracts/game_rules_template.dart) | The order validate → apply → resolve → evaluate is written once |
 | Behavioural | State | [`ISessionPhase`](packages/hexa_engine/lib/src/session/session_phase.dart) (`PlayingPhase`, `PausedPhase`, `FinishedPhase`) | Pause and finish without an `if` per phase; paused time never counts |
 | Behavioural | Observer | [`GameEngine`](packages/hexa_engine/lib/src/session/game_engine.dart) with [`IGameEventListener`](packages/hexa_engine/lib/src/capabilities/game_event_listener.dart), [`AudioEventListener`](packages/hexa_adapters/lib/src/audio/audio_event_listener.dart) | Sound reacts to game events and the engine does not know about sound |
@@ -319,4 +337,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 
 ## License
 
-[MIT](LICENSE). The sounds and the levels were made by the team; see [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). The sound effects and the levels were made by the team; the three music tracks are CC0 works by other authors. See [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md).

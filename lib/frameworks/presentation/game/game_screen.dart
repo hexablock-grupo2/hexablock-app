@@ -115,8 +115,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ..addListener(_watchEnd)
       ..addListener(_watchDrag);
     _lifecycle = AppLifecycleListener(
-      onHide: _pauseIfPlaying,
+      onHide: _leaveApp,
       onPause: _pauseIfPlaying,
+      onResume: _end.appResumed,
     );
     _begin();
   }
@@ -138,6 +139,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// paused (the board is hidden) or finished.
   bool _canPlay(GameScreenState state) =>
       _ready && !state.busy && !state.paused && !state.finished;
+
+  /// The board hears that the app is hidden after this, and then it ends the
+  /// animation of the last move.
+  void _leaveApp() {
+    _end.appHidden();
+    _pauseIfPlaying();
+  }
 
   void _pauseIfPlaying() {
     if (!_ready) {

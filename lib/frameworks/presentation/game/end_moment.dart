@@ -37,6 +37,7 @@ class EndMoment {
   final VoidCallback _onOver;
 
   _Stage _stage = _Stage.playing;
+  bool _hidden = false;
 
   /// How long ago the moment started.
   late final Animation<Duration> time = _clock.drive(
@@ -67,6 +68,21 @@ class EndMoment {
   /// The animation of a turn ended. Only the last one matters.
   void turnShown() {
     if (_stage == _Stage.lastTurn) {
+      _stage = _Stage.ready;
+      _startIfSeen();
+    }
+  }
+
+  /// The player left the app: the moment waits until the player is back.
+  void appHidden() => _hidden = true;
+
+  void appResumed() {
+    _hidden = false;
+    _startIfSeen();
+  }
+
+  void _startIfSeen() {
+    if (_stage == _Stage.ready && !_hidden) {
       _stage = _Stage.moment;
       unawaited(_clock.forward(from: 0));
       _onStart();
@@ -96,7 +112,7 @@ class EndMoment {
   void dispose() => _clock.dispose();
 }
 
-enum _Stage { playing, lastTurn, moment, over }
+enum _Stage { playing, lastTurn, ready, moment, over }
 
 /// Covers the game during its [EndMoment]: a tap skips it. After a win,
 /// confetti falls.

@@ -303,6 +303,7 @@ package "Layer 4 · Frameworks & Drivers / Idle hint: when to show what the game
     + most: int {static}
     - _hint: IdleHint Function
     - _canShow: bool Function
+    - _unannounced: bool Function
     - _clock: AnimationController
     - _timer: Timer?
     - _shown: IdleHint
@@ -314,9 +315,9 @@ package "Layer 4 · Frameworks & Drivers / Idle hint: when to show what the game
     + progress: double
     + opacity: double
     + gameChanged(moves: int): void
+    + restart(): void
     + touchStarted(): void
     + touchEnded(): void
-    + stop(): void
     + dispose(): void
   }
   class "IdleHintScope" as IdleHintScope {

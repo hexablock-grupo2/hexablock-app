@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/contrast.dart';
+
 void main() {
   test('should_return_piece_colour_when_token_is_known', () {
     // Arrange
@@ -125,22 +127,13 @@ void main() {
 
       // Act
       final ratios = [
-        _contrast(tokens.emptyCellBorder, tokens.background),
-        _contrast(tokens.emptyCellBorder, tokens.emptyCell),
-        _contrast(tokens.emptyCellBorder, tokens.surface),
+        contrast(tokens.emptyCellBorder, tokens.background),
+        contrast(tokens.emptyCellBorder, tokens.emptyCell),
+        contrast(tokens.emptyCellBorder, tokens.surface),
       ];
 
       // Assert
       expect(ratios, everyElement(greaterThanOrEqualTo(3.0)));
     },
   );
-}
-
-/// WCAG contrast ratio of two opaque colours.
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final lighter = la > lb ? la : lb;
-  final darker = la > lb ? lb : la;
-  return (lighter + 0.05) / (darker + 0.05);
 }

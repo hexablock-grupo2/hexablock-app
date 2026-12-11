@@ -12,7 +12,7 @@ class LoadingView extends StatelessWidget {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Center(
       child: CircularProgressIndicator(
-        color: tokens.accent,
+        color: tokens.accentText,
         semanticsLabel: AppLocalizations.of(context).commonLoading,
       ),
     );

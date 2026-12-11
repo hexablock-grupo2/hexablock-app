@@ -204,8 +204,8 @@ class _LevelTile extends StatelessWidget {
             children: [
               Text(
                 '${slot.order}',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.text,
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                 ),
@@ -228,7 +228,7 @@ class _LevelTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: slot.completed ? tokens.accent : tokens.surfaceBorder,
+            color: slot.completed ? tokens.accentText : tokens.surfaceBorder,
           ),
         ),
         child: InkWell(

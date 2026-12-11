@@ -22,7 +22,7 @@ class StarRow extends StatelessWidget {
             Icon(
               i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
               size: size,
-              color: i < stars ? tokens.accent : tokens.hudLabel,
+              color: i < stars ? tokens.accentText : tokens.hudLabel,
             ),
         ],
       ),

@@ -13,9 +13,12 @@ class AppDependencies {
     required this.createResult,
     this.online = true,
     this.playSound = _silent,
+    this.prepareSounds = _unprepared,
   });
 
   static void _silent(String sound) {}
+
+  static void _unprepared(GameId game) {}
 
   /// The games of the suite.
   final VariantCatalog catalog;
@@ -37,4 +40,8 @@ class AppDependencies {
   /// Plays a sound effect by id. It plays nothing while the effects are
   /// muted.
   final void Function(String sound) playSound;
+
+  /// Loads the sound effects of a game that opens, so the first one is not
+  /// late.
+  final void Function(GameId game) prepareSounds;
 }

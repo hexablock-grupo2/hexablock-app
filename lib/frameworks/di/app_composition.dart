@@ -61,6 +61,7 @@ final class AppComposition {
       catalog: games.catalog,
       online: _server.isOnline,
       playSound: _audio.playEffect,
+      prepareSounds: (game) => _audio.prepareGame(games.soundsOf(game)),
       useCases: AppUseCases(
         storage: _storage,
         server: _server,

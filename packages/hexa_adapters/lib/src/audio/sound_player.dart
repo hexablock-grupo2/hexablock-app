@@ -4,6 +4,10 @@
 /// A sound is named by an id, not by a file: the implementation knows where
 /// each id lives.
 abstract interface class ISoundPlayer {
+  /// Loads [sounds] without playing them, so that each one starts at once
+  /// later. It may let go of the sounds that are not in the set.
+  Future<void> prepare(Set<String> sounds);
+
   /// Plays [sound] once. Playing again before it ends is allowed.
   Future<void> play(String sound);
 

@@ -51,6 +51,28 @@ void main() {
       expect(effects.calls, ['stop', 'play:place']);
     });
 
+    test('should_load_the_effects_when_a_game_is_prepared', () async {
+      // Arrange: effects are on by default.
+
+      // Act
+      await audio.prepareEffects({'pick', 'place'});
+
+      // Assert
+      expect(effects.calls, ['prepare:pick,place']);
+      expect(music.calls, isEmpty);
+    });
+
+    test('should_load_no_effect_when_prepared_while_muted', () async {
+      // Arrange
+      await audio.setSoundMuted(true);
+
+      // Act
+      await audio.prepareEffects({'place'});
+
+      // Assert
+      expect(_starting(effects, 'prepare'), isEmpty);
+    });
+
     test('should_keep_music_playing_when_sound_muted', () async {
       // Arrange
       await audio.startMusic();
@@ -283,6 +305,7 @@ void main() {
         // Act
         Future<void> act() async {
           await broken.startMusic();
+          await broken.prepareEffects({'place'});
           await broken.playEffect('place');
           await broken.setSoundMuted(true);
           await broken.setMusicMuted(true);

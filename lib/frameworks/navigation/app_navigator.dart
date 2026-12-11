@@ -177,6 +177,7 @@ class AppNavigator {
             if (context != null) {
               alertKey.currentState?.show(
                 AppLocalizations.of(context).authSignedIn,
+                kind: AlertKind.information,
               );
             }
           },
@@ -250,7 +251,12 @@ class AppNavigator {
     viewModel: game,
     launch: launch,
     playSound: dependencies.playSound,
-    onFinished: (result) => _showResult(variant, game, result),
+    onFinished: (result) {
+      // The player may have left while the end of the game was shown.
+      if (isCurrent()) {
+        _showResult(variant, game, result);
+      }
+    },
     onExit: () {
       if (isCurrent()) {
         _navigator.pop();

@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hexa_theme.dart';
 
+/// What an alert card tells: that something went wrong, or good news.
+enum AlertKind { warning, information }
+
 /// Shows one small alert card above every screen, under the top bar. It sits
 /// above the navigator, so a card survives a change of screen and nothing can
 /// cover it. Touches go through it.
@@ -15,8 +18,8 @@ class AlertLayer extends StatefulWidget {
   /// Key of the card, for tests.
   static const Key cardKey = ValueKey('alert-card');
 
-  /// The sound of a card.
-  static const String sound = 'warn';
+  /// The sound of a warning. Good news is silent.
+  static const String warningSound = 'warn';
 
   /// The app below the card.
   final Widget child;
@@ -48,6 +51,7 @@ class AlertLayerState extends State<AlertLayer>
 
   /// What the card says; empty while no card is shown.
   String _text = '';
+  AlertKind _kind = AlertKind.warning;
 
   @override
   void initState() {
@@ -67,12 +71,16 @@ class AlertLayerState extends State<AlertLayer>
     super.dispose();
   }
 
-  /// Shows [text] in the card, with its sound. A card already shown is
-  /// replaced.
-  void show(String text) {
-    widget.playSound(AlertLayer.sound);
+  /// Shows [text] in the card. A card already shown is replaced.
+  void show(String text, {AlertKind kind = AlertKind.warning}) {
+    if (kind == AlertKind.warning) {
+      widget.playSound(AlertLayer.warningSound);
+    }
     _timer?.cancel();
-    setState(() => _text = text);
+    setState(() {
+      _text = text;
+      _kind = kind;
+    });
     unawaited(_fade.forward());
     _timer = Timer(_stay, _hide);
   }
@@ -98,7 +106,7 @@ class AlertLayerState extends State<AlertLayer>
                 alignment: Alignment.topCenter,
                 child: FadeTransition(
                   opacity: _fade,
-                  child: _AlertCard(text: _text),
+                  child: _AlertCard(text: _text, kind: _kind),
                 ),
               ),
             ),
@@ -108,11 +116,49 @@ class AlertLayerState extends State<AlertLayer>
   }
 }
 
-/// The card: a round "!" and the text, as wide as the text needs.
+/// The round mark of a card: "!" for a warning, a green check for good news.
+class _AlertBadge extends StatelessWidget {
+  const _AlertBadge(this.kind);
+
+  final AlertKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final (color, mark) = switch (kind) {
+      AlertKind.warning => (
+        tokens.accent,
+        Text(
+          '!',
+          style: TextStyle(
+            color: tokens.onAccent,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            decoration: TextDecoration.none,
+          ),
+        ),
+      ),
+      AlertKind.information => (
+        tokens.cues.fits,
+        Icon(Icons.check_rounded, color: tokens.surface, size: 16),
+      ),
+    };
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      child: mark,
+    );
+  }
+}
+
+/// The card: its mark and the text, as wide as the text needs.
 class _AlertCard extends StatelessWidget {
-  const _AlertCard({required this.text});
+  const _AlertCard({required this.text, required this.kind});
 
   final String text;
+  final AlertKind kind;
 
   @override
   Widget build(BuildContext context) {
@@ -136,26 +182,7 @@ class _AlertCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tokens.accent,
-                    ),
-                    child: Text(
-                      '!',
-                      style: TextStyle(
-                        color: tokens.onAccent,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        decoration: TextDecoration.none,
-                      ),
-                    ),
-                  ),
-                ),
+                ExcludeSemantics(child: _AlertBadge(kind)),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

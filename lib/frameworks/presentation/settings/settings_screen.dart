@@ -69,11 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (error == PresentationErrors.busy || !mounted) {
       return;
     }
-    _showMessage(errorText(AppLocalizations.of(context), error));
-  }
-
-  void _showMessage(String text) {
-    AlertLayer.of(context).show(text);
+    AlertLayer.of(context).show(errorText(AppLocalizations.of(context), error));
   }
 
   Future<void> _run(Future<Result<void, AppError>> action) async {
@@ -117,7 +113,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     switch (await widget.viewModel.resetProgress(game.gameId)) {
       case Success():
         if (mounted) {
-          _showMessage(AppLocalizations.of(context).settingsResetDone);
+          AlertLayer.of(context).show(
+            AppLocalizations.of(context).settingsResetDone,
+            kind: AlertKind.information,
+          );
         }
       case Failure(:final error):
         _showFailure(error);

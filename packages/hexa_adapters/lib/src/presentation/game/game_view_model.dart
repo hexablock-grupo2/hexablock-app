@@ -5,6 +5,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../mappers/board_view_mapper.dart';
 import '../mappers/game_panel_mapper.dart';
 import '../mappers/gesture_to_move_mapper.dart';
+import '../mappers/idle_hint_mapper.dart';
 import '../mappers/turn_animation_mapper.dart';
 import '../observable_view_model.dart';
 import '../presentation_errors.dart';
@@ -12,6 +13,7 @@ import '../views/allowed_gestures.dart';
 import '../views/board_gesture.dart';
 import '../views/game_message_view.dart';
 import '../views/game_screen_state.dart';
+import '../views/idle_hint.dart';
 import '../views/turn_animation.dart';
 import '../../catalog/variant_descriptor.dart';
 import 'game_use_cases.dart';
@@ -41,6 +43,7 @@ final class GameViewModel<
     required this._gestures,
     required this._panel,
     required this._animations,
+    required this._hints,
     required this._clock,
   }) : _state = GameScreenState.initial(_variant, _clock.now()),
        _gestureCheck = GestureCheck(_useCases.checkMoves, _gestures);
@@ -54,6 +57,7 @@ final class GameViewModel<
   final IGestureToMoveMapper<TMove, TState> _gestures;
   final IGamePanelMapper<TState> _panel;
   final ITurnAnimationMapper<TState> _animations;
+  final IIdleHintMapper<TState> _hints;
   final IClock _clock;
   final GestureCheck<TMove, TState> _gestureCheck;
 
@@ -178,6 +182,24 @@ final class GameViewModel<
         panel: _panel.toPanel(current, index),
       );
       notifyListeners();
+    }
+  }
+
+  /// The hint comes from what the game said it would allow after the last
+  /// action. A hint must never stop a game, so a mapper that fails shows
+  /// none.
+  @override
+  IdleHint idleHint() {
+    if (_state.busy || _state.paused || _state.finished) {
+      return IdleHint.none;
+    }
+    try {
+      return switch (_gameState) {
+        Present(value: final current) => _hints.toHint(current, _state.allowed),
+        Empty() => IdleHint.none,
+      };
+    } catch (_) {
+      return IdleHint.none;
     }
   }
 

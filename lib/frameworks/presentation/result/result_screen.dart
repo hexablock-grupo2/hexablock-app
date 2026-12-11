@@ -116,8 +116,8 @@ class _ResultScreenState extends State<ResultScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: result.victory
-                              ? tokens.accent
-                              : tokens.colorFor('red'),
+                              ? tokens.accentText
+                              : tokens.errorText,
                           fontSize: 36,
                           fontWeight: FontWeight.w900,
                         ),
@@ -137,8 +137,8 @@ class _ResultScreenState extends State<ResultScreen> {
                     Text(
                       number.format(result.score),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: tokens.text,
                         fontSize: 48,
                         fontWeight: FontWeight.w900,
                       ),

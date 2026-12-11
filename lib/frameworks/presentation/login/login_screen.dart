@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
     child: Text(
       errorText(l10n, failure),
       textAlign: TextAlign.center,
-      style: TextStyle(color: tokens.colorFor('red')),
+      style: TextStyle(color: tokens.errorText),
     ),
   );
 

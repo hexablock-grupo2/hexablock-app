@@ -213,7 +213,7 @@ class _Choice extends StatelessWidget {
       selectedColor: tokens.accent,
       checkmarkColor: tokens.onAccent,
       labelStyle: TextStyle(
-        color: selected ? tokens.onAccent : Colors.white,
+        color: selected ? tokens.onAccent : tokens.text,
         fontWeight: FontWeight.w800,
       ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -245,7 +245,7 @@ class _Row extends StatelessWidget {
               child: Text(
                 '${row.rank}',
                 style: TextStyle(
-                  color: row.rank <= 3 ? tokens.accent : tokens.hudLabel,
+                  color: row.rank <= 3 ? tokens.accentText : tokens.hudLabel,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
@@ -255,8 +255,8 @@ class _Row extends StatelessWidget {
               child: Text(
                 row.player,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.text,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -265,7 +265,7 @@ class _Row extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                color: tokens.accent,
+                color: tokens.accentText,
                 fontWeight: FontWeight.w900,
               ),
             ),

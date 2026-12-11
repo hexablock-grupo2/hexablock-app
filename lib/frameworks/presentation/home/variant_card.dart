@@ -84,8 +84,8 @@ class VariantCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: tokens.text,
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.8,
@@ -108,7 +108,7 @@ class VariantCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   l10n.homeSavedUnreadable,
-                  style: TextStyle(color: tokens.colorFor('orange')),
+                  style: TextStyle(color: tokens.warningText),
                 ),
               ],
               const SizedBox(height: 12),

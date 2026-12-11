@@ -77,8 +77,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       l10n.appTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: tokens.text,
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                       ),

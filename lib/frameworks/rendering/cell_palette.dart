@@ -11,25 +11,9 @@ import 'cell_marks.dart';
 /// branch here. A token without a number is drawn like an empty cell.
 class CellPalette {
   CellPalette(this._theme)
-    : _named = {..._theme.pieceColors, ..._tileColors},
-      _scale = [..._theme.pieceColors.values, ..._extraScale],
+    : _named = {..._theme.pieceColors, ..._theme.tileColors},
+      _scale = [..._theme.pieceColors.values, ..._theme.extraPieceColors],
       _pieceTokens = _theme.pieceColors.keys.toList();
-
-  static const Map<String, Color> _tileColors = {
-    'tile-2': Color(0xFF9AD1FF),
-    'tile-4': Color(0xFF6FB8FF),
-    'tile-8': Color(0xFFFFB547),
-    'tile-16': Color(0xFFFF8A47),
-    'tile-32': Color(0xFFFF5C7A),
-    'tile-64': Color(0xFFE23E6B),
-    'tile-128': Color(0xFFFFE066),
-    'tile-256': Color(0xFFF7D13A),
-    'tile-512': Color(0xFF3DDC97),
-    'tile-1024': Color(0xFF2FBF86),
-    'tile-2048': Color(0xFFB36BFF),
-  };
-
-  static const List<Color> _extraScale = [Color(0xFFFF8FD6), Color(0xFF2EE6D6)];
 
   static final RegExp _trailingNumber = RegExp(r'(\d+)$');
 
@@ -68,7 +52,7 @@ class CellPalette {
     if (index >= 0) {
       return CellMark.values[index % CellMark.values.length];
     }
-    if (_tileColors.containsKey(token)) {
+    if (_theme.tileColors.containsKey(token)) {
       return null;
     }
     final number = _trailingNumber.firstMatch(token)?.group(1);

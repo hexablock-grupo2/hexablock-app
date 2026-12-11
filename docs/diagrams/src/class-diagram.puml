@@ -238,7 +238,6 @@ package "Layer 4 · Frameworks & Drivers / Theme as data: colours, cell finish, 
     + cues: BoardCues
     + texture: SurfaceTexture
     + fontFamily: String?
-    + colorFor(token: String?): Color
     + copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme
     + lerp(other: HexaTheme?, t: double): HexaTheme
   }

@@ -196,6 +196,12 @@ class FakeGameViewModel extends ObservableViewModel implements IGameViewModel {
     selected.add(index);
   }
 
+  /// What [idleHint] answers.
+  IdleHint hint = IdleHint.none;
+
+  @override
+  IdleHint idleHint() => hint;
+
   GameScreenState _copyPaused(bool paused) => buildState(
     gameId: _state.gameId.value,
     levelId: _state.levelId,

@@ -17,6 +17,7 @@ _ViewModel _viewModel(
   VariantDescriptor? descriptor,
   GameUseCases<FakeMove, FakeState>? useCases,
   ITurnAnimationMapper<FakeState> animations = const NoTurnAnimations(),
+  IIdleHintMapper<FakeState> hints = const NoIdleHint(),
   BoardView trayShape = BoardView.empty,
 }) => GameViewModel(
   variant: descriptor ?? fakeDescriptor(),
@@ -25,6 +26,7 @@ _ViewModel _viewModel(
   gestures: FakeGestureMapper(),
   panel: FakePanelMapper(shape: trayShape),
   animations: animations,
+  hints: hints,
   clock: FixedClock(DateTime.utc(2026, 12, 10)),
 );
 
@@ -54,6 +56,23 @@ final class _BrokenAnimations implements ITurnAnimationMapper<FakeState> {
 
   @override
   Set<String> sounds() => const {};
+}
+
+/// Hints the tray item [wiggle] and remembers what it was asked.
+final class _RecordingHints implements IIdleHintMapper<FakeState> {
+  final List<AllowedGestures> asked = [];
+
+  @override
+  IdleHint toHint(FakeState state, AllowedGestures allowed) {
+    asked.add(allowed);
+    return const IdleHint(wiggle: Optional.of(0));
+  }
+}
+
+final class _BrokenHints implements IIdleHintMapper<FakeState> {
+  @override
+  IdleHint toHint(FakeState state, AllowedGestures allowed) =>
+      throw StateError('boom');
 }
 
 void main() {
@@ -1569,6 +1588,132 @@ void main() {
       expect(state.paused, isTrue);
       expect(state.allowed.answerTo(atCentre), GestureAnswer.unknown);
       expect(viewModel.state.busy, isFalse);
+    });
+  });
+
+  group('GameViewModel idle hint', () {
+    test('should_give_the_hint_of_what_the_game_allows_when_asked', () async {
+      // Arrange: one item, only the cells of column 0 are allowed
+      final hints = _RecordingHints();
+      final game = FakeGame(start: _answering(fakeResponse(trayCount: 1)));
+      final viewModel = _viewModel(
+        game,
+        useCases: game.useCases(checksBy: FakeMoveCheck((move) => move.q == 0)),
+        hints: hints,
+        trayShape: const BoardView([CellView(q: 0, r: 0)]),
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final hint = viewModel.idleHint();
+
+      // Assert
+      expect(hint, const IdleHint(wiggle: Optional.of(0)));
+      final allowed = hints.asked.single;
+      expect(
+        allowed.answerTo(const PlaceTrayItem(0, 0, 1)),
+        GestureAnswer.allowed,
+      );
+      expect(
+        allowed.answerTo(const PlaceTrayItem(0, 1, 0)),
+        GestureAnswer.refused,
+      );
+    });
+
+    test('should_work_nothing_out_when_nobody_asks', () async {
+      // Arrange
+      final hints = _RecordingHints();
+      final viewModel = _viewModel(FakeGame(), hints: hints);
+
+      // Act
+      await viewModel.start(const Optional.empty());
+      await viewModel.play(const TapCell(0, 0));
+
+      // Assert
+      expect(hints.asked, isEmpty);
+    });
+
+    test('should_give_no_hint_when_no_game_is_loaded', () {
+      // Arrange
+      final hints = _RecordingHints();
+      final viewModel = _viewModel(FakeGame(), hints: hints);
+
+      // Act
+      final hint = viewModel.idleHint();
+
+      // Assert
+      expect(hint, IdleHint.none);
+      expect(hints.asked, isEmpty);
+    });
+
+    test('should_give_no_hint_when_an_action_is_running', () async {
+      // Arrange
+      final hints = _RecordingHints();
+      final game = FakeGame();
+      final gate = GatedCommand<ApplyMove<FakeMove>, FakeResponse>();
+      final viewModel = _viewModel(
+        game,
+        useCases: game.useCases(movesBy: gate),
+        hints: hints,
+      );
+      await viewModel.start(const Optional.empty());
+      final inFlight = viewModel.play(const TapCell(0, 0));
+
+      // Act
+      final hint = viewModel.idleHint();
+      gate.release(Success(fakeResponse(moves: 1)));
+      await inFlight;
+
+      // Assert
+      expect(hint, IdleHint.none);
+      expect(hints.asked, isEmpty);
+    });
+
+    test('should_give_no_hint_when_the_game_is_paused', () async {
+      // Arrange
+      final hints = _RecordingHints();
+      final viewModel = _viewModel(
+        FakeGame(setPaused: _answering(fakeResponse(paused: true))),
+        hints: hints,
+      );
+      await viewModel.start(const Optional.empty());
+      await viewModel.pause();
+
+      // Act
+      final hint = viewModel.idleHint();
+
+      // Assert
+      expect(hint, IdleHint.none);
+      expect(hints.asked, isEmpty);
+    });
+
+    test('should_give_no_hint_when_the_game_is_over', () async {
+      // Arrange
+      final hints = _RecordingHints();
+      final viewModel = _viewModel(
+        FakeGame(start: _answering(fakeResponse(outcome: GameOutcome.defeat))),
+        hints: hints,
+      );
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final hint = viewModel.idleHint();
+
+      // Assert
+      expect(hint, IdleHint.none);
+      expect(hints.asked, isEmpty);
+    });
+
+    test('should_give_no_hint_when_the_mapper_fails', () async {
+      // Arrange
+      final viewModel = _viewModel(FakeGame(), hints: _BrokenHints());
+      await viewModel.start(const Optional.empty());
+
+      // Act
+      final hint = viewModel.idleHint();
+
+      // Assert
+      expect(hint, IdleHint.none);
     });
   });
 

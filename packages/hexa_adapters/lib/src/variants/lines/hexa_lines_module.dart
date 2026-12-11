@@ -13,12 +13,14 @@ import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
+import '../../presentation/mappers/idle_hint_mapper.dart';
 import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../serializers/lines_state_serializer.dart';
 import '../../serializers/state_serializer.dart';
 import '../shared/common_sounds.dart';
 import 'lines_cell_view_mapper.dart';
 import 'lines_gesture_mapper.dart';
+import 'lines_idle_hint.dart';
 import 'lines_panel_mapper.dart';
 import 'lines_turn_animations.dart';
 
@@ -75,6 +77,9 @@ final class HexaLinesModule
   @override
   ITurnAnimationMapper<LinesState> animations() =>
       LinesTurnAnimations(BoardViewMapper(cells()));
+
+  @override
+  IIdleHintMapper<LinesState> hints() => const LinesIdleHint();
 
   @override
   ILeaderboardSubmission submission() => _submission;

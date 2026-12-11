@@ -13,12 +13,14 @@ import '../../presentation/mappers/board_view_mapper.dart';
 import '../../presentation/mappers/cell_view_mapper.dart';
 import '../../presentation/mappers/game_panel_mapper.dart';
 import '../../presentation/mappers/gesture_to_move_mapper.dart';
+import '../../presentation/mappers/idle_hint_mapper.dart';
 import '../../presentation/mappers/turn_animation_mapper.dart';
 import '../../serializers/merge_state_serializer.dart';
 import '../../serializers/state_serializer.dart';
 import '../shared/common_sounds.dart';
 import 'merge_cell_view_mapper.dart';
 import 'merge_gesture_mapper.dart';
+import 'merge_idle_hint.dart';
 import 'merge_panel_mapper.dart';
 import 'merge_turn_animations.dart';
 
@@ -76,6 +78,9 @@ final class HexaMergeModule
   @override
   ITurnAnimationMapper<MergeState> animations() =>
       MergeTurnAnimations(BoardViewMapper(cells()));
+
+  @override
+  IIdleHintMapper<MergeState> hints() => const MergeIdleHint();
 
   @override
   ILeaderboardSubmission submission() => _submission;

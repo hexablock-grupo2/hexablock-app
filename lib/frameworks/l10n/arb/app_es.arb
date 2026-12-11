@@ -75,6 +75,8 @@
   "musicTrackGuitar": "Guitarra",
   "musicTrackUkulele": "Ukelele",
   "musicTrackPiano": "Piano",
+  "settingsThemeSection": "TEMA",
+  "themeName": "{theme, select, default{Original} paper{Papel} neon{Neón} candy{Caramelo} pixel{Píxel} other{{theme}}}",
   "settingsResetProgress": "Borrar el progreso de este dispositivo",
   "settingsResetNote": "Si has iniciado sesión, la próxima sincronización recupera el progreso de tu cuenta.",
   "settingsResetButton": "Borrar",

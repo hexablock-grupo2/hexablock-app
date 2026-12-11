@@ -277,6 +277,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get musicTrackPiano => 'Piano';
 
   @override
+  String get settingsThemeSection => 'TEMA';
+
+  @override
+  String themeName(String theme) {
+    String _temp0 = intl.Intl.selectLogic(theme, {
+      'default': 'Original',
+      'paper': 'Papel',
+      'neon': 'Neón',
+      'candy': 'Caramelo',
+      'pixel': 'Píxel',
+      'other': '$theme',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settingsResetProgress => 'Borrar el progreso de este dispositivo';
 
   @override

@@ -46,9 +46,11 @@ class _World {
         setSoundVolume: StubCommand<SetSoundVolume, void>.success(null),
         setMusicVolume: StubCommand<SetMusicVolume, void>.success(null),
         chooseMusic: StubCommand<ChooseMusic, void>.success(null),
+        chooseTheme: StubCommand<ChooseTheme, void>.success(null),
         resetProgress: StubCommand<ResetProgress, void>.success(null),
         supportedLanguages: const ['es', 'en'],
         musicTracks: const ['guitar', 'uke', 'piano'],
+        themes: const ['default', 'paper'],
       ),
       login: LoginViewModel(
         login: loginCommand,

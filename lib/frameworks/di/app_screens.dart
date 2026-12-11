@@ -4,6 +4,7 @@ import 'package:hexa_common/hexa_common.dart';
 import '../l10n/supported_locales.dart';
 import '../navigation/app_dependencies.dart';
 import '../platform/music_tracks.dart';
+import '../theme/hexa_themes.dart';
 import 'app_use_cases.dart';
 
 /// Gives each screen its view model.
@@ -29,11 +30,13 @@ AppDependencies composeScreens({
     setSoundVolume: useCases.setSoundVolume,
     setMusicVolume: useCases.setMusicVolume,
     chooseMusic: useCases.chooseMusic,
+    chooseTheme: useCases.chooseTheme,
     resetProgress: useCases.resetProgress,
     supportedLanguages: [
       for (final locale in appSupportedLocales) locale.languageCode,
     ],
     musicTracks: [for (final track in MusicTracks.all) track.id],
+    themes: [for (final theme in hexaThemes) theme.id],
   ),
   login: LoginViewModel(
     login: useCases.login,

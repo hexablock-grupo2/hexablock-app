@@ -41,6 +41,10 @@ final class _PebbleRules implements IGameRules<Pebble, int, _PebbleState> {
       _PebbleEvent(),
     ], GameOutcome.inProgress),
   );
+
+  @override
+  Result<void, RejectionReason> check(_PebbleState state, int move) =>
+      const Success(null);
 }
 
 final class _NoPoints implements IScoringPolicy<_PebbleState> {

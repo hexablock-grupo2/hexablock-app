@@ -1,15 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A faint pattern laid over every screen, as data. Lengths are in logical
-/// pixels.
+/// A faint pattern laid over every screen, as data: one square tile that
+/// repeats. Lengths are in logical pixels.
 @immutable
 class SurfaceTexture {
-  const SurfaceTexture({this.lines = const [], this.marks = const []});
+  const SurfaceTexture({
+    required this.tileSize,
+    this.lines = const [],
+    this.marks = const [],
+  });
 
-  static const SurfaceTexture none = SurfaceTexture();
+  static const SurfaceTexture none = SurfaceTexture(tileSize: 0);
 
+  /// The side of the tile. A whole number of steps of each layer fits in it,
+  /// so the edges of two tiles do not show.
+  final double tileSize;
   final List<TextureLines> lines;
   final List<TextureMarks> marks;
+
+  bool get isEmpty => lines.isEmpty && marks.isEmpty;
 
   /// Every colour the texture puts over the screen.
   List<Color> get colors => [
@@ -35,8 +44,8 @@ class TextureLines {
 }
 
 /// Short strokes, one at a random place and angle in each square of side
-/// [step]. Marks of one layer are spread out, so they hardly ever add up into
-/// something darker than their own colour.
+/// [step]. Each one stays in its square, so two marks of a layer never add up
+/// into something darker than their own colour.
 @immutable
 class TextureMarks {
   const TextureMarks({

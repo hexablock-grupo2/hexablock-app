@@ -186,10 +186,22 @@ final class InMemorySettingsRepository implements ISettingsRepository {
 final class SpyAudioControl implements IAudioControl {
   bool? soundMuted;
   bool? musicMuted;
+  int? soundVolume;
+  int? musicVolume;
+  String? musicTrack;
 
   @override
   Future<void> setSoundMuted(bool muted) async => soundMuted = muted;
 
   @override
   Future<void> setMusicMuted(bool muted) async => musicMuted = muted;
+
+  @override
+  Future<void> setSoundVolume(int volume) async => soundVolume = volume;
+
+  @override
+  Future<void> setMusicVolume(int volume) async => musicVolume = volume;
+
+  @override
+  Future<void> chooseMusic(String track) async => musicTrack = track;
 }

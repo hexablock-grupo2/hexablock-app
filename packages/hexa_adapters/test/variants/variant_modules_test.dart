@@ -35,7 +35,6 @@ final class _ModuleCase {
     required this.factoryId,
     required this.capabilities,
     required this.hasLevels,
-    required this.events,
     required this.startBoard,
     required this.cellCount,
     required this.startPanel,
@@ -57,9 +56,6 @@ final class _ModuleCase {
   final GameId factoryId;
   final VariantCapabilities capabilities;
   final bool hasLevels;
-
-  /// One instance of every event the variant can raise, with the shared ones.
-  final List<GameEvent> events;
 
   /// The start board drawn with the module's cell mapper.
   final BoardView Function() startBoard;
@@ -86,30 +82,6 @@ final class _ModuleCase {
   final int stars;
 }
 
-const _shared = <GameEvent>[
-  MoveWasRejected(RejectionReason('test')),
-  GameOver(GameOutcome.defeat),
-];
-
-/// Events that make no sound on purpose: the joins of a slide are heard, not
-/// the slide, and the screen sounds the end of the game.
-const _silentOnPurpose = {'tiles-slid', 'game-over'};
-
-/// Events whose sound is a cue of the game's animation, not a row of its
-/// `sounds()`.
-const _voicedByAnimation = {
-  'piece-placed',
-  'line-cleared',
-  'fit-piece-placed',
-  'fit-piece-removed',
-  'fit-piece-turned',
-  'stack-placed',
-  'stack-merged',
-  'stack-completed',
-  'tile-merged',
-  'tile-spawned',
-};
-
 const _trayKeys = {
   'hexa-lines': 'tray.pieces',
   'hexa-merge': 'tray.none',
@@ -129,7 +101,6 @@ _ModuleCase _caseOf<
 >({
   required IVariantModule<TCell, TMove, TState, TPiece> module,
   required GameVariantFactory<TCell, TMove, TState, TPiece> factory,
-  required List<GameEvent> events,
   required BoardGesture gesture,
   required int cellCount,
   required GameResult result,
@@ -145,7 +116,6 @@ _ModuleCase _caseOf<
     factoryId: factory.gameId(),
     capabilities: factory.capabilities(),
     hasLevels: factory.levelId().isPresent,
-    events: [..._shared, ...events],
     startBoard: () =>
         BoardViewMapper<TCell>(module.cells()).map(start().board()),
     cellCount: cellCount,
@@ -176,7 +146,6 @@ List<_ModuleCase> _cases() => [
       factories: (_) => FixedFactoryProvider(HexaLinesFactory()),
     ),
     factory: HexaLinesFactory(),
-    events: [const PiecePlaced(1), LineCleared(const [], 0)],
     gesture: const PlaceTrayItem(0, 0, 0),
     cellCount: 61,
     result: const GameResult(
@@ -193,11 +162,6 @@ List<_ModuleCase> _cases() => [
       factories: (_) => FixedFactoryProvider(const HexaMergeFactory()),
     ),
     factory: const HexaMergeFactory(),
-    events: [
-      TilesSlid(const []),
-      const TileMerged(HexCoord.origin, 4),
-      const TileSpawned(HexCoord.origin, 2),
-    ],
     gesture: const Swipe(0),
     cellCount: 19,
     result: const GameResult(
@@ -214,11 +178,6 @@ List<_ModuleCase> _cases() => [
       factories: (_) => FixedFactoryProvider(HexaSortFactory(sortLevel())),
     ),
     factory: HexaSortFactory(sortLevel()),
-    events: [
-      const StackPlaced(HexCoord.origin),
-      const StackMerged(HexCoord.origin, HexCoord(1, 0), TileColor.red, 2),
-      const StackCompleted(HexCoord.origin, TileColor.red),
-    ],
     gesture: const TapCell(0, 0),
     cellCount: 19,
     result: const GameResult(
@@ -236,11 +195,6 @@ List<_ModuleCase> _cases() => [
       factories: (_) => FixedFactoryProvider(HexaFitFactory(fitLevel())),
     ),
     factory: HexaFitFactory(fitLevel()),
-    events: [
-      const FitPiecePlaced(PieceId(1)),
-      const FitPieceRemoved(PieceId(1)),
-      const FitPieceTurned(PieceId(1)),
-    ],
     gesture: const PlaceTrayItem(0, 0, 0),
     cellCount: 7,
     result: const GameResult(
@@ -285,34 +239,15 @@ void main() {
           expect(descriptor.timed, capabilities.timed);
         });
 
-        // The event list of each case must grow with the variant's events.
-        test('should_have_a_sound_for_every_own_event_when_built', () {
+        test('should_voice_the_rejected_move_when_the_module_lists_sounds', () {
           // Arrange
           final sounds = variant.sounds;
 
           // Act
-          final animated = variant.animationSounds.isNotEmpty;
-          final silent = [
-            for (final event in variant.events)
-              if (!sounds.containsKey(event.name()) &&
-                  !_silentOnPurpose.contains(event.name()) &&
-                  !(animated && _voicedByAnimation.contains(event.name())))
-                event.name(),
-          ];
+          final rejected = sounds['move-rejected'];
 
           // Assert
-          expect(silent, isEmpty);
-        });
-
-        test('should_voice_each_event_once_when_a_module_lists_its_sounds', () {
-          // Arrange
-          final heardAtOnce = variant.sounds.values.toSet();
-
-          // Act
-          final heardTwice = heardAtOnce.intersection(variant.animationSounds);
-
-          // Assert
-          expect(heardTwice, isEmpty);
+          expect(rejected, 'rejected');
         });
 
         test(

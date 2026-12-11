@@ -7,6 +7,7 @@ import 'fit_move.dart';
 import 'fit_piece.dart';
 import 'fit_piece_placed.dart';
 import 'fit_piece_removed.dart';
+import 'fit_piece_turned.dart';
 import 'fit_state.dart';
 import 'piece_id.dart';
 
@@ -125,6 +126,7 @@ final class FitRules extends GameRulesTemplate<PieceId, FitMove, FitState> {
                 each.id == piece ? each.rotated(direction) : each,
             ],
           ),
+          [FitPieceTurned(piece)],
         );
     }
   }

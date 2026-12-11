@@ -10,6 +10,7 @@ export 'src/hexa_fit/fit_move.dart';
 export 'src/hexa_fit/fit_piece.dart';
 export 'src/hexa_fit/fit_piece_placed.dart';
 export 'src/hexa_fit/fit_piece_removed.dart';
+export 'src/hexa_fit/fit_piece_turned.dart';
 export 'src/hexa_fit/fit_rules.dart';
 export 'src/hexa_fit/fit_scoring.dart';
 export 'src/hexa_fit/fit_state.dart';

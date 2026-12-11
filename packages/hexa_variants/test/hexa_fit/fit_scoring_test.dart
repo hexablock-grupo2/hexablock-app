@@ -65,6 +65,21 @@ void main() {
       expect(points, Score.zero);
     });
 
+    test('should_not_change_the_score_when_events_carry_more', () {
+      // Arrange
+      const scoring = FitScoring(docLimits);
+      const stats = PlayStats(moves: 3, elapsed: Duration(seconds: 5));
+
+      // Act
+      final plain = scoring.score(emptyState, emptyState, const [], stats);
+      final detailed = scoring.score(emptyState, emptyState, const [
+        FitPieceTurned(domino),
+      ], stats);
+
+      // Assert
+      expect(detailed, plain);
+    });
+
     test('should_give_a_thousand_points_when_both_goals_are_missed', () {
       // Arrange
       const moves = 11;

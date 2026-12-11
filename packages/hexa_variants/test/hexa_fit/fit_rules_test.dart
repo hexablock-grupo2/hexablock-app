@@ -225,7 +225,18 @@ void main() {
         original.shape.rotated60(-1),
       );
       expect(pieceOf(clockwise.state, domino).shape, isNot(original.shape));
-      expect(clockwise.events, isEmpty);
+    });
+
+    test('should_report_a_turn_when_a_piece_turns', () {
+      // Arrange
+      final state = start();
+
+      // Act
+      final turn = play(state, turnClockwise);
+
+      // Assert
+      expect(namesOf(turn.events), ['fit-piece-turned']);
+      expect(turn.events.whereType<FitPieceTurned>().single.piece, domino);
     });
 
     test('should_return_to_the_original_shape_when_turned_both_ways', () {

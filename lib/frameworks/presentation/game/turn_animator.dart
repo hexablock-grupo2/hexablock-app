@@ -5,6 +5,7 @@ import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../rendering/animated_board_painter.dart';
+import '../../rendering/ending_board_painter.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../theme/hexa_theme.dart';
 import 'floating_points.dart';
@@ -22,6 +23,7 @@ class TurnAnimator extends StatefulWidget {
     required this.points,
     required this.onCue,
     required this.onEnd,
+    this.ending = const Optional.empty(),
   });
 
   /// The real board: the one after the turn.
@@ -44,6 +46,9 @@ class TurnAnimator extends StatefulWidget {
   /// Called once when the animation of a turn ends or is cut short by
   /// [TurnAnimatorState.finish]; not when the game moved on without it.
   final VoidCallback onEnd;
+
+  /// How the game ended, if it did: shown once its last turn was.
+  final Optional<BoardEnding> ending;
 
   @override
   State<TurnAnimator> createState() => TurnAnimatorState();
@@ -181,17 +186,26 @@ class TurnAnimatorState extends State<TurnAnimator>
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     final layout = HexBoardPainter.layoutFor(widget.board, widget.size);
-    final CustomPainter painter = _clock.isAnimating
-        ? AnimatedBoardPainter(
-            before: _before,
-            after: widget.board,
-            turn: _turn,
-            time: _time,
-            theme: tokens,
-            layout: layout,
-            lessMotion: MediaQuery.disableAnimationsOf(context),
-          )
-        : HexBoardPainter(board: widget.board, theme: tokens);
+    final lessMotion = MediaQuery.disableAnimationsOf(context);
+    final CustomPainter painter = switch (widget.ending) {
+      _ when _clock.isAnimating => AnimatedBoardPainter(
+        before: _before,
+        after: widget.board,
+        turn: _turn,
+        time: _time,
+        theme: tokens,
+        layout: layout,
+        lessMotion: lessMotion,
+      ),
+      Present(value: final ending) => EndingBoardPainter(
+        board: widget.board,
+        ending: ending,
+        theme: tokens,
+        layout: layout,
+        lessMotion: lessMotion,
+      ),
+      Empty() => HexBoardPainter(board: widget.board, theme: tokens),
+    };
     return Stack(
       clipBehavior: Clip.none,
       children: [

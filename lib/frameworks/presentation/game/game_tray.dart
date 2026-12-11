@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../theme/hexa_theme.dart';
+import 'idle_hint_layer.dart';
 import 'piece_drag.dart';
 
 /// The tray under the board: the pieces or stacks the player can pick.
@@ -198,31 +199,39 @@ class _TrayItem extends StatelessWidget {
                         child: piece,
                       ),
                     ),
-                    child: _Piece(item: item),
+                    child: HintedTrayItem(
+                      index: index,
+                      child: _Piece(item: item),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
           if (item.rotatable)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _RotateButton(
-                  tooltip: l10n.gameRotateCounterclockwise,
-                  icon: Icons.rotate_left_rounded,
-                  onPressed: enabled
-                      ? () => onRotate(index, clockwise: false)
-                      : null,
-                ),
-                _RotateButton(
-                  tooltip: l10n.gameRotateClockwise,
-                  icon: Icons.rotate_right_rounded,
-                  onPressed: enabled
-                      ? () => onRotate(index, clockwise: true)
-                      : null,
-                ),
-              ],
+            TurnButtonsHint(
+              index: index,
+              builder: (context, pulse) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _RotateButton(
+                    tooltip: l10n.gameRotateCounterclockwise,
+                    icon: Icons.rotate_left_rounded,
+                    pulse: pulse,
+                    onPressed: enabled
+                        ? () => onRotate(index, clockwise: false)
+                        : null,
+                  ),
+                  _RotateButton(
+                    tooltip: l10n.gameRotateClockwise,
+                    icon: Icons.rotate_right_rounded,
+                    pulse: pulse,
+                    onPressed: enabled
+                        ? () => onRotate(index, clockwise: true)
+                        : null,
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -267,22 +276,33 @@ class _RotateButton extends StatelessWidget {
   const _RotateButton({
     required this.tooltip,
     required this.icon,
+    required this.pulse,
     required this.onPressed,
   });
 
+  /// How much a button grows when the idle hint points at it.
+  static const double _growth = 0.25;
+
   final String tooltip;
   final IconData icon;
+
+  /// How much the idle hint points at the button, from 0 to 1.
+  final double pulse;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<HexaTheme>()!;
-    return IconButton(
-      tooltip: tooltip,
-      icon: Icon(icon),
-      color: tokens.hudLabel,
-      style: IconButton.styleFrom(minimumSize: const Size.square(48)),
-      onPressed: onPressed,
+    final calm = MediaQuery.disableAnimationsOf(context);
+    return Transform.scale(
+      scale: calm ? 1 : 1 + _growth * pulse,
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon),
+        color: Color.lerp(tokens.hudLabel, tokens.accentText, pulse),
+        style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+        onPressed: onPressed,
+      ),
     );
   }
 }

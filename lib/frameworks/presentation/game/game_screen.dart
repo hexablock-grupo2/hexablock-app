@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/error_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
+import '../../platform/phone_buzz.dart';
 import '../../platform/view_model_notifier.dart';
 import '../../theme/hexa_theme.dart';
 import '../widgets/alert_layer.dart';
@@ -33,8 +34,11 @@ class GameScreen extends StatefulWidget {
     required this.launch,
     required this.onFinished,
     required this.onExit,
+    this.playSound = _silent,
     this.now = DateTime.now,
   });
+
+  static void _silent(String sound) {}
 
   final IGameViewModel viewModel;
 
@@ -47,6 +51,9 @@ class GameScreen extends StatefulWidget {
   /// Called when the player leaves from the pause menu.
   final VoidCallback onExit;
 
+  /// Plays a sound effect by id.
+  final void Function(String sound) playSound;
+
   /// The current time, for the stopwatch.
   final DateTime Function() now;
 
@@ -57,6 +64,9 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   late final ViewModelNotifier _notifier;
   late final AppLifecycleListener _lifecycle;
+
+  /// Keeps the board, and the animation on it, when the phone turns.
+  final _board = GlobalKey();
 
   /// Whether the game was loaded. The first load fills it.
   bool _ready = false;
@@ -204,6 +214,11 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  void _playCue(SoundCue cue) {
+    widget.playSound(cue.sound);
+    unawaited(buzzPhone(cue.buzz));
+  }
+
   void _restart() => _run(_game.start(_game.state.levelId));
 
   @override
@@ -272,7 +287,9 @@ class _GameScreenState extends State<GameScreen> {
           top: false,
           child: _GameBody(
             state: s,
+            boardKey: _board,
             now: widget.now,
+            onCue: _playCue,
             onGesture: (gesture) => _run(_game.play(gesture)),
             onSelect: _game.selectTrayItem,
             onRotate: (index, {required clockwise}) =>
@@ -316,7 +333,9 @@ class _BarButton extends StatelessWidget {
 class _GameBody extends StatelessWidget {
   const _GameBody({
     required this.state,
+    required this.boardKey,
     required this.now,
+    required this.onCue,
     required this.onGesture,
     required this.onSelect,
     required this.onRotate,
@@ -335,15 +354,27 @@ class _GameBody extends StatelessWidget {
   static const double _panelMax = 340;
 
   final GameScreenState state;
+  final GlobalKey boardKey;
   final DateTime Function() now;
+  final void Function(SoundCue cue) onCue;
   final void Function(BoardGesture gesture) onGesture;
   final void Function(Optional<int> index) onSelect;
   final void Function(int index, {required bool clockwise}) onRotate;
 
   bool get _acting => !state.busy && !state.paused && !state.finished;
 
+  /// Whether the points of the last turn appear over the board.
+  bool get _pointsOnBoard => switch (state.animation) {
+    Present(value: final turn) => turn.pointsAt.isPresent,
+    Empty() => false,
+  };
+
   Widget _board() => HexBoardView(
+    key: boardKey,
     board: state.board,
+    animation: state.animation,
+    points: state.scoreGained,
+    onCue: onCue,
     enabled: _acting,
     onGesture: onGesture,
     trayShapes: [for (final item in state.panel.tray.items) item.shape],
@@ -361,21 +392,26 @@ class _GameBody extends StatelessWidget {
           child: Center(
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                switch (state.message) {
-                  Present(value: final message) => keyedText(
-                    l10n,
-                    message.key,
-                    args: message.args,
+              // Points that float over the board are only read aloud here.
+              child: Opacity(
+                opacity: _pointsOnBoard ? 0 : 1,
+                alwaysIncludeSemantics: true,
+                child: Text(
+                  switch (state.message) {
+                    Present(value: final message) => keyedText(
+                      l10n,
+                      message.key,
+                      args: message.args,
+                    ),
+                    Empty() => '',
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.accent,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
                   ),
-                  Empty() => '',
-                },
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: tokens.accent,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
                 ),
               ),
             ),

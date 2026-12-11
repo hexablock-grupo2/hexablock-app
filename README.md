@@ -282,16 +282,16 @@ flutter run -d <device-id>
 
 This starts the **offline** app: with no `API_BASE_URL` there is no server and nothing waits for one. Web: `flutter run -d chrome`.
 
-To use a server (the address must start with `https://`; an invalid address makes the app work offline and logs why):
+To use the hosted API (an address must start with `https://`; an invalid one makes the app work offline and logs why):
 
 ```bash
-flutter run -d <device-id> --dart-define=API_BASE_URL=https://your-api.example.org
+flutter run -d <device-id> --dart-define=API_BASE_URL=https://hexablock-api.vercel.app
 ```
 
 To build a release APK yourself (needs the Android SDK; otherwise CI builds it when a `v*` tag is pushed, see [`release.yml`](.github/workflows/release.yml)):
 
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.org
+flutter build apk --release --dart-define=API_BASE_URL=https://hexablock-api.vercel.app
 ```
 
 Checks used before every pull request:

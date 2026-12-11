@@ -178,6 +178,16 @@ final class GameSession<
     return played;
   }
 
+  /// Whether [move] would be accepted now, or why not: the game is paused or
+  /// over, or the rules do not allow it. Nothing is played and nothing
+  /// changes.
+  @useResult
+  Result<void, RejectionReason> check(TMove move) =>
+      switch (_phase.checkMoveAllowed()) {
+        Failure(:final error) => Failure(error),
+        Success() => _engine.check(_current, move),
+      };
+
   /// Pauses the game at [at], or answers why not (it is over). Pausing a
   /// paused game changes nothing.
   @useResult

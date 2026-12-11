@@ -14,7 +14,8 @@ import 'game_state.dart';
 /// extends this class and implements only the steps. The steps are
 /// `@protected` (the `#` of the class diagram): Dart has no such visibility,
 /// so the analyzer enforces it, and code outside the rules class hierarchy
-/// can only call [playTurn].
+/// can only call [playTurn], or [check] to ask about a move without playing
+/// it.
 abstract class GameRulesTemplate<
   TCell extends Object,
   TMove,
@@ -44,7 +45,12 @@ abstract class GameRulesTemplate<
     );
   }
 
-  /// Step 1: whether [move] is allowed in [state], or why not.
+  @override
+  Result<void, RejectionReason> check(TState state, TMove move) =>
+      validate(state, move);
+
+  /// Step 1: whether [move] is allowed in [state], or why not. It only looks:
+  /// it uses no random numbers, because [check] calls it too.
   @protected
   Result<void, RejectionReason> validate(TState state, TMove move);
 

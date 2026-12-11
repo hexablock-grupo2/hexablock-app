@@ -164,6 +164,100 @@ void main() {
     });
   });
 
+  group('check', () {
+    test('should_answer_like_the_rules_when_a_move_is_checked', () {
+      // Arrange
+      final session = factoryWith().createSession(42, t0);
+      successOf(drop(session, 0));
+
+      // Act
+      final taken = session.check(DropPebble(cells[0]));
+      final free = session.check(DropPebble(cells[1]));
+
+      // Assert
+      expect(failureOf(taken), PebbleRules.cellTaken);
+      expect(free.isSuccess, isTrue);
+    });
+
+    test('should_use_no_random_number_when_a_move_is_checked', () {
+      // Arrange
+      final session = factoryWith(fixedPieces: false).createSession(42, t0);
+      final seedBefore = session.seedToContinue();
+
+      // Act
+      for (final cell in cells) {
+        successOf(session.check(DropPebble(cell)));
+      }
+
+      // Assert
+      expect(session.seedToContinue(), seedBefore);
+    });
+
+    test('should_tell_no_listener_when_a_move_is_checked', () {
+      // Arrange
+      final session = factoryWith(radius: 0).createSession(42, t0);
+      final listener = RecordingListener();
+      session.addListener(listener);
+
+      // Act
+      successOf(session.check(DropPebble(cells[0])));
+      final refused = session.check(const DropPebble(HexCoord(9, 9)));
+
+      // Assert
+      expect(refused.isSuccess, isFalse);
+      expect(listener.names, isEmpty);
+    });
+
+    test('should_change_nothing_when_a_move_is_checked', () {
+      // Arrange
+      final session = factoryWith(capabilities: fitLike())
+          .createSession(42, t0);
+      successOf(drop(session, 0));
+      successOf(drop(session, 1));
+      successOf(undoOf(session).undo());
+      final before = session.current();
+
+      // Act
+      successOf(session.check(DropPebble(cells[2])));
+      final refused = session.check(DropPebble(cells[0]));
+
+      // Assert
+      expect(refused.isSuccess, isFalse);
+      expect(session.current(), same(before));
+      expect(session.current().moves, 3);
+      expect(session.current().undos, 1);
+      expect(undoOf(session).canUndo(), isTrue);
+      expect(redoOf(session).canRedo(), isTrue);
+    });
+
+    test('should_refuse_when_the_game_is_paused', () {
+      // Arrange
+      final session = factoryWith().createSession(42, t0);
+      successOf(session.pause(t0));
+
+      // Act
+      final result = session.check(DropPebble(cells[0]));
+
+      // Assert
+      expect(failureOf(result), gamePaused);
+    });
+
+    test('should_refuse_when_the_game_is_over_or_the_move_is_out_of_range', () {
+      // Arrange
+      final finished = factoryWith(radius: 0).createSession(42, t0);
+      successOf(drop(finished, 0));
+      final playing = factoryWith().createSession(42, t0);
+
+      // Act
+      final over = finished.check(DropPebble(cells[0]));
+      final outOfRange = playing.check(const DropPebble(HexCoord(9, 9)));
+
+      // Assert
+      expect(failureOf(over), gameFinished);
+      expect(failureOf(outOfRange), PebbleRules.offBoard);
+    });
+  });
+
   group('pause and clock', () {
     test('should_not_be_paused_when_a_game_starts', () {
       // Arrange

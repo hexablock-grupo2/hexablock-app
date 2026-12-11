@@ -236,7 +236,7 @@ A game saved with the old board size is restored by the factory of the new one. 
 
 Hexa Merge is endless today. To win at a target tile, add two classes in `packages/hexa_variants/lib/src/hexa_merge/` and register them. `MergeRules` is `final`, so it cannot be subclassed, and its turn steps are `@protected`. The answer is to wrap it, not to edit it:
 
-- `TargetMergeRules` implements `IGameRules<NumberTile, Slide, MergeState>`. It holds a `MergeRules`, plays the turn with it, and when a tile reaches the target it returns the same turn with `GameOutcome.victory`.
+- `TargetMergeRules` implements `IGameRules<NumberTile, Slide, MergeState>`. It holds a `MergeRules`, plays the turn with it, and when a tile reaches the target it returns the same turn with `GameOutcome.victory`. Its `check` only passes the question on to the `MergeRules`.
 - `HexaMergeTargetFactory` is a `GameVariantFactory` like `HexaMergeFactory`. Its `createRules` returns `TargetMergeRules(MergeRules(...), target)`; the rest is the same as in `HexaMergeFactory`.
 - Two `export` lines in `packages/hexa_variants/lib/hexa_variants.dart`.
 - The registration, in `lib/frameworks/di/variants.dart`, through the `factories` argument of the module:

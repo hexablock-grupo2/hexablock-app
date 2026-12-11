@@ -22,14 +22,14 @@ extension can change without touching the games.
 
 | Id            | File                  | Length   | Used for                                        |
 | ------------- | --------------------- | -------- | ----------------------------------------------- |
-| `pick`        | `sfx/pick.wav`        | 120 ms   | A piece is picked up                            |
+| `pick`        | `sfx/pick.wav`        | 120 ms   | A piece is picked up (loaded, no code plays it yet) |
 | `place`       | `sfx/place.wav`       | 220 ms   | A piece or a stack is placed                    |
 | `fit-place`   | `sfx/fit-place.wav`   | 420 ms   | A Hexa Fit piece is placed                      |
 | `fit-remove`  | `sfx/fit-remove.wav`  | 200 ms   | A Hexa Fit piece is taken off                   |
 | `turn`        | `sfx/turn.wav`        | 90 ms    | A Hexa Fit piece is turned                      |
 | `step-1` to `step-8` | `sfx/step-<n>.wav` | 400 ms | One step of a chain or a join; rises with `n`   |
 | `spawn`       | `sfx/spawn.wav`       | 90 ms    | A new tile appears                              |
-| `complete`    | `sfx/complete.wav`    | 770 ms   | A line, a stack or a level is completed         |
+| `complete`    | `sfx/complete.wav`    | 770 ms   | A line or a stack is completed                  |
 | `rejected`    | `sfx/rejected.wav`    | 220 ms   | A move is refused (a low thud)                  |
 | `warn`        | `sfx/warn.wav`        | 460 ms   | A warning card appears                          |
 | `win`         | `sfx/win.wav`         | 1800 ms  | The game is won                                 |
@@ -37,3 +37,24 @@ extension can change without touching the games.
 
 The steps are one ladder shared by Sort, Merge and Lines, so there are eight files and not one per
 game. Past step 8 the games stay on step 8.
+
+Most effects are cues of a turn animation: the game's animation says when each one plays inside the
+turn. The refused move (`rejected`) is the only one played straight from an event. A test checks
+that no event has its sound in both places. See [the extensibility guide](../../docs/EXTENSIBILITY.md).
+The screens play `warn`, `win` and `lose` themselves.
+
+A test also checks that every file in `sfx/` is used by a game or a screen, and that every sound a
+game names has a file. Add a file only together with its user (`pick` is the one allowed exception
+for now).
+
+## Music
+
+Three tracks in `music/`, chosen in the settings: `guitar` (the default), `uke` and `piano`, all
+`.ogg`. They are third-party audio: titles, authors and sources are in
+[`THIRD_PARTY_NOTICES.md`](../../docs/THIRD_PARTY_NOTICES.md). The list is `MusicTracks.all` in
+`lib/frameworks/platform/music_tracks.dart`; a track has an id, a file and a `gain` that lowers one
+that was recorded louder. At the top of the volume bar the music plays at 60% of the full volume, so
+it stays behind the effects.
+
+The music repeats without a gap: the end of a track overlaps its start by 4 seconds, and 0.5 seconds
+when the track changes (`SeamlessMusic`). A track shorter than 20 seconds repeats with no overlap.

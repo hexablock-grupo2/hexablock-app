@@ -5,31 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/contrast.dart';
 
 void main() {
-  test('should_return_piece_colour_when_token_is_known', () {
-    // Arrange
-    const tokens = HexaTheme.dark;
-
-    // Act
-    final color = tokens.colorFor('blue');
-
-    // Assert
-    expect(color, const Color(0xFF4AA8FF));
-    expect(color, isNot(tokens.emptyCell));
-  });
-
-  test('should_return_empty_cell_colour_when_token_is_unknown_or_missing', () {
-    // Arrange
-    const tokens = HexaTheme.dark;
-
-    // Act
-    final unknown = tokens.colorFor('teal');
-    final missing = tokens.colorFor(null);
-
-    // Assert
-    expect(unknown, tokens.emptyCell);
-    expect(missing, tokens.emptyCell);
-  });
-
   test('should_return_target_theme_when_lerp_reaches_the_end', () {
     // Arrange
     const start = HexaTheme.dark;

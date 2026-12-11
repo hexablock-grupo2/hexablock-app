@@ -61,6 +61,9 @@ final class _SortTurn {
   static const int _chipsToComplete = 10;
   static const double _flash = 140;
   static const double _completeSound = 120;
+  /// The chips that start a burst. The tenth leaves with the cell under it
+  /// already showing, so a burst on the last chips would take its colour.
+  static const Set<int> _burstChips = {0, 3, 6};
   static const double _riseEvery = 26;
   static const double _rise = 230;
   static const double _burstLength = 130;
@@ -205,7 +208,7 @@ final class _SortTurn {
       );
       _setStack(event.at, stack.value.withoutTop(1));
       _looks.add(LookChange(at: millis(leaves), look: _look(event.at)));
-      if (chip % 3 == 0) {
+      if (_burstChips.contains(chip)) {
         _effects.add(
           CellEffect(
             q: event.at.q,

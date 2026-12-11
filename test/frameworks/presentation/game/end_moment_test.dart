@@ -160,6 +160,55 @@ void main() {
       expect(stage.results, [_result]);
     });
 
+    testWidgets('should_wait_for_the_player_when_the_app_is_hidden', (
+      tester,
+    ) async {
+      // Arrange
+      final buzzes = _recordBuzzes(tester);
+      final stage = _Stage(tester);
+      await stage.open();
+      await stage.end(_ended(animation: _turn()), ms: 200);
+      buzzes.clear();
+
+      // Act
+      await _hide(tester);
+      final heardHidden = [...stage.heard];
+      final buzzedHidden = [...buzzes];
+      _show(tester);
+      await tester.pump();
+      await tester.pump(_ms(1400));
+
+      // Assert
+      expect(heardHidden, ['place']);
+      expect(buzzedHidden, isEmpty);
+      expect(stage.heard, ['place', 'win']);
+      expect(stage.showsConfetti, isTrue);
+      expect(stage.results, isEmpty);
+      await tester.pumpAndSettle();
+      expect(stage.results, [_result]);
+    });
+
+    testWidgets('should_wait_for_the_player_when_the_game_ends_while_hidden', (
+      tester,
+    ) async {
+      // Arrange
+      final stage = _Stage(tester);
+      await stage.open();
+      await _hide(tester);
+
+      // Act
+      stage.game.emit(_ended());
+      await tester.pump(_ms(1600));
+      final heardHidden = [...stage.heard];
+      _show(tester);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(heardHidden, isEmpty);
+      expect(stage.heard, ['win']);
+      expect(stage.results, [_result]);
+    });
+
     testWidgets('should_report_when_the_final_move_has_no_events', (
       tester,
     ) async {
@@ -395,10 +444,18 @@ void main() {
 }
 
 Future<void> _hideAndShow(WidgetTester tester) async {
+  await _hide(tester);
+  _show(tester);
+}
+
+Future<void> _hide(WidgetTester tester) async {
   tester.binding
     ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
     ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
   await tester.pump(const Duration(seconds: 10));
+}
+
+void _show(WidgetTester tester) {
   tester.binding
     ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
     ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);

@@ -7,6 +7,7 @@ import '../../l10n/error_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../theme/hexa_theme.dart';
+import '../widgets/alert_layer.dart';
 import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
@@ -64,9 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    AlertLayer.of(context).show(text);
   }
 
   Future<void> _run(Future<Result<void, AppError>> action) async {

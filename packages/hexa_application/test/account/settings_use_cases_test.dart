@@ -273,6 +273,54 @@ void main() {
     });
   });
 
+  group('ChooseThemeUseCase', () {
+    test('should_save_the_theme_when_one_is_chosen', () async {
+      // Arrange
+      settings.settings = const UserSettings.defaults()
+          .withMusicTrack('piano')
+          .withSoundMuted(true);
+      final useCase = ChooseThemeUseCase(settings);
+
+      // Act
+      final result = await useCase.execute(const ChooseTheme('paper'));
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(
+        settings.settings,
+        const UserSettings.defaults()
+            .withMusicTrack('piano')
+            .withSoundMuted(true)
+            .withTheme('paper'),
+      );
+    });
+
+    test('should_keep_the_theme_when_saving_fails', () async {
+      // Arrange
+      settings.saveFailure = storageDown;
+      final useCase = ChooseThemeUseCase(settings);
+
+      // Act
+      final result = await useCase.execute(const ChooseTheme('paper'));
+
+      // Assert
+      expect(errorOf(result), storageDown);
+      expect(settings.settings.theme, 'default');
+    });
+
+    test('should_fail_when_the_settings_cannot_be_read', () async {
+      // Arrange
+      settings.loadFailure = storageDown;
+      final useCase = ChooseThemeUseCase(settings);
+
+      // Act
+      final result = await useCase.execute(const ChooseTheme('paper'));
+
+      // Assert
+      expect(errorOf(result), storageDown);
+    });
+  });
+
   group('settings that change one after another', () {
     // should_keep_volumes_and_track_when_another_setting_changes
     test(
@@ -346,6 +394,19 @@ void main() {
       expect(settings.soundVolume, 100);
       expect(settings.musicVolume, 70);
       expect(settings.musicTrack, 'guitar');
+      expect(settings.theme, 'default');
+    });
+
+    test('should_differ_when_only_the_theme_differs', () {
+      // Arrange
+      const a = UserSettings.defaults();
+
+      // Act
+      final b = a.withTheme('paper');
+
+      // Assert
+      expect(a == b, isFalse);
+      expect(b.hashCode == a.hashCode, isFalse);
     });
 
     test('should_differ_when_only_the_track_differs', () {

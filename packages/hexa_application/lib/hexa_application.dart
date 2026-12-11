@@ -13,6 +13,8 @@ export 'src/account/change_language.dart';
 export 'src/account/change_language_use_case.dart';
 export 'src/account/choose_music.dart';
 export 'src/account/choose_music_use_case.dart';
+export 'src/account/choose_theme.dart';
+export 'src/account/choose_theme_use_case.dart';
 export 'src/account/get_auth_status.dart';
 export 'src/account/get_auth_status_use_case.dart';
 export 'src/account/get_user_settings.dart';

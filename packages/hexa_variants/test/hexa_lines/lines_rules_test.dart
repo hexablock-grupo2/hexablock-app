@@ -1,3 +1,4 @@
+import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:test/test.dart';
@@ -204,6 +205,41 @@ void main() {
         expect(turn.events.whereType<PiecePlaced>().single.cells, 2);
       },
     );
+
+    test('should_report_its_cells_when_a_piece_is_placed', () {
+      // Arrange
+      final rules = rulesRefillingWith();
+      final state = stateWith({}, [
+        ColoredPiece(domino, TileColor.purple),
+        cell(),
+      ]);
+
+      // Act
+      final turn = play(rules, state, 0, const HexCoord(-1, 0));
+
+      // Assert
+      final placed = turn.events.whereType<PiecePlaced>().single;
+      expect(placed.at, const [HexCoord(-1, 0), HexCoord(0, 0)]);
+      expect(placed.color, const Optional.of(TileColor.purple));
+    });
+
+    test('should_report_its_cells_when_the_piece_completes_a_line', () {
+      // Arrange: the row r = -2 misses the two cells of the domino
+      final rules = rulesRefillingWith();
+      final state = stateWith(filled(const [HexCoord(0, -2)]), [
+        ColoredPiece(domino, TileColor.purple),
+        cell(),
+      ]);
+
+      // Act
+      final turn = play(rules, state, 0, const HexCoord(1, -2));
+
+      // Assert: the board no longer shows them, the event does
+      expect(cellsOf(turn.state.board()), isEmpty);
+      final placed = turn.events.whereType<PiecePlaced>().single;
+      expect(placed.at, const [HexCoord(1, -2), HexCoord(2, -2)]);
+      expect(placed.color, const Optional.of(TileColor.purple));
+    });
   });
 
   group('resolve', () {

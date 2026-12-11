@@ -68,7 +68,7 @@ final class LinesRules
     }
     final tray = [...state.tray]..removeAt(move.trayIndex);
     return StateChange(LinesState(board, tray, streak: state.streak), [
-      PiecePlaced(cells.length),
+      PiecePlaced(cells.length, at: cells, color: Optional.of(piece.color)),
     ]);
   }
 

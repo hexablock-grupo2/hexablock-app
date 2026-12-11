@@ -60,11 +60,14 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
 
   bool _paused = false;
 
+  /// The last [resume] failed, so the next one tries again.
+  bool _resumeFailed = false;
+
   /// The loop asked for while paused, to play when [resume] comes.
   String? _pendingLoop;
 
-  /// Grows at every [loop] and [stop]. A [resume] that fails only goes back
-  /// to waiting if nothing newer arrived while it was running.
+  /// Grows at every [loop] and [stop]. A [resume] that fails is only tried
+  /// again if nothing newer arrived while it was running.
   int _changes = 0;
 
   @override
@@ -88,6 +91,8 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
     if (_paused) {
       _pendingLoop = file;
     } else {
+      _pendingLoop = null;
+      _resumeFailed = false;
       await _backend.playLooped(file);
     }
   }
@@ -96,6 +101,7 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
   Future<void> stop() async {
     _changes++;
     _pendingLoop = null;
+    _resumeFailed = false;
     await _backend.stop();
   }
 
@@ -115,8 +121,9 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
 
   @override
   Future<void> resume() async {
-    if (_paused) {
+    if (_paused || _resumeFailed) {
       _paused = false;
+      _resumeFailed = false;
       final pending = _pendingLoop;
       _pendingLoop = null;
       final changes = _changes;
@@ -127,11 +134,11 @@ final class PluginSoundPlayer implements ISoundPlayer, PausableSound {
           await _backend.playLooped(pending);
         }
       } on Object {
-        // Back to paused with the loop still pending, so the next resume
-        // tries again. A stop or a new loop that came meanwhile wins: a muted
-        // music must stay silent.
+        // The loop is still pending, so the next resume tries again. A stop
+        // or a new loop that came meanwhile wins: a muted music must stay
+        // silent. The app is visible, so it is not paused any more.
         if (changes == _changes) {
-          _paused = true;
+          _resumeFailed = true;
           _pendingLoop = pending;
         }
         rethrow;

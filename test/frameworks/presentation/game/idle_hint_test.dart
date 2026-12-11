@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
@@ -286,6 +288,98 @@ void main() {
       expect(seen, 0);
       await finger.up();
       await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('should_not_show_when_a_piece_waits_and_no_finger_is_down', (
+      tester,
+    ) async {
+      // Arrange: the piece is let go over the board and the game has not
+      // answered yet, so it stays in the hand with no finger on the screen
+      final gate = Completer<void>();
+      final viewModel = await _open(tester);
+      viewModel.playGate = gate.future;
+      final finger = await carryPiece(tester, q: 0, r: 0);
+      await finger.up();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(carriedPiece(tester), isNotNull);
+
+      // Act
+      final whileWaiting = await _hintsSeenIn(
+        tester,
+        const Duration(seconds: 20),
+      );
+      gate.complete();
+      await tester.pump();
+      final afterwards = await _hintsSeenIn(
+        tester,
+        const Duration(seconds: 10),
+      );
+
+      // Assert: and it is looked at again once the piece is gone
+      expect(whileWaiting, 0);
+      expect(afterwards, 1);
+    });
+
+    testWidgets('should_not_show_when_the_board_is_animating', (tester) async {
+      // Arrange
+      final viewModel = await _open(tester);
+      viewModel.emit(
+        buildState(
+          panel: _panel(),
+          animation: const Optional.of(
+            TurnAnimation(length: Duration(seconds: 14)),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Act
+      final whileAnimating = await _hintsSeenIn(
+        tester,
+        const Duration(seconds: 12),
+      );
+      final afterwards = await _hintsSeenIn(
+        tester,
+        const Duration(seconds: 10),
+      );
+
+      // Assert: and it is looked at again once the animation is over
+      expect(whileAnimating, 0);
+      expect(afterwards, 1);
+    });
+
+    testWidgets('should_not_show_when_the_app_is_hidden', (tester) async {
+      // Arrange
+      await _open(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+
+      // Act
+      final seen = await _hintsSeenIn(tester, const Duration(seconds: 30));
+
+      // Assert
+      expect(seen, 0);
+    });
+
+    testWidgets('should_show_again_when_the_app_comes_back', (tester) async {
+      // Arrange
+      await _open(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await _hintsSeenIn(tester, const Duration(seconds: 20));
+
+      // Act
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(milliseconds: 4800));
+      final early = _controller(tester).isShowing;
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Assert
+      expect(early, isFalse);
+      expect(_controller(tester).isShowing, isTrue);
     });
 
     testWidgets(

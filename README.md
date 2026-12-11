@@ -42,7 +42,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 ## Demo / Screenshots
 
 - **Android phone (main target):** no release exists yet. The APK appears on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
-- **Web:** not a delivery target. The app builds for the web (CI checks the build) and `flutter run -d chrome` runs it. The release workflow also tries to publish a web version, but that step may fail without blocking the APK, and it has never run.
+- **Web:** hosted at [hexablock-app.vercel.app](https://hexablock-app.vercel.app) (built with `API_BASE_URL=https://hexablock-api.vercel.app`; Android remains the main delivery target). CI checks the web build and `flutter run -d chrome` runs it locally. The release workflow also tries to publish a copy to GitHub Pages without blocking the APK.
 - **Screenshots:** planned. There is no `docs/img/` folder yet.
 
 ## Architecture
@@ -261,13 +261,13 @@ This starts the **offline** app: with no `API_BASE_URL` there is no server and n
 To use a server (the address must start with `https://`; an invalid address makes the app work offline and logs why):
 
 ```bash
-flutter run -d <device-id> --dart-define=API_BASE_URL=https://your-api.example.org
+flutter run -d <device-id> --dart-define=API_BASE_URL=https://hexablock-api.vercel.app
 ```
 
 To build a release APK yourself (needs the Android SDK; otherwise CI builds it when a `v*` tag is pushed, see [`release.yml`](.github/workflows/release.yml)):
 
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api.example.org
+flutter build apk --release --dart-define=API_BASE_URL=https://hexablock-api.vercel.app
 ```
 
 Checks used before every pull request:

@@ -41,7 +41,7 @@ Things that work as the team decided, but that a player or the jury could take f
 - Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit; it is written in ADR-0002, which is still Proposed.
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
 - The app has not been run on a real phone yet. The tests run the widgets and the whole app with fake plugins, and CI builds a debug APK, but nobody has played a release build on a device.
-- The online features (login, sync, leaderboards) were only tested against a fake server. There is no hosted API, so the app has never talked to a real one.
+- The automated online tests (login, sync, leaderboards) run against a fake server. The API is now hosted at `https://hexablock-api.vercel.app` and wired into the web build (`https://hexablock-app.vercel.app`), while full manual gameplay testing against it on a real phone is still pending.
 - The Pact tests against the API are not written.
 - Log out only deletes the tokens on this device. The server is not told, so the session is not closed there. The tokens hold only an account id, so the account screen says that someone is logged in but not which account.
 - The web build is not a delivery target (P5). The target is an Android phone.

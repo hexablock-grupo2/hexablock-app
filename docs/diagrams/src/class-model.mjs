@@ -39,23 +39,35 @@ export const views = [
     id: 'shell',
     short: 'shell',
     label: 'L4 · Shell and screens',
-    title: 'Layer 4: app shell, screens and board rendering',
-    subtitle: 'lib/frameworks: Flutter widgets. They talk to view models only. Layers 1 to 3 appear as dashed boxes.',
+    title: 'Layer 4: app shell, screens, layers and themes',
+    subtitle: 'lib/frameworks: Flutter widgets. They talk to view models only. Layers 1 to 3 appear as dashed boxes. The game screen is on the next sheet.',
     groups: [
       'f-nav',
       'f-screens',
       'f-ui',
-      'f-anim',
-      'f-drag',
-      'f-hint',
       'f-layers',
       'f-theme'
     ],
     notes: [
+      'Themes are data: HexaTheme holds every colour and finish, and the painters read it without asking which theme is on. A new theme is one more entry in hexaThemes.'
+    ]
+  },
+  {
+    id: 'play',
+    short: 'play',
+    label: 'L4 · Playing a game',
+    title: 'Layer 4: the game screen, turn animation, carrying a piece and hints',
+    subtitle: 'lib/frameworks/presentation/game and rendering: what the player sees and touches while a game runs. The same classes serve the four games.',
+    groups: [
+      'f-game',
+      'f-anim',
+      'f-drag',
+      'f-hint'
+    ],
+    notes: [
       'A turn is played by TurnAnimator: it draws the board before the turn with the steps of the TurnAnimation on top, and at the end the real board.',
       'A piece is carried by PieceDrag: it follows the finger above it, at the size of the board. Landing asks the move answer in GameScreenState.allowed whether the piece fits where its cells are, and OutlinePainter shows the answer: a solid line when it fits, a dashed one when it does not.',
-      'A player who is stuck gets a hint: after a quiet time IdleHintController asks GameViewModel.idleHint() (layer 3) and the board, the tray item and the turn buttons draw the IdleHint they read from IdleHintScope. Any touch hides it.',
-      'Themes are data: HexaTheme holds every colour and finish, and the painters read it without asking which theme is on. A new theme is one more entry in hexaThemes.'
+      'A player who is stuck gets a hint: after a quiet time IdleHintController asks GameViewModel.idleHint() (layer 3) and the board, the tray item and the turn buttons draw the IdleHint they read from IdleHintScope. Any touch hides it.'
     ]
   },
   {
@@ -275,7 +287,8 @@ export const views = [
 export const groups = [
   { id: 'f-nav', band: 'C4', sub: 'App shell and navigation' },
   { id: 'f-screens', band: 'C4', sub: 'Screens' },
-  { id: 'f-ui', band: 'C4', sub: 'Rendering and widgets' },
+  { id: 'f-ui', band: 'C4', sub: 'Widgets of the other screens' },
+  { id: 'f-game', band: 'C4', sub: 'The game screen: the board, the tray and the status' },
   { id: 'f-anim', band: 'C4', sub: 'Turn animation, cell drawing and the end of a game' },
   { id: 'f-drag', band: 'C4', sub: 'Carrying a piece: it follows the finger, and the cells where it would land are outlined' },
   { id: 'f-hint', band: 'C4', sub: 'Idle hint: when to show what the game suggested, and how it is drawn' },
@@ -348,20 +361,20 @@ export const classes = [
   // ================================================================== f-screens: Screens
   K('HomeScreen', 'f-screens', 'HomeScreen', '', ['+ viewModel: HomeViewModel'], []),
   K('LevelSelectScreen', 'f-screens', 'LevelSelectScreen', '', ['+ viewModel: LevelSelectViewModel', '+ gameId: GameId'], []),
-  K('GameScreen', 'f-screens', 'GameScreen', '', ['+ viewModel: IGameViewModel', '+ launch: GameLaunch'], []),
+  K('GameScreen', 'f-game', 'GameScreen', '', ['+ viewModel: IGameViewModel', '+ launch: GameLaunch'], []),
   K('PauseMenuScreen', 'f-screens', 'PauseMenuScreen', '', [], []),
   K('ResultScreen', 'f-screens', 'ResultScreen', '', ['+ viewModel: ResultViewModel'], []),
   K('SettingsScreen', 'f-screens', 'SettingsScreen', '', ['+ viewModel: SettingsViewModel', '+ catalog: VariantCatalog'], []),
   K('LoginScreen', 'f-screens', 'LoginScreen', '', ['+ viewModel: LoginViewModel'], []),
   K('LeaderboardScreen', 'f-screens', 'LeaderboardScreen', '', ['+ viewModel: LeaderboardViewModel', '+ catalog: VariantCatalog'], []),
   // ================================================================== f-ui: Rendering and widgets
-  K('HexBoardPainter', 'f-ui', 'HexBoardPainter', '', ['+ board: BoardView', '+ theme: HexaTheme', '+ layout: HexLayout?', '+ poses: Map<(int, int), CellPose>', '- _cells: CellPainter'], ['+ paint(canvas: Canvas, size: Size): void']),
-  K('HexLayout', 'f-ui', 'HexLayout', '', ['+ size: double', '+ origin: Offset'], ['+ centerOf(q: int, r: int): Offset', '+ pointAt(q: double, r: double): Offset', '+ hexAt(point: Offset): (int, int)', '+ cornersOf(q: int, r: int, {double inset: ): List<Offset>']),
-  K('CellPalette', 'f-ui', 'CellPalette', '', ['- _scale: , ', '- _theme: HexaTheme', '- _named: Map<String, Color>', '- _scale: List<Color>'], ['+ colorFor(token: String?): Color']),
-  K('HexBoardView', 'f-ui', 'HexBoardView', '', ['+ swipeDistance: double {static}', '+ board: BoardView', '+ drag: PieceDrag', '+ onGesture: void Function', '+ animation: Optional<TurnAnimation>', '+ points: int', '+ onCue: void Function', '+ onTurnShown: VoidCallback', '+ ending: Optional<BoardEnding>', '+ enabled: bool'], []),
-  K('HexBoardViewState', 'f-ui', 'HexBoardViewState', '', ['- _swiped: Optional<Offset>', '- _nudge: AnimationController', '- _nudgeTo: Offset'], ['+ nudge(swipe: Swipe): void', '+ isAnimating: bool', '+ finishTurn(): void', '+ layoutOnScreen: Optional<HexLayout>']),
-  K('GameHud', 'f-ui', 'GameHud', '', ['+ state: GameScreenState'], []),
-  K('GameTray', 'f-ui', 'GameTray', '', ['+ tray: TrayView', '+ drag: PieceDrag', '+ scrolls: bool'], []),
+  K('HexBoardPainter', 'f-anim', 'HexBoardPainter', '', ['+ board: BoardView', '+ theme: HexaTheme', '+ layout: HexLayout?', '+ poses: Map<(int, int), CellPose>', '- _cells: CellPainter'], ['+ paint(canvas: Canvas, size: Size): void']),
+  K('HexLayout', 'f-anim', 'HexLayout', '', ['+ size: double', '+ origin: Offset'], ['+ centerOf(q: int, r: int): Offset', '+ pointAt(q: double, r: double): Offset', '+ hexAt(point: Offset): (int, int)', '+ cornersOf(q: int, r: int, {double inset: ): List<Offset>']),
+  K('CellPalette', 'f-anim', 'CellPalette', '', ['- _scale: , ', '- _theme: HexaTheme', '- _named: Map<String, Color>', '- _scale: List<Color>'], ['+ colorFor(token: String?): Color']),
+  K('HexBoardView', 'f-game', 'HexBoardView', '', ['+ swipeDistance: double {static}', '+ board: BoardView', '+ drag: PieceDrag', '+ onGesture: void Function', '+ animation: Optional<TurnAnimation>', '+ points: int', '+ onCue: void Function', '+ onTurnShown: VoidCallback', '+ ending: Optional<BoardEnding>', '+ enabled: bool'], []),
+  K('HexBoardViewState', 'f-game', 'HexBoardViewState', '', ['- _swiped: Optional<Offset>', '- _nudge: AnimationController', '- _nudgeTo: Offset'], ['+ nudge(swipe: Swipe): void', '+ isAnimating: bool', '+ finishTurn(): void', '+ layoutOnScreen: Optional<HexLayout>']),
+  K('GameHud', 'f-game', 'GameHud', '', ['+ state: GameScreenState'], []),
+  K('GameTray', 'f-game', 'GameTray', '', ['+ tray: TrayView', '+ drag: PieceDrag', '+ scrolls: bool'], []),
   K('VariantCard', 'f-ui', 'VariantCard', '', ['+ card: VariantCardView'], []),
   K('ObservedBuilder', 'f-ui', 'ObservedBuilder', '', ['+ viewModel: IObservable'], []),
   // ================================================================== f-anim: Turn animation, cell drawing and the end of a game

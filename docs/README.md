@@ -8,7 +8,7 @@
 | `EXTENSIBILITY.md` | How to add a fifth game, change a rule and swap an infrastructure piece | Yes (§3.1) |
 | `SCORING.md` | Scoring criteria per variant | Yes (§5.1.6) |
 | `THIRD_PARTY_NOTICES.md` | Licences of the assets and of the direct dependencies | No |
-| `diagrams/img/` | The drawings as SVG: the layers, the extensibility diagram and the class diagram in 16 sheets. They are embedded in the README | Yes (§4) |
+| `diagrams/img/` | The drawings as SVG: the layers, the extensibility diagram and the class diagram in 17 sheets. They are embedded in the README | Yes (§4) |
 | `diagrams/viewer.html` | Interactive viewer: click a class to highlight its relations | No |
 | `diagrams/src/` | Sources of the drawings: two hand-written SVG files, the class model `class-model.mjs` and its generated PlantUML copy | Yes (§4) |
 | `diagrams/tools/` | Generator and check for the class diagram and the viewer (see `diagrams/README.md`) | No |

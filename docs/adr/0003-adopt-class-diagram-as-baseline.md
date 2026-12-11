@@ -8,7 +8,7 @@
 
 §3.1, §4.1 and §7.1 require the team to justify every generic type and responsibility. A design the team has not formally adopted cannot be defended.
 
-The design started as an off-repository draft of the class model (the "v0"). Its class diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG, the PlantUML copy and the viewer are generated from it (`docs/diagrams/README.md`). It was redrawn from the code (16 sheets that cover the four layers), and `docs/diagrams/tools/check-model.mjs` compares it with the Dart sources and fails when they differ. The layers diagram (`docs/diagrams/img/clean-architecture-layers.svg`) and the extensibility diagram (`docs/diagrams/img/extensibility-diagram.svg`) are in the repository too.
+The design started as an off-repository draft of the class model (the "v0"). Its class diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG, the PlantUML copy and the viewer are generated from it (`docs/diagrams/README.md`). It was redrawn from the code (17 sheets that cover the four layers), and `docs/diagrams/tools/check-model.mjs` compares it with the Dart sources and fails when they differ. The layers diagram (`docs/diagrams/img/clean-architecture-layers.svg`) and the extensibility diagram (`docs/diagrams/img/extensibility-diagram.svg`) are in the repository too.
 
 ## Options considered
 

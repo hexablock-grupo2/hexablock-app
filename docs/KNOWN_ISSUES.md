@@ -48,7 +48,7 @@ Things that work as the team decided, but that a player or the jury could take f
 - A failed turn animation or a failed move check is swallowed without a log: the game goes on without the animation or without the outline, by design, but nobody sees why. A log line would help find it.
 - A mute that is tapped while a music track is still loading waits for the track to finish loading before it takes effect.
 - After the first overlap of the music, the music holds no audio focus. Only a player that starts in silence takes the focus (a new player that took it would make Android pause the one that fades out), and the players that start the overlaps do not. So a phone call, or another app that plays sound without hiding ours, does not pause the music. The app going to the background still pauses the game and the music.
-- The automated tests of the online features (login, sync, leaderboards) use a fake server. The API is hosted at `https://hexablock-api.vercel.app`, but the app has not been tested against it on a phone yet.
+- The automated online tests (login, sync, leaderboards) run against a fake server. The API is now hosted at `https://hexablock-api.vercel.app` and wired into the web build (`https://hexablock-app.vercel.app`), while full manual gameplay testing against it on a real phone is still pending.
 - The Pact tests against the API are not written.
 - Log out only deletes the tokens on this device. The server is not told, so the session is not closed there. The tokens hold only an account id, so the account screen says that someone is logged in but not which account.
 - The web build is not a delivery target (P5). The target is an Android phone.

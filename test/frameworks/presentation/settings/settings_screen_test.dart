@@ -6,6 +6,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexablock_app/frameworks/presentation/settings/settings_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/game_fakes.dart';
@@ -23,6 +25,7 @@ class _Setup {
        soundVolume = StubCommand<SetSoundVolume, void>.success(null),
        musicVolume = StubCommand<SetMusicVolume, void>.success(null),
        track = StubCommand<ChooseMusic, void>.success(null),
+       theme = StubCommand<ChooseTheme, void>.success(null),
        reset = StubCommand<ResetProgress, void>.success(null) {
     viewModel = SettingsViewModel(
       getSettings: get,
@@ -32,9 +35,11 @@ class _Setup {
       setSoundVolume: soundVolume,
       setMusicVolume: musicVolume,
       chooseMusic: track,
+      chooseTheme: theme,
       resetProgress: reset,
       supportedLanguages: languages,
       musicTracks: const ['guitar', 'uke', 'piano'],
+      themes: [for (final theme in hexaThemes) theme.id],
     );
   }
 
@@ -45,6 +50,7 @@ class _Setup {
   final StubCommand<SetSoundVolume, void> soundVolume;
   final StubCommand<SetMusicVolume, void> musicVolume;
   final StubCommand<ChooseMusic, void> track;
+  final StubCommand<ChooseTheme, void> theme;
   final StubCommand<ResetProgress, void> reset;
   late final SettingsViewModel viewModel;
 
@@ -373,6 +379,80 @@ void main() {
       // Assert
       expect(setup.track.calls.single.track, 'piano');
       expect(_selected(tester, 'Piano'), isTrue);
+    });
+  });
+
+  group('theme', () {
+    testWidgets('should_offer_every_theme_and_mark_the_chosen_one', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup(
+        settings: const UserSettings.defaults().withTheme('neon'),
+      );
+
+      // Act
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Assert
+      expect(_selected(tester, 'Default'), isFalse);
+      expect(_selected(tester, 'Paper'), isFalse);
+      expect(_selected(tester, 'Neon'), isTrue);
+      expect(_selected(tester, 'Candy'), isFalse);
+      expect(_selected(tester, 'Pixel'), isFalse);
+    });
+
+    testWidgets('should_choose_the_theme_when_a_theme_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Paper'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(setup.theme.calls.single.theme, 'paper');
+      expect(_selected(tester, 'Paper'), isTrue);
+    });
+
+    testWidgets('should_show_the_error_when_the_theme_cannot_be_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      setup.theme.handler = (_) async =>
+          const Failure(AppError.storageUnavailable());
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Paper'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byKey(AlertLayer.cardKey), findsOneWidget);
+      expect(_selected(tester, 'Default'), isTrue);
+    });
+
+    testWidgets('should_fit_on_a_small_screen_when_the_text_is_large', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+
+      // Act
+      await pumpScreen(
+        tester,
+        setup.screen(),
+        locale: const Locale('es'),
+        textScale: 2,
+      );
+      await tester.scrollUntilVisible(find.text('Píxel'), 200);
+
+      // Assert
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -21,6 +21,7 @@ final class _Rig {
        soundVolume = ScriptedCommand.answering(answer),
        musicVolume = ScriptedCommand.answering(answer),
        track = ScriptedCommand.answering(answer),
+       theme = ScriptedCommand.answering(answer),
        reset = ScriptedCommand.answering(answer);
 
   final ScriptedCommand<GetUserSettings, UserSettings> get;
@@ -30,6 +31,7 @@ final class _Rig {
   final ScriptedCommand<SetSoundVolume, void> soundVolume;
   final ScriptedCommand<SetMusicVolume, void> musicVolume;
   final ScriptedCommand<ChooseMusic, void> track;
+  final ScriptedCommand<ChooseTheme, void> theme;
   final ScriptedCommand<ResetProgress, void> reset;
 
   SettingsViewModel viewModel({
@@ -43,9 +45,11 @@ final class _Rig {
     setSoundVolume: soundVolume,
     setMusicVolume: musicVolume,
     chooseMusic: track,
+    chooseTheme: theme,
     resetProgress: resetProgress ?? reset,
     supportedLanguages: const ['es', 'en'],
     musicTracks: const ['guitar', 'piano'],
+    themes: const ['default', 'paper'],
   );
 }
 
@@ -124,9 +128,11 @@ void main() {
         setSoundVolume: rig.soundVolume,
         setMusicVolume: rig.musicVolume,
         chooseMusic: rig.track,
+        chooseTheme: rig.theme,
         resetProgress: rig.reset,
         supportedLanguages: const ['es', 'en'],
         musicTracks: const ['guitar'],
+        themes: const ['default'],
       );
 
       // Act
@@ -273,9 +279,11 @@ void main() {
         setSoundVolume: rig.soundVolume,
         setMusicVolume: rig.musicVolume,
         chooseMusic: rig.track,
+        chooseTheme: rig.theme,
         resetProgress: rig.reset,
         supportedLanguages: const ['fr'],
         musicTracks: const ['guitar'],
+        themes: const ['default'],
       );
 
       // Act
@@ -395,6 +403,61 @@ void main() {
 
       // Assert
       expect(tracks, ['guitar', 'piano']);
+    });
+
+    test('should_show_the_saved_theme_when_loaded', () async {
+      // Arrange
+      final viewModel = _Rig(
+        settings: const UserSettings.defaults().withTheme('paper'),
+      ).viewModel();
+
+      // Act
+      final view = valueOf(await viewModel.load());
+
+      // Assert
+      expect(view.theme, 'paper');
+    });
+
+    test('should_show_the_theme_when_one_is_chosen', () async {
+      // Arrange
+      final rig = _Rig();
+      final viewModel = rig.viewModel();
+      var notifications = 0;
+      viewModel.addListener(() => notifications++);
+
+      // Act
+      final result = await viewModel.chooseTheme('paper');
+
+      // Assert
+      expect(result.isSuccess, isTrue);
+      expect(rig.theme.requests.single.theme, 'paper');
+      expect(viewModel.state, SettingsView.defaults.withTheme('paper'));
+      expect(notifications, 1);
+    });
+
+    test('should_keep_the_theme_when_saving_fails', () async {
+      // Arrange
+      final viewModel = _Rig(
+        answer: const Failure(AppError.storageUnavailable()),
+      ).viewModel();
+
+      // Act
+      final result = await viewModel.chooseTheme('paper');
+
+      // Assert
+      expect(errorOf(result), const AppError.storageUnavailable());
+      expect(viewModel.state.theme, 'default');
+    });
+
+    test('should_offer_the_given_themes_when_themes_are_listed', () {
+      // Arrange
+      final viewModel = _Rig().viewModel();
+
+      // Act
+      final themes = viewModel.themes;
+
+      // Assert
+      expect(themes, ['default', 'paper']);
     });
 
     test('should_reset_the_progress_of_that_game_when_reset_works', () async {

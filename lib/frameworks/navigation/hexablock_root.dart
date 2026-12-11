@@ -7,11 +7,12 @@ import '../app/hexablock_app.dart';
 import '../presentation/home/home_screen.dart';
 import '../presentation/widgets/alert_layer.dart';
 import '../presentation/widgets/observed_builder.dart';
+import '../theme/hexa_themes.dart';
 import 'app_dependencies.dart';
 import 'app_navigator.dart';
 
 /// The app with its screens wired: the home screen first, the navigation
-/// between screens, and the language the player chose. The settings are
+/// between screens, and the language and theme the player chose. The settings are
 /// already loaded.
 class HexaBlockRoot extends StatefulWidget {
   const HexaBlockRoot({super.key, required this.dependencies});
@@ -49,6 +50,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
         };
         return HexaBlockApp(
           locale: locale,
+          theme: hexaThemeOf(dependencies.settings.state.theme),
           navigatorKey: _navigatorKey,
           alertKey: _alertKey,
           playSound: dependencies.playSound,

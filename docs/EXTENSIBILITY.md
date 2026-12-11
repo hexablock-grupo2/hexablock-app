@@ -39,6 +39,8 @@ Create a folder `packages/hexa_variants/lib/src/hexa_fill/`. It may import `hexa
 | `fill_rules.dart` | `FillRules` | `GameRulesTemplate<TileColor, PaintCell, FillState>`: `validate`, `apply`, `evaluate` (and `initialState`) |
 | `hexa_fill_factory.dart` | `HexaFillFactory` | `GameVariantFactory<TileColor, PaintCell, FillState, TileColor>` (the Abstract Factory) |
 
+`GameRulesTemplate` also gives the rules a `check(state, move)`. It runs `validate` and nothing else, so the screen can ask "is this move allowed?" without playing it. This is why `validate` only looks: it changes nothing and uses no random numbers. `FillRules` writes no extra code for it.
+
 The factory says everything the engine needs to know, with no `if` on the game:
 
 ```dart
@@ -93,6 +95,10 @@ IProgressModel progressModel() => const HighScoreProgressModel();   // best scor
 ILeaderboardSubmission submission() => _submission;   // EndlessScoreSubmission by default
 
 @override
+ITurnAnimationMapper<FillState> animations() =>
+    const NoTurnAnimations();   // the new board appears at once
+
+@override
 Map<String, String> sounds() => const {
   ...commonSounds,
   'cell-painted': 'place',   // event name -> sound file `place.wav`
@@ -103,7 +109,14 @@ Everything else is reused: `HighScoreProgressModel` (best score), `EndlessScoreS
 
 Add two `export` lines to `packages/hexa_adapters/lib/hexa_adapters.dart`: the serializer and the module. The mappers are not exported.
 
-One more edit in layer 3 is forced by a test: `AudioEventListener.defaultSounds` in `packages/hexa_adapters/lib/src/audio/audio_event_listener.dart` has a row for every event name of every game, and a test checks that it equals the merged `sounds()` of the modules. A new event name needs its row: `'cell-painted': 'place'`. (A game that only reuses event names that already exist does not need this edit.)
+**Turn animations.** `animations()` is the fourth mapper of the module. It is an `ITurnAnimationMapper<TState>` (Strategy): it gets the state before the turn, the events of the turn and the state after, and answers a `TurnAnimation`, which is plain data (cells that change look, cells that fly, effects, sound cues). The screen plays it; the game and the engine know nothing about it. A game that does not animate answers `NoTurnAnimations`, as above. To animate Hexa Fill, add one file in `variants/fill/`, `fill_turn_animations.dart`, with a class that implements `ITurnAnimationMapper<FillState>` (see `FitTurnAnimations`, the shortest of the four), and return it from `animations()`. It draws its cells with the game's own cell mapper, so they look as on the board.
+
+**Sounds.** A sound reaches the player in one of two ways, never both for the same event:
+
+- **An event row.** The module's `sounds()` maps an event name to a sound id, and the sound plays when the event happens (`'cell-painted': 'place'` above). `commonSounds` is the row every game shares (`move-rejected`). Because of a test, a new event name also needs the same row in `AudioEventListener.defaultSounds`, in `packages/hexa_adapters/lib/src/audio/audio_event_listener.dart`: the test checks that this table equals the merged `sounds()` of the modules.
+- **A cue of the animation.** The animation says when each sound plays inside the turn (a sound for each step of a chain, for example). The mapper lists every id it may play in its `sounds()`. This is how the four games sound today: their `sounds()` hold only `commonSounds`, and their mappers carry the rest.
+
+A game that only reuses event names that already have a row needs no new row.
 
 ### Step 3: layer 4, the registration
 
@@ -136,7 +149,8 @@ One more edit in layer 3 is forced by a test: `AudioEventListener.defaultSounds`
 | If the game has… | Then also |
 | --- | --- |
 | Levels | The level files in `assets/levels/<game id>/`, one JSON file per level, and one line in the `assets:` of the root `pubspec.yaml` (`- assets/levels/<game id>/`). The folders of Hexa Fit and Hexa Sort are listed there. Also an `ILevelReader<TLevel>` and a level class in layer 1 (see `SortLevelReader`, `FitLevelReader`, `SortLevelBuilder` and `FitLevelBuilder`), and `LevelGameFactoryProvider` instead of `EndlessGameFactoryProvider` in the module. Hexa Fill has none of this |
-| A new sound | A file `assets/audio/sfx/<sound id>.wav`. The folder is already in `pubspec.yaml`, so no change there. Hexa Fill reuses `place.wav` |
+| Animated turns | A class that implements `ITurnAnimationMapper` in `variants/fill/`, returned by `animations()` of the module (see "Turn animations" in step 2). Hexa Fill does not animate |
+| A new sound | A file `assets/audio/sfx/<sound id>.wav` (the shipped ones are made by `tool/generate_sounds.py`). The folder is already in `pubspec.yaml`, so no change there. The sound id goes in the module's `sounds()` or in the `sounds()` of its animation mapper. Hexa Fill reuses `place.wav` |
 | A new refusal code that should have its own text | A line in `lib/frameworks/l10n/error_texts.dart` and its key in both ARB files. Without it the generic "move refused" text is shown. Hexa Fill's `same-color-neighbor` has no line, so it shows the generic text |
 | A new kind of leaderboard result | A new `ILeaderboardSubmission` in layer 3 (there are three) |
 
@@ -152,8 +166,10 @@ A new game adds its own tests, and some existing tests list the games by hand. T
 | `packages/hexa_variants/test/shared/variant_factory_contract_test.dart` | One `runContract(name:, gameId:, factory:, nextMove:)` call. It runs the same promises on every variant (same seed gives the same game, a restored game plays the same next turn…) |
 | `packages/hexa_variants/test/support/pickers.dart` | A helper that finds a legal move for the contract test (`firstPaintableCell`) |
 | `packages/hexa_variants/test/architecture/variant_isolation_test.dart` | The folder `hexa_fill` in the expected set of variant folders. The same test also fails if a `*_factory.dart` has a game id that the contract test does not mention |
-| `packages/hexa_adapters/test/variants/variant_modules_test.dart` | A case for the module (its events, a gesture, the cell count, a result), its tray key and its leaderboard unit |
+| `packages/hexa_adapters/test/variants/variant_modules_test.dart` | A case for the module (its events, a gesture, the cell count, a result), its tray key and its leaderboard unit. Every event of the case needs a row in `sounds()`, or must be named in `_voicedByAnimation` when the animation sounds it |
 | `packages/hexa_adapters/test/audio/audio_event_listener_test.dart` | The new event in the table of sounds (only if the event name is new) |
+| `packages/hexa_adapters/test/variants/turn_animations_test.dart` | An entry in `_games()`, with a fixture of the game (only if the game animates its turns). It plays 200 turns and checks every animation. The new mapper also gets its own test file next to the others (`variants/<game>/<game>_turn_animations_test.dart`) |
+| `test/frameworks/platform/bundled_assets_test.dart` | The module in `_declaredSounds()` and in `_animationSounds()` (only if the game brings a sound). A bundled sound that no module lists makes the test "no unused file" fail |
 | `test/frameworks/di/app_start_test.dart`, `app_online_test.dart`, `app_settings_test.dart`, `variants_test.dart` | The number of games is written in them (cards on the home screen, "Play" buttons, and two texts per game): raise it |
 | `test/support/game_scripts.dart` | A `GameScript` for the game, in `allGames`, so the app-level tests (sound, saved game, best score) also play it |
 
@@ -179,6 +195,8 @@ The steps were tried on the throwaway branch `feat/hexa-fill-rehearsal`. It is n
 
 So the game needs **11 new files (plus 1 new test) and 10 edited files that are not tests** (3 of them generated), and 22 lines of registration written by hand outside the new files. The steps above are the whole list: nothing else had to change.
 
+The trial was made before the turn animations existed. Since then, `IVariantModule` has one more method, `animations()`, so a game adds **one line to its module** (`NoTurnAnimations`), and the counts above still hold for a game that does not animate. We did not run the trial again with the animations, so the numbers are from the earlier trial and the new step is checked against the code only. An animated game adds one more file and its tests.
+
 After the steps, these commands passed on the trial branch: `dart test` in `hexa_variants` and in `hexa_adapters`, `flutter analyze --fatal-infos`, and `flutter test` (the whole app, with five games on the home screen).
 
 What the trial showed:
@@ -195,7 +213,7 @@ What the trial showed:
 | The generic use cases (`StartGame`, `ApplyMove`, `UndoMove`, `SetPaused`, `GetActiveGame`…) | They take the game's factory and repository as parameters, so they work with any variant |
 | The decorators (`LoggingDecorator`, `ErrorHandlingDecorator`) | They wrap `ICommandService` and `IQueryService`, which every use case implements. `VariantWiring` wraps the use cases of each game the same way |
 | Saving, progress, sync and the HTTP client | A game only gives its `IStateSerializer`, `IProgressModel` and `ILeaderboardSubmission` |
-| The screens and the board painter | They read what the mappers give: cell views, a panel and gestures. The painter fits any board to the screen |
+| The screens and the board painter | They read what the mappers give: cell views, a panel, gestures and the animation of a turn (`TurnAnimation`, plain data). The painter fits any board to the screen. The move check (`GestureCheck`) asks the game's own gesture mapper and rules, so it needs no code per game |
 | The other four variants | Each variant has its own folder and may not import another (`variant_isolation_test.dart`). A new game adds a folder and edits none |
 | The architecture tests | The app test lets only `lib/main.dart` and `lib/frameworks/di/` import `hexa_variants` or name a game id; the new line is in `variants.dart`, which is allowed. Their lists of names only guard the four existing games: a fifth game is not checked by them unless its name is added |
 
@@ -225,7 +243,9 @@ wiring.register(HexaLinesModule(
 | A new text in the HUD, the tray or a message | A key such as `stat.streak`, `tray.pieces` or `message.pointsGained`: the new entry in both ARB files (`app_en.arb` keeps the `@key` description) and one line in `lib/frameworks/l10n/keyed_texts.dart`. Then `flutter gen-l10n`. No screen changes. Until the line exists, the screen shows the key itself | `keyed_texts_test.dart` |
 | Stars of Hexa Fit | The points of each star are `FitScoring.starLimits` (1000, 1500, 2000). The two goals of a level are its `thresholds` in the level file | `fit_scoring_test.dart` |
 | Which results go to the leaderboard | The `submission:` argument of the module: `EndlessScoreSubmission`, `LevelScoreSubmission` or `LevelStarsSubmission`, or a new `ILeaderboardSubmission` | `variant_modules_test.dart` |
-| A sound for an event | The module's `sounds()` map (`'line-cleared': 'clear'`), and the file `assets/audio/sfx/<id>.wav`. A new event name also needs its row in `AudioEventListener.defaultSounds` | `audio_event_listener_test.dart` |
+| A sound for an event | The module's `sounds()` map (`'cell-painted': 'place'`), and the file `assets/audio/sfx/<id>.wav`. A new event name also needs its row in `AudioEventListener.defaultSounds`. If the event already has a sound in the animation of the game, do not add a row: it would sound twice | `audio_event_listener_test.dart`, `variant_modules_test.dart` (`should_voice_each_event_once_when_a_module_lists_its_sounds`) |
+| A sound inside a turn animation | A cue in the mapper of the game (`SoundCue`), the id in the `sounds()` of that mapper, and the file `assets/audio/sfx/<id>.wav` | `bundled_assets_test.dart`, and the test of the mapper |
+| A sixth theme | One `HexaTheme` entry in `hexaThemes` (`lib/frameworks/theme/hexa_themes.dart`): colours, cell finish, cues and texture are all data, so no painter or screen changes. Its name goes in the `themeName` select of both ARB files (`app_en.arb`, `app_es.arb`), then `flutter gen-l10n`. The settings list and the choice are built from `hexaThemes`, so nothing else lists it | `hexa_themes_test.dart` (names in both languages, contrast), and the tests that loop over `hexaThemes` |
 | How many times the app repeats a failed network call | `_networkRetries` in `lib/frameworks/di/app_use_cases.dart`. Only Login, SyncProgress, SyncLeaderboard and GetLeaderboard use it | `app_online_test.dart` |
 | A new aspect for every use case (a timer, metrics) | A new decorator over `ICommandService` and `IQueryService` in `packages/hexa_adapters/lib/src/decorators/`, and one more wrap in `UseCaseAspects.command` and `UseCaseAspects.query`. No use case changes | the tests of the existing decorators |
 | The server address | The build flag `--dart-define=API_BASE_URL=https://…` (see the README). No code changes | `app_start_test.dart` |
@@ -266,7 +286,7 @@ Each piece is behind a port. To swap it, write a new class for the port and chan
 | --- | --- | --- | --- | --- |
 | Local storage | `IKeyValueStore` (layer 3) | `PreferencesKeyValueStore` (`shared_preferences`), in `lib/frameworks/platform/` | A class that implements `IKeyValueStore` | The `preferences` default in `AppDrivers`, or the argument a test gives it |
 | Secrets (tokens) | `ISecureKeyValueStore` | `SecureStorageKeyValueStore` (`flutter_secure_storage`) | A class that implements it | `secrets` in `AppDrivers` |
-| Audio | `ISoundPlayer`, behind `AudioFacade` | `PluginSoundPlayer` over `AudioplayersBackend` (`audioplayers`) | A class that implements `AudioBackend` for another plugin | `music` and `effects` in `AppDrivers` |
+| Audio | `ISoundPlayer`, behind `AudioFacade` | `PluginSoundPlayer` over `AudioplayersBackend` (`audioplayers`). The music goes through `SeamlessMusic`, which overlaps the end of a loop with its start over players made by `AudioplayersBackend` | A class that implements `AudioBackend` for another plugin. For the music it implements `LoopBackend`, and `SeamlessMusic` wraps it | `music` and `effects` in `AppDrivers` |
 | Bundled files | `IAssetReader` | `BundleAssetReader` | A class that implements it | `assets` in `AppDrivers` |
 | Remote server | `IAuthGateway`, `IRemoteProgressGateway`, `ILeaderboardGateway` | `HttpServerGateways` (over `HexaApiClient` and `package:http`) or `OfflineServerGateways` | Another `IServerGateways`, or another `http.Client` | The `switch` on `config.apiBaseUrl` in `AppComposition`, or `httpClient` in `AppDrivers` |
 | Levels | `ILevelSource` | `AssetLevelSource` (bundled) and the server's `CachedRemoteLevelSource`, joined by `CompositeLevelSource` | A class that implements `ILevelSource` | The list given to `CompositeLevelSource` in `AppComposition` |

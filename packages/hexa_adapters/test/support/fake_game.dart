@@ -114,6 +114,7 @@ ActiveGameResponse<FakeState> fakeResponse({
   bool canRedo = false,
   Optional<GameResult> result = const Optional.empty(),
   Optional<LevelId> levelId = const Optional.empty(),
+  List<GameEvent> events = const [],
 }) => ActiveGameResponse(
   levelId: levelId,
   snapshot: GameSnapshot(
@@ -132,7 +133,36 @@ ActiveGameResponse<FakeState> fakeResponse({
   canUndo: canUndo,
   canRedo: canRedo,
   result: result,
+  events: events,
 );
+
+/// Something that happened in a turn of the fake game.
+final class FakeEvent extends GameEvent {
+  const FakeEvent();
+
+  @override
+  String name() => 'fake-event';
+}
+
+/// Animates every turn of the fake game the same way, and remembers the turns
+/// it was asked about.
+final class FakeTurnAnimations implements ITurnAnimationMapper<FakeState> {
+  final List<({FakeState before, List<GameEvent> events, FakeState after})>
+  turns = [];
+
+  @override
+  TurnAnimation toAnimation(
+    FakeState before,
+    List<GameEvent> events,
+    FakeState after,
+  ) {
+    turns.add((before: before, events: events, after: after));
+    return TurnAnimation(length: Duration(milliseconds: 100 * turns.length));
+  }
+
+  @override
+  Set<String> sounds() => const {};
+}
 
 /// A use case that answers when the test says so, to hold an action in
 /// flight.

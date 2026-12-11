@@ -8,6 +8,10 @@ hide empty members
 title HexaBlock Suite (client) · Class diagram
 package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
   class "HexaBlockApp" as HexaBlockApp {
+    + home: Widget
+    + theme: HexaTheme
+    + alertKey: GlobalKey<AlertLayerState>?
+    + playSound: void Function
   }
   class "HexaBlockRoot" as HexaBlockRoot {
     + dependencies: AppDependencies
@@ -15,7 +19,7 @@ package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
   class "AppNavigator" as AppNavigator {
     + dependencies: AppDependencies
     + navigatorKey: GlobalKey<NavigatorState>
-    + messengerKey: GlobalKey<ScaffoldMessengerState>
+    + alertKey: GlobalKey<AlertLayerState>
     + observer: NavigatorObserver
     + play(variant: IPlayableVariant): Promise<void>
     + continueGame(variant: IPlayableVariant): void
@@ -32,6 +36,8 @@ package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
     + levels: LevelSelectViewModel
     + createResult: ResultViewModel Function
     + online: bool
+    + playSound: void Function
+    + prepareSounds: void Function
   }
   abstract class "GameLaunch" as GameLaunch {
   }
@@ -77,13 +83,15 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
     + board: BoardView
     + theme: HexaTheme
     + layout: HexLayout?
-    - _palette: CellPalette
+    + poses: Map<(int, int), CellPose>
+    - _cells: CellPainter
     + paint(canvas: Canvas, size: Size): void
   }
   class "HexLayout" as HexLayout {
     + size: double
     + origin: Offset
     + centerOf(q: int, r: int): Offset
+    + pointAt(q: double, r: double): Offset
     + hexAt(point: Offset): (int, int)
     + cornersOf(q: int, r: int, {double inset: ): List<Offset>
   }
@@ -94,14 +102,11 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
     - _scale: List<Color>
     + colorFor(token: String?): Color
   }
-  class "HexaTheme" as HexaTheme {
-    + dark: HexaTheme {static}
-    + colorFor(token: String?): Color
-    + copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme
-    + lerp(other: HexaTheme?, t: double): HexaTheme
-  }
   class "HexBoardView" as HexBoardView {
     + board: BoardView
+    + animation: Optional<TurnAnimation>
+    + points: int
+    + onCue: void Function
   }
   class "GameHud" as GameHud {
     + state: GameScreenState
@@ -114,6 +119,174 @@ package "Layer 4 · Frameworks & Drivers / Rendering and widgets" #D5DAE1 {
   }
   class "ObservedBuilder" as ObservedBuilder {
     + viewModel: IObservable
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Turn animation, cell drawing and the end of a game" #D5DAE1 {
+  class "CellPainter" as CellPainter {
+    + chipStep: double {static}
+    + maxRise: double {static}
+    - _theme: HexaTheme
+    - _palette: CellPalette
+    + riseOf(count: int): double {static}
+    + heightOver(under: int): double {static}
+    + paint(canvas: Canvas, cell: CellView, center: Offset, size: double, pose: CellPose): void
+  }
+  class "CellPose" as CellPose {
+    + still: CellPose {static}
+    + scale: double
+    + opacity: double
+    + flash: double
+    + lost: double
+    + offset: Offset
+  }
+  class "AnimatedBoardPainter" as AnimatedBoardPainter {
+    + before: BoardView
+    + after: BoardView
+    + turn: TurnAnimation
+    + time: Animation<Duration>
+    + theme: HexaTheme
+    + layout: HexLayout
+    + lessMotion: bool
+    - _cells: CellPainter
+    + lengthOf(turn: TurnAnimation): Duration {static}
+    + paint(canvas: Canvas, size: Size): void
+  }
+  class "TurnAnimator" as TurnAnimator {
+    + board: BoardView
+    + size: Size
+    + animation: Optional<TurnAnimation>
+    + points: int
+    + onCue: void Function
+    + onEnd: VoidCallback
+    + ending: Optional<BoardEnding>
+  }
+  class "TurnAnimatorState" as TurnAnimatorState {
+    - _clock: AnimationController
+    - _turn: TurnAnimation
+    - _before: BoardView
+    - _cues: List<SoundCue>
+    + finish(): void
+  }
+  class "FloatingPoints" as FloatingPoints {
+    + points: int
+    + at: Offset
+    + width: double
+  }
+  class "BoardEnding" as BoardEnding {
+    + won: bool
+    + time: Animation<Duration>
+  }
+  class "EndingBoardPainter" as EndingBoardPainter {
+    + board: BoardView
+    + ending: BoardEnding
+    + theme: HexaTheme
+    + layout: HexLayout
+    + lessMotion: bool
+    + paint(canvas: Canvas, size: Size): void
+  }
+  class "EndMoment" as EndMoment {
+    + winSound: String {static}
+    + loseSound: String {static}
+    + time: Animation<Duration>
+    - _clock: AnimationController
+    + isShowing: bool
+    + reset(): void
+    + gameEnded(turnShows: bool): void
+    + turnShown(): void
+    + skip(): void
+    + openedFinished(): void
+    + dispose(): void
+  }
+  class "EndMomentLayer" as EndMomentLayer {
+    + moment: EndMoment
+    + won: bool
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Layers over every screen: alert cards and surface texture" #D5DAE1 {
+  enum "AlertKind" as AlertKind {
+    warning
+    information
+  }
+  class "AlertLayer" as AlertLayer {
+    + cardKey: Key {static}
+    + warningSound: String {static}
+    + child: Widget
+    + playSound: void Function
+    + of(context: BuildContext): AlertLayerState {static}
+  }
+  class "AlertLayerState" as AlertLayerState {
+    + show(text: String, kind: AlertKind): void
+  }
+  class "TextureLayer" as TextureLayer {
+    + textureKey: Key {static}
+    + child: Widget
+  }
+}
+package "Layer 4 · Frameworks & Drivers / Theme as data: colours, cell finish, cues and texture" #D5DAE1 {
+  class "HexaTheme" as HexaTheme {
+    + dark: HexaTheme {static}
+    + id: String
+    + brightness: Brightness
+    + background: Color
+    + surface: Color
+    + emptyCell: Color
+    + accent: Color
+    + pieceColors: Map<String, Color>
+    + tileColors: Map<String, Color>
+    + cellFinish: CellFinish
+    + emptyCellFinish: CellFinish
+    + cues: BoardCues
+    + texture: SurfaceTexture
+    + fontFamily: String?
+    + colorFor(token: String?): Color
+    + copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme
+    + lerp(other: HexaTheme?, t: double): HexaTheme
+  }
+  class "CellFinish" as CellFinish {
+    + edgeWidth: double
+    + stackedEdgeWidth: double
+    + faceTint: Tint
+    + edgeTint: Tint
+    + cornerRadius: double
+    + roughness: double
+    + shadows: List<Shadow>
+    + glow: double
+    + relief: CellRelief
+    + gloss: List<GlossSpot>
+    + pixelBlocks: int
+    + blockDigits: bool
+    + isPlain: bool
+    + faceOf(base: Color): Color
+    + edgeOf(base: Color): Color
+    + markOn(base: Color): Color
+    + labelOn(base: Color): Color
+  }
+  class "BoardCues" as BoardCues {
+    + fits: Color
+    + fitsFill: Color
+    + refused: Color
+    + refusedFill: Color
+    + outlineEdge: Color
+    + hint: Color
+    + hintFill: Color
+    + points: Color
+    + pointsEdge: Color
+  }
+  class "SurfaceTexture" as SurfaceTexture {
+    + none: SurfaceTexture {static}
+    + tileSize: double
+    + lines: List<TextureLines>
+    + marks: List<TextureMarks>
+    + isEmpty: bool
+    + colors: List<Color>
+  }
+  class "Parts of a theme and the list of themes" as ThemeParts {
+    Tint: a colour mixed over another one
+    CellRelief: a lit edge on top, a shaded one below
+    GlossSpot: a shiny oval on a cell
+    TextureLines, TextureMarks: the layers of a SurfaceTexture
+    hexaThemes: Default, Paper, Neon, Candy, Pixel
+    hexaThemeOf(id: String): HexaTheme, the Default when unknown
   }
 }
 package "Layer 4 · Frameworks & Drivers / Platform drivers: they implement the ports of layers 2 and 3 with the Flutter plugins" #D5DAE1 {
@@ -137,36 +310,46 @@ package "Layer 4 · Frameworks & Drivers / Platform drivers: they implement the 
     + readText(path: String): Promise<Result<String, AppError>>
   }
   interface "AudioBackend" as AudioBackend {
+    + prepare(files: List<String>): Promise<void>
     + playOnce(file: String): Promise<void>
     + playLooped(file: String): Promise<void>
     + stop(): Promise<void>
     + pause(): Promise<void>
     + resume(): Promise<void>
+    + setVolume(volume: double): Promise<void>
   }
   class "AudioplayersBackend" as AudioplayersBackend {
     + volume: double
     + readyPlayers: int
     + keptPlayers: int
-    + cache: AudioCache
+    + cache: AudioCache {static}
     - _context: AudioContext
     - _pools: Map<String, Promise<AudioPool>>
     - _looping: AudioPlayer?
+    + prepare(files: List<String>): Promise<void>
     + playOnce(file: String): Promise<void>
     + playLooped(file: String): Promise<void>
     + pause(): Promise<void>
     + resume(): Promise<void>
+    + setVolume(volume: double): Promise<void>
+    + progress(): Promise<Optional<LoopProgress>>
     + stop(): Promise<void>
+    + dispose(): Promise<void>
   }
   class "PluginSoundPlayer" as PluginSoundPlayer {
-    + musicId: String {static}
     - _backend: AudioBackend
     - _fileOf: String Function
+    - _levelOf: double Function
+    - _volume: double
+    - _loopId: String
     - _pendingLoop: String?
     + effectFileOf(id: String): String {static}
     + musicFileOf(id: String): String {static}
+    + prepare(sounds: Set<String>): Promise<void>
     + play(sound: String): Promise<void>
     + loop(sound: String): Promise<void>
     + stop(): Promise<void>
+    + setVolume(volume: double): Promise<void>
     + pause(): Promise<void>
     + resume(): Promise<void>
   }
@@ -198,6 +381,45 @@ package "Layer 4 · Frameworks & Drivers / Platform drivers: they implement the 
     + isOffline: bool
   }
 }
+package "Layer 4 · Frameworks & Drivers / Music: the tracks and the player that repeats them without a gap" #D5DAE1 {
+  interface "LoopBackend" as LoopBackend {
+    + progress(): Promise<Optional<LoopProgress>>
+    + dispose(): Promise<void>
+  }
+  class "LoopProgress" as LoopProgress {
+    + length: Duration
+    + position: Duration
+    + left: Duration
+  }
+  class "SeamlessMusic" as SeamlessMusic {
+    + repeatOverlap: Duration {static}
+    + changeOverlap: Duration {static}
+    + shortestTrack: Duration {static}
+    - _newPlayer: LoopBackend Function
+    - _player: LoopBackend?
+    - _leaving: LoopBackend?
+    - _share: double
+    - _held: bool
+    + playLooped(file: String): Promise<void>
+    + stop(): Promise<void>
+    + pause(): Promise<void>
+    + resume(): Promise<void>
+    + setVolume(volume: double): Promise<void>
+    + prepare(files: List<String>): Promise<void>
+    + playOnce(file: String): Promise<void>
+  }
+  class "MusicTrack" as MusicTrack {
+    + id: String
+    + file: String
+    + gain: double
+  }
+  class "MusicTracks" as MusicTracks {
+    + all: List<MusicTrack> {static}
+    + level: double {static}
+    + of(id: String): MusicTrack {static}
+    + levelOf(id: String): double {static}
+  }
+}
 package "Layer 4 · Frameworks & Drivers / Composition root" #D5DAE1 {
   class "Composition root (lib/main.dart, lib/frameworks/di/)" as CompositionRoot {
     lib/main.dart: main() runs AppLauncher
@@ -206,9 +428,9 @@ package "Layer 4 · Frameworks & Drivers / Composition root" #D5DAE1 {
     AppDrivers: the device and the network (plugins, http.Client)
     AppStorage: what the device keeps (the progress is per owner)
     AppUseCases: the use cases of no game, wrapped by UseCaseAspects
-    VariantWiring: register(module) makes a variant playable
+    VariantWiring: register(module) makes a variant playable and gathers its sounds
     IServerGateways: HttpServerGateways or OfflineServerGateways
-    AppAudio: facade, sound players, lifecycle observer
+    AppAudio: facade, sound players, lifecycle observer; plays effects and loads a game's sounds
   }
 }
 package "Layer 3 · Interface Adapters / Presentation contracts" #C4DAF5 {
@@ -247,6 +469,10 @@ package "Layer 3 · Interface Adapters / Presentation contracts" #C4DAF5 {
   interface "IGamePanelMapper<TState>" as IGamePanelMapper {
     + toPanel(state: TState, selectedTray: Optional<int>): PanelView
   }
+  interface "ITurnAnimationMapper<TState>" as ITurnAnimationMapper {
+    + toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation
+    + sounds(): Set<String>
+  }
 }
 package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
   class "GameViewModel<TCell, TMove, TState>" as GameViewModel {
@@ -256,7 +482,9 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     - _board: BoardViewMapper<TCell>
     - _gestures: IGestureToMoveMapper<TMove, TState>
     - _panel: IGamePanelMapper<TState>
+    - _animations: ITurnAnimationMapper<TState>
     - _clock: IClock
+    - _gestureCheck: GestureCheck<TMove, TState>
     - _state: GameScreenState
     - _gameState: Optional<TState>
     + state: GameScreenState
@@ -269,9 +497,15 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     + resume(): Promise<Result<GameScreenState, AppError>>
     + selectTrayItem(index: Optional<int>): void
   }
+  class "GestureCheck<TMove extends Object, TState>" as GestureCheck {
+    - _checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>
+    - _gestures: IGestureToMoveMapper<TMove, TState>
+    + ask(board: BoardView, tray: TrayView, state: TState): Promise<AllowedGestures>
+  }
   class "BoardViewMapper<TCell>" as BoardViewMapper {
     - _cells: ICellViewMapper<TCell>
     + map(board: HexBoard<TCell>): BoardView
+    + cellAt(board: HexBoard<TCell>, at: HexCoord): CellView
   }
   class "HomeViewModel" as HomeViewModel {
     - _catalog: VariantCatalog
@@ -305,16 +539,26 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     - _changeLanguage: ICommandService<ChangeLanguage, void>
     - _setSoundMuted: ICommandService<SetSoundMuted, void>
     - _setMusicMuted: ICommandService<SetMusicMuted, void>
+    - _setSoundVolume: ICommandService<SetSoundVolume, void>
+    - _setMusicVolume: ICommandService<SetMusicVolume, void>
+    - _chooseMusic: ICommandService<ChooseMusic, void>
+    - _chooseTheme: ICommandService<ChooseTheme, void>
     - _resetProgress: ICommandService<ResetProgress, void>
     - _state: SettingsView
     - _saved: SettingsView
-    - _mutes: SerialQueue
+    - _audioChanges: SerialQueue
     + supportedLanguages: List<String>
+    + musicTracks: List<String>
+    + themes: List<String>
     + state: SettingsView
     + load(): Promise<Result<SettingsView, AppError>>
     + changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>
     + setSoundMuted(muted: bool): Promise<Result<void, AppError>>
     + setMusicMuted(muted: bool): Promise<Result<void, AppError>>
+    + setSoundVolume(volume: int): Promise<Result<void, AppError>>
+    + setMusicVolume(volume: int): Promise<Result<void, AppError>>
+    + chooseMusic(track: String): Promise<Result<void, AppError>>
+    + chooseTheme(theme: String): Promise<Result<void, AppError>>
     + resetProgress(gameId: GameId): Promise<Result<void, AppError>>
   }
   class "LoginViewModel" as LoginViewModel {
@@ -355,6 +599,7 @@ package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
     - _cells: ICellViewMapper<TCell>
     - _gestures: IGestureToMoveMapper<TMove, TState>
     - _panel: IGamePanelMapper<TState>
+    - _animations: ITurnAnimationMapper<TState>
     - _clock: IClock
     + descriptor(): VariantDescriptor
     + hasSavedGame(): Promise<Result<bool, AppError>>
@@ -380,6 +625,7 @@ package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
     + redo: ICommandService<RedoMove, ActiveGameResponse<TState>>
     + setPaused: ICommandService<SetPaused, ActiveGameResponse<TState>>
     + getActive: IQueryService<GetActiveGame, Optional<ActiveGameResponse<TState>>>
+    + checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>
   }
   interface "IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>" as IVariantModule {
     + descriptor(): VariantDescriptor
@@ -388,6 +634,7 @@ package "Layer 3 · Interface Adapters / Variant catalog" #C4DAF5 {
     + cells(): ICellViewMapper<TCell>
     + gestures(): IGestureToMoveMapper<TMove, TState>
     + panel(): IGamePanelMapper<TState>
+    + animations(): ITurnAnimationMapper<TState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>
@@ -403,6 +650,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + cells(): ICellViewMapper<TileColor>
     + gestures(): IGestureToMoveMapper<PlacePiece, LinesState>
     + panel(): IGamePanelMapper<LinesState>
+    + animations(): ITurnAnimationMapper<LinesState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>
@@ -416,6 +664,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + cells(): ICellViewMapper<PieceId>
     + gestures(): IGestureToMoveMapper<FitMove, FitState>
     + panel(): IGamePanelMapper<FitState>
+    + animations(): ITurnAnimationMapper<FitState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>
@@ -429,6 +678,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + cells(): ICellViewMapper<ColorStack>
     + gestures(): IGestureToMoveMapper<PlaceStack, SortState>
     + panel(): IGamePanelMapper<SortState>
+    + animations(): ITurnAnimationMapper<SortState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>
@@ -442,6 +692,7 @@ package "Layer 3 · Interface Adapters / Variant modules: one per variant, the o
     + cells(): ICellViewMapper<NumberTile>
     + gestures(): IGestureToMoveMapper<Slide, MergeState>
     + panel(): IGamePanelMapper<MergeState>
+    + animations(): ITurnAnimationMapper<MergeState>
     + submission(): ILeaderboardSubmission
     + sounds(): Map<String, String>
     + factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>
@@ -457,6 +708,11 @@ package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
   class "LinesPanelMapper" as LinesPanelMapper {
     + toPanel(state: LinesState, selectedTray: Optional<int>): PanelView
   }
+  class "LinesTurnAnimations" as LinesTurnAnimations {
+    - _cells: BoardViewMapper<TileColor>
+    + toAnimation(before: LinesState, events: List<GameEvent>, after: LinesState): TurnAnimation
+    + sounds(): Set<String>
+  }
   class "FitCellViewMapper" as FitCellViewMapper {
     + colorOf(id: PieceId): String {static}
     + toCellView(at: HexCoord, cell: PieceId): CellView
@@ -467,6 +723,11 @@ package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
   class "FitPanelMapper" as FitPanelMapper {
     + toPanel(state: FitState, selectedTray: Optional<int>): PanelView
   }
+  class "FitTurnAnimations" as FitTurnAnimations {
+    - _cells: BoardViewMapper<PieceId>
+    + toAnimation(before: FitState, events: List<GameEvent>, after: FitState): TurnAnimation
+    + sounds(): Set<String>
+  }
   class "SortCellViewMapper" as SortCellViewMapper {
     + toCellView(at: HexCoord, cell: ColorStack): CellView
   }
@@ -476,6 +737,11 @@ package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
   class "SortPanelMapper" as SortPanelMapper {
     + toPanel(state: SortState, selectedTray: Optional<int>): PanelView
   }
+  class "SortTurnAnimations" as SortTurnAnimations {
+    - _cells: BoardViewMapper<ColorStack>
+    + toAnimation(before: SortState, events: List<GameEvent>, after: SortState): TurnAnimation
+    + sounds(): Set<String>
+  }
   class "MergeCellViewMapper" as MergeCellViewMapper {
     + toCellView(at: HexCoord, cell: NumberTile): CellView
   }
@@ -484,6 +750,15 @@ package "Layer 3 · Interface Adapters / Per-variant mappers" #C4DAF5 {
   }
   class "MergePanelMapper" as MergePanelMapper {
     + toPanel(state: MergeState, selectedTray: Optional<int>): PanelView
+  }
+  class "MergeTurnAnimations" as MergeTurnAnimations {
+    - _cells: BoardViewMapper<NumberTile>
+    + toAnimation(before: MergeState, events: List<GameEvent>, after: MergeState): TurnAnimation
+    + sounds(): Set<String>
+  }
+  class "NoTurnAnimations<TState>" as NoTurnAnimations {
+    + toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation
+    + sounds(): Set<String>
   }
 }
 package "Layer 3 · Interface Adapters / Presentation helpers" #C4DAF5 {
@@ -528,8 +803,10 @@ package "Layer 3 · Interface Adapters / Game screen state, board and gestures" 
     + busy: bool
     + message: Optional<GameMessageView>
     + result: Optional<GameResult>
+    + animation: Optional<TurnAnimation>
+    + allowed: AllowedGestures
     + finished: bool
-    + copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?): GameScreenState
+    + copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?, allowed: AllowedGestures?): GameScreenState
   }
   class "BoardView" as BoardView {
     + empty: BoardView {static}
@@ -554,11 +831,85 @@ package "Layer 3 · Interface Adapters / Game screen state, board and gestures" 
     + r: int
   }
   class "Swipe" as Swipe {
+    + sixthOfATurn: double {static}
     + angleRadians: double
   }
   class "RotateTrayItem" as RotateTrayItem {
     + trayIndex: int
     + clockwise: bool
+  }
+  class "AllowedGestures" as AllowedGestures {
+    + allowed: Set<BoardGesture>
+    + refused: Set<BoardGesture>
+    + answerTo(gesture: BoardGesture): GestureAnswer
+  }
+  enum "GestureAnswer" as GestureAnswer {
+    allowed
+    refused
+    unknown
+  }
+}
+package "Layer 3 · Interface Adapters / Turn animation: how a turn is shown, as plain data" #C4DAF5 {
+  class "TurnAnimation" as TurnAnimation {
+    + none: TurnAnimation {static}
+    + length: Duration
+    + looks: List<LookChange>
+    + flights: List<Flight>
+    + effects: List<CellEffect>
+    + cues: List<SoundCue>
+    + pointsAt: Optional<PointsSpot>
+  }
+  class "LookChange" as LookChange {
+    + at: Duration
+    + look: CellView
+  }
+  class "Flight" as Flight {
+    + look: CellView
+    + toQ: int
+    + toR: int
+    + path: FlightPath
+    + start: Duration
+    + length: Duration
+    + fromLayer: int
+    + toLayer: int
+  }
+  enum "FlightPath" as FlightPath {
+    slide
+    hop
+    rise
+  }
+  class "CellEffect" as CellEffect {
+    + q: int
+    + r: int
+    + motion: CellMotion
+    + start: Duration
+    + length: Duration
+    + burst: bool
+  }
+  enum "CellMotion" as CellMotion {
+    drop
+    squash
+    flash
+    pop
+    bump
+    snap
+    appear
+  }
+  class "SoundCue" as SoundCue {
+    + at: Duration
+    + sound: String
+    + buzz: Buzz
+  }
+  enum "Buzz" as Buzz {
+    none
+    light
+    medium
+    heavy
+  }
+  class "PointsSpot" as PointsSpot {
+    + at: Duration
+    + q: int
+    + r: int
   }
 }
 package "Layer 3 · Interface Adapters / Panel, tray and messages" #C4DAF5 {
@@ -641,9 +992,17 @@ package "Layer 3 · Interface Adapters / States of the other screens" #C4DAF5 {
     + language: Optional<String>
     + soundMuted: bool
     + musicMuted: bool
+    + soundVolume: int
+    + musicVolume: int
+    + musicTrack: String
+    + theme: String
     + withLanguage(language: Optional<String>): SettingsView
     + withSoundMuted(muted: bool): SettingsView
     + withMusicMuted(muted: bool): SettingsView
+    + withSoundVolume(volume: int): SettingsView
+    + withMusicVolume(volume: int): SettingsView
+    + withMusicTrack(track: String): SettingsView
+    + withTheme(theme: String): SettingsView
   }
   class "LoginState" as LoginState {
     + initial: LoginState {static}
@@ -1000,19 +1359,24 @@ package "Layer 3 · Interface Adapters / Level readers and factory providers" #C
 }
 package "Layer 3 · Interface Adapters / Audio" #C4DAF5 {
   interface "ISoundPlayer" as ISoundPlayer {
+    + prepare(sounds: Set<String>): Promise<void>
     + play(sound: String): Promise<void>
     + loop(sound: String): Promise<void>
     + stop(): Promise<void>
+    + setVolume(volume: double): Promise<void>
   }
   class "AudioFacade" as AudioFacade {
-    + defaultMusicSound: String {static}
     - _music: ISoundPlayer
     - _effects: ISoundPlayer
-    - _musicSound: String
+    - _musicTrack: String
     + startMusic(): Promise<void>
+    + prepareEffects(sounds: Set<String>): Promise<void>
     + playEffect(sound: String): Promise<void>
     + setSoundMuted(muted: bool): Promise<void>
     + setMusicMuted(muted: bool): Promise<void>
+    + setSoundVolume(volume: int): Promise<void>
+    + setMusicVolume(volume: int): Promise<void>
+    + chooseMusic(track: String): Promise<void>
   }
   class "AudioEventListener" as AudioEventListener {
     + defaultSounds: Map<String, String> {static}
@@ -1064,6 +1428,7 @@ package "Layer 2 · Use Cases (Application) / Driving ports and application erro
   class "AppError" as AppError {
     + code: String
     + message: String
+    + isRefusal: bool
   }
 }
 package "Layer 2 · Use Cases (Application) / Driven ports · game, time, levels, settings, audio and logging" #D9C9EF {
@@ -1093,6 +1458,9 @@ package "Layer 2 · Use Cases (Application) / Driven ports · game, time, levels
   interface "IAudioControl" as IAudioControl {
     + setSoundMuted(muted: bool): Promise<void>
     + setMusicMuted(muted: bool): Promise<void>
+    + setSoundVolume(volume: int): Promise<void>
+    + setMusicVolume(volume: int): Promise<void>
+    + chooseMusic(track: String): Promise<void>
   }
 }
 package "Layer 2 · Use Cases (Application) / Driven ports · progress, leaderboard and account" #D9C9EF {
@@ -1161,6 +1529,10 @@ package "Layer 2 · Use Cases (Application) / Use cases · game" #D9C9EF {
     - _clock: IClock
     + execute(query: GetActiveGame): Promise<Result<Optional<ActiveGameResponse<TState>>, AppError>>
   }
+  class "CheckMovesUseCase<TCell, TMove, TState>" as CheckMovesUseCase {
+    - _sessions: IGameSessionRepository<TCell, TMove, TState>
+    + execute(query: CheckMoves<TMove>): Promise<Result<List<bool>, AppError>>
+  }
 }
 package "Layer 2 · Use Cases (Application) / Use cases · progress, leaderboard and levels" #D9C9EF {
   class "SyncProgressUseCase" as SyncProgressUseCase {
@@ -1220,6 +1592,25 @@ package "Layer 2 · Use Cases (Application) / Use cases · account and settings"
     - _audio: IAudioControl
     + execute(command: SetMusicMuted): Promise<Result<void, AppError>>
   }
+  class "SetSoundVolumeUseCase" as SetSoundVolumeUseCase {
+    - _settings: ISettingsRepository
+    - _audio: IAudioControl
+    + execute(command: SetSoundVolume): Promise<Result<void, AppError>>
+  }
+  class "SetMusicVolumeUseCase" as SetMusicVolumeUseCase {
+    - _settings: ISettingsRepository
+    - _audio: IAudioControl
+    + execute(command: SetMusicVolume): Promise<Result<void, AppError>>
+  }
+  class "ChooseMusicUseCase" as ChooseMusicUseCase {
+    - _settings: ISettingsRepository
+    - _audio: IAudioControl
+    + execute(command: ChooseMusic): Promise<Result<void, AppError>>
+  }
+  class "ChooseThemeUseCase" as ChooseThemeUseCase {
+    - _settings: ISettingsRepository
+    + execute(command: ChooseTheme): Promise<Result<void, AppError>>
+  }
   class "GetUserSettingsUseCase" as GetUserSettingsUseCase {
     - _settings: ISettingsRepository
     + execute(query: GetUserSettings): Promise<Result<UserSettings, AppError>>
@@ -1244,8 +1635,13 @@ package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C
     + ChangeLanguage(language: Optional<String>)
     + SetSoundMuted(muted: bool)
     + SetMusicMuted(muted: bool)
+    + SetSoundVolume(volume: int)
+    + SetMusicVolume(volume: int)
+    + ChooseMusic(track: String)
+    + ChooseTheme(theme: String)
     + GetUserSettings()
     + GetAuthStatus()
+    + CheckMoves<TMove>(moves: List<TMove>)
   }
   class "ActiveGameResponse<TState>" as ActiveGameResponse {
     + levelId: Optional<LevelId>
@@ -1255,6 +1651,7 @@ package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C
     + canUndo: bool
     + canRedo: bool
     + result: Optional<GameResult>
+    + events: List<GameEvent>
   }
   class "LevelSlot" as LevelSlot {
     + levelId: LevelId
@@ -1280,9 +1677,17 @@ package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C
     + language: Optional<String>
     + soundMuted: bool
     + musicMuted: bool
+    + soundVolume: int
+    + musicVolume: int
+    + musicTrack: String
+    + theme: String
     + withLanguage(language: Optional<String>): UserSettings
     + withSoundMuted(muted: bool): UserSettings
     + withMusicMuted(muted: bool): UserSettings
+    + withSoundVolume(volume: int): UserSettings
+    + withMusicVolume(volume: int): UserSettings
+    + withMusicTrack(track: String): UserSettings
+    + withTheme(theme: String): UserSettings
   }
 }
 package "Layer 1 · Entities (Domain) / Variants · factories" #F6E2A0 {
@@ -1526,6 +1931,8 @@ package "Layer 1 · Entities (Domain) / Variants · cells, levels and builders" 
 package "Layer 1 · Entities (Domain) / Variants · events" #F6E2A0 {
   class "PiecePlaced" as PiecePlaced {
     + cells: int
+    + at: List<HexCoord>
+    + color: Optional<TileColor>
     + name(): String
   }
   class "LineCleared" as LineCleared {
@@ -1538,6 +1945,10 @@ package "Layer 1 · Entities (Domain) / Variants · events" #F6E2A0 {
     + name(): String
   }
   class "FitPieceRemoved" as FitPieceRemoved {
+    + piece: PieceId
+    + name(): String
+  }
+  class "FitPieceTurned" as FitPieceTurned {
     + piece: PieceId
     + name(): String
   }
@@ -1567,6 +1978,10 @@ package "Layer 1 · Entities (Domain) / Variants · events" #F6E2A0 {
     + value: int
     + name(): String
   }
+  class "TilesSlid" as TilesSlid {
+    + moves: List<CellSlide>
+    + name(): String
+  }
 }
 package "Layer 1 · Entities (Domain) / Engine · contracts that each variant implements or extends" #F6E2A0 {
   abstract class "GameVariantFactory<TCell extends Object, TMove, TState extends IGameState<TCell>, TPiece extends Object>" as GameVariantFactory {
@@ -1584,9 +1999,11 @@ package "Layer 1 · Entities (Domain) / Engine · contracts that each variant im
   interface "IGameRules<TCell extends Object, TMove, TState extends IGameState<TCell>>" as IGameRules {
     + initialState(): TState
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
+    + check(state: TState, move: TMove): Result<void, RejectionReason>
   }
   abstract class "GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>" as GameRulesTemplate {
     + playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>
+    + check(state: TState, move: TMove): Result<void, RejectionReason>
     # validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}
     # apply(state: TState, move: TMove, elapsed: Duration): StateChange<TState> {abstract}
     # resolve(state: TState): StateChange<TState>
@@ -1690,6 +2107,7 @@ package "Layer 1 · Entities (Domain) / Engine · the game being played" #F6E2A0
     + levelId(): Optional<LevelId>
     + current(): GameSnapshot<TState>
     + play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>
+    + check(move: TMove): Result<void, RejectionReason>
     + pause(at: DateTime): Result<void, RejectionReason>
     + resume(at: DateTime): Result<void, RejectionReason>
     + isPaused(): bool
@@ -1706,6 +2124,7 @@ package "Layer 1 · Entities (Domain) / Engine · the game being played" #F6E2A0
     - _listeners: List<IGameEventListener>
     + start(): GameSnapshot<TState>
     + play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>
+    + check(current: GameSnapshot<TState>, move: TMove): Result<void, RejectionReason>
     + addListener(listener: IGameEventListener): void
   }
   class "VariantCapabilities" as VariantCapabilities {
@@ -1965,7 +2384,12 @@ package "Layer 1 · Entities (Domain) / Reusable board helpers" #F6E2A0 {
   class "SlideOutcome<TCell extends Object>" as SlideOutcome {
     + board: HexBoard<TCell>
     + merges: List<CellMerge<TCell>>
+    + moves: List<CellSlide>
     + changed: bool
+  }
+  class "CellSlide" as CellSlide {
+    + from: HexCoord
+    + to: HexCoord
   }
   class "CellMerge<TCell extends Object>" as CellMerge {
     + at: HexCoord
@@ -1981,7 +2405,9 @@ ShowRunningGame --|> GameLaunch
 PreferencesKeyValueStore ..|> IKeyValueStore
 SecureStorageKeyValueStore ..|> ISecureKeyValueStore
 BundleAssetReader ..|> IAssetReader
-AudioplayersBackend ..|> AudioBackend
+AudioplayersBackend ..|> LoopBackend
+LoopBackend ..|> AudioBackend
+SeamlessMusic ..|> AudioBackend
 PluginSoundPlayer ..|> ISoundPlayer
 PluginSoundPlayer ..|> PausableSound
 SystemClock ..|> IClock
@@ -2132,7 +2558,9 @@ GameScreen --> IGameViewModel
 GameScreen --> GameLaunch
 HexBoardPainter o-- HexaTheme
 HexBoardPainter o-- HexLayout
-HexBoardPainter o-- CellPalette
+HexBoardPainter o-- CellPainter
+CellPainter o-- CellPalette
+CellPainter o-- HexaTheme
 CellPalette o-- HexaTheme
 ObservedBuilder --> IObservable
 PluginSoundPlayer --> AudioBackend
@@ -2466,7 +2894,7 @@ GameScreen --> GameTray
 HomeScreen --> VariantCard
 HexBoardView --> HexBoardPainter : creates
 HexBoardPainter --> HexLayout
-HexBoardPainter --> CellPalette
+HexBoardPainter --> CellPose
 HexBoardPainter --> BoardView
 CellPalette --> HexaTheme
 AppNavigator --> AppDependencies
@@ -2479,4 +2907,94 @@ GameHud --> GameScreenState
 VariantCard --> VariantCardView
 AppDependencies --> VariantCatalog
 AppDependencies --> HomeViewModel
+LinesTurnAnimations ..|> ITurnAnimationMapper : «bind» <LinesState>
+FitTurnAnimations ..|> ITurnAnimationMapper : «bind» <FitState>
+SortTurnAnimations ..|> ITurnAnimationMapper : «bind» <SortState>
+MergeTurnAnimations ..|> ITurnAnimationMapper : «bind» <MergeState>
+NoTurnAnimations ..|> ITurnAnimationMapper
+LinesTurnAnimations --> BoardViewMapper
+FitTurnAnimations --> BoardViewMapper
+SortTurnAnimations --> BoardViewMapper
+MergeTurnAnimations --> BoardViewMapper
+IVariantModule --> ITurnAnimationMapper : creates
+ITurnAnimationMapper --> TurnAnimation : creates
+ITurnAnimationMapper --> GameEvent
+PlayableVariant --> ITurnAnimationMapper
+GameViewModel --> ITurnAnimationMapper
+ActiveGameResponse o-- GameEvent
+GameScreenState o-- TurnAnimation
+TurnAnimation *-- LookChange
+TurnAnimation *-- Flight
+TurnAnimation *-- CellEffect
+TurnAnimation *-- SoundCue
+TurnAnimation o-- PointsSpot
+LookChange o-- CellView
+Flight o-- CellView
+Flight --> FlightPath
+CellEffect --> CellMotion
+SoundCue --> Buzz
+SlideOutcome *-- CellSlide
+CellSlide --> HexCoord
+MergeSlider --> CellSlide : creates
+FitPieceTurned --|> GameEvent
+FitPieceTurned o-- PieceId
+TilesSlid --|> GameEvent
+TilesSlid *-- CellSlide
+HexBoardView --> TurnAnimator : creates
+TurnAnimator --> TurnAnimatorState : creates
+TurnAnimator --> AnimatedBoardPainter : creates
+TurnAnimator --> EndingBoardPainter : creates
+TurnAnimator --> HexBoardPainter : creates
+TurnAnimator --> FloatingPoints : creates
+TurnAnimator o-- BoardEnding
+TurnAnimator --> TurnAnimation
+TurnAnimator --> SoundCue
+AnimatedBoardPainter o-- CellPainter
+AnimatedBoardPainter o-- HexaTheme
+AnimatedBoardPainter o-- HexLayout
+AnimatedBoardPainter --> TurnAnimation
+AnimatedBoardPainter --> HexBoardPainter
+EndingBoardPainter o-- BoardEnding
+EndingBoardPainter o-- HexaTheme
+EndingBoardPainter --> HexBoardPainter
+CellPainter --> CellPose
+CellPainter --> CellFinish
+GameScreen --> EndMoment
+GameScreen --> EndMomentLayer : creates
+GameScreen --> AlertLayer
+EndMomentLayer o-- EndMoment
+AlertLayer --> AlertLayerState : creates
+AlertLayerState --> AlertKind
+AppNavigator --> AlertLayerState
+HexaBlockApp --> AlertLayer : creates
+HexaBlockApp --> TextureLayer : creates
+HexaBlockApp o-- HexaTheme
+TextureLayer --> HexaTheme
+HexaTheme o-- CellFinish
+HexaTheme o-- BoardCues
+HexaTheme o-- SurfaceTexture
+GameViewModel o-- GestureCheck
+GestureCheck --> IQueryService
+GestureCheck --> IGestureToMoveMapper
+GestureCheck --> AllowedGestures : creates
+GameScreenState o-- AllowedGestures
+AllowedGestures o-- BoardGesture
+AllowedGestures --> GestureAnswer
+CheckMovesUseCase ..|> IQueryService
+CheckMovesUseCase --> IGameSessionRepository
+SetSoundVolumeUseCase ..|> ICommandService
+SetSoundVolumeUseCase --> ISettingsRepository
+SetSoundVolumeUseCase --> IAudioControl
+SetMusicVolumeUseCase ..|> ICommandService
+SetMusicVolumeUseCase --> ISettingsRepository
+SetMusicVolumeUseCase --> IAudioControl
+ChooseMusicUseCase ..|> ICommandService
+ChooseMusicUseCase --> ISettingsRepository
+ChooseMusicUseCase --> IAudioControl
+ChooseThemeUseCase ..|> ICommandService
+ChooseThemeUseCase --> ISettingsRepository
+PluginSoundPlayer --> MusicTracks
+MusicTracks *-- MusicTrack
+SeamlessMusic o-- LoopBackend
+LoopBackend --> LoopProgress
 @enduml

@@ -30,8 +30,8 @@ export const notes = [
 // What the check ignores: public classes that the diagram does not draw, with the reason.
 export const omitted = {
   'generated localization classes': ['AppLocalizations', 'AppLocalizationsEn', 'AppLocalizationsEs'],
-  'small widgets and placeholders': ['EmptyView', 'ErrorView', 'LoadingView', 'HexaAppBar', 'SectionLabel', 'StarRow'],
-  'internal helpers of layer 4': ['LogSink', 'CellMark'],
+  'small widgets and placeholders': ['EmptyView', 'ErrorView', 'LoadingView', 'HexaAppBar', 'SectionLabel', 'StarRow', 'RedrawOnResume'],
+  'internal helpers of layer 4': ['LogSink', 'CellMark', 'HexagonPainter', 'ConfettiPainter', 'BlockDigits', 'CellImages'],
 };
 
 export const views = [
@@ -44,7 +44,14 @@ export const views = [
     groups: [
       'f-nav',
       'f-screens',
-      'f-ui'
+      'f-ui',
+      'f-anim',
+      'f-layers',
+      'f-theme'
+    ],
+    notes: [
+      'A turn is played by TurnAnimator: it draws the board before the turn with the steps of the TurnAnimation on top, and at the end the real board.',
+      'Themes are data: HexaTheme holds every colour and finish, and the painters read it without asking which theme is on. A new theme is one more entry in hexaThemes.'
     ]
   },
   {
@@ -55,7 +62,11 @@ export const views = [
     subtitle: 'lib/frameworks: the classes that implement the ports of layers 2 and 3 with Flutter plugins, and the one place that builds everything.',
     groups: [
       'f-drv',
+      'f-music',
       'f-root'
+    ],
+    notes: [
+      'SeamlessMusic plays a track on one player. Near its end, or when the track changes, the next loop starts on a new player and both are heard while one fades out.'
     ]
   },
   {
@@ -64,10 +75,14 @@ export const views = [
     label: 'L3 · Presentation',
     title: 'Layer 3: view models, catalog and variant contracts',
     subtitle: 'packages/hexa_adapters: what the screens talk to. Pure Dart: no Flutter import. The view values it hands out are on the View values sheet.',
+    layout: { 'elk.layered.nodePlacement.strategy': 'LINEAR_SEGMENTS', 'elk.layered.mergeEdges': 'true', 'elk.randomSeed': '52' },
     groups: [
       'p-contracts',
       'p-vm',
       'p-catalog'
+    ],
+    notes: [
+      'Move check: after each turn GameViewModel asks GestureCheck, which sends CheckMoves to the game (layer 2) and keeps the answer in GameScreenState.allowed. Nothing is played.'
     ]
   },
   {
@@ -80,6 +95,9 @@ export const views = [
       'p-modules',
       'p-mappers',
       'p-help'
+    ],
+    notes: [
+      'Each module supplies its game\'s ITurnAnimationMapper through animations(): it turns the events of a turn into a TurnAnimation. A game without animations answers NoTurnAnimations.'
     ]
   },
   {
@@ -90,9 +108,13 @@ export const views = [
     subtitle: 'packages/hexa_adapters: immutable values that the view models give to the screens and receive from them. No behaviour.',
     groups: [
       'w-board',
+      'w-anim',
       'w-panel',
       'w-screens',
       'w-forms'
+    ],
+    notes: [
+      'A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.'
     ]
   },
   {
@@ -155,6 +177,9 @@ export const views = [
       'a-driven-g',
       'a-driven-p',
       'a-data'
+    ],
+    notes: [
+      'ActiveGameResponse.events holds the events of the turn just played, for the animation. It is empty after an undo, a redo or a pause.'
     ]
   },
   {
@@ -194,6 +219,9 @@ export const views = [
     groups: [
       'v-state',
       'v-events'
+    ],
+    notes: [
+      'Events state facts for the screen: TilesSlid where each tile went, PiecePlaced which cells it filled, FitPieceTurned that a piece turned. The engine never animates.'
     ]
   },
   {
@@ -206,6 +234,9 @@ export const views = [
       'e-contracts',
       'e-capab',
       'e-reuse'
+    ],
+    notes: [
+      'IGameRules.check answers step 1 of the turn (validate) without playing: it raises no event and uses no random number. GameSession.check and GameEngine.check lead to it.'
     ]
   },
   {
@@ -238,7 +269,11 @@ export const groups = [
   { id: 'f-nav', band: 'C4', sub: 'App shell and navigation' },
   { id: 'f-screens', band: 'C4', sub: 'Screens' },
   { id: 'f-ui', band: 'C4', sub: 'Rendering and widgets' },
+  { id: 'f-anim', band: 'C4', sub: 'Turn animation, cell drawing and the end of a game' },
+  { id: 'f-layers', band: 'C4', sub: 'Layers over every screen: alert cards and surface texture' },
+  { id: 'f-theme', band: 'C4', sub: 'Theme as data: colours, cell finish, cues and texture' },
   { id: 'f-drv', band: 'C4', sub: 'Platform drivers: they implement the ports of layers 2 and 3 with the Flutter plugins' },
+  { id: 'f-music', band: 'C4', sub: 'Music: the tracks and the player that repeats them without a gap' },
   { id: 'f-root', band: 'C4', sub: 'Composition root' },
   { id: 'p-contracts', band: 'C3', sub: 'Presentation contracts' },
   { id: 'p-vm', band: 'C3', sub: 'View models' },
@@ -247,6 +282,7 @@ export const groups = [
   { id: 'p-mappers', band: 'C3', sub: 'Per-variant mappers' },
   { id: 'p-help', band: 'C3', sub: 'Presentation helpers' },
   { id: 'w-board', band: 'C3', sub: 'Game screen state, board and gestures' },
+  { id: 'w-anim', band: 'C3', sub: 'Turn animation: how a turn is shown, as plain data' },
   { id: 'w-panel', band: 'C3', sub: 'Panel, tray and messages' },
   { id: 'w-screens', band: 'C3', sub: 'States of the other screens' },
   { id: 'w-forms', band: 'C3', sub: 'Forms' },
@@ -291,10 +327,10 @@ const K = (id, g, name, st, attrs = [], ops = [], port = false, pattern = undefi
 
 export const classes = [
   // ================================================================== f-nav: App shell and navigation
-  K('HexaBlockApp', 'f-nav', 'HexaBlockApp', '', [], []),
+  K('HexaBlockApp', 'f-nav', 'HexaBlockApp', '', ['+ home: Widget', '+ theme: HexaTheme', '+ alertKey: GlobalKey<AlertLayerState>?', '+ playSound: void Function'], []),
   K('HexaBlockRoot', 'f-nav', 'HexaBlockRoot', '', ['+ dependencies: AppDependencies'], []),
-  K('AppNavigator', 'f-nav', 'AppNavigator', '', ['+ dependencies: AppDependencies', '+ navigatorKey: GlobalKey<NavigatorState>', '+ messengerKey: GlobalKey<ScaffoldMessengerState>', '+ observer: NavigatorObserver'], ['+ play(variant: IPlayableVariant): Promise<void>', '+ continueGame(variant: IPlayableVariant): void', '+ openSettings(): void', '+ openLeaderboard(): void', '+ openAccount(): void']),
-  K('AppDependencies', 'f-nav', 'AppDependencies', '', ['+ catalog: VariantCatalog', '+ home: HomeViewModel', '+ settings: SettingsViewModel', '+ login: LoginViewModel', '+ leaderboard: LeaderboardViewModel', '+ levels: LevelSelectViewModel', '+ createResult: ResultViewModel Function', '+ online: bool'], []),
+  K('AppNavigator', 'f-nav', 'AppNavigator', '', ['+ dependencies: AppDependencies', '+ navigatorKey: GlobalKey<NavigatorState>', '+ alertKey: GlobalKey<AlertLayerState>', '+ observer: NavigatorObserver'], ['+ play(variant: IPlayableVariant): Promise<void>', '+ continueGame(variant: IPlayableVariant): void', '+ openSettings(): void', '+ openLeaderboard(): void', '+ openAccount(): void']),
+  K('AppDependencies', 'f-nav', 'AppDependencies', '', ['+ catalog: VariantCatalog', '+ home: HomeViewModel', '+ settings: SettingsViewModel', '+ login: LoginViewModel', '+ leaderboard: LeaderboardViewModel', '+ levels: LevelSelectViewModel', '+ createResult: ResultViewModel Function', '+ online: bool', '+ playSound: void Function', '+ prepareSounds: void Function'], []),
   K('GameLaunch', 'f-nav', 'GameLaunch', 'abstract', [], []),
   K('StartNewGame', 'f-nav', 'StartNewGame', '', ['+ level: Optional<LevelId>'], []),
   K('ContinueSavedGame', 'f-nav', 'ContinueSavedGame', '', [], []),
@@ -309,30 +345,57 @@ export const classes = [
   K('LoginScreen', 'f-screens', 'LoginScreen', '', ['+ viewModel: LoginViewModel'], []),
   K('LeaderboardScreen', 'f-screens', 'LeaderboardScreen', '', ['+ viewModel: LeaderboardViewModel', '+ catalog: VariantCatalog'], []),
   // ================================================================== f-ui: Rendering and widgets
-  K('HexBoardPainter', 'f-ui', 'HexBoardPainter', '', ['+ board: BoardView', '+ theme: HexaTheme', '+ layout: HexLayout?', '- _palette: CellPalette'], ['+ paint(canvas: Canvas, size: Size): void']),
-  K('HexLayout', 'f-ui', 'HexLayout', '', ['+ size: double', '+ origin: Offset'], ['+ centerOf(q: int, r: int): Offset', '+ hexAt(point: Offset): (int, int)', '+ cornersOf(q: int, r: int, {double inset: ): List<Offset>']),
+  K('HexBoardPainter', 'f-ui', 'HexBoardPainter', '', ['+ board: BoardView', '+ theme: HexaTheme', '+ layout: HexLayout?', '+ poses: Map<(int, int), CellPose>', '- _cells: CellPainter'], ['+ paint(canvas: Canvas, size: Size): void']),
+  K('HexLayout', 'f-ui', 'HexLayout', '', ['+ size: double', '+ origin: Offset'], ['+ centerOf(q: int, r: int): Offset', '+ pointAt(q: double, r: double): Offset', '+ hexAt(point: Offset): (int, int)', '+ cornersOf(q: int, r: int, {double inset: ): List<Offset>']),
   K('CellPalette', 'f-ui', 'CellPalette', '', ['- _scale: , ', '- _theme: HexaTheme', '- _named: Map<String, Color>', '- _scale: List<Color>'], ['+ colorFor(token: String?): Color']),
-  K('HexaTheme', 'f-ui', 'HexaTheme', '', ['+ dark: HexaTheme {static}'], ['+ colorFor(token: String?): Color', '+ copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme', '+ lerp(other: HexaTheme?, t: double): HexaTheme']),
-  K('HexBoardView', 'f-ui', 'HexBoardView', '', ['+ board: BoardView'], []),
+  K('HexBoardView', 'f-ui', 'HexBoardView', '', ['+ board: BoardView', '+ animation: Optional<TurnAnimation>', '+ points: int', '+ onCue: void Function'], []),
   K('GameHud', 'f-ui', 'GameHud', '', ['+ state: GameScreenState'], []),
   K('GameTray', 'f-ui', 'GameTray', '', ['+ tray: TrayView'], []),
   K('VariantCard', 'f-ui', 'VariantCard', '', ['+ card: VariantCardView'], []),
   K('ObservedBuilder', 'f-ui', 'ObservedBuilder', '', ['+ viewModel: IObservable'], []),
+  // ================================================================== f-anim: Turn animation, cell drawing and the end of a game
+  K('CellPainter', 'f-anim', 'CellPainter', '', ['+ chipStep: double {static}', '+ maxRise: double {static}', '- _theme: HexaTheme', '- _palette: CellPalette'], ['+ riseOf(count: int): double {static}', '+ heightOver(under: int): double {static}', '+ paint(canvas: Canvas, cell: CellView, center: Offset, size: double, pose: CellPose): void']),
+  K('CellPose', 'f-anim', 'CellPose', '', ['+ still: CellPose {static}', '+ scale: double', '+ opacity: double', '+ flash: double', '+ lost: double', '+ offset: Offset'], []),
+  K('AnimatedBoardPainter', 'f-anim', 'AnimatedBoardPainter', '', ['+ before: BoardView', '+ after: BoardView', '+ turn: TurnAnimation', '+ time: Animation<Duration>', '+ theme: HexaTheme', '+ layout: HexLayout', '+ lessMotion: bool', '- _cells: CellPainter'], ['+ lengthOf(turn: TurnAnimation): Duration {static}', '+ paint(canvas: Canvas, size: Size): void']),
+  K('TurnAnimator', 'f-anim', 'TurnAnimator', '', ['+ board: BoardView', '+ size: Size', '+ animation: Optional<TurnAnimation>', '+ points: int', '+ onCue: void Function', '+ onEnd: VoidCallback', '+ ending: Optional<BoardEnding>'], []),
+  K('TurnAnimatorState', 'f-anim', 'TurnAnimatorState', '', ['- _clock: AnimationController', '- _turn: TurnAnimation', '- _before: BoardView', '- _cues: List<SoundCue>'], ['+ finish(): void']),
+  K('FloatingPoints', 'f-anim', 'FloatingPoints', '', ['+ points: int', '+ at: Offset', '+ width: double'], []),
+  K('BoardEnding', 'f-anim', 'BoardEnding', '', ['+ won: bool', '+ time: Animation<Duration>'], []),
+  K('EndingBoardPainter', 'f-anim', 'EndingBoardPainter', '', ['+ board: BoardView', '+ ending: BoardEnding', '+ theme: HexaTheme', '+ layout: HexLayout', '+ lessMotion: bool'], ['+ paint(canvas: Canvas, size: Size): void']),
+  K('EndMoment', 'f-anim', 'EndMoment', '', ['+ winSound: String {static}', '+ loseSound: String {static}', '+ time: Animation<Duration>', '- _clock: AnimationController'], ['+ isShowing: bool', '+ reset(): void', '+ gameEnded(turnShows: bool): void', '+ turnShown(): void', '+ skip(): void', '+ openedFinished(): void', '+ dispose(): void']),
+  K('EndMomentLayer', 'f-anim', 'EndMomentLayer', '', ['+ moment: EndMoment', '+ won: bool'], []),
+  // ================================================================== f-layers: Layers over every screen: alert cards and surface texture
+  K('AlertKind', 'f-layers', 'AlertKind', 'enum', ['warning', 'information'], []),
+  K('AlertLayer', 'f-layers', 'AlertLayer', '', ['+ cardKey: Key {static}', '+ warningSound: String {static}', '+ child: Widget', '+ playSound: void Function'], ['+ of(context: BuildContext): AlertLayerState {static}']),
+  K('AlertLayerState', 'f-layers', 'AlertLayerState', '', [], ['+ show(text: String, kind: AlertKind): void']),
+  K('TextureLayer', 'f-layers', 'TextureLayer', '', ['+ textureKey: Key {static}', '+ child: Widget'], []),
+  // ================================================================== f-theme: Theme as data: colours, cell finish, cues and texture
+  K('HexaTheme', 'f-theme', 'HexaTheme', '', ['+ dark: HexaTheme {static}', '+ id: String', '+ brightness: Brightness', '+ background: Color', '+ surface: Color', '+ emptyCell: Color', '+ accent: Color', '+ pieceColors: Map<String, Color>', '+ tileColors: Map<String, Color>', '+ cellFinish: CellFinish', '+ emptyCellFinish: CellFinish', '+ cues: BoardCues', '+ texture: SurfaceTexture', '+ fontFamily: String?'], ['+ colorFor(token: String?): Color', '+ copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme', '+ lerp(other: HexaTheme?, t: double): HexaTheme']),
+  K('CellFinish', 'f-theme', 'CellFinish', '', ['+ edgeWidth: double', '+ stackedEdgeWidth: double', '+ faceTint: Tint', '+ edgeTint: Tint', '+ cornerRadius: double', '+ roughness: double', '+ shadows: List<Shadow>', '+ glow: double', '+ relief: CellRelief', '+ gloss: List<GlossSpot>', '+ pixelBlocks: int', '+ blockDigits: bool'], ['+ isPlain: bool', '+ faceOf(base: Color): Color', '+ edgeOf(base: Color): Color', '+ markOn(base: Color): Color', '+ labelOn(base: Color): Color']),
+  K('BoardCues', 'f-theme', 'BoardCues', '', ['+ fits: Color', '+ fitsFill: Color', '+ refused: Color', '+ refusedFill: Color', '+ outlineEdge: Color', '+ hint: Color', '+ hintFill: Color', '+ points: Color', '+ pointsEdge: Color'], []),
+  K('SurfaceTexture', 'f-theme', 'SurfaceTexture', '', ['+ none: SurfaceTexture {static}', '+ tileSize: double', '+ lines: List<TextureLines>', '+ marks: List<TextureMarks>'], ['+ isEmpty: bool', '+ colors: List<Color>']),
+  K('ThemeParts', 'f-theme', 'Parts of a theme and the list of themes', '', ['Tint: a colour mixed over another one', 'CellRelief: a lit edge on top, a shaded one below', 'GlossSpot: a shiny oval on a cell', 'TextureLines, TextureMarks: the layers of a SurfaceTexture', 'hexaThemes: Default, Paper, Neon, Candy, Pixel', 'hexaThemeOf(id: String): HexaTheme, the Default when unknown'], [], false, undefined, { names: ['Tint', 'CellRelief', 'GlossSpot', 'TextureLines', 'TextureMarks'] }),
   // ================================================================== f-drv: Platform drivers: they implement the ports of layers 2 and 3 with the Flutter plugins
   K('PreferencesKeyValueStore', 'f-drv', 'PreferencesKeyValueStore', '', ['- _preferences: SharedPreferencesAsync'], ['+ read(key: String): Promise<Result<Optional<String>, AppError>>', '+ write(key: String, text: String): Promise<Result<void, AppError>>', '+ delete(key: String): Promise<Result<void, AppError>>', '+ keys(): Promise<Result<List<String>, AppError>>']),
   K('SecureStorageKeyValueStore', 'f-drv', 'SecureStorageKeyValueStore', '', ['- _storage: FlutterSecureStorage'], ['+ read(key: String): Promise<Result<Optional<String>, AppError>>', '+ write(key: String, text: String): Promise<Result<void, AppError>>', '+ delete(key: String): Promise<Result<void, AppError>>', '+ keys(): Promise<Result<List<String>, AppError>>']),
   K('BundleAssetReader', 'f-drv', 'BundleAssetReader', '', ['- _bundle: AssetBundle'], ['+ list(folder: String): Promise<Result<List<String>, AppError>>', '+ readText(path: String): Promise<Result<String, AppError>>']),
-  K('AudioBackend', 'f-drv', 'AudioBackend', 'interface', [], ['+ playOnce(file: String): Promise<void>', '+ playLooped(file: String): Promise<void>', '+ stop(): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>']),
-  K('AudioplayersBackend', 'f-drv', 'AudioplayersBackend', '', ['+ volume: double', '+ readyPlayers: int', '+ keptPlayers: int', '+ cache: AudioCache', '- _context: AudioContext', '- _pools: Map<String, Promise<AudioPool>>', '- _looping: AudioPlayer?'], ['+ playOnce(file: String): Promise<void>', '+ playLooped(file: String): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>', '+ stop(): Promise<void>']),
-  K('PluginSoundPlayer', 'f-drv', 'PluginSoundPlayer', '', ['+ musicId: String {static}', '- _backend: AudioBackend', '- _fileOf: String Function', '- _pendingLoop: String?'], ['+ effectFileOf(id: String): String {static}', '+ musicFileOf(id: String): String {static}', '+ play(sound: String): Promise<void>', '+ loop(sound: String): Promise<void>', '+ stop(): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>']),
+  K('AudioBackend', 'f-drv', 'AudioBackend', 'interface', [], ['+ prepare(files: List<String>): Promise<void>', '+ playOnce(file: String): Promise<void>', '+ playLooped(file: String): Promise<void>', '+ stop(): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>', '+ setVolume(volume: double): Promise<void>']),
+  K('AudioplayersBackend', 'f-drv', 'AudioplayersBackend', '', ['+ volume: double', '+ readyPlayers: int', '+ keptPlayers: int', '+ cache: AudioCache {static}', '- _context: AudioContext', '- _pools: Map<String, Promise<AudioPool>>', '- _looping: AudioPlayer?'], ['+ prepare(files: List<String>): Promise<void>', '+ playOnce(file: String): Promise<void>', '+ playLooped(file: String): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>', '+ setVolume(volume: double): Promise<void>', '+ progress(): Promise<Optional<LoopProgress>>', '+ stop(): Promise<void>', '+ dispose(): Promise<void>']),
+  K('PluginSoundPlayer', 'f-drv', 'PluginSoundPlayer', '', ['- _backend: AudioBackend', '- _fileOf: String Function', '- _levelOf: double Function', '- _volume: double', '- _loopId: String', '- _pendingLoop: String?'], ['+ effectFileOf(id: String): String {static}', '+ musicFileOf(id: String): String {static}', '+ prepare(sounds: Set<String>): Promise<void>', '+ play(sound: String): Promise<void>', '+ loop(sound: String): Promise<void>', '+ stop(): Promise<void>', '+ setVolume(volume: double): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>']),
   K('PausableSound', 'f-drv', 'PausableSound', 'interface', [], ['+ pause(): Promise<void>', '+ resume(): Promise<void>']),
   K('AudioLifecycleObserver', 'f-drv', 'AudioLifecycleObserver', '', ['- _sounds: List<PausableSound>'], ['+ idle: Promise<void>', '+ start(): void']),
   K('SystemClock', 'f-drv', 'SystemClock', '', [], ['+ now(): DateTime']),
   K('ConsoleLogger', 'f-drv', 'ConsoleLogger', '', ['+ infoLevel: int {static}', '+ errorLevel: int {static}', '- _sink: LogSink'], ['+ info(message: String): void', '+ error(message: String, error: AppError): void']),
   K('ViewModelNotifier', 'f-drv', 'ViewModelNotifier', '', ['- _viewModel: IObservable'], [], false, 'Adapter'),
   K('AppConfig', 'f-drv', 'AppConfig', '', ['+ apiBaseUrl: Optional<Uri>', '+ hasInvalidUrl: bool'], ['+ isOffline: bool']),
+  // ================================================================== f-music: Music: the tracks and the player that repeats them without a gap
+  K('LoopBackend', 'f-music', 'LoopBackend', 'interface', [], ['+ progress(): Promise<Optional<LoopProgress>>', '+ dispose(): Promise<void>']),
+  K('LoopProgress', 'f-music', 'LoopProgress', '', ['+ length: Duration', '+ position: Duration'], ['+ left: Duration']),
+  K('SeamlessMusic', 'f-music', 'SeamlessMusic', '', ['+ repeatOverlap: Duration {static}', '+ changeOverlap: Duration {static}', '+ shortestTrack: Duration {static}', '- _newPlayer: LoopBackend Function', '- _player: LoopBackend?', '- _leaving: LoopBackend?', '- _share: double', '- _held: bool'], ['+ playLooped(file: String): Promise<void>', '+ stop(): Promise<void>', '+ pause(): Promise<void>', '+ resume(): Promise<void>', '+ setVolume(volume: double): Promise<void>', '+ prepare(files: List<String>): Promise<void>', '+ playOnce(file: String): Promise<void>']),
+  K('MusicTrack', 'f-music', 'MusicTrack', '', ['+ id: String', '+ file: String', '+ gain: double'], []),
+  K('MusicTracks', 'f-music', 'MusicTracks', '', ['+ all: List<MusicTrack> {static}', '+ level: double {static}'], ['+ of(id: String): MusicTrack {static}', '+ levelOf(id: String): double {static}']),
   // ================================================================== f-root: Composition root
-  K('CompositionRoot', 'f-root', 'Composition root (lib/main.dart, lib/frameworks/di/)', '', ['lib/main.dart: main() runs AppLauncher', 'AppLauncher: builds AppComposition, shows its error', 'AppComposition: builds every object and connects them by hand', 'AppDrivers: the device and the network (plugins, http.Client)', 'AppStorage: what the device keeps (the progress is per owner)', 'AppUseCases: the use cases of no game, wrapped by UseCaseAspects', 'VariantWiring: register(module) makes a variant playable', 'IServerGateways: HttpServerGateways or OfflineServerGateways', 'AppAudio: facade, sound players, lifecycle observer'], [], false, undefined, { names: ['AppComposition', 'VariantWiring', 'AppLauncher', 'AppDrivers', 'AppStorage', 'AppUseCases', 'AppAudio', 'IServerGateways', 'OfflineServerGateways', 'HttpServerGateways'] }),
+  K('CompositionRoot', 'f-root', 'Composition root (lib/main.dart, lib/frameworks/di/)', '', ['lib/main.dart: main() runs AppLauncher', 'AppLauncher: builds AppComposition, shows its error', 'AppComposition: builds every object and connects them by hand', 'AppDrivers: the device and the network (plugins, http.Client)', 'AppStorage: what the device keeps (the progress is per owner)', 'AppUseCases: the use cases of no game, wrapped by UseCaseAspects', 'VariantWiring: register(module) makes a variant playable and gathers its sounds', 'IServerGateways: HttpServerGateways or OfflineServerGateways', 'AppAudio: facade, sound players, lifecycle observer; plays effects and loads a game\'s sounds'], [], false, undefined, { names: ['AppComposition', 'VariantWiring', 'AppLauncher', 'AppDrivers', 'AppStorage', 'AppUseCases', 'AppAudio', 'IServerGateways', 'OfflineServerGateways', 'HttpServerGateways'] }),
   // ================================================================== p-contracts: Presentation contracts
   K('IObservable', 'p-contracts', 'IObservable', 'interface', [], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void'], false, 'Observer'),
   K('ObservableViewModel', 'p-contracts', 'ObservableViewModel', 'abstract', ['- _listeners: List<void Function()>'], ['+ addListener(listener: void Function()): void', '+ removeListener(listener: void Function()): void', '# notifyListeners(): void']),
@@ -341,52 +404,71 @@ export const classes = [
   K('ICellViewMapper', 'p-contracts', 'ICellViewMapper<TCell>', 'interface', [], ['+ toCellView(at: HexCoord, cell: TCell): CellView'], false, 'Strategy'),
   K('IGestureToMoveMapper', 'p-contracts', 'IGestureToMoveMapper<TMove, TState>', 'interface', [], ['+ toMove(gesture: BoardGesture, state: TState): Optional<TMove>'], false, 'Strategy'),
   K('IGamePanelMapper', 'p-contracts', 'IGamePanelMapper<TState>', 'interface', [], ['+ toPanel(state: TState, selectedTray: Optional<int>): PanelView'], false, 'Strategy'),
+  K('ITurnAnimationMapper', 'p-contracts', 'ITurnAnimationMapper<TState>', 'interface', [], ['+ toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation', '+ sounds(): Set<String>'], false, 'Strategy'),
   // ================================================================== p-vm: View models
-  K('GameViewModel', 'p-vm', 'GameViewModel<TCell, TMove, TState>', '', ['+ pointsGainedKey: String {static}', '- _variant: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _board: BoardViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _clock: IClock', '- _state: GameScreenState', '- _gameState: Optional<TState>'], ['+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void']),
-  K('BoardViewMapper', 'p-vm', 'BoardViewMapper<TCell>', '', ['- _cells: ICellViewMapper<TCell>'], ['+ map(board: HexBoard<TCell>): BoardView']),
+  K('GameViewModel', 'p-vm', 'GameViewModel<TCell, TMove, TState>', '', ['+ pointsGainedKey: String {static}', '- _variant: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _board: BoardViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _clock: IClock', '- _gestureCheck: GestureCheck<TMove, TState>', '- _state: GameScreenState', '- _gameState: Optional<TState>'], ['+ state: GameScreenState', '+ start(level: Optional<LevelId>): Promise<Result<GameScreenState, AppError>>', '+ continueGame(): Promise<Result<GameScreenState, AppError>>', '+ play(gesture: BoardGesture): Promise<Result<GameScreenState, AppError>>', '+ undo(): Promise<Result<GameScreenState, AppError>>', '+ redo(): Promise<Result<GameScreenState, AppError>>', '+ pause(): Promise<Result<GameScreenState, AppError>>', '+ resume(): Promise<Result<GameScreenState, AppError>>', '+ selectTrayItem(index: Optional<int>): void']),
+  K('GestureCheck', 'p-vm', 'GestureCheck<TMove extends Object, TState>', '', ['- _checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>', '- _gestures: IGestureToMoveMapper<TMove, TState>'], ['+ ask(board: BoardView, tray: TrayView, state: TState): Promise<AllowedGestures>']),
+  K('BoardViewMapper', 'p-vm', 'BoardViewMapper<TCell>', '', ['- _cells: ICellViewMapper<TCell>'], ['+ map(board: HexBoard<TCell>): BoardView', '+ cellAt(board: HexBoard<TCell>, at: HexCoord): CellView']),
   K('HomeViewModel', 'p-vm', 'HomeViewModel', '', ['- _catalog: VariantCatalog', '- _syncProgress: ICommandService<SyncProgress, void>', '- _syncLeaderboard: ICommandService<SyncLeaderboard, void>', '- _state: HomeState'], ['+ state: HomeState', '+ games(): List<IPlayableVariant>', '+ open(): Promise<Result<void, AppError>>']),
   K('LevelSelectViewModel', 'p-vm', 'LevelSelectViewModel', '', ['- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _catalog: VariantCatalog', '- _state: LevelSelectState'], ['+ state: LevelSelectState', '+ slots(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>']),
   K('ResultViewModel', 'p-vm', 'ResultViewModel', '', ['- _game: IGameViewModel', '- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _publish: Optional<ICommandService<SyncLeaderboard, void>>', '- _state: ResultView'], ['+ state: ResultView', '+ open(): Promise<Result<ResultView, AppError>>', '+ nextLevel(): Promise<Result<GameScreenState, AppError>>', '+ retry(): Promise<Result<GameScreenState, AppError>>']),
-  K('SettingsViewModel', 'p-vm', 'SettingsViewModel', '', ['- _supportedLanguages: List<String>', '- _getSettings: IQueryService<GetUserSettings, UserSettings>', '- _changeLanguage: ICommandService<ChangeLanguage, void>', '- _setSoundMuted: ICommandService<SetSoundMuted, void>', '- _setMusicMuted: ICommandService<SetMusicMuted, void>', '- _resetProgress: ICommandService<ResetProgress, void>', '- _state: SettingsView', '- _saved: SettingsView', '- _mutes: SerialQueue'], ['+ supportedLanguages: List<String>', '+ state: SettingsView', '+ load(): Promise<Result<SettingsView, AppError>>', '+ changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>', '+ setSoundMuted(muted: bool): Promise<Result<void, AppError>>', '+ setMusicMuted(muted: bool): Promise<Result<void, AppError>>', '+ resetProgress(gameId: GameId): Promise<Result<void, AppError>>']),
+  K('SettingsViewModel', 'p-vm', 'SettingsViewModel', '', ['- _supportedLanguages: List<String>', '- _getSettings: IQueryService<GetUserSettings, UserSettings>', '- _changeLanguage: ICommandService<ChangeLanguage, void>', '- _setSoundMuted: ICommandService<SetSoundMuted, void>', '- _setMusicMuted: ICommandService<SetMusicMuted, void>', '- _setSoundVolume: ICommandService<SetSoundVolume, void>', '- _setMusicVolume: ICommandService<SetMusicVolume, void>', '- _chooseMusic: ICommandService<ChooseMusic, void>', '- _chooseTheme: ICommandService<ChooseTheme, void>', '- _resetProgress: ICommandService<ResetProgress, void>', '- _state: SettingsView', '- _saved: SettingsView', '- _audioChanges: SerialQueue'], ['+ supportedLanguages: List<String>', '+ musicTracks: List<String>', '+ themes: List<String>', '+ state: SettingsView', '+ load(): Promise<Result<SettingsView, AppError>>', '+ changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>', '+ setSoundMuted(muted: bool): Promise<Result<void, AppError>>', '+ setMusicMuted(muted: bool): Promise<Result<void, AppError>>', '+ setSoundVolume(volume: int): Promise<Result<void, AppError>>', '+ setMusicVolume(volume: int): Promise<Result<void, AppError>>', '+ chooseMusic(track: String): Promise<Result<void, AppError>>', '+ chooseTheme(theme: String): Promise<Result<void, AppError>>', '+ resetProgress(gameId: GameId): Promise<Result<void, AppError>>']),
   K('LoginViewModel', 'p-vm', 'LoginViewModel', '', ['- _login: ICommandService<Login, void>', '- _register: ICommandService<RegisterUser, void>', '- _syncProgress: ICommandService<SyncProgress, void>', '- _logout: ICommandService<Logout, void>', '- _getAuthStatus: IQueryService<GetAuthStatus, bool>', '- _state: LoginState'], ['+ state: LoginState', '+ open(): Promise<void>', '+ logout(): Promise<Result<void, AppError>>', '+ login(form: LoginForm): Promise<Result<void, AppError>>', '+ register(form: RegisterForm): Promise<Result<void, AppError>>']),
   K('LeaderboardViewModel', 'p-vm', 'LeaderboardViewModel', '', ['+ maxLimit: int {static}', '+ defaultLimit: int {static}', '- _leaderboard: IQueryService<GetLeaderboard, List<LeaderboardEntry>>', '- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _catalog: VariantCatalog', '- _state: LeaderboardState'], ['+ state: LeaderboardState', '+ load(gameId: GameId, level: Optional<LevelId>, { int limit: ): Promise<Result<List<LeaderboardRowView>, AppError>>', '+ levels(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>']),
   // ================================================================== p-catalog: Variant catalog
   K('VariantCatalog', 'p-catalog', 'VariantCatalog', '', ['- _variants: List<IPlayableVariant>'], ['+ register(variant: IPlayableVariant): void', '+ all(): List<IPlayableVariant>', '+ byId(id: GameId): Optional<IPlayableVariant>']),
-  K('PlayableVariant', 'p-catalog', 'PlayableVariant<TCell, TMove, TState>', '', ['- _descriptor: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _cells: ICellViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _clock: IClock'], ['+ descriptor(): VariantDescriptor', '+ hasSavedGame(): Promise<Result<bool, AppError>>', '+ createGameViewModel(): IGameViewModel']),
+  K('PlayableVariant', 'p-catalog', 'PlayableVariant<TCell, TMove, TState>', '', ['- _descriptor: VariantDescriptor', '- _useCases: GameUseCases<TMove, TState>', '- _cells: ICellViewMapper<TCell>', '- _gestures: IGestureToMoveMapper<TMove, TState>', '- _panel: IGamePanelMapper<TState>', '- _animations: ITurnAnimationMapper<TState>', '- _clock: IClock'], ['+ descriptor(): VariantDescriptor', '+ hasSavedGame(): Promise<Result<bool, AppError>>', '+ createGameViewModel(): IGameViewModel']),
   K('VariantDescriptor', 'p-catalog', 'VariantDescriptor', '', ['+ gameId: GameId', '+ hasLevels: bool', '+ hasUndo: bool', '+ hasRedo: bool', '+ timed: bool', '+ leaderboardUnit: LeaderboardUnit', '+ maxStars: Optional<int>'], []),
   K('LeaderboardUnit', 'p-catalog', 'LeaderboardUnit', 'enum', ['points', 'stars'], []),
-  K('GameUseCases', 'p-catalog', 'GameUseCases<TMove, TState>', '', ['+ start: ICommandService<StartGame, ActiveGameResponse<TState>>', '+ applyMove: ICommandService<ApplyMove<TMove>, ActiveGameResponse<TState>>', '+ undo: ICommandService<UndoMove, ActiveGameResponse<TState>>', '+ redo: ICommandService<RedoMove, ActiveGameResponse<TState>>', '+ setPaused: ICommandService<SetPaused, ActiveGameResponse<TState>>', '+ getActive: IQueryService<GetActiveGame, Optional<ActiveGameResponse<TState>>>'], []),
-  K('IVariantModule', 'p-catalog', 'IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>', 'interface', [], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<TState>', '+ cells(): ICellViewMapper<TCell>', '+ gestures(): IGestureToMoveMapper<TMove, TState>', '+ panel(): IGamePanelMapper<TState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>'], false, 'Abstract Factory'),
+  K('GameUseCases', 'p-catalog', 'GameUseCases<TMove, TState>', '', ['+ start: ICommandService<StartGame, ActiveGameResponse<TState>>', '+ applyMove: ICommandService<ApplyMove<TMove>, ActiveGameResponse<TState>>', '+ undo: ICommandService<UndoMove, ActiveGameResponse<TState>>', '+ redo: ICommandService<RedoMove, ActiveGameResponse<TState>>', '+ setPaused: ICommandService<SetPaused, ActiveGameResponse<TState>>', '+ getActive: IQueryService<GetActiveGame, Optional<ActiveGameResponse<TState>>>', '+ checkMoves: IQueryService<CheckMoves<TMove>, List<bool>>'], []),
+  K('IVariantModule', 'p-catalog', 'IVariantModule<TCell extends Object, TMove extends Object, TState extends IGameState<TCell>, TPiece extends Object>', 'interface', [], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<TState>', '+ cells(): ICellViewMapper<TCell>', '+ gestures(): IGestureToMoveMapper<TMove, TState>', '+ panel(): IGamePanelMapper<TState>', '+ animations(): ITurnAnimationMapper<TState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TCell, TMove, TState, TPiece>'], false, 'Abstract Factory'),
   // ================================================================== p-modules: Variant modules: one per variant, the only place that names a concrete variant
-  K('HexaLinesModule', 'p-modules', 'HexaLinesModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<LinesState>', '+ cells(): ICellViewMapper<TileColor>', '+ gestures(): IGestureToMoveMapper<PlacePiece, LinesState>', '+ panel(): IGamePanelMapper<LinesState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>']),
-  K('HexaFitModule', 'p-modules', 'HexaFitModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<FitState>', '+ cells(): ICellViewMapper<PieceId>', '+ gestures(): IGestureToMoveMapper<FitMove, FitState>', '+ panel(): IGamePanelMapper<FitState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>']),
-  K('HexaSortModule', 'p-modules', 'HexaSortModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<SortState>', '+ cells(): ICellViewMapper<ColorStack>', '+ gestures(): IGestureToMoveMapper<PlaceStack, SortState>', '+ panel(): IGamePanelMapper<SortState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>']),
-  K('HexaMergeModule', 'p-modules', 'HexaMergeModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<MergeState>', '+ cells(): ICellViewMapper<NumberTile>', '+ gestures(): IGestureToMoveMapper<Slide, MergeState>', '+ panel(): IGamePanelMapper<MergeState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>']),
+  K('HexaLinesModule', 'p-modules', 'HexaLinesModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<LinesState>', '+ cells(): ICellViewMapper<TileColor>', '+ gestures(): IGestureToMoveMapper<PlacePiece, LinesState>', '+ panel(): IGamePanelMapper<LinesState>', '+ animations(): ITurnAnimationMapper<LinesState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<TileColor, PlacePiece, LinesState, ColoredPiece>']),
+  K('HexaFitModule', 'p-modules', 'HexaFitModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<FitState>', '+ cells(): ICellViewMapper<PieceId>', '+ gestures(): IGestureToMoveMapper<FitMove, FitState>', '+ panel(): IGamePanelMapper<FitState>', '+ animations(): ITurnAnimationMapper<FitState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<PieceId, FitMove, FitState, FitPiece>']),
+  K('HexaSortModule', 'p-modules', 'HexaSortModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<SortState>', '+ cells(): ICellViewMapper<ColorStack>', '+ gestures(): IGestureToMoveMapper<PlaceStack, SortState>', '+ panel(): IGamePanelMapper<SortState>', '+ animations(): ITurnAnimationMapper<SortState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<ColorStack, PlaceStack, SortState, ColorStack>']),
+  K('HexaMergeModule', 'p-modules', 'HexaMergeModule', '', ['- _submission: ILeaderboardSubmission', '- _factories: IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile> Function'], ['+ descriptor(): VariantDescriptor', '+ progressModel(): IProgressModel', '+ serializer(): IStateSerializer<MergeState>', '+ cells(): ICellViewMapper<NumberTile>', '+ gestures(): IGestureToMoveMapper<Slide, MergeState>', '+ panel(): IGamePanelMapper<MergeState>', '+ animations(): ITurnAnimationMapper<MergeState>', '+ submission(): ILeaderboardSubmission', '+ sounds(): Map<String, String>', '+ factories(levels: ILevelSource): IGameFactoryProvider<NumberTile, Slide, MergeState, NumberTile>']),
   // ================================================================== p-mappers: Per-variant mappers
   K('LinesCellViewMapper', 'p-mappers', 'LinesCellViewMapper', '', [], ['+ toCellView(at: HexCoord, cell: TileColor): CellView']),
   K('LinesGestureMapper', 'p-mappers', 'LinesGestureMapper', '', [], ['+ toMove(gesture: BoardGesture, state: LinesState): Optional<PlacePiece>']),
   K('LinesPanelMapper', 'p-mappers', 'LinesPanelMapper', '', [], ['+ toPanel(state: LinesState, selectedTray: Optional<int>): PanelView']),
+  K('LinesTurnAnimations', 'p-mappers', 'LinesTurnAnimations', '', ['- _cells: BoardViewMapper<TileColor>'], ['+ toAnimation(before: LinesState, events: List<GameEvent>, after: LinesState): TurnAnimation', '+ sounds(): Set<String>']),
   K('FitCellViewMapper', 'p-mappers', 'FitCellViewMapper', '', [], ['+ colorOf(id: PieceId): String {static}', '+ toCellView(at: HexCoord, cell: PieceId): CellView']),
   K('FitGestureMapper', 'p-mappers', 'FitGestureMapper', '', [], ['+ toMove(gesture: BoardGesture, state: FitState): Optional<FitMove>']),
   K('FitPanelMapper', 'p-mappers', 'FitPanelMapper', '', [], ['+ toPanel(state: FitState, selectedTray: Optional<int>): PanelView']),
+  K('FitTurnAnimations', 'p-mappers', 'FitTurnAnimations', '', ['- _cells: BoardViewMapper<PieceId>'], ['+ toAnimation(before: FitState, events: List<GameEvent>, after: FitState): TurnAnimation', '+ sounds(): Set<String>']),
   K('SortCellViewMapper', 'p-mappers', 'SortCellViewMapper', '', [], ['+ toCellView(at: HexCoord, cell: ColorStack): CellView']),
   K('SortGestureMapper', 'p-mappers', 'SortGestureMapper', '', [], ['+ toMove(gesture: BoardGesture, state: SortState): Optional<PlaceStack>']),
   K('SortPanelMapper', 'p-mappers', 'SortPanelMapper', '', [], ['+ toPanel(state: SortState, selectedTray: Optional<int>): PanelView']),
+  K('SortTurnAnimations', 'p-mappers', 'SortTurnAnimations', '', ['- _cells: BoardViewMapper<ColorStack>'], ['+ toAnimation(before: SortState, events: List<GameEvent>, after: SortState): TurnAnimation', '+ sounds(): Set<String>']),
   K('MergeCellViewMapper', 'p-mappers', 'MergeCellViewMapper', '', [], ['+ toCellView(at: HexCoord, cell: NumberTile): CellView']),
   K('MergeGestureMapper', 'p-mappers', 'MergeGestureMapper', '', [], ['+ toMove(gesture: BoardGesture, state: MergeState): Optional<Slide>']),
   K('MergePanelMapper', 'p-mappers', 'MergePanelMapper', '', [], ['+ toPanel(state: MergeState, selectedTray: Optional<int>): PanelView']),
+  K('MergeTurnAnimations', 'p-mappers', 'MergeTurnAnimations', '', ['- _cells: BoardViewMapper<NumberTile>'], ['+ toAnimation(before: MergeState, events: List<GameEvent>, after: MergeState): TurnAnimation', '+ sounds(): Set<String>']),
+  K('NoTurnAnimations', 'p-mappers', 'NoTurnAnimations<TState>', '', [], ['+ toAnimation(before: TState, events: List<GameEvent>, after: TState): TurnAnimation', '+ sounds(): Set<String>']),
   // ================================================================== p-help: Presentation helpers
   K('AccountFormRules', 'p-help', 'AccountFormRules', '', ['+ usernameMin: int {static}', '+ usernameMax: int {static}', '+ passwordMinBytes: int {static}', '+ passwordMaxBytes: int {static}'], ['+ email(value: String): Optional<FieldError> {static}', '+ username(value: String): Optional<FieldError> {static}', '+ newPassword(value: String): Optional<FieldError> {static}', '+ existingPassword(value: String): Optional<FieldError> {static}']),
   K('PresentationErrors', 'p-help', 'PresentationErrors', '', ['+ gestureIgnored: AppError {static}', '+ busy: AppError {static}', '+ invalidForm: AppError {static}', '+ unsupportedLanguage: AppError {static}', '+ unknownGame: AppError {static}', '+ noNextLevel: AppError {static}'], []),
   // ================================================================== w-board: Game screen state, board and gestures
-  K('GameScreenState', 'w-board', 'GameScreenState', '', ['+ gameId: GameId', '+ levelId: Optional<LevelId>', '+ board: BoardView', '+ panel: PanelView', '+ selectedTray: Optional<int>', '+ score: int', '+ scoreGained: int', '+ moves: int', '+ playedTime: Optional<Duration>', '+ capturedAt: DateTime', '+ timerRunning: bool', '+ paused: bool', '+ outcome: GameOutcome', '+ canUndo: bool', '+ canRedo: bool', '+ showUndo: bool', '+ showRedo: bool', '+ busy: bool', '+ message: Optional<GameMessageView>', '+ result: Optional<GameResult>'], ['+ finished: bool', '+ copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?): GameScreenState']),
+  K('GameScreenState', 'w-board', 'GameScreenState', '', ['+ gameId: GameId', '+ levelId: Optional<LevelId>', '+ board: BoardView', '+ panel: PanelView', '+ selectedTray: Optional<int>', '+ score: int', '+ scoreGained: int', '+ moves: int', '+ playedTime: Optional<Duration>', '+ capturedAt: DateTime', '+ timerRunning: bool', '+ paused: bool', '+ outcome: GameOutcome', '+ canUndo: bool', '+ canRedo: bool', '+ showUndo: bool', '+ showRedo: bool', '+ busy: bool', '+ message: Optional<GameMessageView>', '+ result: Optional<GameResult>', '+ animation: Optional<TurnAnimation>', '+ allowed: AllowedGestures'], ['+ finished: bool', '+ copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?, allowed: AllowedGestures?): GameScreenState']),
   K('BoardView', 'w-board', 'BoardView', '', ['+ empty: BoardView {static}', '+ cells: List<CellView>'], []),
   K('CellView', 'w-board', 'CellView', '', ['+ q: int', '+ r: int', '+ color: Optional<String>', '+ label: Optional<String>', '+ layers: List<String>'], []),
   K('BoardGesture', 'w-board', 'BoardGesture', 'abstract', [], []),
   K('TapCell', 'w-board', 'TapCell', '', ['+ q: int', '+ r: int'], []),
   K('PlaceTrayItem', 'w-board', 'PlaceTrayItem', '', ['+ trayIndex: int', '+ q: int', '+ r: int'], []),
-  K('Swipe', 'w-board', 'Swipe', '', ['+ angleRadians: double'], []),
+  K('Swipe', 'w-board', 'Swipe', '', ['+ sixthOfATurn: double {static}', '+ angleRadians: double'], []),
   K('RotateTrayItem', 'w-board', 'RotateTrayItem', '', ['+ trayIndex: int', '+ clockwise: bool'], []),
+  K('AllowedGestures', 'w-board', 'AllowedGestures', '', ['+ allowed: Set<BoardGesture>', '+ refused: Set<BoardGesture>'], ['+ answerTo(gesture: BoardGesture): GestureAnswer']),
+  K('GestureAnswer', 'w-board', 'GestureAnswer', 'enum', ['allowed', 'refused', 'unknown'], []),
+  // ================================================================== w-anim: Turn animation: how a turn is shown, as plain data
+  K('TurnAnimation', 'w-anim', 'TurnAnimation', '', ['+ none: TurnAnimation {static}', '+ length: Duration', '+ looks: List<LookChange>', '+ flights: List<Flight>', '+ effects: List<CellEffect>', '+ cues: List<SoundCue>', '+ pointsAt: Optional<PointsSpot>'], []),
+  K('LookChange', 'w-anim', 'LookChange', '', ['+ at: Duration', '+ look: CellView'], []),
+  K('Flight', 'w-anim', 'Flight', '', ['+ look: CellView', '+ toQ: int', '+ toR: int', '+ path: FlightPath', '+ start: Duration', '+ length: Duration', '+ fromLayer: int', '+ toLayer: int'], []),
+  K('FlightPath', 'w-anim', 'FlightPath', 'enum', ['slide', 'hop', 'rise'], []),
+  K('CellEffect', 'w-anim', 'CellEffect', '', ['+ q: int', '+ r: int', '+ motion: CellMotion', '+ start: Duration', '+ length: Duration', '+ burst: bool'], []),
+  K('CellMotion', 'w-anim', 'CellMotion', 'enum', ['drop', 'squash', 'flash', 'pop', 'bump', 'snap', 'appear'], []),
+  K('SoundCue', 'w-anim', 'SoundCue', '', ['+ at: Duration', '+ sound: String', '+ buzz: Buzz'], []),
+  K('Buzz', 'w-anim', 'Buzz', 'enum', ['none', 'light', 'medium', 'heavy'], []),
+  K('PointsSpot', 'w-anim', 'PointsSpot', '', ['+ at: Duration', '+ q: int', '+ r: int'], []),
   // ================================================================== w-panel: Panel, tray and messages
   K('PanelView', 'w-panel', 'PanelView', '', ['+ empty: PanelView {static}', '+ tray: TrayView', '+ stats: List<StatView>'], []),
   K('StatView', 'w-panel', 'StatView', '', ['+ value: int', '+ total: Optional<int>'], []),
@@ -402,7 +484,7 @@ export const classes = [
   K('LeaderboardRowView', 'w-screens', 'LeaderboardRowView', '', ['+ rank: int', '+ player: String', '+ value: int', '+ unit: LeaderboardUnit'], []),
   K('LeaderboardState', 'w-screens', 'LeaderboardState', '', ['+ empty: LeaderboardState {static}', '+ rows: List<LeaderboardRowView>', '+ unit: LeaderboardUnit'], []),
   K('ResultView', 'w-screens', 'ResultView', '', ['+ gameId: GameId', '+ levelId: Optional<LevelId>', '+ victory: bool', '+ score: int', '+ stars: Optional<int>', '+ hasNextLevel: bool'], ['+ withNextLevel(hasNextLevel: bool): ResultView']),
-  K('SettingsView', 'w-screens', 'SettingsView', '', ['+ defaults: SettingsView {static}', '+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool'], ['+ withLanguage(language: Optional<String>): SettingsView', '+ withSoundMuted(muted: bool): SettingsView', '+ withMusicMuted(muted: bool): SettingsView']),
+  K('SettingsView', 'w-screens', 'SettingsView', '', ['+ defaults: SettingsView {static}', '+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool', '+ soundVolume: int', '+ musicVolume: int', '+ musicTrack: String', '+ theme: String'], ['+ withLanguage(language: Optional<String>): SettingsView', '+ withSoundMuted(muted: bool): SettingsView', '+ withMusicMuted(muted: bool): SettingsView', '+ withSoundVolume(volume: int): SettingsView', '+ withMusicVolume(volume: int): SettingsView', '+ withMusicTrack(track: String): SettingsView', '+ withTheme(theme: String): SettingsView']),
   K('LoginState', 'w-screens', 'LoginState', '', ['+ initial: LoginState {static}', '+ formErrors: FormErrors', '+ busy: bool', '+ signedIn: bool', '+ checked: bool'], ['+ copyWith(formErrors: FormErrors?, busy: bool?, signedIn: bool?, checked: bool?): LoginState']),
   // ================================================================== w-forms: Forms
   K('LoginForm', 'w-forms', 'LoginForm', '', ['+ email: String', '+ password: String'], []),
@@ -471,8 +553,8 @@ export const classes = [
   K('LevelGameFactoryProvider', 'l-read', 'LevelGameFactoryProvider<TCell, TMove, TState, TPiece, TLevel>', '', ['- _gameId: GameId', '- _source: ILevelSource', '- _reader: ILevelReader<TLevel>', '- _build: GameVariantFactory<TCell, TMove, TState, TPiece> Function'], ['+ factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>']),
   K('EndlessGameFactoryProvider', 'l-read', 'EndlessGameFactoryProvider<TCell, TMove, TState, TPiece>', '', ['- _factory: GameVariantFactory<TCell, TMove, TState, TPiece>'], ['+ factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>']),
   // ================================================================== l-audio: Audio
-  K('ISoundPlayer', 'l-audio', 'ISoundPlayer', 'interface', [], ['+ play(sound: String): Promise<void>', '+ loop(sound: String): Promise<void>', '+ stop(): Promise<void>'], true),
-  K('AudioFacade', 'l-audio', 'AudioFacade', '', ['+ defaultMusicSound: String {static}', '- _music: ISoundPlayer', '- _effects: ISoundPlayer', '- _musicSound: String'], ['+ startMusic(): Promise<void>', '+ playEffect(sound: String): Promise<void>', '+ setSoundMuted(muted: bool): Promise<void>', '+ setMusicMuted(muted: bool): Promise<void>'], false, 'Facade'),
+  K('ISoundPlayer', 'l-audio', 'ISoundPlayer', 'interface', [], ['+ prepare(sounds: Set<String>): Promise<void>', '+ play(sound: String): Promise<void>', '+ loop(sound: String): Promise<void>', '+ stop(): Promise<void>', '+ setVolume(volume: double): Promise<void>'], true),
+  K('AudioFacade', 'l-audio', 'AudioFacade', '', ['- _music: ISoundPlayer', '- _effects: ISoundPlayer', '- _musicTrack: String'], ['+ startMusic(): Promise<void>', '+ prepareEffects(sounds: Set<String>): Promise<void>', '+ playEffect(sound: String): Promise<void>', '+ setSoundMuted(muted: bool): Promise<void>', '+ setMusicMuted(muted: bool): Promise<void>', '+ setSoundVolume(volume: int): Promise<void>', '+ setMusicVolume(volume: int): Promise<void>', '+ chooseMusic(track: String): Promise<void>'], false, 'Facade'),
   K('AudioEventListener', 'l-audio', 'AudioEventListener', '', ['+ defaultSounds: Map<String, String> {static}', '- _audio: AudioFacade', '- _sounds: Map<String, String>'], ['+ onEvent(event: GameEvent): void']),
   // ================================================================== l-aop: Aspects: logging, error handling and per-account routing around the use cases
   K('LoggingDecorator', 'l-aop', 'LoggingDecorator<TIn, TOut>', '', ['- _inner: Promise<Result<TOut, AppError>> Function', '- _logger: ILogger', '- _clock: IClock', '- _describeRequest: Optional<String Function(TIn request)>', '- _describeResponse: Optional<String Function(TOut response)>'], ['+ execute(request: TIn): Promise<Result<TOut, AppError>>'], false, 'Decorator'),
@@ -483,7 +565,7 @@ export const classes = [
   // ================================================================== a-driving: Driving ports and application error
   K('ICommandService', 'a-driving', 'ICommandService<TCommand, TResponse>', 'interface', [], ['+ execute(command: TCommand): Promise<Result<TResponse, AppError>>'], true),
   K('IQueryService', 'a-driving', 'IQueryService<TQuery, TResult>', 'interface', [], ['+ execute(query: TQuery): Promise<Result<TResult, AppError>>'], true),
-  K('AppError', 'a-driving', 'AppError', '', ['+ code: String', '+ message: String'], []),
+  K('AppError', 'a-driving', 'AppError', '', ['+ code: String', '+ message: String', '+ isRefusal: bool'], []),
   // ================================================================== a-driven-g: Driven ports · game, time, levels, settings, audio and logging
   K('IGameSessionRepository', 'a-driven-g', 'IGameSessionRepository<TCell, TMove, TState>', 'interface', [], ['+ save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>', '+ findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>', '+ delete(): Promise<Result<void, AppError>>'], true),
   K('IGameFactoryProvider', 'a-driven-g', 'IGameFactoryProvider<TCell, TMove, TState, TPiece>', 'interface', [], ['+ factoryFor(level: Optional<LevelId>): Promise<Result<GameVariantFactory<TCell, TMove, TState, TPiece>, AppError>>'], true),
@@ -491,7 +573,7 @@ export const classes = [
   K('ILogger', 'a-driven-g', 'ILogger', 'interface', [], ['+ info(message: String): void', '+ error(message: String, error: AppError): void'], true),
   K('ILevelRepository', 'a-driven-g', 'ILevelRepository', 'interface', [], ['+ levelsOf(gameId: GameId): Promise<Result<List<LevelRef>, AppError>>', '+ refreshFromRemote(gameId: GameId): Promise<Result<void, AppError>>'], true),
   K('ISettingsRepository', 'a-driven-g', 'ISettingsRepository', 'interface', [], ['+ load(): Promise<Result<UserSettings, AppError>>', '+ save(settings: UserSettings): Promise<Result<void, AppError>>'], true),
-  K('IAudioControl', 'a-driven-g', 'IAudioControl', 'interface', [], ['+ setSoundMuted(muted: bool): Promise<void>', '+ setMusicMuted(muted: bool): Promise<void>'], true),
+  K('IAudioControl', 'a-driven-g', 'IAudioControl', 'interface', [], ['+ setSoundMuted(muted: bool): Promise<void>', '+ setMusicMuted(muted: bool): Promise<void>', '+ setSoundVolume(volume: int): Promise<void>', '+ setMusicVolume(volume: int): Promise<void>', '+ chooseMusic(track: String): Promise<void>'], true),
   // ================================================================== a-driven-p: Driven ports · progress, leaderboard and account
   K('IProgressRepository', 'a-driven-p', 'IProgressRepository', 'interface', [], ['+ load(gameId: GameId): Promise<Result<PlayerProgress, AppError>>', '+ save(progress: PlayerProgress): Promise<Result<void, AppError>>', '+ delete(gameId: GameId): Promise<Result<void, AppError>>', '+ loadAll(): Promise<Result<List<PlayerProgress>, AppError>>'], true),
   K('IRemoteProgressGateway', 'a-driven-p', 'IRemoteProgressGateway', 'interface', [], ['+ pull(): Promise<Result<List<PlayerProgress>, AppError>>', '+ push(progress: List<PlayerProgress>): Promise<Result<void, AppError>>'], true),
@@ -506,6 +588,7 @@ export const classes = [
   K('RedoMoveUseCase', 'a-uc-game', 'RedoMoveUseCase<TCell, TMove, TState>', '', ['- _sessions: IGameSessionRepository<TCell, TMove, TState>', '- _clock: IClock', '+ unavailable: AppError {static}'], ['+ execute(command: RedoMove): Promise<Result<ActiveGameResponse<TState>, AppError>>']),
   K('SetPausedUseCase', 'a-uc-game', 'SetPausedUseCase<TCell, TMove, TState>', '', ['- _sessions: IGameSessionRepository<TCell, TMove, TState>', '- _clock: IClock'], ['+ execute(command: SetPaused): Promise<Result<ActiveGameResponse<TState>, AppError>>']),
   K('GetActiveGameUseCase', 'a-uc-game', 'GetActiveGameUseCase<TCell, TMove, TState>', '', ['- _sessions: IGameSessionRepository<TCell, TMove, TState>', '- _clock: IClock'], ['+ execute(query: GetActiveGame): Promise<Result<Optional<ActiveGameResponse<TState>>, AppError>>']),
+  K('CheckMovesUseCase', 'a-uc-game', 'CheckMovesUseCase<TCell, TMove, TState>', '', ['- _sessions: IGameSessionRepository<TCell, TMove, TState>'], ['+ execute(query: CheckMoves<TMove>): Promise<Result<List<bool>, AppError>>']),
   // ================================================================== a-uc-prog: Use cases · progress, leaderboard and levels
   K('SyncProgressUseCase', 'a-uc-prog', 'SyncProgressUseCase', '', ['- _local: IProgressRepository', '- _remote: IRemoteProgressGateway'], ['+ execute(command: SyncProgress): Promise<Result<void, AppError>>']),
   K('SyncLeaderboardUseCase', 'a-uc-prog', 'SyncLeaderboardUseCase', '', ['- _progress: IProgressRepository', '- _leaderboard: ILeaderboardGateway'], ['+ execute(command: SyncLeaderboard): Promise<Result<void, AppError>>']),
@@ -520,15 +603,19 @@ export const classes = [
   K('ChangeLanguageUseCase', 'a-uc-acc', 'ChangeLanguageUseCase', '', ['- _settings: ISettingsRepository'], ['+ execute(command: ChangeLanguage): Promise<Result<void, AppError>>']),
   K('SetSoundMutedUseCase', 'a-uc-acc', 'SetSoundMutedUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: SetSoundMuted): Promise<Result<void, AppError>>']),
   K('SetMusicMutedUseCase', 'a-uc-acc', 'SetMusicMutedUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: SetMusicMuted): Promise<Result<void, AppError>>']),
+  K('SetSoundVolumeUseCase', 'a-uc-acc', 'SetSoundVolumeUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: SetSoundVolume): Promise<Result<void, AppError>>']),
+  K('SetMusicVolumeUseCase', 'a-uc-acc', 'SetMusicVolumeUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: SetMusicVolume): Promise<Result<void, AppError>>']),
+  K('ChooseMusicUseCase', 'a-uc-acc', 'ChooseMusicUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: ChooseMusic): Promise<Result<void, AppError>>']),
+  K('ChooseThemeUseCase', 'a-uc-acc', 'ChooseThemeUseCase', '', ['- _settings: ISettingsRepository'], ['+ execute(command: ChooseTheme): Promise<Result<void, AppError>>']),
   K('GetUserSettingsUseCase', 'a-uc-acc', 'GetUserSettingsUseCase', '', ['- _settings: ISettingsRepository'], ['+ execute(query: GetUserSettings): Promise<Result<UserSettings, AppError>>']),
   // ================================================================== a-data: Messages and response models
-  K('Messages', 'a-data', 'Commands and queries', '', ['+ StartGame(level: Optional<LevelId>)', '+ ApplyMove<TMove>(move: TMove)', '+ UndoMove()', '+ RedoMove()', '+ SetPaused(paused: bool)', '+ GetActiveGame()', '+ SyncProgress()', '+ SyncLeaderboard()', '+ GetLeaderboard(gameId: GameId, level: Optional<LevelId>, limit: int)', '+ GetLevelSelection(gameId: GameId)', '+ ResetProgress(gameId: GameId)', '+ Login(email: String, password: String)', '+ Logout()', '+ RegisterUser(email: String, username: String, password: String)', '+ ChangeLanguage(language: Optional<String>)', '+ SetSoundMuted(muted: bool)', '+ SetMusicMuted(muted: bool)', '+ GetUserSettings()', '+ GetAuthStatus()'], [], false, 'Command', { names: ['StartGame', 'ApplyMove', 'UndoMove', 'RedoMove', 'SetPaused', 'GetActiveGame', 'SyncProgress', 'SyncLeaderboard', 'GetLeaderboard', 'GetLevelSelection', 'ResetProgress', 'Login', 'Logout', 'RegisterUser', 'ChangeLanguage', 'SetSoundMuted', 'SetMusicMuted', 'GetUserSettings', 'GetAuthStatus'] }),
-  K('ActiveGameResponse', 'a-data', 'ActiveGameResponse<TState>', '', ['+ levelId: Optional<LevelId>', '+ snapshot: GameSnapshot<TState>', '+ paused: bool', '+ playedTime: Optional<Duration>', '+ canUndo: bool', '+ canRedo: bool', '+ result: Optional<GameResult>'], []),
+  K('Messages', 'a-data', 'Commands and queries', '', ['+ StartGame(level: Optional<LevelId>)', '+ ApplyMove<TMove>(move: TMove)', '+ UndoMove()', '+ RedoMove()', '+ SetPaused(paused: bool)', '+ GetActiveGame()', '+ SyncProgress()', '+ SyncLeaderboard()', '+ GetLeaderboard(gameId: GameId, level: Optional<LevelId>, limit: int)', '+ GetLevelSelection(gameId: GameId)', '+ ResetProgress(gameId: GameId)', '+ Login(email: String, password: String)', '+ Logout()', '+ RegisterUser(email: String, username: String, password: String)', '+ ChangeLanguage(language: Optional<String>)', '+ SetSoundMuted(muted: bool)', '+ SetMusicMuted(muted: bool)', '+ SetSoundVolume(volume: int)', '+ SetMusicVolume(volume: int)', '+ ChooseMusic(track: String)', '+ ChooseTheme(theme: String)', '+ GetUserSettings()', '+ GetAuthStatus()', '+ CheckMoves<TMove>(moves: List<TMove>)'], [], false, 'Command', { names: ['StartGame', 'ApplyMove', 'UndoMove', 'RedoMove', 'SetPaused', 'GetActiveGame', 'SyncProgress', 'SyncLeaderboard', 'GetLeaderboard', 'GetLevelSelection', 'ResetProgress', 'Login', 'Logout', 'RegisterUser', 'ChangeLanguage', 'SetSoundMuted', 'SetMusicMuted', 'SetSoundVolume', 'SetMusicVolume', 'ChooseMusic', 'ChooseTheme', 'GetUserSettings', 'GetAuthStatus', 'CheckMoves'] }),
+  K('ActiveGameResponse', 'a-data', 'ActiveGameResponse<TState>', '', ['+ levelId: Optional<LevelId>', '+ snapshot: GameSnapshot<TState>', '+ paused: bool', '+ playedTime: Optional<Duration>', '+ canUndo: bool', '+ canRedo: bool', '+ result: Optional<GameResult>', '+ events: List<GameEvent>'], []),
   K('LevelSlot', 'a-data', 'LevelSlot', '', ['+ levelId: LevelId', '+ order: int', '+ unlocked: bool', '+ completed: bool', '+ stars: int'], []),
   K('LevelRef', 'a-data', 'LevelRef', '', ['+ levelId: LevelId', '+ order: int'], []),
   K('LeaderboardEntry', 'a-data', 'LeaderboardEntry', '', ['+ rank: int', '+ player: String', '+ score: int'], []),
   K('AuthTokens', 'a-data', 'AuthTokens', '', ['+ accessToken: String', '+ refreshToken: String'], []),
-  K('UserSettings', 'a-data', 'UserSettings', '', ['+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool'], ['+ withLanguage(language: Optional<String>): UserSettings', '+ withSoundMuted(muted: bool): UserSettings', '+ withMusicMuted(muted: bool): UserSettings']),
+  K('UserSettings', 'a-data', 'UserSettings', '', ['+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool', '+ soundVolume: int', '+ musicVolume: int', '+ musicTrack: String', '+ theme: String'], ['+ withLanguage(language: Optional<String>): UserSettings', '+ withSoundMuted(muted: bool): UserSettings', '+ withMusicMuted(muted: bool): UserSettings', '+ withSoundVolume(volume: int): UserSettings', '+ withMusicVolume(volume: int): UserSettings', '+ withMusicTrack(track: String): UserSettings', '+ withTheme(theme: String): UserSettings']),
   // ================================================================== v-fact: Variants · factories
   K('HexaLinesFactory', 'v-fact', 'HexaLinesFactory', '', ['+ id: GameId {static}', '- _catalog: List<Piece>', '- _scoring: IScoringPolicy<LinesState>'], ['+ standardCatalog(): List<Piece> {static}', '+ gameId(): GameId', '+ levelId(): Optional<LevelId>', '+ capabilities(): VariantCapabilities', '# createShape(): HexagonShape', '# createPieceSource(random: IRandomSource): RandomPieceSource<ColoredPiece>', '# createRules(shape: IBoardShape, pieces: IPieceSource<ColoredPiece>, random: IRandomSource): LinesRules', '# createScoring(): IScoringPolicy<LinesState>']),
   K('HexaFitFactory', 'v-fact', 'HexaFitFactory', '', ['+ id: GameId {static}', '- _level: FitLevel'], ['+ gameId(): GameId', '+ levelId(): Optional<LevelId>', '+ capabilities(): VariantCapabilities', '# createShape(): FigureShape', '# createPieceSource(random: IRandomSource): FixedPieceSource<FitPiece>', '# createRules(shape: IBoardShape, pieces: IPieceSource<FitPiece>, random: IRandomSource): FitRules', '# createScoring(): FitScoring', '# createStarRating(): Optional<IStarRating>']),
@@ -572,19 +659,21 @@ export const classes = [
   K('SortLevelBuilder', 'v-cells', 'SortLevelBuilder', '', ['- _id: LevelId'], ['+ withRadius(radius: int): SortLevelBuilder', '+ withGoals(goals: int): SortLevelBuilder', '+ withColors(colors: List<TileColor>): SortLevelBuilder'], false, 'Builder'),
   K('InvalidLevel', 'v-cells', 'InvalidLevel', '', ['+ message: String'], []),
   // ================================================================== v-events: Variants · events
-  K('PiecePlaced', 'v-events', 'PiecePlaced', '', ['+ cells: int'], ['+ name(): String']),
+  K('PiecePlaced', 'v-events', 'PiecePlaced', '', ['+ cells: int', '+ at: List<HexCoord>', '+ color: Optional<TileColor>'], ['+ name(): String']),
   K('LineCleared', 'v-events', 'LineCleared', '', ['+ lines: List<HexLine>', '+ clearedCells: int'], ['+ name(): String']),
   K('FitPiecePlaced', 'v-events', 'FitPiecePlaced', '', ['+ piece: PieceId'], ['+ name(): String']),
   K('FitPieceRemoved', 'v-events', 'FitPieceRemoved', '', ['+ piece: PieceId'], ['+ name(): String']),
+  K('FitPieceTurned', 'v-events', 'FitPieceTurned', '', ['+ piece: PieceId'], ['+ name(): String']),
   K('StackPlaced', 'v-events', 'StackPlaced', '', ['+ at: HexCoord'], ['+ name(): String']),
   K('StackMerged', 'v-events', 'StackMerged', '', ['+ from: HexCoord', '+ into: HexCoord', '+ color: TileColor', '+ count: int'], ['+ name(): String']),
   K('StackCompleted', 'v-events', 'StackCompleted', '', ['+ at: HexCoord', '+ color: TileColor'], ['+ name(): String']),
   K('TileMerged', 'v-events', 'TileMerged', '', ['+ at: HexCoord', '+ value: int'], ['+ name(): String']),
   K('TileSpawned', 'v-events', 'TileSpawned', '', ['+ at: HexCoord', '+ value: int'], ['+ name(): String']),
+  K('TilesSlid', 'v-events', 'TilesSlid', '', ['+ moves: List<CellSlide>'], ['+ name(): String']),
   // ================================================================== e-contracts: Engine · contracts that each variant implements or extends
   K('GameVariantFactory', 'e-contracts', 'GameVariantFactory<TCell extends Object, TMove, TState extends IGameState<TCell>, TPiece extends Object>', 'abstract', [], ['+ createSession(seed: int, startedAt: DateTime): GameSession<TCell, TMove, TState>', '+ restoreSession(seed: int, snapshot: GameSnapshot<TState>, played: Duration): GameSession<TCell, TMove, TState>', '+ gameId(): GameId {abstract}', '+ levelId(): Optional<LevelId> {abstract}', '+ capabilities(): VariantCapabilities {abstract}', '# createShape(): IBoardShape {abstract}', '# createPieceSource(random: IRandomSource): IPieceSource<TPiece> {abstract}', '# createRules(shape: IBoardShape, pieces: IPieceSource<TPiece>, random: IRandomSource): IGameRules<TCell, TMove, TState> {abstract}', '# createScoring(): IScoringPolicy<TState> {abstract}', '# createStarRating(): Optional<IStarRating>'], false, 'Abstract Factory'),
-  K('IGameRules', 'e-contracts', 'IGameRules<TCell extends Object, TMove, TState extends IGameState<TCell>>', 'interface', [], ['+ initialState(): TState', '+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>']),
-  K('GameRulesTemplate', 'e-contracts', 'GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>', 'abstract', [], ['+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>', '# validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}', '# apply(state: TState, move: TMove, elapsed: Duration): StateChange<TState> {abstract}', '# resolve(state: TState): StateChange<TState>', '# evaluate(state: TState): GameOutcome {abstract}'], false, 'Template Method'),
+  K('IGameRules', 'e-contracts', 'IGameRules<TCell extends Object, TMove, TState extends IGameState<TCell>>', 'interface', [], ['+ initialState(): TState', '+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>', '+ check(state: TState, move: TMove): Result<void, RejectionReason>']),
+  K('GameRulesTemplate', 'e-contracts', 'GameRulesTemplate<TCell extends Object, TMove, TState extends IGameState<TCell>>', 'abstract', [], ['+ playTurn(state: TState, move: TMove, elapsed: Duration): Result<ResolvedTurn<TState>, RejectionReason>', '+ check(state: TState, move: TMove): Result<void, RejectionReason>', '# validate(state: TState, move: TMove): Result<void, RejectionReason> {abstract}', '# apply(state: TState, move: TMove, elapsed: Duration): StateChange<TState> {abstract}', '# resolve(state: TState): StateChange<TState>', '# evaluate(state: TState): GameOutcome {abstract}'], false, 'Template Method'),
   K('IGameState', 'e-contracts', 'IGameState<TCell extends Object>', 'interface', [], ['+ board(): HexBoard<TCell>']),
   K('IScoringPolicy', 'e-contracts', 'IScoringPolicy<TState>', 'interface', [], ['+ score(before: TState, after: TState, events: List<GameEvent>, stats: PlayStats): Score'], false, 'Strategy'),
   K('IStarRating', 'e-contracts', 'IStarRating', 'interface', [], ['+ rate(score: Score): int'], false, 'Strategy'),
@@ -608,8 +697,8 @@ export const classes = [
   K('FixedPieceSource', 'e-reuse', 'FixedPieceSource<TPiece extends Object>', '', ['- _pieces: List<TPiece>'], ['+ isExhausted(): bool', '+ next(): Optional<TPiece>']),
   K('SeededRandomSource', 'e-reuse', 'SeededRandomSource', '', [], ['+ nextInt(maxExclusive: int): int', '+ seed(): int']),
   // ================================================================== e-session: Engine · the game being played
-  K('GameSession', 'e-session', 'GameSession<TCell extends Object, TMove, TState extends IGameState<TCell>>', '', ['+ nothingToUndo: RejectionReason {static}', '+ nothingToRedo: RejectionReason {static}', '+ noUndosLeft: RejectionReason {static}', '- _gameId: GameId', '- _levelId: Optional<LevelId>', '- _engine: GameEngine<TCell, TMove, TState>', '- _random: IRandomSeeded', '- _starRating: Optional<IStarRating>', '- _current: GameSnapshot<TState>', '- _phase: ISessionPhase', '- _history: Optional<MoveHistory<TMove, TState>>', '- _undoable: Optional<IUndoable>', '- _redoable: Optional<IRedoable>', '- _timed: Optional<ITimed>', '- _result: Optional<GameResult>'], ['+ levelId(): Optional<LevelId>', '+ current(): GameSnapshot<TState>', '+ play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>', '+ pause(at: DateTime): Result<void, RejectionReason>', '+ resume(at: DateTime): Result<void, RejectionReason>', '+ isPaused(): bool', '+ undoable(): Optional<IUndoable>', '+ redoable(): Optional<IRedoable>', '+ timed(): Optional<ITimed>', '+ result(): Optional<GameResult>', '+ seedToContinue(): int', '+ addListener(listener: IGameEventListener): void']),
-  K('GameEngine', 'e-session', 'GameEngine<TCell extends Object, TMove, TState extends IGameState<TCell>>', '', ['- _rules: IGameRules<TCell, TMove, TState>', '- _scoring: IScoringPolicy<TState>', '- _listeners: List<IGameEventListener>'], ['+ start(): GameSnapshot<TState>', '+ play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>', '+ addListener(listener: IGameEventListener): void']),
+  K('GameSession', 'e-session', 'GameSession<TCell extends Object, TMove, TState extends IGameState<TCell>>', '', ['+ nothingToUndo: RejectionReason {static}', '+ nothingToRedo: RejectionReason {static}', '+ noUndosLeft: RejectionReason {static}', '- _gameId: GameId', '- _levelId: Optional<LevelId>', '- _engine: GameEngine<TCell, TMove, TState>', '- _random: IRandomSeeded', '- _starRating: Optional<IStarRating>', '- _current: GameSnapshot<TState>', '- _phase: ISessionPhase', '- _history: Optional<MoveHistory<TMove, TState>>', '- _undoable: Optional<IUndoable>', '- _redoable: Optional<IRedoable>', '- _timed: Optional<ITimed>', '- _result: Optional<GameResult>'], ['+ levelId(): Optional<LevelId>', '+ current(): GameSnapshot<TState>', '+ play(move: TMove, at: DateTime): Result<PlayedTurn<TState>, RejectionReason>', '+ check(move: TMove): Result<void, RejectionReason>', '+ pause(at: DateTime): Result<void, RejectionReason>', '+ resume(at: DateTime): Result<void, RejectionReason>', '+ isPaused(): bool', '+ undoable(): Optional<IUndoable>', '+ redoable(): Optional<IRedoable>', '+ timed(): Optional<ITimed>', '+ result(): Optional<GameResult>', '+ seedToContinue(): int', '+ addListener(listener: IGameEventListener): void']),
+  K('GameEngine', 'e-session', 'GameEngine<TCell extends Object, TMove, TState extends IGameState<TCell>>', '', ['- _rules: IGameRules<TCell, TMove, TState>', '- _scoring: IScoringPolicy<TState>', '- _listeners: List<IGameEventListener>'], ['+ start(): GameSnapshot<TState>', '+ play(current: GameSnapshot<TState>, move: TMove, elapsed: Duration): Result<PlayedTurn<TState>, RejectionReason>', '+ check(current: GameSnapshot<TState>, move: TMove): Result<void, RejectionReason>', '+ addListener(listener: IGameEventListener): void']),
   K('VariantCapabilities', 'e-session', 'VariantCapabilities', '', ['+ undo: Optional<UndoPolicy>', '+ redo: bool', '+ timed: bool'], []),
   K('MoveHistory', 'e-session', 'MoveHistory<TMove, TState>', '', ['- _policy: UndoPolicy', '- _done: List<MoveRecord<TMove, TState>>', '- _undone: List<MoveRecord<TMove, TState>>'], ['+ record(record: MoveRecord<TMove, TState>): void', '+ canUndo(): bool', '+ canRedo(): bool', '+ undo(): Optional<GameSnapshot<TState>>', '+ redo(): Optional<GameSnapshot<TState>>']),
   K('MoveRecord', 'e-session', 'MoveRecord<TMove, TState>', '', ['+ move: TMove', '+ before: GameSnapshot<TState>', '+ after: GameSnapshot<TState>'], []),
@@ -656,7 +745,8 @@ export const classes = [
   K('Piece', 'b-geo', 'Piece', '', ['- _offsets: Set<HexCoord>'], ['+ rotated60(steps: int): Piece', '+ placedAt(anchor: HexCoord): List<HexCoord>']),
   // ================================================================== b-help: Reusable board helpers
   K('MergeSlider', 'b-help', 'MergeSlider<TCell extends IMergeable<TCell>>', '', [], ['+ slide(board: HexBoard<TCell>, direction: HexDirection): SlideOutcome<TCell>']),
-  K('SlideOutcome', 'b-help', 'SlideOutcome<TCell extends Object>', '', ['+ board: HexBoard<TCell>', '+ merges: List<CellMerge<TCell>>', '+ changed: bool'], []),
+  K('SlideOutcome', 'b-help', 'SlideOutcome<TCell extends Object>', '', ['+ board: HexBoard<TCell>', '+ merges: List<CellMerge<TCell>>', '+ moves: List<CellSlide>', '+ changed: bool'], []),
+  K('CellSlide', 'b-help', 'CellSlide', '', ['+ from: HexCoord', '+ to: HexCoord'], []),
   K('CellMerge', 'b-help', 'CellMerge<TCell extends Object>', '', ['+ at: HexCoord', '+ cell: TCell'], []),
   K('RandomEmptyCellPicker', 'b-help', 'RandomEmptyCellPicker', '', [], ['+ pick(board: HexBoard<TCell>, random: IRandomSource): Optional<HexCoord>']),
 ];
@@ -668,7 +758,9 @@ export const rels = [
   ['PreferencesKeyValueStore', 'impl', 'IKeyValueStore'],
   ['SecureStorageKeyValueStore', 'impl', 'ISecureKeyValueStore'],
   ['BundleAssetReader', 'impl', 'IAssetReader'],
-  ['AudioplayersBackend', 'impl', 'AudioBackend'],
+  ['AudioplayersBackend', 'impl', 'LoopBackend'],
+  ['LoopBackend', 'impl', 'AudioBackend'],
+  ['SeamlessMusic', 'impl', 'AudioBackend'],
   ['PluginSoundPlayer', 'impl', 'ISoundPlayer'],
   ['PluginSoundPlayer', 'impl', 'PausableSound'],
   ['SystemClock', 'impl', 'IClock'],
@@ -819,7 +911,9 @@ export const rels = [
   ['GameScreen', 'uses', 'GameLaunch'],
   ['HexBoardPainter', 'aggr', 'HexaTheme', '', '1'],
   ['HexBoardPainter', 'aggr', 'HexLayout', '', '1'],
-  ['HexBoardPainter', 'aggr', 'CellPalette', '', '1'],
+  ['HexBoardPainter', 'aggr', 'CellPainter', '', '1'],
+  ['CellPainter', 'aggr', 'CellPalette', '', '1'],
+  ['CellPainter', 'aggr', 'HexaTheme', '', '1'],
   ['CellPalette', 'aggr', 'HexaTheme', '', '1'],
   ['ObservedBuilder', 'uses', 'IObservable'],
   ['PluginSoundPlayer', 'uses', 'AudioBackend'],
@@ -1153,7 +1247,7 @@ export const rels = [
   ['HomeScreen', 'uses', 'VariantCard'],
   ['HexBoardView', 'uses', 'HexBoardPainter', 'creates'],
   ['HexBoardPainter', 'uses', 'HexLayout'],
-  ['HexBoardPainter', 'uses', 'CellPalette'],
+  ['HexBoardPainter', 'uses', 'CellPose'],
   ['HexBoardPainter', 'uses', 'BoardView'],
   ['CellPalette', 'uses', 'HexaTheme'],
   ['AppNavigator', 'uses', 'AppDependencies'],
@@ -1166,4 +1260,99 @@ export const rels = [
   ['VariantCard', 'uses', 'VariantCardView'],
   ['AppDependencies', 'uses', 'VariantCatalog'],
   ['AppDependencies', 'uses', 'HomeViewModel'],
+  // turn animation: events of a turn -> mapper (Strategy) -> TurnAnimation -> screen
+  ['LinesTurnAnimations', 'impl', 'ITurnAnimationMapper', '«bind» <LinesState>'],
+  ['FitTurnAnimations', 'impl', 'ITurnAnimationMapper', '«bind» <FitState>'],
+  ['SortTurnAnimations', 'impl', 'ITurnAnimationMapper', '«bind» <SortState>'],
+  ['MergeTurnAnimations', 'impl', 'ITurnAnimationMapper', '«bind» <MergeState>'],
+  ['NoTurnAnimations', 'impl', 'ITurnAnimationMapper'],
+  ['LinesTurnAnimations', 'uses', 'BoardViewMapper'],
+  ['FitTurnAnimations', 'uses', 'BoardViewMapper'],
+  ['SortTurnAnimations', 'uses', 'BoardViewMapper'],
+  ['MergeTurnAnimations', 'uses', 'BoardViewMapper'],
+  ['IVariantModule', 'uses', 'ITurnAnimationMapper', 'creates'],
+  ['ITurnAnimationMapper', 'uses', 'TurnAnimation', 'creates'],
+  ['ITurnAnimationMapper', 'uses', 'GameEvent'],
+  ['PlayableVariant', 'uses', 'ITurnAnimationMapper'],
+  ['GameViewModel', 'uses', 'ITurnAnimationMapper'],
+  ['ActiveGameResponse', 'aggr', 'GameEvent', '', '0..*'],
+  ['GameScreenState', 'aggr', 'TurnAnimation', '', '0..1'],
+  ['TurnAnimation', 'comp', 'LookChange', '', '0..*'],
+  ['TurnAnimation', 'comp', 'Flight', '', '0..*'],
+  ['TurnAnimation', 'comp', 'CellEffect', '', '0..*'],
+  ['TurnAnimation', 'comp', 'SoundCue', '', '0..*'],
+  ['TurnAnimation', 'aggr', 'PointsSpot', '', '0..1'],
+  ['LookChange', 'aggr', 'CellView', '', '1'],
+  ['Flight', 'aggr', 'CellView', '', '1'],
+  ['Flight', 'uses', 'FlightPath'],
+  ['CellEffect', 'uses', 'CellMotion'],
+  ['SoundCue', 'uses', 'Buzz'],
+  ['SlideOutcome', 'comp', 'CellSlide', '', '0..*'],
+  ['CellSlide', 'uses', 'HexCoord'],
+  ['MergeSlider', 'uses', 'CellSlide', 'creates'],
+  ['FitPieceTurned', 'ext', 'GameEvent'],
+  ['FitPieceTurned', 'aggr', 'PieceId', '', '1'],
+  ['TilesSlid', 'ext', 'GameEvent'],
+  ['TilesSlid', 'comp', 'CellSlide', '', '0..*'],
+  ['HexBoardView', 'uses', 'TurnAnimator', 'creates'],
+  ['TurnAnimator', 'uses', 'TurnAnimatorState', 'creates'],
+  ['TurnAnimator', 'uses', 'AnimatedBoardPainter', 'creates'],
+  ['TurnAnimator', 'uses', 'EndingBoardPainter', 'creates'],
+  ['TurnAnimator', 'uses', 'HexBoardPainter', 'creates'],
+  ['TurnAnimator', 'uses', 'FloatingPoints', 'creates'],
+  ['TurnAnimator', 'aggr', 'BoardEnding', '', '0..1'],
+  ['TurnAnimator', 'uses', 'TurnAnimation'],
+  ['TurnAnimator', 'uses', 'SoundCue'],
+  ['AnimatedBoardPainter', 'aggr', 'CellPainter', '', '1'],
+  ['AnimatedBoardPainter', 'aggr', 'HexaTheme', '', '1'],
+  ['AnimatedBoardPainter', 'aggr', 'HexLayout', '', '1'],
+  ['AnimatedBoardPainter', 'uses', 'TurnAnimation'],
+  ['AnimatedBoardPainter', 'uses', 'HexBoardPainter'],
+  ['EndingBoardPainter', 'aggr', 'BoardEnding', '', '1'],
+  ['EndingBoardPainter', 'aggr', 'HexaTheme', '', '1'],
+  ['EndingBoardPainter', 'uses', 'HexBoardPainter'],
+  ['CellPainter', 'uses', 'CellPose'],
+  ['CellPainter', 'uses', 'CellFinish'],
+  ['GameScreen', 'uses', 'EndMoment'],
+  ['GameScreen', 'uses', 'EndMomentLayer', 'creates'],
+  ['GameScreen', 'uses', 'AlertLayer'],
+  ['EndMomentLayer', 'aggr', 'EndMoment', '', '1'],
+  // alert cards, texture and themes
+  ['AlertLayer', 'uses', 'AlertLayerState', 'creates'],
+  ['AlertLayerState', 'uses', 'AlertKind'],
+  ['AppNavigator', 'uses', 'AlertLayerState'],
+  ['HexaBlockApp', 'uses', 'AlertLayer', 'creates'],
+  ['HexaBlockApp', 'uses', 'TextureLayer', 'creates'],
+  ['HexaBlockApp', 'aggr', 'HexaTheme', '', '1'],
+  ['TextureLayer', 'uses', 'HexaTheme'],
+  ['HexaTheme', 'aggr', 'CellFinish', '', '2'],
+  ['HexaTheme', 'aggr', 'BoardCues', '', '1'],
+  ['HexaTheme', 'aggr', 'SurfaceTexture', '', '1'],
+  // move check: the screen asks the rules, without playing
+  ['GameViewModel', 'aggr', 'GestureCheck', '', '1'],
+  ['GestureCheck', 'uses', 'IQueryService'],
+  ['GestureCheck', 'uses', 'IGestureToMoveMapper'],
+  ['GestureCheck', 'uses', 'AllowedGestures', 'creates'],
+  ['GameScreenState', 'aggr', 'AllowedGestures', '', '1'],
+  ['AllowedGestures', 'aggr', 'BoardGesture', '', '0..*'],
+  ['AllowedGestures', 'uses', 'GestureAnswer'],
+  ['CheckMovesUseCase', 'impl', 'IQueryService', '@hidden'],
+  ['CheckMovesUseCase', 'uses', 'IGameSessionRepository'],
+  // volumes, music track and theme settings
+  ['SetSoundVolumeUseCase', 'impl', 'ICommandService', '@hidden'],
+  ['SetSoundVolumeUseCase', 'uses', 'ISettingsRepository'],
+  ['SetSoundVolumeUseCase', 'uses', 'IAudioControl'],
+  ['SetMusicVolumeUseCase', 'impl', 'ICommandService', '@hidden'],
+  ['SetMusicVolumeUseCase', 'uses', 'ISettingsRepository'],
+  ['SetMusicVolumeUseCase', 'uses', 'IAudioControl'],
+  ['ChooseMusicUseCase', 'impl', 'ICommandService', '@hidden'],
+  ['ChooseMusicUseCase', 'uses', 'ISettingsRepository'],
+  ['ChooseMusicUseCase', 'uses', 'IAudioControl'],
+  ['ChooseThemeUseCase', 'impl', 'ICommandService', '@hidden'],
+  ['ChooseThemeUseCase', 'uses', 'ISettingsRepository'],
+  // music
+  ['PluginSoundPlayer', 'uses', 'MusicTracks'],
+  ['MusicTracks', 'comp', 'MusicTrack', '', '1..*'],
+  ['SeamlessMusic', 'aggr', 'LoopBackend', '', '0..2'],
+  ['LoopBackend', 'uses', 'LoopProgress'],
 ];

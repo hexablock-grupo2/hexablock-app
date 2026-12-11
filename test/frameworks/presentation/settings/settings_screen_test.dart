@@ -551,6 +551,7 @@ void main() {
       // Assert
       expect(setup.reset.calls.single.gameId, const GameId('hexa-sort'));
       expect(find.text('Progress reset.'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
 
     testWidgets('should_show_the_error_when_the_reset_fails', (tester) async {

@@ -361,13 +361,18 @@ void main() {
       await rig.open();
       await hexaLines.start(rig);
       await rig.placeFirstPiece(0, 0);
+      final before = rig.heardEffects.length;
 
       // Act
       await rig.placeFirstPiece(0, 0);
 
       // Assert
       expect(rig.game.moves, 1);
-      expect(rig.heardEffects.last, 'rejected.wav');
+      // The refused move and its card: the file that loads first sounds first.
+      expect(
+        rig.heardEffects.skip(before),
+        unorderedEquals(['rejected.wav', 'warn.wav']),
+      );
     });
   });
 }

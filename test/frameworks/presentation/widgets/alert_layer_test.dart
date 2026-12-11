@@ -40,6 +40,38 @@ void main() {
     expect(find.byKey(AlertLayer.cardKey), findsOneWidget);
   });
 
+  for (final (kind, sounds, warns) in [
+    (AlertKind.warning, [AlertLayer.warningSound], true),
+    (AlertKind.information, <String>[], false),
+  ]) {
+    testWidgets('should_look_and_sound_like_its_kind_when_it_is_${kind.name}', (
+      tester,
+    ) async {
+      // Arrange
+      final heard = <String>[];
+      final key = GlobalKey<AlertLayerState>();
+      await tester.pumpWidget(
+        HexaBlockApp(
+          alertKey: key,
+          playSound: heard.add,
+          home: const Scaffold(),
+        ),
+      );
+
+      // Act
+      key.currentState!.show('News.', kind: kind);
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(heard, sounds);
+      expect(find.text('!'), warns ? findsOneWidget : findsNothing);
+      expect(
+        find.byIcon(Icons.check_rounded),
+        warns ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('should_hide_the_card_when_its_time_is_over', (tester) async {
     // Arrange
     final key = await _pump(tester);

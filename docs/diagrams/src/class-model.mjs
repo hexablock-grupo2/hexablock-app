@@ -12,10 +12,9 @@
 //          extra: { names: classes the box stands for, pending: true while the box still has to be checked }
 // rels   : [source, type, target, label?, multiplicity?]
 //          type = impl | ext | uses | aggr | comp, written "dependant -> dependency".
-// views  : one SVG per view (a list of groups). A class that a view refers to but does not own
-//          is drawn as a dashed box that names the sheet where it is defined.
+// views  : the unified class diagram layout (all groups ordered across the 4 Clean Architecture layers).
 
-export const title = 'HexaBlock Suite (client) · Class diagram';
+export const title = 'HexaBlock Suite (client) · Unified Class Diagram';
 export const bands = {
   C4: { title: 'Layer 4 · Frameworks & Drivers', pkg: 'lib/frameworks/ (Flutter) · composition root', fill: '#F4F5F7', stroke: '#8A93A2', head: '#D5DAE1' },
   C3: { title: 'Layer 3 · Interface Adapters', pkg: 'packages/hexa_adapters (pure Dart)', fill: '#ECF3FC', stroke: '#6E9BD3', head: '#C4DAF5' },
@@ -31,257 +30,35 @@ export const notes = [
 export const omitted = {
   'generated localization classes': ['AppLocalizations', 'AppLocalizationsEn', 'AppLocalizationsEs'],
   'small widgets and placeholders': ['EmptyView', 'ErrorView', 'LoadingView', 'HexaAppBar', 'SectionLabel', 'StarRow', 'RedrawOnResume'],
-  'internal helpers of layer 4': ['LogSink', 'CellMark', 'HexagonPainter', 'ConfettiPainter', 'BlockDigits', 'CellImages'],
+  'internal helpers of layer 4': ['LogSink', 'CellMark', 'HexagonPainter', 'ConfettiPainter', 'BlockDigits', 'CellImages', 'HexaThemeIds'],
 };
 
 export const views = [
   {
-    id: 'shell',
-    short: 'shell',
-    label: 'L4 · Shell and screens',
-    title: 'Layer 4: app shell, screens, layers and themes',
-    subtitle: 'lib/frameworks: Flutter widgets. They talk to view models only. Layers 1 to 3 appear as dashed boxes. The game screen is on the next sheet.',
+    id: 'diagram',
+    short: 'diagram',
+    label: 'Class Diagram',
+    title: 'Complete Architecture & Classes (Layers 1–4)',
+    subtitle: 'All classes of HexaBlock Suite organized top-to-bottom across Layer 4 (Flutter shell/screens/theme/drivers), Layer 3 (hexa_adapters), Layer 2 (hexa_application), and Layer 1 (hexa_variants & hexa_engine).',
+    maxWidth: 4200,
+    layout: {
+      'elk.layered.thoroughness': '3',
+      'elk.layered.crossingMinimization.greedySwitch.type': 'OFF',
+      'elk.layered.nodePlacement.strategy': 'LINEAR_SEGMENTS',
+      'elk.layered.mergeEdges': 'true',
+      'elk.randomSeed': '1',
+    },
     groups: [
-      'f-nav',
-      'f-screens',
-      'f-ui',
-      'f-layers',
-      'f-theme'
+      'f-nav', 'f-screens', 'f-ui', 'f-game', 'f-anim', 'f-drag', 'f-hint', 'f-layers', 'f-theme', 'f-drv', 'f-music', 'f-root',
+      'p-contracts', 'p-vm', 'p-catalog', 'p-modules', 'p-mappers', 'p-help', 'w-board', 'w-anim', 'w-hint', 'w-panel', 'w-screens', 'w-forms', 'd-store', 'd-repo', 'd-auth', 'd-ser', 'd-dto', 's-client', 's-gw', 's-sub', 's-lvl', 'l-src', 'l-read', 'l-audio', 'l-aop',
+      'a-driving', 'a-driven-g', 'a-driven-p', 'a-uc-game', 'a-uc-prog', 'a-uc-acc', 'a-data',
+      'v-fact', 'v-rules', 'v-score', 'v-state', 'v-cells', 'v-events', 'e-contracts', 'e-capab', 'e-reuse', 'e-session', 'e-phase', 'e-turn', 'b-board', 'b-geo', 'b-help',
     ],
     notes: [
-      'Themes are data: HexaTheme holds every colour and finish, and the painters read it without asking which theme is on. A new theme is one more entry in hexaThemes.'
-    ]
-  },
-  {
-    id: 'play',
-    short: 'play',
-    label: 'L4 · Playing a game',
-    title: 'Layer 4: the game screen, turn animation, carrying a piece and hints',
-    subtitle: 'lib/frameworks/presentation/game and rendering: what the player sees and touches while a game runs. The same classes serve the four games.',
-    groups: [
-      'f-game',
-      'f-anim',
-      'f-drag',
-      'f-hint'
+      'Themes are data: HexaTheme holds every colour and finish, and the painters read it without asking which theme is on. A new theme is one entry in hexaThemes plus its ARB labels and optional unlock rule.',
+      'Every use case implements ICommandService or IQueryService; those uniform realization arrows are omitted from the drawing for readability (verified in the model check).',
     ],
-    notes: [
-      'A turn is played by TurnAnimator: it draws the board before the turn with the steps of the TurnAnimation on top, and at the end the real board.',
-      'A piece is carried by PieceDrag: it follows the finger above it, at the size of the board. Landing asks the move answer in GameScreenState.allowed whether the piece fits where its cells are, and OutlinePainter shows the answer: a solid line when it fits, a dashed one when it does not.',
-      'A player who is stuck gets a hint: after a quiet time IdleHintController asks GameViewModel.idleHint() (layer 3) and the board, the tray item and the turn buttons draw the IdleHint they read from IdleHintScope. Any touch hides it.'
-    ]
   },
-  {
-    id: 'drivers',
-    short: 'drivers',
-    label: 'L4 · Drivers and root',
-    title: 'Layer 4: platform drivers and the composition root',
-    subtitle: 'lib/frameworks: the classes that implement the ports of layers 2 and 3 with Flutter plugins, and the one place that builds everything.',
-    groups: [
-      'f-drv',
-      'f-music',
-      'f-root'
-    ],
-    notes: [
-      'SeamlessMusic plays a track on one player. Near its end, or when the track changes, the next loop starts on a new player and both are heard while one fades out.'
-    ]
-  },
-  {
-    id: 'presentation',
-    short: 'presentation',
-    label: 'L3 · Presentation',
-    title: 'Layer 3: view models, catalog and variant contracts',
-    subtitle: 'packages/hexa_adapters: what the screens talk to. Pure Dart: no Flutter import. The view values it hands out are on the View values sheet.',
-    layout: { 'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX', 'elk.layered.mergeEdges': 'true', 'elk.randomSeed': '1' },
-    groups: [
-      'p-contracts',
-      'p-vm',
-      'p-catalog'
-    ],
-    notes: [
-      'Move check: after each turn GameViewModel asks GestureCheck, which sends CheckMoves to the game (layer 2) and keeps the answer in GameScreenState.allowed. Nothing is played.'
-    ]
-  },
-  {
-    id: 'modules',
-    short: 'modules',
-    label: 'L3 · Variant modules',
-    title: 'Layer 3: variant modules and mappers',
-    subtitle: 'packages/hexa_adapters: each variant ships one module that supplies its factory, mappers, serializer and submission. One line in layer 4 registers it; its texts and the rest are listed in docs/EXTENSIBILITY.md.',
-    groups: [
-      'p-modules',
-      'p-mappers',
-      'p-help'
-    ],
-    notes: [
-      'Each module supplies its game\'s ITurnAnimationMapper through animations(): it turns the events of a turn into a TurnAnimation. A game without animations answers NoTurnAnimations.',
-      'hints() gives the game\'s IIdleHintMapper: from the gestures the game allows it picks what to suggest to a player who is stuck (an IdleHint). A game without a hint answers NoIdleHint.'
-    ]
-  },
-  {
-    id: 'views',
-    short: 'views',
-    label: 'L3 · View values',
-    title: 'Layer 3: view values',
-    subtitle: 'packages/hexa_adapters: immutable values that the view models give to the screens and receive from them. No behaviour.',
-    groups: [
-      'w-board',
-      'w-anim',
-      'w-hint',
-      'w-panel',
-      'w-screens',
-      'w-forms'
-    ],
-    notes: [
-      'A TurnAnimation is plain data (times in milliseconds). It never holds the state of the game, so the screen can drop it at any time and show the real board.',
-      'An IdleHint is plain data too: a tray item to shake, cells to light, swipes to point at. The hint mappers read the gestures the game said it would allow, so they do not decide which moves are legal.'
-    ]
-  },
-  {
-    id: 'storage',
-    short: 'storage',
-    label: 'L3 · Storage',
-    title: 'Layer 3: key-value storage and repositories',
-    subtitle: 'packages/hexa_adapters: repositories save through IKeyValueStore, which layer 4 implements. Progress and tokens belong to an account.',
-    groups: [
-      'd-store',
-      'd-repo',
-      'd-auth'
-    ]
-  },
-  {
-    id: 'serializers',
-    short: 'serializers',
-    label: 'L3 · Serializers',
-    title: 'Layer 3: serializers and stored values',
-    subtitle: 'packages/hexa_adapters: how a game state and progress become text and come back. One serializer per variant state.',
-    groups: [
-      'd-ser',
-      'd-dto'
-    ]
-  },
-  {
-    id: 'server',
-    short: 'server',
-    label: 'L3 · Server',
-    title: 'Layer 3: the server side',
-    subtitle: 'packages/hexa_adapters: HexaApiClient (package:http) and the gateways that implement the account, progress and leaderboard ports. OfflineServer stands in when there is no URL.',
-    groups: [
-      's-client',
-      's-gw',
-      's-sub',
-      's-lvl'
-    ]
-  },
-  {
-    id: 'levels',
-    short: 'levels',
-    label: 'L3 · Levels, audio, aspects',
-    title: 'Layer 3: levels, audio and aspects',
-    subtitle: 'packages/hexa_adapters: level sources and readers, the audio facade and the decorators that wrap every use case.',
-    groups: [
-      'l-src',
-      'l-read',
-      'l-audio',
-      'l-aop'
-    ]
-  },
-  {
-    id: 'ports',
-    short: 'ports',
-    label: 'L2 · Ports',
-    title: 'Layer 2: ports and messages',
-    subtitle: 'packages/hexa_application: the interfaces the use cases are written against (green) and the messages that cross them.',
-    groups: [
-      'a-driving',
-      'a-driven-g',
-      'a-driven-p',
-      'a-data'
-    ],
-    notes: [
-      'ActiveGameResponse.events holds the events of the turn just played, for the animation. It is empty after an undo, a redo or a pause.'
-    ]
-  },
-  {
-    id: 'usecases',
-    short: 'use cases',
-    label: 'L2 · Use cases',
-    title: 'Layer 2: use cases',
-    subtitle: 'packages/hexa_application: one generic use case per action. No use case knows a variant.',
-    groups: [
-      'a-uc-game',
-      'a-uc-prog',
-      'a-uc-acc'
-    ],
-    notes: [
-      'Every use case implements ICommandService (commands) or IQueryService (queries); those arrows are not drawn.'
-    ]
-  },
-  {
-    id: 'variants',
-    short: 'variants',
-    label: 'L1 · Variants',
-    title: 'Layer 1: the four variants (factories, rules, scoring, cells)',
-    subtitle: 'packages/hexa_variants: each variant is a set of classes that extend or implement the engine contracts. The engine never imports them.',
-    groups: [
-      'v-fact',
-      'v-rules',
-      'v-score',
-      'v-cells'
-    ]
-  },
-  {
-    id: 'moves',
-    short: 'moves',
-    label: 'L1 · Variant moves',
-    title: 'Layer 1: variant states, moves and events',
-    subtitle: 'packages/hexa_variants: the state each variant keeps, the moves it accepts and the events it raises.',
-    groups: [
-      'v-state',
-      'v-events'
-    ],
-    notes: [
-      'Events state facts for the screen: TilesSlid where each tile went, PiecePlaced which cells it filled, FitPieceTurned that a piece turned. The engine never animates.'
-    ]
-  },
-  {
-    id: 'contracts',
-    short: 'contracts',
-    label: 'L1 · Engine contracts',
-    title: 'Layer 1: engine contracts and reusable parts',
-    subtitle: 'packages/hexa_engine: what a variant must implement, and the parts it can reuse. Generic in cell, move and state.',
-    groups: [
-      'e-contracts',
-      'e-capab',
-      'e-reuse'
-    ],
-    notes: [
-      'IGameRules.check answers step 1 of the turn (validate) without playing: it raises no event and uses no random number. GameSession.check and GameEngine.check lead to it.'
-    ]
-  },
-  {
-    id: 'session',
-    short: 'session',
-    label: 'L1 · Engine session',
-    title: 'Layer 1: game session, phases and shared values',
-    subtitle: 'packages/hexa_engine: the game being played, its phases and the values that describe a turn. No variant is named here.',
-    groups: [
-      'e-session',
-      'e-phase',
-      'e-turn'
-    ]
-  },
-  {
-    id: 'board',
-    short: 'board',
-    label: 'L1 · Board',
-    title: 'Layer 1: board and geometry',
-    subtitle: 'packages/hexa_engine: HexBoard<TCell>, axial coordinates, shapes and iterators.',
-    groups: [
-      'b-board',
-      'b-geo',
-      'b-help'
-    ]
-  }
 ];
 
 export const groups = [
@@ -352,13 +129,14 @@ export const classes = [
   // ================================================================== f-nav: App shell and navigation
   K('HexaBlockApp', 'f-nav', 'HexaBlockApp', '', ['+ home: Widget', '+ theme: HexaTheme', '+ alertKey: GlobalKey<AlertLayerState>?', '+ playSound: void Function'], []),
   K('HexaBlockRoot', 'f-nav', 'HexaBlockRoot', '', ['+ dependencies: AppDependencies'], []),
-  K('AppNavigator', 'f-nav', 'AppNavigator', '', ['+ dependencies: AppDependencies', '+ navigatorKey: GlobalKey<NavigatorState>', '+ alertKey: GlobalKey<AlertLayerState>', '+ observer: NavigatorObserver'], ['+ play(variant: IPlayableVariant): Promise<void>', '+ continueGame(variant: IPlayableVariant): void', '+ openSettings(): void', '+ openLeaderboard(): void', '+ openAccount(): void']),
+  K('AppNavigator', 'f-nav', 'AppNavigator', '', ['+ homeRoute: String {static}', '+ dependencies: AppDependencies', '+ navigatorKey: GlobalKey<NavigatorState>', '+ alertKey: GlobalKey<AlertLayerState>', '+ startsAtHome: bool', '+ observer: NavigatorObserver'], ['+ openHome(): void', '+ play(variant: IPlayableVariant): Promise<void>', '+ continueGame(variant: IPlayableVariant): void', '+ openSettings(): void', '+ openLeaderboard(): void', '+ openAccount(): void']),
   K('AppDependencies', 'f-nav', 'AppDependencies', '', ['+ catalog: VariantCatalog', '+ home: HomeViewModel', '+ settings: SettingsViewModel', '+ login: LoginViewModel', '+ leaderboard: LeaderboardViewModel', '+ levels: LevelSelectViewModel', '+ createResult: ResultViewModel Function', '+ online: bool', '+ playSound: void Function', '+ prepareSounds: void Function'], []),
   K('GameLaunch', 'f-nav', 'GameLaunch', 'abstract', [], []),
   K('StartNewGame', 'f-nav', 'StartNewGame', '', ['+ level: Optional<LevelId>'], []),
   K('ContinueSavedGame', 'f-nav', 'ContinueSavedGame', '', [], []),
   K('ShowRunningGame', 'f-nav', 'ShowRunningGame', '', [], []),
   // ================================================================== f-screens: Screens
+  K('WelcomeScreen', 'f-screens', 'WelcomeScreen', '', ['+ onStart: VoidCallback'], []),
   K('HomeScreen', 'f-screens', 'HomeScreen', '', ['+ viewModel: HomeViewModel'], []),
   K('LevelSelectScreen', 'f-screens', 'LevelSelectScreen', '', ['+ viewModel: LevelSelectViewModel', '+ gameId: GameId'], []),
   K('GameScreen', 'f-game', 'GameScreen', '', ['+ viewModel: IGameViewModel', '+ launch: GameLaunch'], []),
@@ -408,8 +186,8 @@ export const classes = [
   K('AlertLayerState', 'f-layers', 'AlertLayerState', '', [], ['+ show(text: String, kind: AlertKind): void']),
   K('TextureLayer', 'f-layers', 'TextureLayer', '', ['+ textureKey: Key {static}', '+ child: Widget'], []),
   // ================================================================== f-theme: Theme as data: colours, cell finish, cues and texture
-  K('HexaTheme', 'f-theme', 'HexaTheme', '', ['+ dark: HexaTheme {static}', '+ id: String', '+ brightness: Brightness', '+ background: Color', '+ surface: Color', '+ emptyCell: Color', '+ accent: Color', '+ pieceColors: Map<String, Color>', '+ tileColors: Map<String, Color>', '+ cellFinish: CellFinish', '+ emptyCellFinish: CellFinish', '+ cues: BoardCues', '+ texture: SurfaceTexture', '+ fontFamily: String?'], ['+ copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme', '+ lerp(other: HexaTheme?, t: double): HexaTheme']),
-  K('CellFinish', 'f-theme', 'CellFinish', '', ['+ edgeWidth: double', '+ stackedEdgeWidth: double', '+ faceTint: Tint', '+ edgeTint: Tint', '+ cornerRadius: double', '+ roughness: double', '+ shadows: List<Shadow>', '+ glow: double', '+ relief: CellRelief', '+ gloss: List<GlossSpot>', '+ pixelBlocks: int', '+ blockDigits: bool'], ['+ isPlain: bool', '+ faceOf(base: Color): Color', '+ edgeOf(base: Color): Color', '+ markOn(base: Color): Color', '+ labelOn(base: Color): Color']),
+  K('HexaTheme', 'f-theme', 'HexaTheme', '', ['+ dark: HexaTheme {static}', '+ light: HexaTheme {static}', '+ id: String', '+ brightness: Brightness', '+ background: Color', '+ surface: Color', '+ emptyCell: Color', '+ accent: Color', '+ pieceColors: Map<String, Color>', '+ tileColors: Map<String, Color>', '+ cellFinish: CellFinish', '+ emptyCellFinish: CellFinish', '+ cues: BoardCues', '+ texture: SurfaceTexture', '+ fontFamily: String?'], ['+ copyWith(background: Color?, surface: Color?, surfaceBorder: Color?, emptyCell: Color?, emptyCellBorder: Color?, hudLabel: Color?, hintText: Color?, accent: Color?, onAccent: Color?, pieceColors: Map<String, Color>?, cardRadius: double?, buttonRadius: double?): HexaTheme', '+ lerp(other: HexaTheme?, t: double): HexaTheme']),
+  K('CellFinish', 'f-theme', 'CellFinish', '', ['+ edgeWidth: double', '+ stackedEdgeWidth: double', '+ faceTint: Tint', '+ edgeTint: Tint', '+ cornerRadius: double', '+ roughness: double', '+ shadows: List<Shadow>', '+ glow: double', '+ relief: CellRelief', '+ gloss: List<GlossSpot>', '+ pixelBlocks: int', '+ blockDigits: bool', '+ showMarks: bool'], ['+ isPlain: bool', '+ faceOf(base: Color): Color', '+ edgeOf(base: Color): Color', '+ markOn(base: Color): Color', '+ labelOn(base: Color): Color']),
   K('BoardCues', 'f-theme', 'BoardCues', '', ['+ fits: Color', '+ fitsFill: Color', '+ refused: Color', '+ refusedFill: Color', '+ outlineEdge: Color', '+ hint: Color', '+ hintFill: Color', '+ points: Color', '+ pointsEdge: Color'], []),
   K('SurfaceTexture', 'f-theme', 'SurfaceTexture', '', ['+ none: SurfaceTexture {static}', '+ tileSize: double', '+ lines: List<TextureLines>', '+ marks: List<TextureMarks>'], ['+ isEmpty: bool', '+ colors: List<Color>']),
   K('ThemeParts', 'f-theme', 'Parts of a theme and the list of themes', '', ['Tint: a colour mixed over another one', 'CellRelief: a lit edge on top, a shaded one below', 'GlossSpot: a shiny oval on a cell', 'TextureLines, TextureMarks: the layers of a SurfaceTexture', 'hexaThemes: Default, Paper, Neon, Candy, Pixel', 'hexaThemeOf(id: String): HexaTheme, the Default when unknown'], [], false, undefined, { names: ['Tint', 'CellRelief', 'GlossSpot', 'TextureLines', 'TextureMarks'] }),
@@ -451,7 +229,7 @@ export const classes = [
   K('HomeViewModel', 'p-vm', 'HomeViewModel', '', ['- _catalog: VariantCatalog', '- _syncProgress: ICommandService<SyncProgress, void>', '- _syncLeaderboard: ICommandService<SyncLeaderboard, void>', '- _state: HomeState'], ['+ state: HomeState', '+ games(): List<IPlayableVariant>', '+ open(): Promise<Result<void, AppError>>']),
   K('LevelSelectViewModel', 'p-vm', 'LevelSelectViewModel', '', ['- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _catalog: VariantCatalog', '- _state: LevelSelectState'], ['+ state: LevelSelectState', '+ slots(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>']),
   K('ResultViewModel', 'p-vm', 'ResultViewModel', '', ['- _game: IGameViewModel', '- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _publish: Optional<ICommandService<SyncLeaderboard, void>>', '- _state: ResultView'], ['+ state: ResultView', '+ open(): Promise<Result<ResultView, AppError>>', '+ nextLevel(): Promise<Result<GameScreenState, AppError>>', '+ retry(): Promise<Result<GameScreenState, AppError>>']),
-  K('SettingsViewModel', 'p-vm', 'SettingsViewModel', '', ['- _supportedLanguages: List<String>', '- _getSettings: IQueryService<GetUserSettings, UserSettings>', '- _changeLanguage: ICommandService<ChangeLanguage, void>', '- _setSoundMuted: ICommandService<SetSoundMuted, void>', '- _setMusicMuted: ICommandService<SetMusicMuted, void>', '- _setSoundVolume: ICommandService<SetSoundVolume, void>', '- _setMusicVolume: ICommandService<SetMusicVolume, void>', '- _chooseMusic: ICommandService<ChooseMusic, void>', '- _chooseTheme: ICommandService<ChooseTheme, void>', '- _resetProgress: ICommandService<ResetProgress, void>', '- _state: SettingsView', '- _saved: SettingsView', '- _audioChanges: SerialQueue'], ['+ supportedLanguages: List<String>', '+ musicTracks: List<String>', '+ themes: List<String>', '+ state: SettingsView', '+ load(): Promise<Result<SettingsView, AppError>>', '+ changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>', '+ setSoundMuted(muted: bool): Promise<Result<void, AppError>>', '+ setMusicMuted(muted: bool): Promise<Result<void, AppError>>', '+ setSoundVolume(volume: int): Promise<Result<void, AppError>>', '+ setMusicVolume(volume: int): Promise<Result<void, AppError>>', '+ chooseMusic(track: String): Promise<Result<void, AppError>>', '+ chooseTheme(theme: String): Promise<Result<void, AppError>>', '+ resetProgress(gameId: GameId): Promise<Result<void, AppError>>']),
+  K('SettingsViewModel', 'p-vm', 'SettingsViewModel', '', ['- _supportedLanguages: List<String>', '- _getSettings: IQueryService<GetUserSettings, UserSettings>', '- _changeLanguage: ICommandService<ChangeLanguage, void>', '- _setSoundMuted: ICommandService<SetSoundMuted, void>', '- _setMusicMuted: ICommandService<SetMusicMuted, void>', '- _setSoundVolume: ICommandService<SetSoundVolume, void>', '- _setMusicVolume: ICommandService<SetMusicVolume, void>', '- _chooseMusic: ICommandService<ChooseMusic, void>', '- _chooseTheme: ICommandService<ChooseTheme, void>', '- _resetProgress: ICommandService<ResetProgress, void>', '- _getAvailableThemes: Optional<IQueryService<GetAvailableThemes, List<ThemeAvailability>>>', '- _state: SettingsView', '- _saved: SettingsView', '- _audioChanges: SerialQueue'], ['+ supportedLanguages: List<String>', '+ musicTracks: List<String>', '+ themes: List<String>', '+ state: SettingsView', '+ load(): Promise<Result<SettingsView, AppError>>', '+ refreshThemes(): Promise<Result<List<ThemeOptionView>, AppError>>', '+ changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>', '+ setSoundMuted(muted: bool): Promise<Result<void, AppError>>', '+ setMusicMuted(muted: bool): Promise<Result<void, AppError>>', '+ setSoundVolume(volume: int): Promise<Result<void, AppError>>', '+ setMusicVolume(volume: int): Promise<Result<void, AppError>>', '+ chooseMusic(track: String): Promise<Result<void, AppError>>', '+ chooseTheme(theme: String): Promise<Result<void, AppError>>', '+ resetProgress(gameId: GameId): Promise<Result<void, AppError>>']),
   K('LoginViewModel', 'p-vm', 'LoginViewModel', '', ['- _login: ICommandService<Login, void>', '- _register: ICommandService<RegisterUser, void>', '- _syncProgress: ICommandService<SyncProgress, void>', '- _logout: ICommandService<Logout, void>', '- _getAuthStatus: IQueryService<GetAuthStatus, bool>', '- _state: LoginState'], ['+ state: LoginState', '+ open(): Promise<void>', '+ logout(): Promise<Result<void, AppError>>', '+ login(form: LoginForm): Promise<Result<void, AppError>>', '+ register(form: RegisterForm): Promise<Result<void, AppError>>']),
   K('LeaderboardViewModel', 'p-vm', 'LeaderboardViewModel', '', ['+ maxLimit: int {static}', '+ defaultLimit: int {static}', '- _leaderboard: IQueryService<GetLeaderboard, List<LeaderboardEntry>>', '- _levels: IQueryService<GetLevelSelection, List<LevelSlot>>', '- _catalog: VariantCatalog', '- _state: LeaderboardState'], ['+ state: LeaderboardState', '+ load(gameId: GameId, level: Optional<LevelId>, { int limit: ): Promise<Result<List<LeaderboardRowView>, AppError>>', '+ levels(gameId: GameId): Promise<Result<List<LevelSlotView>, AppError>>']),
   // ================================================================== p-catalog: Variant catalog
@@ -491,7 +269,7 @@ export const classes = [
   K('NoIdleHint', 'p-mappers', 'NoIdleHint<TState>', '', [], ['+ toHint(state: TState, allowed: AllowedGestures): IdleHint']),
   // ================================================================== p-help: Presentation helpers
   K('AccountFormRules', 'p-help', 'AccountFormRules', '', ['+ usernameMin: int {static}', '+ usernameMax: int {static}', '+ passwordMinBytes: int {static}', '+ passwordMaxBytes: int {static}'], ['+ email(value: String): Optional<FieldError> {static}', '+ username(value: String): Optional<FieldError> {static}', '+ newPassword(value: String): Optional<FieldError> {static}', '+ existingPassword(value: String): Optional<FieldError> {static}']),
-  K('PresentationErrors', 'p-help', 'PresentationErrors', '', ['+ gestureIgnored: AppError {static}', '+ busy: AppError {static}', '+ invalidForm: AppError {static}', '+ unsupportedLanguage: AppError {static}', '+ unknownGame: AppError {static}', '+ noNextLevel: AppError {static}'], []),
+  K('PresentationErrors', 'p-help', 'PresentationErrors', '', ['+ gestureIgnored: AppError {static}', '+ busy: AppError {static}', '+ invalidForm: AppError {static}', '+ unsupportedLanguage: AppError {static}', '+ unknownGame: AppError {static}', '+ noNextLevel: AppError {static}', '+ themeLocked: AppError {static}'], []),
   // ================================================================== w-board: Game screen state, board and gestures
   K('GameScreenState', 'w-board', 'GameScreenState', '', ['+ gameId: GameId', '+ levelId: Optional<LevelId>', '+ board: BoardView', '+ panel: PanelView', '+ selectedTray: Optional<int>', '+ score: int', '+ scoreGained: int', '+ moves: int', '+ playedTime: Optional<Duration>', '+ capturedAt: DateTime', '+ timerRunning: bool', '+ paused: bool', '+ outcome: GameOutcome', '+ canUndo: bool', '+ canRedo: bool', '+ showUndo: bool', '+ showRedo: bool', '+ busy: bool', '+ message: Optional<GameMessageView>', '+ result: Optional<GameResult>', '+ animation: Optional<TurnAnimation>', '+ allowed: AllowedGestures'], ['+ finished: bool', '+ copyWith(panel: PanelView?, selectedTray: Optional<int>?, busy: bool?, allowed: AllowedGestures?): GameScreenState']),
   K('BoardView', 'w-board', 'BoardView', '', ['+ empty: BoardView {static}', '+ cells: List<CellView>'], []),
@@ -529,7 +307,8 @@ export const classes = [
   K('LeaderboardRowView', 'w-screens', 'LeaderboardRowView', '', ['+ rank: int', '+ player: String', '+ value: int', '+ unit: LeaderboardUnit'], []),
   K('LeaderboardState', 'w-screens', 'LeaderboardState', '', ['+ empty: LeaderboardState {static}', '+ rows: List<LeaderboardRowView>', '+ unit: LeaderboardUnit'], []),
   K('ResultView', 'w-screens', 'ResultView', '', ['+ gameId: GameId', '+ levelId: Optional<LevelId>', '+ victory: bool', '+ score: int', '+ stars: Optional<int>', '+ hasNextLevel: bool'], ['+ withNextLevel(hasNextLevel: bool): ResultView']),
-  K('SettingsView', 'w-screens', 'SettingsView', '', ['+ defaults: SettingsView {static}', '+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool', '+ soundVolume: int', '+ musicVolume: int', '+ musicTrack: String', '+ theme: String'], ['+ withLanguage(language: Optional<String>): SettingsView', '+ withSoundMuted(muted: bool): SettingsView', '+ withMusicMuted(muted: bool): SettingsView', '+ withSoundVolume(volume: int): SettingsView', '+ withMusicVolume(volume: int): SettingsView', '+ withMusicTrack(track: String): SettingsView', '+ withTheme(theme: String): SettingsView']),
+  K('SettingsView', 'w-screens', 'SettingsView', '', ['+ defaults: SettingsView {static}', '+ language: Optional<String>', '+ soundMuted: bool', '+ musicMuted: bool', '+ soundVolume: int', '+ musicVolume: int', '+ musicTrack: String', '+ theme: String', '+ availableThemes: List<ThemeOptionView>'], ['+ withLanguage(language: Optional<String>): SettingsView', '+ withSoundMuted(muted: bool): SettingsView', '+ withMusicMuted(muted: bool): SettingsView', '+ withSoundVolume(volume: int): SettingsView', '+ withMusicVolume(volume: int): SettingsView', '+ withMusicTrack(track: String): SettingsView', '+ withTheme(theme: String): SettingsView', '+ withAvailableThemes(availableThemes: List<ThemeOptionView>): SettingsView']),
+  K('ThemeOptionView', 'w-screens', 'ThemeOptionView', '', ['+ themeId: String', '+ unlocked: bool', '+ unlockGameId: Optional<GameId>', '+ isLevelGoal: bool', '+ currentProgress: int', '+ targetProgress: int'], []),
   K('LoginState', 'w-screens', 'LoginState', '', ['+ initial: LoginState {static}', '+ formErrors: FormErrors', '+ busy: bool', '+ signedIn: bool', '+ checked: bool'], ['+ copyWith(formErrors: FormErrors?, busy: bool?, signedIn: bool?, checked: bool?): LoginState']),
   // ================================================================== w-forms: Forms
   K('LoginForm', 'w-forms', 'LoginForm', '', ['+ email: String', '+ password: String'], []),
@@ -545,6 +324,7 @@ export const classes = [
   // ================================================================== d-repo: Repositories
   K('LocalProgressRepository', 'd-repo', 'LocalProgressRepository', '', ['- _store: IKeyValueStore'], ['+ load(gameId: GameId): Promise<Result<PlayerProgress, AppError>>', '+ save(progress: PlayerProgress): Promise<Result<void, AppError>>', '+ delete(gameId: GameId): Promise<Result<void, AppError>>', '+ loadAll(): Promise<Result<List<PlayerProgress>, AppError>>']),
   K('LocalSettingsRepository', 'd-repo', 'LocalSettingsRepository', '', ['- _store: IKeyValueStore'], ['+ load(): Promise<Result<UserSettings, AppError>>', '+ save(settings: UserSettings): Promise<Result<void, AppError>>']),
+  K('LocalThemeUnlockRepository', 'd-repo', 'LocalThemeUnlockRepository', '', ['- _store: IKeyValueStore'], ['+ loadUnlocked(): Promise<Result<Set<String>, AppError>>', '+ saveUnlocked(themeIds: Set<String>): Promise<Result<void, AppError>>']),
   K('LocalGameSessionRepository', 'd-repo', 'LocalGameSessionRepository<TCell, TMove, TState, TPiece>', '', ['- _store: IKeyValueStore', '- _gameId: GameId', '- _serializer: IStateSerializer<TState>', '- _factories: IGameFactoryProvider<TCell, TMove, TState, TPiece>', '- _clock: IClock', '- _active: Optional<GameSession<TCell, TMove, TState>>'], ['+ save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>', '+ findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>', '+ delete(): Promise<Result<void, AppError>>']),
   K('ListeningGameSessionRepository', 'd-repo', 'ListeningGameSessionRepository<TCell, TMove, TState>', '', ['- _inner: IGameSessionRepository<TCell, TMove, TState>', '- _listeners: List<IGameEventListener>', '- _attached: Expando<bool>'], ['+ save(session: GameSession<TCell, TMove, TState>): Promise<Result<void, AppError>>', '+ findActive(): Promise<Result<Optional<GameSession<TCell, TMove, TState>>, AppError>>', '+ delete(): Promise<Result<void, AppError>>'], false, 'Decorator'),
   // ================================================================== d-auth: Tokens
@@ -618,6 +398,7 @@ export const classes = [
   K('ILogger', 'a-driven-g', 'ILogger', 'interface', [], ['+ info(message: String): void', '+ error(message: String, error: AppError): void'], true),
   K('ILevelRepository', 'a-driven-g', 'ILevelRepository', 'interface', [], ['+ levelsOf(gameId: GameId): Promise<Result<List<LevelRef>, AppError>>', '+ refreshFromRemote(gameId: GameId): Promise<Result<void, AppError>>'], true),
   K('ISettingsRepository', 'a-driven-g', 'ISettingsRepository', 'interface', [], ['+ load(): Promise<Result<UserSettings, AppError>>', '+ save(settings: UserSettings): Promise<Result<void, AppError>>'], true),
+  K('IThemeUnlockRepository', 'a-driven-g', 'IThemeUnlockRepository', 'interface', [], ['+ loadUnlocked(): Promise<Result<Set<String>, AppError>>', '+ saveUnlocked(themeIds: Set<String>): Promise<Result<void, AppError>>'], true),
   K('IAudioControl', 'a-driven-g', 'IAudioControl', 'interface', [], ['+ setSoundMuted(muted: bool): Promise<void>', '+ setMusicMuted(muted: bool): Promise<void>', '+ setSoundVolume(volume: int): Promise<void>', '+ setMusicVolume(volume: int): Promise<void>', '+ chooseMusic(track: String): Promise<void>'], true),
   // ================================================================== a-driven-p: Driven ports · progress, leaderboard and account
   K('IProgressRepository', 'a-driven-p', 'IProgressRepository', 'interface', [], ['+ load(gameId: GameId): Promise<Result<PlayerProgress, AppError>>', '+ save(progress: PlayerProgress): Promise<Result<void, AppError>>', '+ delete(gameId: GameId): Promise<Result<void, AppError>>', '+ loadAll(): Promise<Result<List<PlayerProgress>, AppError>>'], true),
@@ -653,8 +434,16 @@ export const classes = [
   K('ChooseMusicUseCase', 'a-uc-acc', 'ChooseMusicUseCase', '', ['- _settings: ISettingsRepository', '- _audio: IAudioControl'], ['+ execute(command: ChooseMusic): Promise<Result<void, AppError>>']),
   K('ChooseThemeUseCase', 'a-uc-acc', 'ChooseThemeUseCase', '', ['- _settings: ISettingsRepository'], ['+ execute(command: ChooseTheme): Promise<Result<void, AppError>>']),
   K('GetUserSettingsUseCase', 'a-uc-acc', 'GetUserSettingsUseCase', '', ['- _settings: ISettingsRepository'], ['+ execute(query: GetUserSettings): Promise<Result<UserSettings, AppError>>']),
+  K('GetAvailableThemesUseCase', 'a-uc-acc', 'GetAvailableThemesUseCase', '', ['+ progress: IProgressRepository', '+ unlocks: IThemeUnlockRepository', '- _themes: List<String>', '- _rulesByTheme: Map<String, ThemeUnlockRule>'], ['+ execute(query: GetAvailableThemes): Promise<Result<List<ThemeAvailability>, AppError>>']),
+  K('CheckThemeUnlocksUseCase', 'a-uc-acc', 'CheckThemeUnlocksUseCase', '', ['+ progress: IProgressRepository', '+ unlocks: IThemeUnlockRepository', '- _themes: List<String>', '- _rulesByTheme: Map<String, ThemeUnlockRule>'], ['+ execute(command: CheckThemeUnlocks): Promise<Result<List<String>, AppError>>']),
   // ================================================================== a-data: Messages and response models
-  K('Messages', 'a-data', 'Commands and queries', '', ['+ StartGame(level: Optional<LevelId>)', '+ ApplyMove<TMove>(move: TMove)', '+ UndoMove()', '+ RedoMove()', '+ SetPaused(paused: bool)', '+ GetActiveGame()', '+ SyncProgress()', '+ SyncLeaderboard()', '+ GetLeaderboard(gameId: GameId, level: Optional<LevelId>, limit: int)', '+ GetLevelSelection(gameId: GameId)', '+ ResetProgress(gameId: GameId)', '+ Login(email: String, password: String)', '+ Logout()', '+ RegisterUser(email: String, username: String, password: String)', '+ ChangeLanguage(language: Optional<String>)', '+ SetSoundMuted(muted: bool)', '+ SetMusicMuted(muted: bool)', '+ SetSoundVolume(volume: int)', '+ SetMusicVolume(volume: int)', '+ ChooseMusic(track: String)', '+ ChooseTheme(theme: String)', '+ GetUserSettings()', '+ GetAuthStatus()', '+ CheckMoves<TMove>(moves: List<TMove>)'], [], false, 'Command', { names: ['StartGame', 'ApplyMove', 'UndoMove', 'RedoMove', 'SetPaused', 'GetActiveGame', 'SyncProgress', 'SyncLeaderboard', 'GetLeaderboard', 'GetLevelSelection', 'ResetProgress', 'Login', 'Logout', 'RegisterUser', 'ChangeLanguage', 'SetSoundMuted', 'SetMusicMuted', 'SetSoundVolume', 'SetMusicVolume', 'ChooseMusic', 'ChooseTheme', 'GetUserSettings', 'GetAuthStatus', 'CheckMoves'] }),
+  K('Messages', 'a-data', 'Commands and queries', '', ['+ StartGame(level: Optional<LevelId>)', '+ ApplyMove<TMove>(move: TMove)', '+ UndoMove()', '+ RedoMove()', '+ SetPaused(paused: bool)', '+ GetActiveGame()', '+ SyncProgress()', '+ SyncLeaderboard()', '+ GetLeaderboard(gameId: GameId, level: Optional<LevelId>, limit: int)', '+ GetLevelSelection(gameId: GameId)', '+ ResetProgress(gameId: GameId)', '+ Login(email: String, password: String)', '+ Logout()', '+ RegisterUser(email: String, username: String, password: String)', '+ ChangeLanguage(language: Optional<String>)', '+ SetSoundMuted(muted: bool)', '+ SetMusicMuted(muted: bool)', '+ SetSoundVolume(volume: int)', '+ SetMusicVolume(volume: int)', '+ ChooseMusic(track: String)', '+ ChooseTheme(theme: String)', '+ GetUserSettings()', '+ GetAvailableThemes()', '+ CheckThemeUnlocks(gameId: Optional<GameId>, score: Optional<int>)', '+ GetAuthStatus()', '+ CheckMoves<TMove>(moves: List<TMove>)'], [], false, 'Command', { names: ['StartGame', 'ApplyMove', 'UndoMove', 'RedoMove', 'SetPaused', 'GetActiveGame', 'SyncProgress', 'SyncLeaderboard', 'GetLeaderboard', 'GetLevelSelection', 'ResetProgress', 'Login', 'Logout', 'RegisterUser', 'ChangeLanguage', 'SetSoundMuted', 'SetMusicMuted', 'SetSoundVolume', 'SetMusicVolume', 'ChooseMusic', 'ChooseTheme', 'GetUserSettings', 'GetAvailableThemes', 'CheckThemeUnlocks', 'GetAuthStatus', 'CheckMoves'] }),
+  K('ThemeUnlockRequirement', 'a-data', 'ThemeUnlockRequirement', 'abstract', ['+ target: int'], ['+ progressOf(progress: PlayerProgress): int', '+ isSatisfiedBy(progress: PlayerProgress): bool']),
+  K('LevelsCompletedRequirement', 'a-data', 'LevelsCompletedRequirement', '', ['+ count: int'], ['+ progressOf(progress: PlayerProgress): int']),
+  K('BestScoreRequirement', 'a-data', 'BestScoreRequirement', '', ['+ score: int'], ['+ progressOf(progress: PlayerProgress): int']),
+  K('ThemeUnlockRule', 'a-data', 'ThemeUnlockRule', '', ['+ themeId: String', '+ gameId: GameId', '+ requirement: ThemeUnlockRequirement'], []),
+  K('ThemeAvailability', 'a-data', 'ThemeAvailability', '', ['+ themeId: String', '+ unlocked: bool', '+ rule: Optional<ThemeUnlockRule>', '+ currentProgress: int', '+ targetProgress: int'], []),
+  K('ThemeUnlockEvaluation', 'a-data', 'ThemeUnlockEvaluation', '', ['+ availability: List<ThemeAvailability>', '+ newlyUnlocked: List<String>'], []),
   K('ActiveGameResponse', 'a-data', 'ActiveGameResponse<TState>', '', ['+ levelId: Optional<LevelId>', '+ snapshot: GameSnapshot<TState>', '+ paused: bool', '+ playedTime: Optional<Duration>', '+ canUndo: bool', '+ canRedo: bool', '+ result: Optional<GameResult>', '+ events: List<GameEvent>'], []),
   K('LevelSlot', 'a-data', 'LevelSlot', '', ['+ levelId: LevelId', '+ order: int', '+ unlocked: bool', '+ completed: bool', '+ stars: int'], []),
   K('LevelRef', 'a-data', 'LevelRef', '', ['+ levelId: LevelId', '+ order: int'], []),
@@ -845,6 +634,7 @@ export const rels = [
   ['OwnedKeyValueStore', 'impl', 'IKeyValueStore'],
   ['LocalProgressRepository', 'impl', 'IProgressRepository'],
   ['LocalSettingsRepository', 'impl', 'ISettingsRepository'],
+  ['LocalThemeUnlockRepository', 'impl', 'IThemeUnlockRepository'],
   ['LocalGameSessionRepository', 'impl', 'IGameSessionRepository'],
   ['ListeningGameSessionRepository', 'impl', 'IGameSessionRepository'],
   ['SecureAuthTokenRepository', 'impl', 'IAuthTokenRepository'],
@@ -897,6 +687,10 @@ export const rels = [
   ['SetSoundMutedUseCase', 'impl', 'ICommandService', '@hidden'],
   ['SetMusicMutedUseCase', 'impl', 'ICommandService', '@hidden'],
   ['GetUserSettingsUseCase', 'impl', 'IQueryService', '@hidden'],
+  ['GetAvailableThemesUseCase', 'impl', 'IQueryService', '@hidden'],
+  ['CheckThemeUnlocksUseCase', 'impl', 'ICommandService', '@hidden'],
+  ['LevelsCompletedRequirement', 'ext', 'ThemeUnlockRequirement'],
+  ['BestScoreRequirement', 'ext', 'ThemeUnlockRequirement'],
   ['HexaLinesFactory', 'ext', 'GameVariantFactory', '«bind» <TileColor, PlacePiece, LinesState, ColoredPiece>'],
   ['HexaFitFactory', 'ext', 'GameVariantFactory', '«bind» <PieceId, FitMove, FitState, FitPiece>'],
   ['HexaSortFactory', 'ext', 'GameVariantFactory', '«bind» <ColorStack, PlaceStack, SortState, ColorStack>'],
@@ -1018,6 +812,18 @@ export const rels = [
   ['ProgressOwners', 'uses', 'IKeyValueStore'],
   ['LocalProgressRepository', 'uses', 'IKeyValueStore'],
   ['LocalSettingsRepository', 'uses', 'IKeyValueStore'],
+  ['LocalThemeUnlockRepository', 'uses', 'IKeyValueStore'],
+  ['SettingsView', 'aggr', 'ThemeOptionView', '', '0..*'],
+  ['ThemeUnlockRule', 'aggr', 'ThemeUnlockRequirement', '', '1'],
+  ['ThemeAvailability', 'aggr', 'ThemeUnlockRule', '', '0..1'],
+  ['GetAvailableThemesUseCase', 'uses', 'IProgressRepository'],
+  ['GetAvailableThemesUseCase', 'uses', 'IThemeUnlockRepository'],
+  ['GetAvailableThemesUseCase', 'uses', 'ThemeUnlockRule'],
+  ['GetAvailableThemesUseCase', 'uses', 'ThemeAvailability', 'creates'],
+  ['CheckThemeUnlocksUseCase', 'uses', 'IProgressRepository'],
+  ['CheckThemeUnlocksUseCase', 'uses', 'IThemeUnlockRepository'],
+  ['CheckThemeUnlocksUseCase', 'uses', 'ThemeUnlockRule'],
+  ['ThemeUnlockEvaluation', 'aggr', 'ThemeAvailability', '', '0..*'],
   ['LocalGameSessionRepository', 'uses', 'IKeyValueStore'],
   ['LocalGameSessionRepository', 'uses', 'IStateSerializer'],
   ['LocalGameSessionRepository', 'uses', 'IGameFactoryProvider'],
@@ -1299,6 +1105,8 @@ export const rels = [
   ['AppNavigator', 'uses', 'IPlayableVariant'],
   ['HexaBlockRoot', 'uses', 'AppNavigator', 'creates'],
   ['HexaBlockRoot', 'uses', 'HexaBlockApp', 'creates'],
+  ['HexaBlockRoot', 'uses', 'WelcomeScreen', 'creates'],
+  ['AppNavigator', 'uses', 'HomeScreen', 'creates'],
   ['ObservedBuilder', 'uses', 'ViewModelNotifier', 'creates'],
   ['GameTray', 'uses', 'TrayView'],
   ['GameHud', 'uses', 'GameScreenState'],

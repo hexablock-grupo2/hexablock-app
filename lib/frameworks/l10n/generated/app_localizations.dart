@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -101,6 +104,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HexaBlock Suite'**
   String get appTitle;
+
+  /// Short subtitle shown on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Four hexagonal puzzle games, one unified board.'**
+  String get welcomeSubtitle;
+
+  /// Primary button on the welcome screen that opens the variant menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Start playing'**
+  String get welcomeStart;
 
   /// Button that tries a failed load again.
   ///
@@ -555,8 +570,32 @@ abstract class AppLocalizations {
   /// Name of a theme of the screens, by its id.
   ///
   /// In en, this message translates to:
-  /// **'{theme, select, default{Default} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}'**
+  /// **'{theme, select, default{Dark Mode} light{Light Mode} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}'**
   String themeName(String theme);
+
+  /// Alert message shown when the player unlocks one or more new themes.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme unlocked: {theme}! You can now choose it in Settings.'**
+  String themeUnlockedAlert(String theme);
+
+  /// Unlock progress shown on a locked theme unlocked by completing levels.
+  ///
+  /// In en, this message translates to:
+  /// **'{game}: {current}/{target} levels'**
+  String themeUnlockLevels(String game, int current, int target);
+
+  /// Unlock progress shown on a locked theme unlocked by reaching a high score.
+  ///
+  /// In en, this message translates to:
+  /// **'{game}: {current}/{target} pts'**
+  String themeUnlockScore(String game, int current, int target);
+
+  /// Accessibility label of a theme that has not been unlocked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} (locked)'**
+  String themeLockedTooltip(String theme);
 
   /// Section header of the buttons that delete the progress of each game on this device.
   ///

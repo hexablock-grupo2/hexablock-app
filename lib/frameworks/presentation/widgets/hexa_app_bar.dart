@@ -2,13 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hexa_theme.dart';
 
-/// Transparent app bar used by every secondary screen, so they share the look
-/// of the statement mockups (bold title on the plain background).
+/// Transparent app bar used across screens, so they share the look of the
+/// statement mockups (bold title on the plain background).
 class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HexaAppBar({super.key, required this.title, this.actions = const []});
+  const HexaAppBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+  });
 
   final String title;
   final List<Widget> actions;
+  final bool automaticallyImplyLeading;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -20,6 +26,7 @@ class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
       // See-through, but still the colour the bar picks its status icons for.
       backgroundColor: tokens.background.withValues(alpha: 0),
       foregroundColor: tokens.text,
+      automaticallyImplyLeading: automaticallyImplyLeading,
       elevation: 0,
       // Keep the background when content scrolls under the bar.
       scrolledUnderElevation: 0,
@@ -28,7 +35,7 @@ class HexaAppBar extends StatelessWidget implements PreferredSizeWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w900),
+        style: TextStyle(color: tokens.text, fontWeight: FontWeight.w900),
       ),
       actions: actions,
     );

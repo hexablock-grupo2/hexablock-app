@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/hexa_theme.dart';
 import '../widgets/async_states.dart';
+import '../widgets/hexa_app_bar.dart';
 import '../widgets/observed_builder.dart';
 import 'variant_card.dart';
 
@@ -64,56 +65,39 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Scaffold(
+      appBar: HexaAppBar(
+        title: l10n.appTitle,
+        automaticallyImplyLeading: false,
+        actions: [
+          if (widget.onOpenLeaderboard case final open?)
+            IconButton(
+              tooltip: l10n.homeLeaderboardTooltip,
+              color: tokens.hudLabel,
+              icon: const Icon(Icons.emoji_events_rounded),
+              onPressed: open,
+            ),
+          if (widget.onOpenAccount case final open?)
+            IconButton(
+              tooltip: l10n.homeAccountTooltip,
+              color: tokens.hudLabel,
+              icon: const Icon(Icons.person_rounded),
+              onPressed: open,
+            ),
+          IconButton(
+            tooltip: l10n.homeSettingsTooltip,
+            color: tokens.hudLabel,
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: widget.onOpenSettings,
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.appTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: tokens.text,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                  if (widget.onOpenLeaderboard case final open?)
-                    IconButton(
-                      tooltip: l10n.homeLeaderboardTooltip,
-                      color: tokens.hudLabel,
-                      icon: const Icon(Icons.emoji_events_rounded),
-                      onPressed: open,
-                    ),
-                  if (widget.onOpenAccount case final open?)
-                    IconButton(
-                      tooltip: l10n.homeAccountTooltip,
-                      color: tokens.hudLabel,
-                      icon: const Icon(Icons.person_rounded),
-                      onPressed: open,
-                    ),
-                  IconButton(
-                    tooltip: l10n.homeSettingsTooltip,
-                    color: tokens.hudLabel,
-                    icon: const Icon(Icons.settings_rounded),
-                    onPressed: widget.onOpenSettings,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: ObservedBuilder(
-                  viewModel: widget.viewModel,
-                  builder: (context) => _body(context, l10n),
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          child: ObservedBuilder(
+            viewModel: widget.viewModel,
+            builder: (context) => _body(context, l10n),
           ),
         ),
       ),

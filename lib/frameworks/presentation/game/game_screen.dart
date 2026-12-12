@@ -42,10 +42,13 @@ class GameScreen extends StatefulWidget {
     required this.onFinished,
     required this.onExit,
     this.playSound = _silent,
+    this.onProgressChanged = _noProgressChange,
     this.now = DateTime.now,
   });
 
   static void _silent(String sound) {}
+
+  static void _noProgressChange(GameId gameId, int score) {}
 
   /// The sounds of a move that the game would refuse and of picking a piece
   /// up.
@@ -66,6 +69,10 @@ class GameScreen extends StatefulWidget {
 
   /// Plays a sound effect by id.
   final void Function(String sound) playSound;
+
+  /// Called when gameplay updates the score or completes the game, so theme
+  /// unlocks can be evaluated immediately.
+  final void Function(GameId gameId, int score) onProgressChanged;
 
   /// The current time, for the stopwatch.
   final DateTime Function() now;
@@ -103,6 +110,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// Whether a pause started by the screen is still running. The app can
   /// hide and pause one after the other, and the game is paused only once.
   bool _pausing = false;
+  int _lastUnlockCheckScore = 0;
+  bool _checkedFinishedUnlock = false;
 
   IGameViewModel get _game => widget.viewModel;
 
@@ -125,6 +134,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _notifier = ViewModelNotifier(_game)
       ..addListener(_watchEnd)
       ..addListener(_watchDrag)
+      ..addListener(_watchThemeUnlocks)
       ..addListener(() => _hint.gameChanged(_game.state.moves));
     _lifecycle = AppLifecycleListener(
       onHide: _leaveApp,
@@ -243,6 +253,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
     if (_ready) {
       _hint.restart();
+      _lastUnlockCheckScore = 0;
+      _checkedFinishedUnlock = false;
+      _watchThemeUnlocks();
     }
     if (_ready && _game.state.finished) {
       _end.openedFinished();
@@ -251,6 +264,30 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _pauseWhenLoaded = false;
       _pauseIfPlaying();
     }
+  }
+
+  void _watchThemeUnlocks() {
+    final state = _game.state;
+    if (!_ready || state.busy) {
+      return;
+    }
+    if (state.moves == 0 && state.score == 0 && !state.finished) {
+      _lastUnlockCheckScore = 0;
+      _checkedFinishedUnlock = false;
+      return;
+    }
+    final scoreIncreased = state.score > _lastUnlockCheckScore;
+    final finishedNow = state.finished && !_checkedFinishedUnlock;
+    if (!scoreIncreased && !finishedNow) {
+      return;
+    }
+    if (scoreIncreased) {
+      _lastUnlockCheckScore = state.score;
+    }
+    if (finishedNow) {
+      _checkedFinishedUnlock = true;
+    }
+    widget.onProgressChanged(state.gameId, state.score);
   }
 
   void _watchEnd() {

@@ -7,6 +7,7 @@ import '../../l10n/error_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../l10n/keyed_texts.dart';
 import '../../theme/hexa_theme.dart';
+import '../../theme/hexa_themes.dart';
 import '../widgets/alert_layer.dart';
 import '../widgets/async_states.dart';
 import '../widgets/hexa_app_bar.dart';
@@ -112,6 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     switch (await widget.viewModel.resetProgress(game.gameId)) {
       case Success():
+        await widget.viewModel.refreshThemes();
         if (mounted) {
           AlertLayer.of(context).show(
             AppLocalizations.of(context).settingsResetDone,
@@ -218,17 +220,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         SectionLabel(l10n.settingsThemeSection, color: tokens.hudLabel),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final theme in widget.viewModel.themes)
-              _OptionChip(
-                label: l10n.themeName(theme),
-                selected: settings.theme == theme,
-                onSelected: () => _run(widget.viewModel.chooseTheme(theme)),
-              ),
-          ],
+        _ThemeSelector(
+          options: settings.availableThemes.isEmpty
+              ? [
+                  for (final theme in widget.viewModel.themes)
+                    ThemeOptionView(themeId: theme, unlocked: true),
+                ]
+              : settings.availableThemes,
+          selectedTheme: settings.theme,
+          onSelect: (id) => _run(widget.viewModel.chooseTheme(id)),
         ),
         SectionLabel(l10n.settingsResetProgress, color: tokens.hudLabel),
         Text(
@@ -250,6 +250,178 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+class _ThemeSelector extends StatelessWidget {
+  const _ThemeSelector({
+    required this.options,
+    required this.selectedTheme,
+    required this.onSelect,
+  });
+
+  final List<ThemeOptionView> options;
+  final String selectedTheme;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final unlocked = [
+      for (final option in options)
+        if (option.unlocked) option,
+    ];
+    final locked = [
+      for (final option in options)
+        if (!option.unlocked) option,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final option in unlocked)
+              _ThemeChip(
+                option: option,
+                selected: selectedTheme == option.themeId,
+                onSelected: () => onSelect(option.themeId),
+              ),
+          ],
+        ),
+        if (locked.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          for (final option in locked) ...[
+            _LockedThemeTile(
+              option: option,
+              label: l10n.themeName(option.themeId),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _ThemeChip extends StatelessWidget {
+  const _ThemeChip({
+    required this.option,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final ThemeOptionView option;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final preview = hexaThemeOf(option.themeId);
+    return ChoiceChip(
+      avatar: Container(
+        width: 14,
+        height: 14,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: preview.background,
+          border: Border.all(color: preview.accent, width: 2.5),
+        ),
+      ),
+      label: Text(l10n.themeName(option.themeId)),
+      selected: selected,
+      selectedColor: tokens.accent,
+      checkmarkColor: tokens.onAccent,
+      labelStyle: TextStyle(
+        color: selected ? tokens.onAccent : tokens.text,
+        fontWeight: FontWeight.w800,
+      ),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      onSelected: (_) => onSelected(),
+    );
+  }
+}
+
+class _LockedThemeTile extends StatelessWidget {
+  const _LockedThemeTile({required this.option, required this.label});
+
+  final ThemeOptionView option;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
+    final preview = hexaThemeOf(option.themeId);
+    final requirement = switch (option.unlockGameId) {
+      Present(value: final gameId) =>
+        option.isLevelGoal
+            ? l10n.themeUnlockLevels(
+                variantTitle(l10n, gameId),
+                option.currentProgress,
+                option.targetProgress,
+              )
+            : l10n.themeUnlockScore(
+                variantTitle(l10n, gameId),
+                option.currentProgress,
+                option.targetProgress,
+              ),
+      Empty() => '',
+    };
+    return Semantics(
+      label: l10n.themeLockedTooltip(label),
+      enabled: false,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.surface,
+          border: Border.all(color: tokens.surfaceBorder),
+          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: preview.background,
+                  border: Border.all(color: preview.accent, width: 3),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: tokens.text,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (requirement.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        requirement,
+                        style: TextStyle(color: tokens.hintText, fontSize: 12),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.lock_rounded, color: tokens.hudLabel, size: 18),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

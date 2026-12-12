@@ -5,7 +5,7 @@
 set separator none
 skinparam classAttributeIconSize 0
 hide empty members
-title HexaBlock Suite (client) · Class diagram
+title HexaBlock Suite (client) · Unified Class Diagram
 package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
   class "HexaBlockApp" as HexaBlockApp {
     + home: Widget
@@ -17,10 +17,13 @@ package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
     + dependencies: AppDependencies
   }
   class "AppNavigator" as AppNavigator {
+    + homeRoute: String {static}
     + dependencies: AppDependencies
     + navigatorKey: GlobalKey<NavigatorState>
     + alertKey: GlobalKey<AlertLayerState>
+    + startsAtHome: bool
     + observer: NavigatorObserver
+    + openHome(): void
     + play(variant: IPlayableVariant): Promise<void>
     + continueGame(variant: IPlayableVariant): void
     + openSettings(): void
@@ -50,6 +53,9 @@ package "Layer 4 · Frameworks & Drivers / App shell and navigation" #D5DAE1 {
   }
 }
 package "Layer 4 · Frameworks & Drivers / Screens" #D5DAE1 {
+  class "WelcomeScreen" as WelcomeScreen {
+    + onStart: VoidCallback
+  }
   class "HomeScreen" as HomeScreen {
     + viewModel: HomeViewModel
   }
@@ -371,6 +377,7 @@ package "Layer 4 · Frameworks & Drivers / Layers over every screen: alert cards
 package "Layer 4 · Frameworks & Drivers / Theme as data: colours, cell finish, cues and texture" #D5DAE1 {
   class "HexaTheme" as HexaTheme {
     + dark: HexaTheme {static}
+    + light: HexaTheme {static}
     + id: String
     + brightness: Brightness
     + background: Color
@@ -400,6 +407,7 @@ package "Layer 4 · Frameworks & Drivers / Theme as data: colours, cell finish, 
     + gloss: List<GlossSpot>
     + pixelBlocks: int
     + blockDigits: bool
+    + showMarks: bool
     + isPlain: bool
     + faceOf(base: Color): Color
     + edgeOf(base: Color): Color
@@ -701,6 +709,7 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     - _chooseMusic: ICommandService<ChooseMusic, void>
     - _chooseTheme: ICommandService<ChooseTheme, void>
     - _resetProgress: ICommandService<ResetProgress, void>
+    - _getAvailableThemes: Optional<IQueryService<GetAvailableThemes, List<ThemeAvailability>>>
     - _state: SettingsView
     - _saved: SettingsView
     - _audioChanges: SerialQueue
@@ -709,6 +718,7 @@ package "Layer 3 · Interface Adapters / View models" #C4DAF5 {
     + themes: List<String>
     + state: SettingsView
     + load(): Promise<Result<SettingsView, AppError>>
+    + refreshThemes(): Promise<Result<List<ThemeOptionView>, AppError>>
     + changeLanguage(code: Optional<String>): Promise<Result<void, AppError>>
     + setSoundMuted(muted: bool): Promise<Result<void, AppError>>
     + setMusicMuted(muted: bool): Promise<Result<void, AppError>>
@@ -957,6 +967,7 @@ package "Layer 3 · Interface Adapters / Presentation helpers" #C4DAF5 {
     + unsupportedLanguage: AppError {static}
     + unknownGame: AppError {static}
     + noNextLevel: AppError {static}
+    + themeLocked: AppError {static}
   }
 }
 package "Layer 3 · Interface Adapters / Game screen state, board and gestures" #C4DAF5 {
@@ -1184,6 +1195,7 @@ package "Layer 3 · Interface Adapters / States of the other screens" #C4DAF5 {
     + musicVolume: int
     + musicTrack: String
     + theme: String
+    + availableThemes: List<ThemeOptionView>
     + withLanguage(language: Optional<String>): SettingsView
     + withSoundMuted(muted: bool): SettingsView
     + withMusicMuted(muted: bool): SettingsView
@@ -1191,6 +1203,15 @@ package "Layer 3 · Interface Adapters / States of the other screens" #C4DAF5 {
     + withMusicVolume(volume: int): SettingsView
     + withMusicTrack(track: String): SettingsView
     + withTheme(theme: String): SettingsView
+    + withAvailableThemes(availableThemes: List<ThemeOptionView>): SettingsView
+  }
+  class "ThemeOptionView" as ThemeOptionView {
+    + themeId: String
+    + unlocked: bool
+    + unlockGameId: Optional<GameId>
+    + isLevelGoal: bool
+    + currentProgress: int
+    + targetProgress: int
   }
   class "LoginState" as LoginState {
     + initial: LoginState {static}
@@ -1265,6 +1286,11 @@ package "Layer 3 · Interface Adapters / Repositories" #C4DAF5 {
     - _store: IKeyValueStore
     + load(): Promise<Result<UserSettings, AppError>>
     + save(settings: UserSettings): Promise<Result<void, AppError>>
+  }
+  class "LocalThemeUnlockRepository" as LocalThemeUnlockRepository {
+    - _store: IKeyValueStore
+    + loadUnlocked(): Promise<Result<Set<String>, AppError>>
+    + saveUnlocked(themeIds: Set<String>): Promise<Result<void, AppError>>
   }
   class "LocalGameSessionRepository<TCell, TMove, TState, TPiece>" as LocalGameSessionRepository {
     - _store: IKeyValueStore
@@ -1643,6 +1669,10 @@ package "Layer 2 · Use Cases (Application) / Driven ports · game, time, levels
     + load(): Promise<Result<UserSettings, AppError>>
     + save(settings: UserSettings): Promise<Result<void, AppError>>
   }
+  interface "IThemeUnlockRepository" as IThemeUnlockRepository {
+    + loadUnlocked(): Promise<Result<Set<String>, AppError>>
+    + saveUnlocked(themeIds: Set<String>): Promise<Result<void, AppError>>
+  }
   interface "IAudioControl" as IAudioControl {
     + setSoundMuted(muted: bool): Promise<void>
     + setMusicMuted(muted: bool): Promise<void>
@@ -1803,6 +1833,20 @@ package "Layer 2 · Use Cases (Application) / Use cases · account and settings"
     - _settings: ISettingsRepository
     + execute(query: GetUserSettings): Promise<Result<UserSettings, AppError>>
   }
+  class "GetAvailableThemesUseCase" as GetAvailableThemesUseCase {
+    + progress: IProgressRepository
+    + unlocks: IThemeUnlockRepository
+    - _themes: List<String>
+    - _rulesByTheme: Map<String, ThemeUnlockRule>
+    + execute(query: GetAvailableThemes): Promise<Result<List<ThemeAvailability>, AppError>>
+  }
+  class "CheckThemeUnlocksUseCase" as CheckThemeUnlocksUseCase {
+    + progress: IProgressRepository
+    + unlocks: IThemeUnlockRepository
+    - _themes: List<String>
+    - _rulesByTheme: Map<String, ThemeUnlockRule>
+    + execute(command: CheckThemeUnlocks): Promise<Result<List<String>, AppError>>
+  }
 }
 package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C9EF {
   class "Commands and queries" as Messages {
@@ -1828,8 +1872,39 @@ package "Layer 2 · Use Cases (Application) / Messages and response models" #D9C
     + ChooseMusic(track: String)
     + ChooseTheme(theme: String)
     + GetUserSettings()
+    + GetAvailableThemes()
+    + CheckThemeUnlocks(gameId: Optional<GameId>, score: Optional<int>)
     + GetAuthStatus()
     + CheckMoves<TMove>(moves: List<TMove>)
+  }
+  abstract class "ThemeUnlockRequirement" as ThemeUnlockRequirement {
+    + target: int
+    + progressOf(progress: PlayerProgress): int
+    + isSatisfiedBy(progress: PlayerProgress): bool
+  }
+  class "LevelsCompletedRequirement" as LevelsCompletedRequirement {
+    + count: int
+    + progressOf(progress: PlayerProgress): int
+  }
+  class "BestScoreRequirement" as BestScoreRequirement {
+    + score: int
+    + progressOf(progress: PlayerProgress): int
+  }
+  class "ThemeUnlockRule" as ThemeUnlockRule {
+    + themeId: String
+    + gameId: GameId
+    + requirement: ThemeUnlockRequirement
+  }
+  class "ThemeAvailability" as ThemeAvailability {
+    + themeId: String
+    + unlocked: bool
+    + rule: Optional<ThemeUnlockRule>
+    + currentProgress: int
+    + targetProgress: int
+  }
+  class "ThemeUnlockEvaluation" as ThemeUnlockEvaluation {
+    + availability: List<ThemeAvailability>
+    + newlyUnlocked: List<String>
   }
   class "ActiveGameResponse<TState>" as ActiveGameResponse {
     + levelId: Optional<LevelId>
@@ -2635,6 +2710,7 @@ ISecureKeyValueStore ..|> IKeyValueStore
 OwnedKeyValueStore ..|> IKeyValueStore
 LocalProgressRepository ..|> IProgressRepository
 LocalSettingsRepository ..|> ISettingsRepository
+LocalThemeUnlockRepository ..|> IThemeUnlockRepository
 LocalGameSessionRepository ..|> IGameSessionRepository
 ListeningGameSessionRepository ..|> IGameSessionRepository
 SecureAuthTokenRepository ..|> IAuthTokenRepository
@@ -2687,6 +2763,10 @@ ChangeLanguageUseCase ..|> ICommandService
 SetSoundMutedUseCase ..|> ICommandService
 SetMusicMutedUseCase ..|> ICommandService
 GetUserSettingsUseCase ..|> IQueryService
+GetAvailableThemesUseCase ..|> IQueryService
+CheckThemeUnlocksUseCase ..|> ICommandService
+LevelsCompletedRequirement --|> ThemeUnlockRequirement
+BestScoreRequirement --|> ThemeUnlockRequirement
 HexaLinesFactory --|> GameVariantFactory : «bind» <TileColor, PlacePiece, LinesState, ColoredPiece>
 HexaFitFactory --|> GameVariantFactory : «bind» <PieceId, FitMove, FitState, FitPiece>
 HexaSortFactory --|> GameVariantFactory : «bind» <ColorStack, PlaceStack, SortState, ColorStack>
@@ -2808,6 +2888,18 @@ OwnedKeyValueStore o-- ProgressOwner
 ProgressOwners --> IKeyValueStore
 LocalProgressRepository --> IKeyValueStore
 LocalSettingsRepository --> IKeyValueStore
+LocalThemeUnlockRepository --> IKeyValueStore
+SettingsView o-- ThemeOptionView
+ThemeUnlockRule o-- ThemeUnlockRequirement
+ThemeAvailability o-- ThemeUnlockRule
+GetAvailableThemesUseCase --> IProgressRepository
+GetAvailableThemesUseCase --> IThemeUnlockRepository
+GetAvailableThemesUseCase --> ThemeUnlockRule
+GetAvailableThemesUseCase --> ThemeAvailability : creates
+CheckThemeUnlocksUseCase --> IProgressRepository
+CheckThemeUnlocksUseCase --> IThemeUnlockRepository
+CheckThemeUnlocksUseCase --> ThemeUnlockRule
+ThemeUnlockEvaluation o-- ThemeAvailability
 LocalGameSessionRepository --> IKeyValueStore
 LocalGameSessionRepository --> IStateSerializer
 LocalGameSessionRepository --> IGameFactoryProvider
@@ -3089,6 +3181,8 @@ AppNavigator --> AppDependencies
 AppNavigator --> IPlayableVariant
 HexaBlockRoot --> AppNavigator : creates
 HexaBlockRoot --> HexaBlockApp : creates
+HexaBlockRoot --> WelcomeScreen : creates
+AppNavigator --> HomeScreen : creates
 ObservedBuilder --> ViewModelNotifier : creates
 GameTray --> TrayView
 GameHud --> GameScreenState

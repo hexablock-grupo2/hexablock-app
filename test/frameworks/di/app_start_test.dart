@@ -1,11 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/di/app_launcher.dart';
 import 'package:hexablock_app/frameworks/presentation/home/variant_card.dart';
+import 'package:hexablock_app/frameworks/presentation/welcome/welcome_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_rig.dart';
 
 void main() {
+  group('welcome', () {
+    appTest('should_show_welcome_screen_first_and_enter_home_on_tap', (
+      rig,
+    ) async {
+      // Act
+      await rig.open(enterHome: false);
+
+      // Assert
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.byType(VariantCard), findsNothing);
+
+      // Act
+      await rig.tap(find.text('Start playing'));
+
+      // Assert
+      expect(find.byType(WelcomeScreen), findsNothing);
+      expect(find.byType(VariantCard), findsNWidgets(4));
+    });
+  });
+
   group('offline', () {
     appTest('should_show_the_four_games_when_the_app_starts_offline', (
       rig,
@@ -96,6 +117,7 @@ void main() {
 
       // Act
       await rig.tap(find.text('Retry'));
+      await rig.tap(find.text('Start playing'));
 
       // Assert
       expect(find.byType(VariantCard), findsNWidgets(4));

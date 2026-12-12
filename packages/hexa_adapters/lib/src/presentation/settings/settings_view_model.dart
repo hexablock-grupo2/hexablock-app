@@ -6,6 +6,63 @@ import 'package:meta/meta.dart';
 import '../../shared/serial_queue.dart';
 import '../observable_view_model.dart';
 import '../presentation_errors.dart';
+import '../views/value_equality.dart';
+
+/// How one theme appears in the settings theme selector.
+@immutable
+final class ThemeOptionView {
+  const ThemeOptionView({
+    required this.themeId,
+    required this.unlocked,
+    this.unlockGameId = const Optional.empty(),
+    this.isLevelGoal = false,
+    this.currentProgress = 0,
+    this.targetProgress = 0,
+  });
+
+  factory ThemeOptionView.fromAvailability(ThemeAvailability item) =>
+      switch (item.rule) {
+        Empty() => ThemeOptionView(
+          themeId: item.themeId,
+          unlocked: item.unlocked,
+        ),
+        Present(value: final rule) => ThemeOptionView(
+          themeId: item.themeId,
+          unlocked: item.unlocked,
+          unlockGameId: Optional.of(rule.gameId),
+          isLevelGoal: rule.requirement is LevelsCompletedRequirement,
+          currentProgress: item.currentProgress,
+          targetProgress: item.targetProgress,
+        ),
+      };
+
+  final String themeId;
+  final bool unlocked;
+  final Optional<GameId> unlockGameId;
+  final bool isLevelGoal;
+  final int currentProgress;
+  final int targetProgress;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ThemeOptionView &&
+      other.themeId == themeId &&
+      other.unlocked == unlocked &&
+      other.unlockGameId == unlockGameId &&
+      other.isLevelGoal == isLevelGoal &&
+      other.currentProgress == currentProgress &&
+      other.targetProgress == targetProgress;
+
+  @override
+  int get hashCode => Object.hash(
+    themeId,
+    unlocked,
+    unlockGameId,
+    isLevelGoal,
+    currentProgress,
+    targetProgress,
+  );
+}
 
 /// The settings as the settings screen draws them.
 @immutable
@@ -18,6 +75,7 @@ final class SettingsView {
     this.musicVolume = UserSettings.defaultMusicVolume,
     this.musicTrack = UserSettings.defaultMusicTrack,
     this.theme = UserSettings.defaultTheme,
+    this.availableThemes = const [],
   });
 
   /// The settings before anything is loaded: the device's language, with
@@ -46,6 +104,9 @@ final class SettingsView {
   /// The id of the theme the player chose.
   final String theme;
 
+  /// The themes with their unlock state and progress.
+  final List<ThemeOptionView> availableThemes;
+
   /// A copy with [language] instead.
   SettingsView withLanguage(Optional<String> language) =>
       _copy(language: language);
@@ -68,6 +129,10 @@ final class SettingsView {
   /// A copy with the [theme] instead.
   SettingsView withTheme(String theme) => _copy(theme: theme);
 
+  /// A copy with [availableThemes] instead.
+  SettingsView withAvailableThemes(List<ThemeOptionView> availableThemes) =>
+      _copy(availableThemes: availableThemes);
+
   static int _kept(int volume) =>
       volume.clamp(UserSettings.minVolume, UserSettings.maxVolume);
 
@@ -79,6 +144,7 @@ final class SettingsView {
     int? musicVolume,
     String? musicTrack,
     String? theme,
+    List<ThemeOptionView>? availableThemes,
   }) => SettingsView(
     language: language ?? this.language,
     soundMuted: soundMuted ?? this.soundMuted,
@@ -87,6 +153,7 @@ final class SettingsView {
     musicVolume: musicVolume ?? this.musicVolume,
     musicTrack: musicTrack ?? this.musicTrack,
     theme: theme ?? this.theme,
+    availableThemes: availableThemes ?? this.availableThemes,
   );
 
   @override
@@ -98,7 +165,8 @@ final class SettingsView {
       other.soundVolume == soundVolume &&
       other.musicVolume == musicVolume &&
       other.musicTrack == musicTrack &&
-      other.theme == theme;
+      other.theme == theme &&
+      sameElements(other.availableThemes, availableThemes);
 
   @override
   int get hashCode => Object.hash(
@@ -109,6 +177,7 @@ final class SettingsView {
     musicVolume,
     musicTrack,
     theme,
+    Object.hashAll(availableThemes),
   );
 }
 
@@ -133,6 +202,7 @@ final class SettingsViewModel extends ObservableViewModel {
     required List<String> supportedLanguages,
     required List<String> musicTracks,
     required List<String> themes,
+    this._getAvailableThemes = const Optional.empty(),
   }) : _supportedLanguages = List.unmodifiable(supportedLanguages),
        _musicTracks = List.unmodifiable(musicTracks),
        _themes = List.unmodifiable(themes);
@@ -162,6 +232,8 @@ final class SettingsViewModel extends ObservableViewModel {
   final ICommandService<ChooseMusic, void> _chooseMusic;
   final ICommandService<ChooseTheme, void> _chooseTheme;
   final ICommandService<ResetProgress, void> _resetProgress;
+  final Optional<IQueryService<GetAvailableThemes, List<ThemeAvailability>>>
+  _getAvailableThemes;
 
   SettingsView _state = SettingsView.defaults;
 
@@ -176,23 +248,64 @@ final class SettingsViewModel extends ObservableViewModel {
   SettingsView get state => _state;
 
   Future<Result<SettingsView, AppError>> load() async {
+    final UserSettings settings;
     switch (await _getSettings.execute(const GetUserSettings())) {
       case Failure(:final error):
         return Failure(error);
-      case Success(value: final settings):
-        _saved = SettingsView(
-          language: settings.language,
-          soundMuted: settings.soundMuted,
-          musicMuted: settings.musicMuted,
-          soundVolume: settings.soundVolume,
-          musicVolume: settings.musicVolume,
-          musicTrack: settings.musicTrack,
-          theme: settings.theme,
-        );
-        _state = _saved;
-        notifyListeners();
-        return Success(_state);
+      case Success(value: final loaded):
+        settings = loaded;
     }
+    final List<ThemeOptionView> options;
+    switch (await _loadThemeOptions()) {
+      case Failure(:final error):
+        return Failure(error);
+      case Success(value: final loaded):
+        options = loaded;
+    }
+    _saved = SettingsView(
+      language: settings.language,
+      soundMuted: settings.soundMuted,
+      musicMuted: settings.musicMuted,
+      soundVolume: settings.soundVolume,
+      musicVolume: settings.musicVolume,
+      musicTrack: settings.musicTrack,
+      theme: settings.theme,
+      availableThemes: options,
+    );
+    _state = _saved;
+    notifyListeners();
+    return Success(_state);
+  }
+
+  /// Refreshes the unlock status of every theme without discarding unsaved
+  /// audio state.
+  Future<Result<List<ThemeOptionView>, AppError>> refreshThemes() async {
+    switch (await _loadThemeOptions()) {
+      case Failure(:final error):
+        return Failure(error);
+      case Success(value: final options):
+        _saved = _saved.withAvailableThemes(options);
+        _show(_state.withAvailableThemes(options));
+        return Success(options);
+    }
+  }
+
+  Future<Result<List<ThemeOptionView>, AppError>> _loadThemeOptions() async {
+    if (_getAvailableThemes case Present(value: final query)) {
+      return switch (await query.execute(const GetAvailableThemes())) {
+        Failure(:final error) => Failure(error),
+        Success(value: final list) => Success(
+          List<ThemeOptionView>.unmodifiable(
+            list.map(ThemeOptionView.fromAvailability),
+          ),
+        ),
+      };
+    }
+    return Success(
+      List<ThemeOptionView>.unmodifiable([
+        for (final id in _themes) ThemeOptionView(themeId: id, unlocked: true),
+      ]),
+    );
   }
 
   /// Changes the language to [code], or back to the device's when empty. A
@@ -241,15 +354,23 @@ final class SettingsViewModel extends ObservableViewModel {
     (view) => view.withMusicTrack(track),
   );
 
-  /// Chooses the theme with this id, one of [themes].
-  Future<Result<void, AppError>> chooseTheme(String theme) => _run(() async {
-    final answer = await _chooseTheme.execute(ChooseTheme(theme));
-    if (answer.isSuccess) {
-      _saved = _saved.withTheme(theme);
-      _show(_saved);
+  /// Chooses the theme with this id, one of [themes], if it is unlocked.
+  Future<Result<void, AppError>> chooseTheme(String theme) {
+    final locked = _state.availableThemes.any(
+      (option) => option.themeId == theme && !option.unlocked,
+    );
+    if (locked) {
+      return Future.value(const Failure(PresentationErrors.themeLocked));
     }
-    return answer;
-  });
+    return _run(() async {
+      final answer = await _chooseTheme.execute(ChooseTheme(theme));
+      if (answer.isSuccess) {
+        _saved = _saved.withTheme(theme);
+        _show(_saved);
+      }
+      return answer;
+    });
+  }
 
   /// Deletes the progress of [gameId] on this device. The settings do not
   /// change, so the screen reads the answer: a success, or the failure to

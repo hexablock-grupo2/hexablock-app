@@ -5,13 +5,22 @@ import 'cell_finish.dart';
 import 'hexa_theme.dart';
 import 'surface_texture.dart';
 
-/// Every theme the player can choose, the default one first. A new theme is
+/// Theme ids exposed from the theme layer so outer layers (such as DI) never
+/// hardcode theme string literals.
+abstract final class HexaThemeIds {
+  static const String darkDefault = 'default';
+  static const String lightDefault = 'light';
+  static const String paper = 'paper';
+  static const String neon = 'neon';
+  static const String candy = 'candy';
+  static const String pixel = 'pixel';
+}
+
+/// Every theme the player can choose, the default ones first. A new theme is
 /// one entry here and its name in the translations.
-///
-/// The piece colours keep the same order in every theme, because the order
-/// decides the mark of each colour.
 const List<HexaTheme> hexaThemes = [
   HexaTheme.dark,
+  HexaTheme.light,
   HexaTheme(
     id: 'paper',
     brightness: Brightness.light,
@@ -153,10 +162,11 @@ const List<HexaTheme> hexaThemes = [
       stackedEdgeWidth: 0.045,
       faceTint: Tint(Color(0xFF07070F), 0.76),
       edgeTint: Tint(Color(0xFFFFFFFF), 0.08),
+      cornerRadius: 0.08,
       inkFollowsEdge: true,
       glow: 0.3,
     ),
-    emptyCellFinish: CellFinish(edgeWidth: 0.045),
+    emptyCellFinish: CellFinish(edgeWidth: 0.045, cornerRadius: 0.08),
     cues: BoardCues(
       fits: Color(0xFF00E676),
       fitsFill: Color(0xFF00E676),

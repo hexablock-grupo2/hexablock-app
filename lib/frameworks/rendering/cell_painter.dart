@@ -198,7 +198,7 @@ class CellPainter {
       edge: _seen(edge, pose),
       inside: inside,
     );
-    final mark = marked ? _palette.markFor(token) : null;
+    final mark = marked && finish.showMarks ? _palette.markFor(token) : null;
     if (mark != null) {
       final ink = finish.markOn(own);
       paintMark(

@@ -18,9 +18,12 @@ void main() {
     final files = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))
-        .where((file) => !file.path.contains('/generated/'))
-        .where((file) => !file.path.startsWith('lib/frameworks/theme/'))
+        .where((file) {
+          final path = file.path.replaceAll('\\', '/');
+          return path.endsWith('.dart') &&
+              !path.contains('/generated/') &&
+              !path.startsWith('lib/frameworks/theme/');
+        })
         .toList();
 
     // Act

@@ -44,12 +44,10 @@ List<String> violations(String source) {
 }
 
 List<File> _libFiles() =>
-    Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))
-        .where((file) => !file.path.contains('/generated/'))
-        .toList();
+    Directory('lib').listSync(recursive: true).whereType<File>().where((file) {
+      final path = file.path.replaceAll('\\', '/');
+      return path.endsWith('.dart') && !path.contains('/generated/');
+    }).toList();
 
 void main() {
   group('app architecture', () {
@@ -58,7 +56,7 @@ void main() {
       final files = _libFiles();
 
       // Act
-      final paths = files.map((file) => file.path);
+      final paths = files.map((file) => file.path.replaceAll('\\', '/'));
 
       // Assert
       expect(paths, contains('lib/main.dart'));

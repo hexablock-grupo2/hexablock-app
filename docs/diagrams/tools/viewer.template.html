@@ -57,7 +57,7 @@
   <h1>HexaBlock Suite · client diagrams</h1>
   <nav role="tablist" id="tabs"></nav>
   <div class="tools">
-    <input id="search" type="search" placeholder="Find a class (any sheet)" list="names" autocomplete="off">
+    <input id="search" type="search" placeholder="Find a class" list="names" autocomplete="off">
     <datalist id="names"></datalist>
     <button id="zoomOut" title="Zoom out (-)">−</button>
     <span id="zoomLabel">100%</span>
@@ -69,8 +69,8 @@
 </header>
 <div id="stage"><div id="canvas"></div><div id="info"></div></div>
 <footer>
-  <span class="mob"><b>Tap a class</b> to highlight its relations (tap the background to clear; a dashed box opens its own sheet) · pinch to zoom · drag with one finger to move.</span>
-  <span class="desk"><b>Click a class</b>: highlights only its relations and the connected classes (click the background or <kbd>Esc</kbd> to clear); a dashed box opens the sheet that defines it ·
+  <span class="mob"><b>Tap a class</b> to highlight its relations (tap the background to clear) · pinch to zoom · drag with one finger to move.</span>
+  <span class="desk"><b>Click a class</b>: highlights only its relations and connected classes (click background or <kbd>Esc</kbd> to clear) ·
   wheel or pinch: zoom · drag: move · <kbd>0</kbd> fit · <kbd>W</kbd> width · <kbd>1</kbd> 100% · <kbd>←</kbd><kbd>→</kbd> diagram.
   Source: <code>src/class-model.mjs</code>. Rebuild: <code>cd tools &amp;&amp; node build.mjs</code>. Compare with the code: <code>node check-model.mjs</code></span>
 </footer>

@@ -17,6 +17,7 @@ import 'package:hexablock_app/frameworks/platform/preferences_key_value_store.da
 import 'package:hexablock_app/frameworks/platform/secure_storage_key_value_store.dart';
 import 'package:hexablock_app/frameworks/presentation/game/game_hud.dart';
 import 'package:hexablock_app/frameworks/presentation/home/variant_card.dart';
+import 'package:hexablock_app/frameworks/presentation/welcome/welcome_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,10 +64,12 @@ class AppRig {
 
   void _uninstall() => _audio.uninstall();
 
-  /// Opens the app. Without [apiBaseUrl] it is offline.
+  /// Opens the app. Without [apiBaseUrl] it is offline. When [enterHome] is
+  /// true (the default), taps through the welcome screen into the variant hub.
   Future<void> open({
     String apiBaseUrl = '',
     bool musicWaitsForTap = false,
+    bool enterHome = true,
   }) async {
     // The plugin starts once for all the tests, so it must not start inside the
     // fake time of one of them.
@@ -88,13 +91,22 @@ class AppRig {
       ),
     );
     await settle();
+    if (enterHome && find.byType(WelcomeScreen).evaluate().isNotEmpty) {
+      await tap(
+        find.descendant(
+          of: find.byType(WelcomeScreen),
+          matching: find.byType(FilledButton),
+        ),
+      );
+    }
   }
 
   IKeyValueStore _openPreferences() =>
       PreferencesKeyValueStore(_FakePreferences(preferences));
 
   /// Opens the app with the fake [server].
-  Future<void> openOnline() => open(apiBaseUrl: FakeServer.url);
+  Future<void> openOnline({bool enterHome = true}) =>
+      open(apiBaseUrl: FakeServer.url, enterHome: enterHome);
 
   /// Closes the app.
   Future<void> close() async {

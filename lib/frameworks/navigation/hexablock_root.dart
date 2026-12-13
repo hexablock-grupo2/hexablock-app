@@ -1,19 +1,17 @@
-import 'dart:async';
-
 import 'package:hexa_common/hexa_common.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/hexablock_app.dart';
-import '../presentation/home/home_screen.dart';
+import '../presentation/welcome/welcome_screen.dart';
 import '../presentation/widgets/alert_layer.dart';
 import '../presentation/widgets/observed_builder.dart';
 import '../theme/hexa_themes.dart';
 import 'app_dependencies.dart';
 import 'app_navigator.dart';
 
-/// The app with its screens wired: the home screen first, the navigation
-/// between screens, and the language and theme the player chose. The settings are
-/// already loaded.
+/// The app with its screens wired: the welcome screen first, leading into the
+/// variant menu, the navigation between screens, and the language and theme
+/// the player chose. The settings are already loaded.
 class HexaBlockRoot extends StatefulWidget {
   const HexaBlockRoot({super.key, required this.dependencies});
 
@@ -35,6 +33,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
       dependencies: widget.dependencies,
       navigatorKey: _navigatorKey,
       alertKey: _alertKey,
+      startsAtHome: false,
     );
   }
 
@@ -55,16 +54,7 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
           alertKey: _alertKey,
           playSound: dependencies.playSound,
           navigatorObservers: [_navigator.observer, _navigator.routes],
-          home: HomeScreen(
-            viewModel: dependencies.home,
-            onPlay: (variant) => unawaited(_navigator.play(variant)),
-            onContinue: _navigator.continueGame,
-            onOpenSettings: _navigator.openSettings,
-            onOpenLeaderboard: dependencies.online
-                ? _navigator.openLeaderboard
-                : null,
-            onOpenAccount: dependencies.online ? _navigator.openAccount : null,
-          ),
+          home: WelcomeScreen(onStart: _navigator.openHome),
         );
       },
     );

@@ -102,6 +102,18 @@ abstract class AppLocalizations {
   /// **'HexaBlock Suite'**
   String get appTitle;
 
+  /// Short subtitle shown on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Four hexagonal puzzle games, one unified board.'**
+  String get welcomeSubtitle;
+
+  /// Primary button on the welcome screen that opens the variant menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Start playing'**
+  String get welcomeStart;
+
   /// Button that tries a failed load again.
   ///
   /// In en, this message translates to:
@@ -555,8 +567,32 @@ abstract class AppLocalizations {
   /// Name of a theme of the screens, by its id.
   ///
   /// In en, this message translates to:
-  /// **'{theme, select, default{Default} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}'**
+  /// **'{theme, select, default{Dark Mode} light{Light Mode} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}'**
   String themeName(String theme);
+
+  /// Alert message shown when the player unlocks one or more new themes.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme unlocked: {theme}! You can now choose it in Settings.'**
+  String themeUnlockedAlert(String theme);
+
+  /// Unlock progress shown on a locked theme unlocked by completing levels.
+  ///
+  /// In en, this message translates to:
+  /// **'{game}: {current}/{target} levels'**
+  String themeUnlockLevels(String game, int current, int target);
+
+  /// Unlock progress shown on a locked theme unlocked by reaching a high score.
+  ///
+  /// In en, this message translates to:
+  /// **'{game}: {current}/{target} pts'**
+  String themeUnlockScore(String game, int current, int target);
+
+  /// Accessibility label of a theme that has not been unlocked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} (locked)'**
+  String themeLockedTooltip(String theme);
 
   /// Section header of the buttons that delete the progress of each game on this device.
   ///

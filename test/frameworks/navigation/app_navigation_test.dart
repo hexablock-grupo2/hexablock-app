@@ -15,6 +15,7 @@ import 'package:hexablock_app/frameworks/presentation/leaderboard/leaderboard_sc
 import 'package:hexablock_app/frameworks/presentation/levels/level_select_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/result/result_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/settings/settings_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/welcome/welcome_screen.dart';
 import 'package:hexablock_app/frameworks/presentation/widgets/alert_layer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,9 @@ class _World {
     levelsQuery = StubQuery.success(_levelSlots());
     syncProgress = StubCommand<SyncProgress, void>.success(null);
     loginCommand = StubCommand<Login, void>.success(null);
+    checkThemeUnlocks = StubCommand<CheckThemeUnlocks, List<String>>.success(
+      const [],
+    );
     dependencies = AppDependencies(
       catalog: catalog,
       home: HomeViewModel(
@@ -69,6 +73,7 @@ class _World {
       levels: LevelSelectViewModel(levels: levelsQuery, catalog: catalog),
       createResult: (game, result) =>
           ResultViewModel(game: game, result: result, levels: levelsQuery),
+      checkThemeUnlocks: checkThemeUnlocks.execute,
       online: online,
       playSound: heard.add,
     );
@@ -91,6 +96,7 @@ class _World {
   late final StubCommand<Login, void> loginCommand;
   late final StubQuery<GetUserSettings, UserSettings> settingsQuery;
   late final StubQuery<GetLevelSelection, List<LevelSlot>> levelsQuery;
+  late final StubCommand<CheckThemeUnlocks, List<String>> checkThemeUnlocks;
   late final AppDependencies dependencies;
 
   FakeGameViewModel get linesGame =>
@@ -131,11 +137,24 @@ Future<AppNavigator> _bareNavigator(WidgetTester tester, _World world) async {
   return navigator;
 }
 
-Future<void> _start(WidgetTester tester, _World world) async {
+Future<void> _start(
+  WidgetTester tester,
+  _World world, {
+  bool enterHome = true,
+}) async {
   setScreenSize(tester, const Size(360, 1200));
   await world.dependencies.settings.load();
   await tester.pumpWidget(world.app);
   await tester.pumpAndSettle();
+  if (enterHome) {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(WelcomeScreen),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _tapPlay(WidgetTester tester, int card) async {
@@ -1237,6 +1256,80 @@ void main() {
 
       // Assert
       expect(find.textContaining('offline build'), findsOneWidget);
+    });
+
+    testWidgets('should_start_at_welcome_and_return_to_home_from_result', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world, enterHome: false);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+
+      // Act: enter home, play lines, win, and tap Back to home
+      await tester.tap(find.text('Start playing'));
+      await tester.pumpAndSettle();
+      await _tapPlay(tester, 0);
+      world.linesGame.emit(
+        buildState(
+          gameId: 'hexa-lines',
+          outcome: GameOutcome.victory,
+          result: Optional.of(buildResult(gameId: 'hexa-lines')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+
+      // Assert: returns to the variant menu (HomeScreen), not WelcomeScreen,
+      // and HomeScreen has no back arrow back to WelcomeScreen
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsNothing);
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('should_open_settings_from_level_select_app_bar', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world);
+      await _tapPlay(tester, 1);
+
+      // Act
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('should_show_unlock_alert_when_live_score_unlocks_a_theme', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      world.checkThemeUnlocks.handler = (command) async {
+        if (command.score case Present(value: final points)
+            when points >= 500) {
+          return const Success(['neon']);
+        }
+        return const Success([]);
+      };
+      await _start(tester, world);
+      await _tapPlay(tester, 0);
+
+      // Act: cross 500 points mid-game in Hexa Lines
+      world.linesGame.emit(
+        buildState(gameId: 'hexa-lines', moves: 10, score: 520),
+      );
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        find.text('Theme unlocked: Neon! You can now choose it in Settings.'),
+        findsOneWidget,
+      );
     });
   });
 }

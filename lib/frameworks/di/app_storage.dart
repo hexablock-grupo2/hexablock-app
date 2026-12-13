@@ -30,6 +30,11 @@ final class AppStorage {
     OwnedKeyValueStore.ofCurrent(device, owners),
   );
 
+  /// The themes unlocked by the current owner.
+  late final IThemeUnlockRepository themeUnlocks = LocalThemeUnlockRepository(
+    OwnedKeyValueStore.ofCurrent(device, owners),
+  );
+
   /// The progress of [owner], even after another account logs in.
   IProgressRepository progressOf(ProgressOwner owner) =>
       LocalProgressRepository(OwnedKeyValueStore.of(device, owner));

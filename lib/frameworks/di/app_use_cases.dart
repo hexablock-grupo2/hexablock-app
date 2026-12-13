@@ -19,6 +19,8 @@ final class AppUseCases {
     required this._audio,
     required this._submissions,
     required this._aspects,
+    this._themes = const [],
+    this._themeRules = const [],
   });
 
   /// How many times a use case that is safe to repeat is sent again.
@@ -35,6 +37,8 @@ final class AppUseCases {
   final IAudioControl _audio;
   final Map<GameId, ILeaderboardSubmission> _submissions;
   final UseCaseAspects _aspects;
+  final List<String> _themes;
+  final List<ThemeUnlockRule> _themeRules;
 
   late final ICommandService<Login, void> login = _aspects.command(
     LoginUseCase(_server.auth(), _storage.session),
@@ -124,6 +128,28 @@ final class AppUseCases {
 
   late final ICommandService<ChooseTheme, void> chooseTheme = _aspects.command(
     ChooseThemeUseCase(_storage.settings),
+  );
+
+  late final IQueryService<GetAvailableThemes, List<ThemeAvailability>>
+  getAvailableThemes = _aspects.query(
+    GetAvailableThemesUseCase(
+      progress: _storage.progress,
+      unlocks: _storage.themeUnlocks,
+      themes: _themes,
+      rules: _themeRules,
+    ),
+    describeResponse: Optional.of((themes) => '${themes.length} themes'),
+  );
+
+  late final ICommandService<CheckThemeUnlocks, List<String>>
+  checkThemeUnlocks = _aspects.command(
+    CheckThemeUnlocksUseCase(
+      progress: _storage.progress,
+      unlocks: _storage.themeUnlocks,
+      themes: _themes,
+      rules: _themeRules,
+    ),
+    describeResponse: Optional.of((unlocked) => '${unlocked.length} new'),
   );
 
   late final ICommandService<ResetProgress, void> resetProgress = _aspects

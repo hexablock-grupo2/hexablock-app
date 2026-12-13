@@ -5,6 +5,7 @@ import 'package:hexa_common/hexa_common.dart';
 
 import '../navigation/app_dependencies.dart';
 import '../platform/app_config.dart';
+import '../theme/hexa_themes.dart';
 import 'app_audio.dart';
 import 'app_drivers.dart';
 import 'app_screens.dart';
@@ -69,6 +70,8 @@ final class AppComposition {
         audio: _audio.facade,
         submissions: games.submissions,
         aspects: aspects,
+        themes: [for (final theme in hexaThemes) theme.id],
+        themeRules: themeUnlockRules(),
       ),
     );
   }

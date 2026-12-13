@@ -3,6 +3,7 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_board_painter.dart';
 import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
+import 'package:hexablock_app/frameworks/theme/cell_finish.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,6 +96,8 @@ void main() {
     /// only differ by its marks.
     HexaTheme flat() => HexaTheme.dark.copyWith(
       pieceColors: const {'red': sameColour, 'blue': sameColour},
+      cellFinish: const CellFinish(edgeWidth: 0.06, showMarks: true),
+      emptyCellFinish: const CellFinish(edgeWidth: 0.06, showMarks: true),
     );
 
     BoardView oneCell(CellView cell) => BoardView([cell]);
@@ -149,10 +152,9 @@ void main() {
       // Arrange
       // Same fill and same border for a coloured cell and an empty one, so a
       // difference could only come from a mark.
-      final theme = HexaTheme.dark.copyWith(
-        pieceColors: const {'red': sameColour},
+      final theme = flat().copyWith(
         emptyCell: sameColour,
-        emptyCellBorder: Color.lerp(sameColour, Colors.white, 0.35),
+        emptyCellBorder: sameColour,
       );
       final labelled = HexBoardPainter(
         board: oneCell(
@@ -182,10 +184,9 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final theme = HexaTheme.dark.copyWith(
-        pieceColors: const {'red': sameColour},
+      final theme = flat().copyWith(
         emptyCell: sameColour,
-        emptyCellBorder: Color.lerp(sameColour, Colors.white, 0.35),
+        emptyCellBorder: sameColour,
       );
       final coloured = HexBoardPainter(
         board: oneCell(const CellView(q: 0, r: 0, color: Optional.of('red'))),

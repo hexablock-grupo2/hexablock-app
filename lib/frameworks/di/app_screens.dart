@@ -40,6 +40,7 @@ AppDependencies composeScreens({
     ],
     musicTracks: [for (final track in MusicTracks.all) track.id],
     themes: [for (final theme in hexaThemes) theme.id],
+    getAvailableThemes: Optional.of(useCases.getAvailableThemes),
   ),
   login: LoginViewModel(
     login: useCases.login,
@@ -62,4 +63,5 @@ AppDependencies composeScreens({
         ? Optional.of(useCases.syncLeaderboard)
         : const Optional.empty(),
   ),
+  checkThemeUnlocks: useCases.checkThemeUnlocks.execute,
 );

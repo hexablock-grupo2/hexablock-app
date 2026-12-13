@@ -24,6 +24,7 @@ class CellFinish {
     this.gloss = const [],
     this.pixelBlocks = 0,
     this.blockDigits = false,
+    this.showMarks = false,
   }) : stackedEdgeWidth = stackedEdgeWidth ?? edgeWidth;
 
   final double edgeWidth;
@@ -59,6 +60,9 @@ class CellFinish {
 
   /// Whether labels are drawn in blocks too.
   final bool blockDigits;
+
+  /// Whether coloured cells without labels draw an extra symbol in the middle.
+  final bool showMarks;
 
   /// Whether it is only a colour and an edge, which is quick to draw.
   bool get isPlain =>

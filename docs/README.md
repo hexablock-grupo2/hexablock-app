@@ -8,13 +8,13 @@
 | `EXTENSIBILITY.md` | How to add a fifth game, change a rule and swap an infrastructure piece | Yes (§3.1) |
 | `SCORING.md` | Scoring criteria per variant | Yes (§5.1.6) |
 | `THIRD_PARTY_NOTICES.md` | Licences of the assets and of the direct dependencies | No |
-| `diagrams/img/` | The drawings as SVG: the layers, the extensibility diagram and the class diagram in 17 sheets. They are embedded in the README | Yes (§4) |
-| `diagrams/viewer.html` | Interactive viewer: click a class to highlight its relations | No |
+| `diagrams/img/` | The three SVG drawings embedded in the README and viewer: the unified class diagram (`class-diagram.svg`), `clean-architecture-layers.svg` and `extensibility-diagram.svg` | Yes (§4) |
+| `diagrams/viewer.html` | Interactive 3-tab viewer (`Class Diagram`, `Layers`, `Extensibility`): search classes, highlight relations, zoom/pan | No |
 | `diagrams/src/` | Sources of the drawings: two hand-written SVG files, the class model `class-model.mjs` and its generated PlantUML copy | Yes (§4) |
-| `diagrams/tools/` | Generator and check for the class diagram and the viewer (see `diagrams/README.md`) | No |
+| `diagrams/tools/` | Generator and check for the unified class diagram and the viewer (see `diagrams/README.md`) | No |
 | `specs/` | Empty for now. It is for behaviour specs or use cases | No |
 
-The diagrams are `clean-architecture-layers`, `extensibility-diagram` and the class diagram sheets `class-<sheet>`. How to read them and how to change the class diagram is in [`diagrams/README.md`](diagrams/README.md).
+The three diagrams are `class-diagram`, `clean-architecture-layers` and `extensibility-diagram`. How to read them and how to rebuild the unified class diagram is in [`diagrams/README.md`](diagrams/README.md).
 
 Diagram conventions:
 

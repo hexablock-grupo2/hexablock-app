@@ -85,11 +85,18 @@ class HexaTheme extends ThemeExtension<HexaTheme> {
     lostCellBorder: Color(0xFF3A3E66),
     cellFinish: CellFinish(
       edgeWidth: 0.06,
+      stackedEdgeWidth: 0.035,
       edgeTint: Tint(Color(0xFFFFFFFF), 0.35),
+      cornerRadius: 0.14,
+      relief: CellRelief(
+        depth: 0.14,
+        top: Tint(Color(0xFFFFFFFF), 0.24),
+        bottom: Tint(Color(0xFF1B1D33), 0.26),
+      ),
       markInk: Color(0xCC1B1D33),
       labelInk: Color(0xFF1B1D33),
     ),
-    emptyCellFinish: CellFinish(edgeWidth: 0.06),
+    emptyCellFinish: CellFinish(edgeWidth: 0.06, cornerRadius: 0.14),
     cues: BoardCues(
       fits: Color(0xFF00E676),
       fitsFill: Color(0xFF3DDC97),
@@ -101,6 +108,77 @@ class HexaTheme extends ThemeExtension<HexaTheme> {
       hintEdge: Color(0x001B1D33),
       points: Color(0xFFFFD23F),
       pointsEdge: Color(0xFF1B1D33),
+    ),
+    cardRadius: 16,
+    buttonRadius: 12,
+  );
+
+  /// Light mode counterpart of the default theme, available from the start.
+  static const HexaTheme light = HexaTheme(
+    id: 'light',
+    brightness: Brightness.light,
+    background: Color(0xFFF2F4F8),
+    surface: Color(0xFFFFFFFF),
+    surfaceBorder: Color(0xFFC8D1DE),
+    emptyCell: Color(0xFFE3E8F0),
+    emptyCellBorder: Color(0xFF667387),
+    text: Color(0xFF1B1D33),
+    hudLabel: Color(0xFF474E6B),
+    hintText: Color(0xFF393F59),
+    accent: Color(0xFFFFD23F),
+    onAccent: Color(0xFF1B1D33),
+    accentText: Color(0xFF2042A8),
+    warningText: Color(0xFF9A4A00),
+    errorText: Color(0xFFB51B36),
+    pieceColors: {
+      'red': Color(0xFFFF5C7A),
+      'orange': Color(0xFFFFB547),
+      'yellow': Color(0xFFFFE066),
+      'green': Color(0xFF3DDC97),
+      'blue': Color(0xFF4AA8FF),
+      'purple': Color(0xFFB36BFF),
+    },
+    extraPieceColors: [Color(0xFFFF8FD6), Color(0xFF2EE6D6)],
+    tileColors: {
+      'tile-2': Color(0xFF9AD1FF),
+      'tile-4': Color(0xFF6FB8FF),
+      'tile-8': Color(0xFFFFB547),
+      'tile-16': Color(0xFFFF8A47),
+      'tile-32': Color(0xFFFF5C7A),
+      'tile-64': Color(0xFFE23E6B),
+      'tile-128': Color(0xFFFFE066),
+      'tile-256': Color(0xFFF7D13A),
+      'tile-512': Color(0xFF3DDC97),
+      'tile-1024': Color(0xFF2FBF86),
+      'tile-2048': Color(0xFFB36BFF),
+    },
+    lostCell: Color(0xFFBAC2D0),
+    lostCellBorder: Color(0xFF8C96A8),
+    cellFinish: CellFinish(
+      edgeWidth: 0.06,
+      stackedEdgeWidth: 0.035,
+      edgeTint: Tint(Color(0xFF1B1D33), 0.25),
+      cornerRadius: 0.14,
+      relief: CellRelief(
+        depth: 0.14,
+        top: Tint(Color(0xFFFFFFFF), 0.34),
+        bottom: Tint(Color(0xFF1B1D33), 0.22),
+      ),
+      markInk: Color(0xD91B1D33),
+      labelInk: Color(0xFF1B1D33),
+    ),
+    emptyCellFinish: CellFinish(edgeWidth: 0.06, cornerRadius: 0.14),
+    cues: BoardCues(
+      fits: Color(0xFF007A3D),
+      fitsFill: Color(0xFF008F47),
+      refused: Color(0xFFB8142C),
+      refusedFill: Color(0xFFD3162F),
+      outlineEdge: Color(0xFF1B1D33),
+      hint: Color(0xFF2042A8),
+      hintFill: Color(0x2E2042A8),
+      hintEdge: Color(0xFFFFFFFF),
+      points: Color(0xFF2042A8),
+      pointsEdge: Color(0xFFFFFFFF),
     ),
     cardRadius: 16,
     buttonRadius: 12,
@@ -263,11 +341,72 @@ ThemeData buildHexaThemeData([HexaTheme tokens = HexaTheme.dark]) {
         primary: tokens.accentText,
         onPrimary: tokens.background,
         surface: tokens.background,
+        onSurface: tokens.text,
+        outline: tokens.surfaceBorder,
       );
   return ThemeData(
     colorScheme: colorScheme,
     scaffoldBackgroundColor: tokens.background,
     fontFamily: tokens.fontFamily,
+    dialogTheme: DialogThemeData(
+      backgroundColor: tokens.surface,
+      titleTextStyle: TextStyle(
+        color: tokens.text,
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+        fontFamily: tokens.fontFamily,
+      ),
+      contentTextStyle: TextStyle(
+        color: tokens.hintText,
+        fontSize: 14,
+        fontFamily: tokens.fontFamily,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: tokens.text,
+        side: BorderSide(color: tokens.surfaceBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return tokens.accent;
+          }
+          return Colors.transparent;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return tokens.onAccent;
+          }
+          return tokens.text;
+        }),
+        side: WidgetStatePropertyAll(BorderSide(color: tokens.surfaceBorder)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      labelStyle: TextStyle(color: tokens.hudLabel),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        borderSide: BorderSide(color: tokens.surfaceBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        borderSide: BorderSide(color: tokens.accentText, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        borderSide: BorderSide(color: tokens.errorText),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
+        borderSide: BorderSide(color: tokens.errorText, width: 2),
+      ),
+    ),
     extensions: [tokens],
   );
 }

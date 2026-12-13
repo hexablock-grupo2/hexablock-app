@@ -10,27 +10,34 @@
 //   npm ci          # first time: installs the layout library (elkjs)
 //   node build.mjs
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
 const diagrams = path.resolve(tools, '..');
-const img = (name) => path.join(diagrams, 'img', name);
+const imgDir = path.join(diagrams, 'img');
+const img = (name) => path.join(imgDir, name);
 const src = (name) => path.join(diagrams, 'src', name);
 const modelFile = src('class-model.mjs');
 const model = await import(pathToFileURL(modelFile).href);
 
-mkdirSync(path.join(diagrams, 'img'), { recursive: true });
-execFileSync(process.execPath, [path.join(tools, 'build-class-diagram.mjs'), modelFile, path.join(diagrams, 'img'), src('class-diagram.puml')], { stdio: 'inherit' });
+mkdirSync(imgDir, { recursive: true });
+const expectedSvgs = new Set(model.views.map((v) => `class-${v.id}.svg`));
+for (const entry of readdirSync(imgDir)) {
+  if (/^class-.*\.svg$/.test(entry) && !expectedSvgs.has(entry)) {
+    unlinkSync(path.join(imgDir, entry));
+  }
+}
+execFileSync(process.execPath, [path.join(tools, 'build-class-diagram.mjs'), modelFile, imgDir, src('class-diagram.puml')], { stdio: 'inherit' });
 copyFileSync(src('clean-architecture-layers.svg'), img('clean-architecture-layers.svg'));
 copyFileSync(src('extensibility-diagram.svg'), img('extensibility-diagram.svg'));
 
-// One tab per diagram. `tall` diagrams open fitted to the width.
+// Exactly three tabs: unified Class Diagram, Layers, Extensibility.
 const tabs = [
+  ...model.views.map((v) => ({ label: v.label, title: `class-${v.id}`, id: v.id, tall: true, file: img(`class-${v.id}.svg`) })),
   { label: 'Layers', title: 'clean-architecture-layers', tall: false, file: img('clean-architecture-layers.svg') },
   { label: 'Extensibility', title: 'extensibility-diagram', tall: false, file: img('extensibility-diagram.svg') },
-  ...model.views.map((v) => ({ label: v.label, title: `class-${v.id}`, id: v.id, tall: true, file: img(`class-${v.id}.svg`) })),
 ];
 
 const embedded = tabs.map(({ file, ...tab }) => {

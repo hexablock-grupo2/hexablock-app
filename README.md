@@ -35,7 +35,7 @@ HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It i
 
 The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
 
-Features: offline play with progress saved on the device; pieces that follow the finger and an outline of where they land (solid when they fit, dashed when they do not); a hint (a shaking piece, glowing cells or arrows) when the player has been stuck for a while; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; five themes (Default, Paper, Neon, Candy, Pixel); warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
+Features: offline play with progress saved on the device; a welcome screen entering the variant hub with Continue / New game / Play; pieces that follow the finger and an outline of where they land (solid when they fit, dashed when they do not); a hint (a shaking piece, glowing cells or arrows) when the player has been stuck for a while; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; six themes (`Dark Mode` and `Light Mode` unlocked by default plus four variant-milestone rewards: `Paper`, `Neon`, `Candy`, `Pixel`) with clean faceted hexagons and unlock alert cards; warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
 
 Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
@@ -65,7 +65,7 @@ How the rule is checked:
 
 ![Clean Architecture layers](docs/diagrams/img/clean-architecture-layers.svg)
 
-The diagrams are in `docs/diagrams/` (editable sources in `docs/diagrams/src/`). Open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) for an interactive viewer. The class diagram is split into sheets: [`class-session.svg`](docs/diagrams/img/class-session.svg), [`class-board.svg`](docs/diagrams/img/class-board.svg), [`class-variants.svg`](docs/diagrams/img/class-variants.svg), [`class-modules.svg`](docs/diagrams/img/class-modules.svg), [`class-usecases.svg`](docs/diagrams/img/class-usecases.svg) and more in the same folder. The design decisions and their reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md).
+The diagrams are in `docs/diagrams/` (editable sources in `docs/diagrams/src/`). Open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) for the interactive 3-tab viewer (`Class Diagram`, `Layers`, `Extensibility`), or view [`class-diagram.svg`](docs/diagrams/img/class-diagram.svg) directly (unified across all four Clean Architecture layers). The design decisions and their reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md).
 
 ### Composition root
 
@@ -101,7 +101,7 @@ The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D16, 
 
 - **Sound effects.** The 19 files in `assets/audio/sfx/` were made by the team with [`tool/generate_sounds.py`](tool/generate_sounds.py). A sound plays in one of two ways, never both for the same event: as a cue inside a turn animation, or as a row of the audio table for an event heard at once (`AudioEventListener`). The sound and music volume bars and the mute switches are saved in the settings. See [`assets/audio/README.md`](assets/audio/README.md).
 - **Music.** Three tracks, chosen in the settings. They are CC0 works by other authors, listed in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md). `SeamlessMusic` overlaps the end of a track with its start, so the repeat has no gap. Known limit: after the first overlap the music holds no audio focus (see [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)).
-- **Themes.** A theme is data: `HexaTheme` holds the colours, the cell finish, the board cues and the texture, and the list `hexaThemes` ([`hexa_themes.dart`](lib/frameworks/theme/hexa_themes.dart)) holds the five themes. The painters read the theme and never ask which one is on. A sixth theme is one entry in that list and its name in the two ARB files ([`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)).
+- **Themes.** A theme is data: `HexaTheme` holds the colours, the cell finish (`showMarks` disabled by default for clean faceted cells), the board cues and the texture, and `hexaThemes` ([`hexa_themes.dart`](lib/frameworks/theme/hexa_themes.dart)) holds the six themes (`Dark Mode` and `Light Mode`, plus unlockable `Paper`, `Neon`, `Candy`, and `Pixel`). The painters read the theme and never ask which one is on. Milestones in [`variants.dart`](lib/frameworks/di/variants.dart) map each extra theme to one variant (levels completed or best score), evaluated via `GetAvailableThemesUseCase` and `CheckThemeUnlocksUseCase` and persisted through `LocalThemeUnlockRepository` over `IKeyValueStore`. Adding a theme is one entry in `hexaThemes`, its labels in the two ARB files, and an optional rule in `themeUnlockRules()` ([`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)).
 
 ## Generic Engine
 
@@ -326,7 +326,7 @@ CI runs on every pull request: [`flutter-app.yml`](.github/workflows/flutter-app
 
 Coverage gates per package (minimum today, goal): `hexa_common` 90 (95), `hexa_engine` 85 (90), `hexa_variants` 85 (90), `hexa_application` 80 (85), `hexa_adapters` 75 (80). The app is not gated.
 
-Current numbers (tests that pass, run on `f35cfed`): `hexa_common` 26, `hexa_engine` 322, `hexa_variants` 282, `hexa_application` 147, `hexa_adapters` 1067 and the app 1134, 2978 in total.
+Verified test counts across the workspace: `hexa_common` 26, `hexa_engine` 322, `hexa_variants` 282 (tested on CI Linux; barrel export check uses `/` paths), `hexa_application` 155, `hexa_adapters` 1,075, and the Flutter app 1,166 (**3,026** total).
 
 ## AI Usage Documentation
 

@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4595" height="2521" viewBox="0 0 4595 2521" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 1: the four variants (factories, rules, scoring, cells)</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">packages/hexa_variants: each variant is a set of classes that extend or implement the engine contracts. The engine never imports them.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<rect x="12" y="190" width="4571" height="2203" rx="10" fill="#FDF7E3" stroke="#C9A227" stroke-width="1.5"/>
+<rect x="12" y="190" width="4571" height="34" rx="10" fill="#F6E2A0"/><rect x="12" y="214" width="4571" height="10" fill="#F6E2A0"/>
+<text class="band-title" x="28" y="213">Layer 1 · Entities (Domain)</text><text class="band-pkg" x="323" y="212">packages/hexa_engine · packages/hexa_variants</text>
+<rect x="22" y="238" width="4551" height="260" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="253">Variants · factories</text>
+<rect x="22" y="619" width="4551" height="246" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="634">Variants · rules</text>
+<rect x="22" y="917" width="4551" height="134" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="932">Variants · scoring and stack source</text>
+<rect x="22" y="1103" width="4551" height="452" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1118">Variants · cells, levels and builders</text>
+<rect x="22" y="1607" width="4551" height="398" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1622">Variants · cells, levels and builders (continued)</text>
+<rect x="22" y="2173" width="4551" height="88" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2188">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<rect x="22" y="2313" width="4551" height="74" rx="6" fill="none" stroke="#C9A227" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2328">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets) (continued)</text>
+<g id="edges">
+<g class="edge" data-s="HexaLinesFactory" data-t="GameVariantFactory" data-k="inherits"><path d="M437.0,490.0 L437.0,504.0 L1670.0,504.0 L1670.0,2083.0 L2653.0,2083.0 L2653.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="1343" y="1371.5">«bind» &lt;TileColor, PlacePiece, LinesState, ColoredPiece&gt;</text>
+</g>
+<g class="edge" data-s="HexaFitFactory" data-t="GameVariantFactory" data-k="inherits"><path d="M3302.0,490.0 L3302.0,504.0 L3572.0,504.0 L3572.0,2056.0 L2714.0,2056.0 L2714.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="3308" y="1371.5">«bind» &lt;PieceId, FitMove, FitState, FitPiece&gt;</text>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="GameVariantFactory" data-k="inherits"><path d="M2133.0,490.0 L2133.0,504.0 L2651.0,504.0 L2651.0,1057.0 L2746.0,1057.0 L2746.0,1451.0 L2639.0,1451.0 L2639.0,2011.0 L2683.0,2011.0 L2683.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="2431" y="1371.5">«bind» &lt;ColorStack, PlaceStack, SortState, ColorStack&gt;</text>
+</g>
+<g class="edge" data-s="HexaMergeFactory" data-t="GameVariantFactory" data-k="inherits"><path d="M3992.0,490.0 L3992.0,513.0 L3897.0,513.0 L3897.0,1451.0 L3751.0,1451.0 L3751.0,2146.0 L2744.0,2146.0 L2744.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="3605" y="1371.5">«bind» &lt;NumberTile, Slide, MergeState, NumberTile&gt;</text>
+</g>
+<g class="edge" data-s="LinesRules" data-t="GameRulesTemplate" data-k="inherits"><path d="M1274.0,855.0 L1274.0,871.0 L1315.0,871.0 L1315.0,1460.0 L1385.0,1460.0 L1385.0,2101.0 L2350.0,2101.0 L2350.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="1138" y="1523.5">«bind» &lt;TileColor, PlacePiece, LinesState&gt;</text>
+</g>
+<g class="edge" data-s="FitRules" data-t="GameRulesTemplate" data-k="inherits"><path d="M3187.0,857.0 L3187.0,871.0 L3218.0,871.0 L3218.0,2038.0 L2407.0,2038.0 L2407.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="3011" y="1523.5">«bind» &lt;PieceId, FitMove, FitState&gt;</text>
+</g>
+<g class="edge" data-s="SortRules" data-t="GameRulesTemplate" data-k="inherits"><path d="M2343.0,855.0 L2343.0,871.0 L2378.0,871.0 L2378.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="2131" y="1523.5">«bind» &lt;ColorStack, PlaceStack, SortState&gt;</text>
+</g>
+<g class="edge" data-s="MergeRules" data-t="GameRulesTemplate" data-k="inherits"><path d="M3982.0,857.0 L3982.0,871.0 L4003.0,871.0 L4003.0,2128.0 L2435.0,2128.0 L2435.0,2201.0" stroke="#8a6a00"   marker-end="url(#tri-C1)"/>
+<text x="3779" y="1523.5">«bind» &lt;NumberTile, Slide, MergeState&gt;</text>
+</g>
+<g class="edge" data-s="LinesScoring" data-t="IScoringPolicy" data-k="implements"><path d="M724.0,1043.0 L724.0,1057.0 L899.0,1057.0 L899.0,2011.0 L1090.0,2011.0 L1090.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="784" y="1523.5">«bind» &lt;LinesState&gt;</text>
+</g>
+<g class="edge" data-s="FitScoring" data-t="IScoringPolicy" data-k="implements"><path d="M2783.0,1043.0 L2783.0,1057.0 L2761.0,1057.0 L2761.0,2029.0 L1136.0,2029.0 L1136.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="2657" y="1523.5">«bind» &lt;FitState&gt;</text>
+</g>
+<g class="edge" data-s="SortScoring" data-t="IScoringPolicy" data-k="implements"><path d="M343.0,1043.0 L343.0,1057.0 L473.0,1057.0 L473.0,2020.0 L1075.0,2020.0 L1075.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="364" y="1523.5">«bind» &lt;SortState&gt;</text>
+</g>
+<g class="edge" data-s="MergeScoring" data-t="IScoringPolicy" data-k="implements"><path d="M1105.0,1043.0 L1105.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="990" y="1523.5">«bind» &lt;MergeState&gt;</text>
+</g>
+<g class="edge" data-s="SortStackSource" data-t="IPieceSource" data-k="implements"><path d="M2477.0,1043.0 L2477.0,1057.0 L2403.0,1057.0 L2403.0,1460.0 L2526.0,1460.0 L2526.0,2011.0 L2544.0,2011.0 L2544.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="2411" y="1523.5">«bind» &lt;ColorStack&gt;</text>
+</g>
+<g class="edge" data-s="NumberTile" data-t="IMergeable" data-k="implements"><path d="M4204.0,1229.0 L4204.0,2201.0" stroke="#8a6a00" stroke-dasharray="7 4"  marker-end="url(#tri-C1)"/>
+<text x="4089" y="1709">«bind» &lt;NumberTile&gt;</text>
+</g>
+<g class="edge" data-s="HexaLinesFactory" data-t="IScoringPolicy" data-k="uses"><path d="M240.0,490.0 L240.0,504.0 L152.0,504.0 L152.0,2029.0 L1059.0,2029.0 L1059.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexaLinesFactory" data-t="LinesState" data-k="aggregation"><path d="M142.0,490.0 L142.0,2038.0 L497.0,2038.0 L497.0,2201.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="503.0" y="2183.0">1</text>
+</g>
+<g class="edge" data-s="HexaFitFactory" data-t="FitLevel" data-k="aggregation"><path d="M3119.0,490.0 L3119.0,504.0 L3032.0,504.0 L3032.0,1057.0 L2906.0,1057.0 L2906.0,1140.6" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2912.0" y="1122.6">1</text>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="SortLevel" data-k="aggregation"><path d="M1911.0,490.0 L1911.0,513.0 L1847.0,513.0 L1847.0,1570.0 L1690.0,1570.0 L1690.0,1859.0 L1753.0,1859.0 L1753.0,1901.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="1759.0" y="1883.0">1</text>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="IScoringPolicy" data-k="uses"><path d="M1967.0,490.0 L1967.0,1561.0 L2083.0,1561.0 L2083.0,2020.0 L1120.0,2020.0 L1120.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="SortState" data-k="aggregation"><path d="M1856.0,490.0 L1856.0,504.0 L1837.0,504.0 L1837.0,1561.0 L1680.0,1561.0 L1680.0,2119.0 L1831.0,2119.0 L1831.0,2201.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="1837.0" y="2183.0">1</text>
+</g>
+<g class="edge" data-s="HexaMergeFactory" data-t="IScoringPolicy" data-k="uses"><path d="M3897.0,490.0 L3897.0,504.0 L3587.0,504.0 L3587.0,2110.0 L1151.0,2110.0 L1151.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="HexaMergeFactory" data-t="MergeState" data-k="aggregation"><path d="M4183.0,490.0 L4183.0,504.0 L4384.0,504.0 L4384.0,2201.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="4390.0" y="2183.0">1</text>
+</g>
+<g class="edge" data-s="LinesRules" data-t="IBoardShape" data-k="uses"><path d="M1224.0,855.0 L1224.0,880.0 L1305.0,880.0 L1305.0,1451.0 L1120.0,1451.0 L1120.0,2011.0 L2087.0,2011.0 L2087.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="LinesRules" data-t="IPieceSource" data-k="uses"><path d="M1325.0,855.0 L1325.0,1451.0 L1400.0,1451.0 L1400.0,2092.0 L2508.0,2092.0 L2508.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="LinesRules" data-t="ColoredPiece" data-k="aggregation"><path d="M1174.0,855.0 L1174.0,889.0 L1295.0,889.0 L1295.0,1057.0 L1226.0,1057.0 L1226.0,1153.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="1232.0" y="1135.0">1</text>
+</g>
+<g class="edge" data-s="FitRules" data-t="FitLevel" data-k="aggregation"><path d="M3094.0,857.0 L3094.0,871.0 L3042.0,871.0 L3042.0,1066.0 L2971.0,1066.0 L2971.0,1140.6" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2977.0" y="1122.6">1</text>
+</g>
+<g class="edge" data-s="FitRules" data-t="IPieceSource" data-k="uses"><path d="M3233.0,857.0 L3233.0,2047.0 L2561.0,2047.0 L2561.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="FitRules" data-t="FitPiece" data-k="aggregation"><path d="M3140.0,857.0 L3140.0,880.0 L3095.0,880.0 L3095.0,1323.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="3101.0" y="1305.0">1</text>
+</g>
+<g class="edge" data-s="SortRules" data-t="IBoardShape" data-k="uses"><path d="M2294.0,855.0 L2294.0,880.0 L2368.0,880.0 L2368.0,1460.0 L2113.0,1460.0 L2113.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="SortRules" data-t="IPieceSource" data-k="uses"><path d="M2393.0,855.0 L2393.0,2020.0 L2526.0,2020.0 L2526.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="SortRules" data-t="ColorStack" data-k="aggregation"><path d="M2196.0,855.0 L2196.0,871.0 L2168.0,871.0 L2168.0,1131.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2174.0" y="1113.0">1</text>
+</g>
+<g class="edge" data-s="MergeRules" data-t="IBoardShape" data-k="uses"><path d="M3947.0,857.0 L3947.0,871.0 L3912.0,871.0 L3912.0,1460.0 L3761.0,1460.0 L3761.0,2119.0 L2140.0,2119.0 L2140.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeRules" data-t="IPieceSource" data-k="uses"><path d="M4018.0,857.0 L4018.0,2137.0 L2579.0,2137.0 L2579.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeRules" data-t="NumberTile" data-k="aggregation"><path d="M4158.0,857.0 L4158.0,889.0 L4204.0,889.0 L4204.0,1145.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="4210.0" y="1127.0">1</text>
+</g>
+<g class="edge" data-s="MergeRules" data-t="IRandomSource" data-k="uses"><path d="M4053.0,857.0 L4053.0,871.0 L4028.0,871.0 L4028.0,2155.0 L3453.0,2155.0 L3453.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="FitScoring" data-t="StarThresholds" data-k="aggregation"><path d="M2901.0,1043.0 L2901.0,1066.0 L2776.0,1066.0 L2776.0,1868.0 L2810.0,1868.0 L2810.0,1901.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2816.0" y="1883.0">1</text>
+</g>
+<g class="edge" data-s="SortStackSource" data-t="IRandomSource" data-k="uses"><path d="M2545.0,1043.0 L2545.0,1066.0 L2413.0,1066.0 L2413.0,1451.0 L2541.0,1451.0 L2541.0,2074.0 L3415.0,2074.0 L3415.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="FitPiece" data-t="PieceId" data-k="aggregation"><path d="M3041.0,1421.0 L3041.0,1469.0 L2898.0,1469.0 L2898.0,1493.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2904.0" y="1475.0">1</text>
+</g>
+<g class="edge" data-s="FitLevel" data-t="FitPiece" data-k="composition"><path d="M2987.0,1236.6 L2987.0,1323.0" stroke="#8a6a00"  marker-start="url(#dia-C1)" />
+<text class="mult" x="2993.0" y="1305.0">0..*</text>
+</g>
+<g class="edge" data-s="FitLevel" data-t="StarThresholds" data-k="composition"><path d="M2890.0,1236.6 L2890.0,1257.0 L2786.0,1257.0 L2786.0,1859.0 L2845.0,1859.0 L2845.0,1901.0" stroke="#8a6a00"  marker-start="url(#dia-C1)" />
+<text class="mult" x="2851.0" y="1883.0">1</text>
+</g>
+<g class="edge" data-s="FitLevelBuilder" data-t="FitPiece" data-k="aggregation"><path d="M2960.0,1421.0 L2960.0,1460.0 L2841.0,1460.0 L2841.0,1561.0 L3069.0,1561.0 L3069.0,1650.0" stroke="#8a6a00"   marker-end="url(#odia-C1)"/>
+<text class="mult" x="2966.0" y="1447.0">0..*</text>
+</g>
+<g class="edge" data-s="FitLevelBuilder" data-t="StarThresholds" data-k="aggregation"><path d="M2935.0,1776.0 L2935.0,1790.0 L2879.0,1790.0 L2879.0,1901.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="2885.0" y="1883.0">0..1</text>
+</g>
+<g class="edge" data-s="HexaLinesFactory" data-t="LinesRules" data-k="uses"><path d="M339.0,490.0 L339.0,573.0 L1199.0,573.0 L1199.0,659.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="292" y="556">creates</text>
+</g>
+<g class="edge" data-s="HexaFitFactory" data-t="FitRules" data-k="uses"><path d="M3210.0,490.0 L3210.0,647.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="3163" y="556">creates</text>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="SortRules" data-k="uses"><path d="M2022.0,490.0 L2022.0,522.0 L2270.0,522.0 L2270.0,659.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="2223" y="556">creates</text>
+</g>
+<g class="edge" data-s="HexaMergeFactory" data-t="MergeRules" data-k="uses"><path d="M4088.0,490.0 L4088.0,647.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="4041" y="556">creates</text>
+</g>
+<g class="edge" data-s="HexaSortFactory" data-t="SortStackSource" data-k="uses"><path d="M2078.0,490.0 L2078.0,513.0 L2511.0,513.0 L2511.0,945.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="2464" y="556">creates</text>
+</g>
+<g class="edge" data-s="HexaFitFactory" data-t="FitScoring" data-k="uses"><path d="M3027.0,490.0 L3027.0,504.0 L3017.0,504.0 L3017.0,871.0 L2842.0,871.0 L2842.0,945.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="2970" y="556">creates</text>
+</g>
+<g class="edge" data-s="LinesRules" data-t="PlacePiece" data-k="uses"><path d="M1124.0,855.0 L1124.0,880.0 L914.0,880.0 L914.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="FitRules" data-t="FitMove" data-k="uses"><path d="M3326.0,857.0 L3326.0,871.0 L3290.0,871.0 L3290.0,1451.0 L3313.0,1451.0 L3313.0,2065.0 L3570.0,2065.0 L3570.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="SortRules" data-t="PlaceStack" data-k="uses"><path d="M2245.0,855.0 L2245.0,889.0 L2358.0,889.0 L2358.0,1451.0 L2103.0,1451.0 L2103.0,2128.0 L1981.0,2128.0 L1981.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeRules" data-t="Slide" data-k="uses"><path d="M4229.0,857.0 L4229.0,871.0 L4374.0,871.0 L4374.0,2011.0 L4498.0,2011.0 L4498.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="LinesRules" data-t="LinesState" data-k="uses"><path d="M1073.0,855.0 L1073.0,871.0 L533.0,871.0 L533.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="486" y="1523.5">creates</text>
+</g>
+<g class="edge" data-s="FitRules" data-t="FitState" data-k="uses"><path d="M3280.0,857.0 L3280.0,1460.0 L3298.0,1460.0 L3298.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="3251" y="1523.5">creates</text>
+</g>
+<g class="edge" data-s="SortRules" data-t="SortState" data-k="uses"><path d="M2146.0,855.0 L2146.0,871.0 L1977.0,871.0 L1977.0,1451.0 L2088.0,1451.0 L2088.0,1561.0 L2093.0,1561.0 L2093.0,2119.0 L1867.0,2119.0 L1867.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="2041" y="1523.5">creates</text>
+</g>
+<g class="edge" data-s="MergeRules" data-t="MergeState" data-k="uses"><path d="M4194.0,857.0 L4194.0,880.0 L4359.0,880.0 L4359.0,2011.0 L4348.0,2011.0 L4348.0,2201.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="4312" y="1523.5">creates</text>
+</g>
+<g class="edge" data-s="FitLevelBuilder" data-t="FitLevel" data-k="uses"><path d="M2939.0,1236.6 L2939.0,1266.0 L2851.0,1266.0 L2851.0,1451.0 L2831.0,1451.0 L2831.0,1570.0 L2935.0,1570.0 L2935.0,1650.0" stroke="#8a6a00"  marker-start="url(#arr-C1)" />
+<text x="2804" y="1371.5">creates</text>
+</g>
+<g class="edge" data-s="SortLevelBuilder" data-t="SortLevel" data-k="uses"><path d="M1887.0,1776.0 L1887.0,1790.0 L1812.0,1790.0 L1812.0,1901.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="1765" y="1842">creates</text>
+</g>
+<g class="edge" data-s="FitLevelBuilder" data-t="InvalidLevel" data-k="uses"><path d="M3069.0,1776.0 L3069.0,1901.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+<text x="3022" y="1842">creates</text>
+</g>
+<g class="edge" data-s="ColoredPiece" data-t="TileColor" data-k="uses"><path d="M1226.0,1221.0 L1226.0,1257.0 L1739.0,1257.0 L1739.0,1299.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="FitPiece" data-t="PieceId" data-k="uses"><path d="M3123.0,1421.0 L3123.0,1478.0 L2940.0,1478.0 L2940.0,1493.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="ColorStack" data-t="TileColor" data-k="uses"><path d="M2168.0,1243.0 L2168.0,1257.0 L1781.0,1257.0 L1781.0,1299.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeRules" data-t="RandomEmptyCellPicker" data-k="uses"><path d="M4123.0,857.0 L4123.0,889.0 L4048.0,889.0 L4048.0,2341.0" stroke="#8a6a00"   marker-end="url(#arr-C1)"/>
+</g>
+<g class="edge" data-s="MergeRules" data-t="MergeSlider" data-k="aggregation"><path d="M4088.0,857.0 L4088.0,880.0 L4038.0,880.0 L4038.0,2267.0 L3883.0,2267.0 L3883.0,2341.0" stroke="#8a6a00"  marker-start="url(#odia-C1)" />
+<text class="mult" x="3889.0" y="2323.0">1</text>
+</g>
+</g>
+<g id="nodes">
+<g class="cls node" data-id="HexaLinesFactory" transform="translate(44.0,266.0)"><title>HexaLinesFactory</title><g transform="translate(0,0)"><rect class="box" width="491" height="224" rx="3"/><rect width="491" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="245.5" y="20" text-anchor="middle">HexaLinesFactory</text><line x1="0" y1="26" x2="491" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: GameId {static}</text><text class="mem" x="8" y="55">- _catalog: List&lt;Piece&gt;</text><text class="mem" x="8" y="69">- _scoring: IScoringPolicy&lt;LinesState&gt;</text><line x1="0" y1="76" x2="491" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ standardCatalog(): List&lt;Piece&gt; {static}</text><text class="mem" x="8" y="105">+ gameId(): GameId</text><text class="mem" x="8" y="119">+ levelId(): Optional&lt;LevelId&gt;</text><text class="mem" x="8" y="133">+ capabilities(): VariantCapabilities</text><text class="mem" x="8" y="147"># createShape(): HexagonShape</text><text class="mem" x="8" y="161"># createPieceSource(random: IRandomSource): RandomPieceSource&lt;ColoredPiece&gt;</text><text class="mem" x="8" y="175"># createRules(shape: IBoardShape,</text><text class="mem" x="8" y="189">    pieces: IPieceSource&lt;ColoredPiece&gt;,</text><text class="mem" x="8" y="203">    random: IRandomSource): LinesRules</text><text class="mem" x="8" y="217"># createScoring(): IScoringPolicy&lt;LinesState&gt;</text></g></g>
+<g class="cls node" data-id="HexaFitFactory" transform="translate(2935.0,280.0)"><title>HexaFitFactory</title><g transform="translate(0,0)"><rect class="box" width="459" height="210" rx="3"/><rect width="459" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="229.5" y="20" text-anchor="middle">HexaFitFactory</text><line x1="0" y1="26" x2="459" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: GameId {static}</text><text class="mem" x="8" y="55">- _level: FitLevel</text><line x1="0" y1="62" x2="459" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ gameId(): GameId</text><text class="mem" x="8" y="91">+ levelId(): Optional&lt;LevelId&gt;</text><text class="mem" x="8" y="105">+ capabilities(): VariantCapabilities</text><text class="mem" x="8" y="119"># createShape(): FigureShape</text><text class="mem" x="8" y="133"># createPieceSource(random: IRandomSource): FixedPieceSource&lt;FitPiece&gt;</text><text class="mem" x="8" y="147"># createRules(shape: IBoardShape,</text><text class="mem" x="8" y="161">    pieces: IPieceSource&lt;FitPiece&gt;,</text><text class="mem" x="8" y="175">    random: IRandomSource): FitRules</text><text class="mem" x="8" y="189"># createScoring(): FitScoring</text><text class="mem" x="8" y="203"># createStarRating(): Optional&lt;IStarRating&gt;</text></g></g>
+<g class="cls node" data-id="HexaSortFactory" transform="translate(1800.0,280.0)"><title>HexaSortFactory</title><g transform="translate(0,0)"><rect class="box" width="389" height="210" rx="3"/><rect width="389" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="194.5" y="20" text-anchor="middle">HexaSortFactory</text><line x1="0" y1="26" x2="389" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: GameId {static}</text><text class="mem" x="8" y="55">- _level: SortLevel</text><text class="mem" x="8" y="69">- _scoring: IScoringPolicy&lt;SortState&gt;</text><line x1="0" y1="76" x2="389" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ gameId(): GameId</text><text class="mem" x="8" y="105">+ levelId(): Optional&lt;LevelId&gt;</text><text class="mem" x="8" y="119">+ capabilities(): VariantCapabilities</text><text class="mem" x="8" y="133"># createShape(): HexagonShape</text><text class="mem" x="8" y="147"># createPieceSource(random: IRandomSource): SortStackSource</text><text class="mem" x="8" y="161"># createRules(shape: IBoardShape,</text><text class="mem" x="8" y="175">    pieces: IPieceSource&lt;ColorStack&gt;,</text><text class="mem" x="8" y="189">    random: IRandomSource): SortRules</text><text class="mem" x="8" y="203"># createScoring(): IScoringPolicy&lt;SortState&gt;</text></g></g>
+<g class="cls node" data-id="HexaMergeFactory" transform="translate(3801.0,294.0)"><title>HexaMergeFactory</title><g transform="translate(0,0)"><rect class="box" width="478" height="196" rx="3"/><rect width="478" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="239" y="20" text-anchor="middle">HexaMergeFactory</text><line x1="0" y1="26" x2="478" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: GameId {static}</text><text class="mem" x="8" y="55">- _scoring: IScoringPolicy&lt;MergeState&gt;</text><line x1="0" y1="62" x2="478" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ gameId(): GameId</text><text class="mem" x="8" y="91">+ levelId(): Optional&lt;LevelId&gt;</text><text class="mem" x="8" y="105">+ capabilities(): VariantCapabilities</text><text class="mem" x="8" y="119"># createShape(): HexagonShape</text><text class="mem" x="8" y="133"># createPieceSource(random: IRandomSource): RandomPieceSource&lt;NumberTile&gt;</text><text class="mem" x="8" y="147"># createRules(shape: IBoardShape,</text><text class="mem" x="8" y="161">    pieces: IPieceSource&lt;NumberTile&gt;,</text><text class="mem" x="8" y="175">    random: IRandomSource): MergeRules</text><text class="mem" x="8" y="189"># createScoring(): IScoringPolicy&lt;MergeState&gt;</text></g></g>
+<g class="cls node" data-id="LinesRules" transform="translate(1023.0,659.0)"><title>LinesRules</title><g transform="translate(0,0)"><rect class="box" width="352" height="196" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">LinesRules</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ noSuchPiece: RejectionReason {static}</text><text class="mem" x="8" y="55">+ pieceDoesNotFit: RejectionReason {static}</text><text class="mem" x="8" y="69">- _shape: IBoardShape</text><text class="mem" x="8" y="83">- _pieces: IPieceSource&lt;ColoredPiece&gt;</text><line x1="0" y1="90" x2="352" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ initialState(): LinesState</text><text class="mem" x="8" y="119"># validate(state: LinesState,</text><text class="mem" x="8" y="133">    move: PlacePiece): Result&lt;void, RejectionReason&gt;</text><text class="mem" x="8" y="147"># apply(state: LinesState, move: PlacePiece,</text><text class="mem" x="8" y="161">    elapsed: Duration): StateChange&lt;LinesState&gt;</text><text class="mem" x="8" y="175"># resolve(state: LinesState): StateChange&lt;LinesState&gt;</text><text class="mem" x="8" y="189"># evaluate(state: LinesState): GameOutcome</text></g></g>
+<g class="cls node" data-id="FitRules" transform="translate(3047.0,647.0)"><title>FitRules</title><g transform="translate(0,0)"><rect class="box" width="326" height="210" rx="3"/><rect width="326" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="163" y="20" text-anchor="middle">FitRules</text><line x1="0" y1="26" x2="326" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ unknownPiece: RejectionReason {static}</text><text class="mem" x="8" y="55">+ pieceAlreadyPlaced: RejectionReason {static}</text><text class="mem" x="8" y="69">+ pieceNotPlaced: RejectionReason {static}</text><text class="mem" x="8" y="83">+ pieceDoesNotFit: RejectionReason {static}</text><text class="mem" x="8" y="97">- _level: FitLevel</text><text class="mem" x="8" y="111">- _pieces: IPieceSource&lt;FitPiece&gt;</text><line x1="0" y1="118" x2="326" y2="118" stroke="#5b5b5b"/><text class="mem" x="8" y="133">+ initialState(): FitState</text><text class="mem" x="8" y="147"># validate(state: FitState,</text><text class="mem" x="8" y="161">    move: FitMove): Result&lt;void, RejectionReason&gt;</text><text class="mem" x="8" y="175"># apply(state: FitState, move: FitMove,</text><text class="mem" x="8" y="189">    elapsed: Duration): StateChange&lt;FitState&gt;</text><text class="mem" x="8" y="203"># evaluate(state: FitState): GameOutcome</text></g></g>
+<g class="cls node" data-id="SortRules" transform="translate(2097.0,659.0)"><title>SortRules</title><g transform="translate(0,0)"><rect class="box" width="345" height="196" rx="3"/><rect width="345" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="172.5" y="20" text-anchor="middle">SortRules</text><line x1="0" y1="26" x2="345" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ cellOutsideBoard: RejectionReason {static}</text><text class="mem" x="8" y="55">+ cellNotEmpty: RejectionReason {static}</text><text class="mem" x="8" y="69">- _shape: IBoardShape</text><text class="mem" x="8" y="83">- _stacks: IPieceSource&lt;ColorStack&gt;</text><line x1="0" y1="90" x2="345" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ initialState(): SortState</text><text class="mem" x="8" y="119"># validate(state: SortState,</text><text class="mem" x="8" y="133">    move: PlaceStack): Result&lt;void, RejectionReason&gt;</text><text class="mem" x="8" y="147"># apply(state: SortState, move: PlaceStack,</text><text class="mem" x="8" y="161">    elapsed: Duration): StateChange&lt;SortState&gt;</text><text class="mem" x="8" y="175"># resolve(state: SortState): StateChange&lt;SortState&gt;</text><text class="mem" x="8" y="189"># evaluate(state: SortState): GameOutcome</text></g></g>
+<g class="cls node" data-id="MergeRules" transform="translate(3912.0,647.0)"><title>MergeRules</title><g transform="translate(0,0)"><rect class="box" width="352" height="210" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">MergeRules</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ nothingMoves: RejectionReason {static}</text><text class="mem" x="8" y="55">- _shape: IBoardShape</text><text class="mem" x="8" y="69">- _spawns: IPieceSource&lt;NumberTile&gt;</text><text class="mem" x="8" y="83">- _random: IRandomSource</text><text class="mem" x="8" y="97">- _slider: MergeSlider&lt;NumberTile&gt;</text><line x1="0" y1="104" x2="352" y2="104" stroke="#5b5b5b"/><text class="mem" x="8" y="119">+ initialState(): MergeState</text><text class="mem" x="8" y="133"># validate(state: MergeState,</text><text class="mem" x="8" y="147">    move: Slide): Result&lt;void, RejectionReason&gt;</text><text class="mem" x="8" y="161"># apply(state: MergeState, move: Slide,</text><text class="mem" x="8" y="175">    elapsed: Duration): StateChange&lt;MergeState&gt;</text><text class="mem" x="8" y="189"># resolve(state: MergeState): StateChange&lt;MergeState&gt;</text><text class="mem" x="8" y="203"># evaluate(state: MergeState): GameOutcome</text></g></g>
+<g class="cls node" data-id="LinesScoring" transform="translate(548.0,975.0)"><title>LinesScoring</title><g transform="translate(0,0)"><rect class="box" width="352" height="68" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">LinesScoring</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="352" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ score(before: LinesState, after: LinesState,</text><text class="mem" x="8" y="61">    events: List&lt;GameEvent&gt;, stats: PlayStats): Score</text></g></g>
+<g class="cls node" data-id="FitScoring" transform="translate(2666.0,945.0)"><title>FitScoring</title><g transform="translate(0,0)"><rect class="box" width="352" height="98" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">FitScoring</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ starLimits: List&lt;Score&gt; {static}</text><text class="mem" x="8" y="55">- _thresholds: StarThresholds</text><line x1="0" y1="62" x2="352" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ score(before: FitState, after: FitState,</text><text class="mem" x="8" y="91">    events: List&lt;GameEvent&gt;, stats: PlayStats): Score</text></g></g>
+<g class="cls node" data-id="SortScoring" transform="translate(167.0,975.0)"><title>SortScoring</title><g transform="translate(0,0)"><rect class="box" width="352" height="68" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">SortScoring</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="352" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ score(before: SortState, after: SortState,</text><text class="mem" x="8" y="61">    events: List&lt;GameEvent&gt;, stats: PlayStats): Score</text></g></g>
+<g class="cls node" data-id="MergeScoring" transform="translate(929.0,975.0)"><title>MergeScoring</title><g transform="translate(0,0)"><rect class="box" width="352" height="68" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">MergeScoring</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="352" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ score(before: MergeState, after: MergeState,</text><text class="mem" x="8" y="61">    events: List&lt;GameEvent&gt;, stats: PlayStats): Score</text></g></g>
+<g class="cls node" data-id="SortStackSource" transform="translate(2408.0,945.0)"><title>SortStackSource</title><g transform="translate(0,0)"><rect class="box" width="206" height="98" rx="3"/><rect width="206" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="103" y="20" text-anchor="middle">SortStackSource</text><line x1="0" y1="26" x2="206" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _colors: List&lt;TileColor&gt;</text><text class="mem" x="8" y="55">- _random: IRandomSource</text><line x1="0" y1="62" x2="206" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ isExhausted(): bool</text><text class="mem" x="8" y="91">+ next(): Optional&lt;ColorStack&gt;</text></g></g>
+<g class="stub" data-id="LinesState" data-view="moves" transform="translate(462.0,2201.0)"><title>LinesState</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">LinesState</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="PlacePiece" data-view="moves" transform="translate(861.0,2201.0)"><title>PlacePiece</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">PlacePiece</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="FitState" data-view="moves" transform="translate(3245.0,2201.0)"><title>FitState</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">FitState</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="FitMove" data-view="moves" transform="translate(3517.0,2201.0)"><title>FitMove</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="53" y="31" text-anchor="middle">FitMove</text><text class="cap" x="53" y="43" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="SortState" data-view="moves" transform="translate(1796.0,2201.0)"><title>SortState</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">SortState</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="PlaceStack" data-view="moves" transform="translate(1928.0,2201.0)"><title>PlaceStack</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">PlaceStack</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="MergeState" data-view="moves" transform="translate(4313.0,2201.0)"><title>MergeState</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">MergeState</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="stub" data-id="Slide" data-view="moves" transform="translate(4445.0,2201.0)"><title>Slide</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">Slide</text><text class="cap" x="53" y="32" text-anchor="middle">[moves]</text></g></g>
+<g class="cls node" data-id="ColoredPiece" transform="translate(1161.0,1153.0)"><title>ColoredPiece</title><g transform="translate(0,0)"><rect class="box" width="130" height="68" rx="3"/><rect width="130" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="65" y="20" text-anchor="middle">ColoredPiece</text><line x1="0" y1="26" x2="130" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ shape: Piece</text><text class="mem" x="8" y="55">+ color: TileColor</text><line x1="0" y1="62" x2="130" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="PieceId" transform="translate(2856.0,1493.0)"><title>PieceId</title><g transform="translate(0,0)"><rect class="box" width="126" height="54" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">PieceId</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ value: int</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="FitPiece" transform="translate(2878.0,1323.0)"><title>FitPiece</title><g transform="translate(0,0)"><rect class="box" width="326" height="98" rx="3"/><rect width="326" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="163" y="20" text-anchor="middle">FitPiece</text><line x1="0" y1="26" x2="326" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: PieceId</text><text class="mem" x="8" y="55">+ shape: Piece</text><line x1="0" y1="62" x2="326" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ area(): int</text><text class="mem" x="8" y="91">+ rotated(direction: RotationDirection): FitPiece</text></g></g>
+<g class="cls node" data-id="ColorStack" transform="translate(1992.0,1131.0)"><title>ColorStack</title><g transform="translate(0,0)"><rect class="box" width="352" height="112" rx="3"/><rect width="352" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="176" y="20" text-anchor="middle">ColorStack</text><line x1="0" y1="26" x2="352" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _chips: List&lt;TileColor&gt;</text><line x1="0" y1="48" x2="352" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ topColor(): TileColor</text><text class="mem" x="8" y="77">+ topRun(): int</text><text class="mem" x="8" y="91">+ withOnTop(color: TileColor, count: int): ColorStack</text><text class="mem" x="8" y="105">+ withoutTop(count: int): Optional&lt;ColorStack&gt;</text></g></g>
+<g class="cls node" data-id="NumberTile" transform="translate(4063.0,1145.0)"><title>NumberTile</title><g transform="translate(0,0)"><rect class="box" width="282" height="84" rx="3"/><rect width="282" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="141" y="20" text-anchor="middle">NumberTile</text><line x1="0" y1="26" x2="282" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ value: int</text><line x1="0" y1="48" x2="282" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ canMergeWith(other: NumberTile): bool</text><text class="mem" x="8" y="77">+ mergeWith(other: NumberTile): NumberTile</text></g></g>
+<g class="cls node" data-id="TileColor" transform="translate(1697.0,1299.0)"><title>TileColor</title><g transform="translate(0,0)"><rect class="box" width="126" height="138" rx="3"/><rect width="126" height="40" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="st" x="63" y="17" text-anchor="middle">«enum»</text><text class="nm" x="63" y="31" text-anchor="middle">TileColor</text><line x1="0" y1="40" x2="126" y2="40" stroke="#5b5b5b"/><text class="mem" x="8" y="55">red</text><text class="mem" x="8" y="69">orange</text><text class="mem" x="8" y="83">yellow</text><text class="mem" x="8" y="97">green</text><text class="mem" x="8" y="111">blue</text><text class="mem" x="8" y="125">purple</text><line x1="0" y1="132" x2="126" y2="132" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="FitLevel" transform="translate(2842.0,1140.6)"><title>FitLevel</title><g transform="translate(0,0)"><rect class="box" width="193" height="96" rx="3"/><rect width="193" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="96.5" y="20" text-anchor="middle">FitLevel</text><line x1="0" y1="26" x2="193" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: LevelId</text><text class="mem" x="8" y="55">+ figure: FigureShape</text><text class="mem" x="8" y="69">+ pieces: List&lt;FitPiece&gt;</text><text class="mem" x="8" y="83">+ thresholds: StarThresholds</text><line x1="0" y1="90" x2="193" y2="90" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="FitLevelBuilder" transform="translate(2801.0,1635.0)"><title>FitLevelBuilder</title><rect x="0" y="0" width="53" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Builder</text><g transform="translate(0,15)"><rect class="box" width="402" height="126" rx="3"/><rect width="402" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="201" y="20" text-anchor="middle">FitLevelBuilder</text><line x1="0" y1="26" x2="402" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _id: LevelId</text><text class="mem" x="8" y="55">- _pieces: List&lt;FitPiece&gt;</text><text class="mem" x="8" y="69">- _thresholds: Optional&lt;StarThresholds&gt;</text><line x1="0" y1="76" x2="402" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ withFigure(cells: List&lt;HexCoord&gt;): FitLevelBuilder</text><text class="mem" x="8" y="105">+ addPiece(id: PieceId, piece: Piece): FitLevelBuilder</text><text class="mem" x="8" y="119">+ withThresholds(thresholds: StarThresholds): FitLevelBuilder</text></g></g>
+<g class="cls node" data-id="StarThresholds" transform="translate(2776.0,1901.0)"><title>StarThresholds</title><g transform="translate(0,0)"><rect class="box" width="137" height="68" rx="3"/><rect width="137" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="68.5" y="20" text-anchor="middle">StarThresholds</text><line x1="0" y1="26" x2="137" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ maxMoves: int</text><text class="mem" x="8" y="55">+ maxTime: Duration</text><line x1="0" y1="62" x2="137" y2="62" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="SortLevel" transform="translate(1695.0,1901.0)"><title>SortLevel</title><g transform="translate(0,0)"><rect class="box" width="175" height="96" rx="3"/><rect width="175" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="87.5" y="20" text-anchor="middle">SortLevel</text><line x1="0" y1="26" x2="175" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ id: LevelId</text><text class="mem" x="8" y="55">+ radius: int</text><text class="mem" x="8" y="69">+ goals: int</text><text class="mem" x="8" y="83">+ colors: List&lt;TileColor&gt;</text><line x1="0" y1="90" x2="175" y2="90" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="SortLevelBuilder" transform="translate(1705.0,1663.0)"><title>SortLevelBuilder</title><rect x="0" y="0" width="53" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Builder</text><g transform="translate(0,15)"><rect class="box" width="364" height="98" rx="3"/><rect width="364" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="182" y="20" text-anchor="middle">SortLevelBuilder</text><line x1="0" y1="26" x2="364" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _id: LevelId</text><line x1="0" y1="48" x2="364" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ withRadius(radius: int): SortLevelBuilder</text><text class="mem" x="8" y="77">+ withGoals(goals: int): SortLevelBuilder</text><text class="mem" x="8" y="91">+ withColors(colors: List&lt;TileColor&gt;): SortLevelBuilder</text></g></g>
+<g class="cls node" data-id="InvalidLevel" transform="translate(3006.0,1901.0)"><title>InvalidLevel</title><g transform="translate(0,0)"><rect class="box" width="126" height="54" rx="3"/><rect width="126" height="26" rx="3" fill="#F6E2A0" stroke="#5b5b5b"/><text class="nm" x="63" y="20" text-anchor="middle">InvalidLevel</text><line x1="0" y1="26" x2="126" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ message: String</text><line x1="0" y1="48" x2="126" y2="48" stroke="#5b5b5b"/></g></g>
+<g class="stub" data-id="GameVariantFactory" data-view="contracts" transform="translate(2623.0,2201.0)"><title>GameVariantFactory</title><g transform="translate(0,0)"><rect class="box" width="151" height="52" rx="3"/><rect width="151" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="75.5" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="75.5" y="31" text-anchor="middle">GameVariantFactory</text><text class="cap" x="75.5" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="GameRulesTemplate" data-view="contracts" transform="translate(2321.0,2201.0)"><title>GameRulesTemplate</title><g transform="translate(0,0)"><rect class="box" width="143" height="52" rx="3"/><rect width="143" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="71.5" y="17" text-anchor="middle">«abstract»</text><text class="nm it" x="71.5" y="31" text-anchor="middle">GameRulesTemplate</text><text class="cap" x="71.5" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IScoringPolicy" data-view="contracts" transform="translate(1044.0,2201.0)"><title>IScoringPolicy</title><g transform="translate(0,0)"><rect class="box" width="122" height="52" rx="3"/><rect width="122" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="61" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="61" y="31" text-anchor="middle">IScoringPolicy</text><text class="cap" x="61" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IPieceSource" data-view="contracts" transform="translate(2490.0,2201.0)"><title>IPieceSource</title><g transform="translate(0,0)"><rect class="box" width="107" height="52" rx="3"/><rect width="107" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53.5" y="31" text-anchor="middle">IPieceSource</text><text class="cap" x="53.5" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IMergeable" data-view="contracts" transform="translate(4151.0,2201.0)"><title>IMergeable</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">IMergeable</text><text class="cap" x="53" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IRandomSource" data-view="contracts" transform="translate(3377.0,2201.0)"><title>IRandomSource</title><g transform="translate(0,0)"><rect class="box" width="114" height="52" rx="3"/><rect width="114" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="57" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="57" y="31" text-anchor="middle">IRandomSource</text><text class="cap" x="57" y="43" text-anchor="middle">[contracts]</text></g></g>
+<g class="stub" data-id="IBoardShape" data-view="board" transform="translate(2060.0,2201.0)"><title>IBoardShape</title><g transform="translate(0,0)"><rect class="box" width="106" height="52" rx="3"/><rect width="106" height="52" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53" y="31" text-anchor="middle">IBoardShape</text><text class="cap" x="53" y="43" text-anchor="middle">[board]</text></g></g>
+<g class="stub" data-id="MergeSlider" data-view="board" transform="translate(3830.0,2341.0)"><title>MergeSlider</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">MergeSlider</text><text class="cap" x="53" y="32" text-anchor="middle">[board]</text></g></g>
+<g class="stub" data-id="RandomEmptyCellPicker" data-view="board" transform="translate(3962.0,2341.0)"><title>RandomEmptyCellPicker</title><g transform="translate(0,0)"><rect class="box" width="172" height="38" rx="3"/><rect width="172" height="38" rx="3" fill="#F6E2A0" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="86" y="20" text-anchor="middle">RandomEmptyCellPicker</text><text class="cap" x="86" y="32" text-anchor="middle">[board]</text></g></g>
+</g>
+<text x="30" y="2443" font-size="15" font-weight="700" fill="#1d2330">Design patterns on this sheet</text>
+<text x="30" y="2467" font-size="11" font-weight="700" fill="#1d2330">Pattern</text><text x="250" y="2467" font-size="11" font-weight="700" fill="#1d2330">Where</text>
+<line x1="30" y1="2473" x2="4565" y2="2473" stroke="#8A93A2"/>
+<text x="30" y="2489" font-size="11" fill="#1d2330">Builder</text><text x="250" y="2489" font-size="11" fill="#1d2330">FitLevelBuilder, SortLevelBuilder</text>
+</svg>

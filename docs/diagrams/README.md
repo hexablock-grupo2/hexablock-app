@@ -4,6 +4,7 @@
 | --- | --- |
 | `viewer.html` | Interactive 3-tab viewer (`Class Diagram`, `Layers`, `Extensibility`). Open it in any browser: click any class to highlight its direct relations (blue = depends on, green = used by) and inspect attributes, methods, and clickable neighbors; filter by Clean Architecture layer (`L4`–`L1`), search by name, zoom (`+`/`-`/`Fit`/`Width`/`100%`) or pan. |
 | `img/class-diagram.svg` | Focused Core Architecture Class Diagram across all four Clean Architecture layers (`Layer 4` at the top down to `Layer 1` at the bottom), showing real attributes, methods, generic bounds, `«bind»` variant instantiations, ports, and GoF pattern tags while omitting low-level widgets and composition-root wiring (§4.1). |
+| `img/class-<sheet>.svg` | Optional archive of the 17 per-module / per-layer split class sheets (`class-board.svg`, `class-usecases.svg`, `class-variants.svg`, etc.) kept for detailed code-level reference. |
 | `img/clean-architecture-layers.svg` | The four layers as rings, with the ports and the classes that implement them. |
 | `img/extensibility-diagram.svg` | The engine, the extension points a variant fills, the four variants and a fifth one that only exists on paper. |
 | `src/clean-architecture-layers.svg`, `src/extensibility-diagram.svg` | **Sources of the two drawings above.** Hand-written SVG: edit them with any text or vector editor. The build copies them to `img/`. |
@@ -21,7 +22,7 @@
 ## Changing the class diagram
 
 1. Edit `src/class-model.mjs`.
-2. Rebuild the unified SVG, `.puml` copy, and interactive `viewer.html` (cleaning up any obsolete split SVGs):
+2. Rebuild the unified SVG, `.puml` copy, and interactive `viewer.html`:
 
    ```bash
    cd docs/diagrams/tools

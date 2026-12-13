@@ -10,7 +10,7 @@
 //   npm ci          # first time: installs the layout library (elkjs)
 //   node build.mjs
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -23,12 +23,6 @@ const modelFile = src('class-model.mjs');
 const model = await import(pathToFileURL(modelFile).href);
 
 mkdirSync(imgDir, { recursive: true });
-const expectedSvgs = new Set(model.views.map((v) => `class-${v.id}.svg`));
-for (const entry of readdirSync(imgDir)) {
-  if (/^class-.*\.svg$/.test(entry) && !expectedSvgs.has(entry)) {
-    unlinkSync(path.join(imgDir, entry));
-  }
-}
 execFileSync(process.execPath, [path.join(tools, 'build-class-diagram.mjs'), modelFile, imgDir, src('class-diagram.puml')], { stdio: 'inherit' });
 copyFileSync(src('clean-architecture-layers.svg'), img('clean-architecture-layers.svg'));
 copyFileSync(src('extensibility-diagram.svg'), img('extensibility-diagram.svg'));

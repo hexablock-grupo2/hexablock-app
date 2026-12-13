@@ -85,6 +85,7 @@ export 'src/repositories/listening_game_session_repository.dart';
 export 'src/repositories/local_game_session_repository.dart';
 export 'src/repositories/local_progress_repository.dart';
 export 'src/repositories/local_settings_repository.dart';
+export 'src/repositories/local_theme_unlock_repository.dart';
 export 'src/repositories/owner_auth_token_repository.dart';
 export 'src/repositories/secure_auth_token_repository.dart';
 export 'src/serializers/board_serializer.dart';

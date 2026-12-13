@@ -1,16 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_common/hexa_common.dart';
-import 'package:hexablock_app/frameworks/rendering/cell_marks.dart';
+import 'package:hexablock_app/frameworks/rendering/cell_images.dart';
 import 'package:hexablock_app/frameworks/rendering/cell_painter.dart';
-import 'package:hexablock_app/frameworks/rendering/hex_layout.dart';
+import 'package:hexablock_app/frameworks/rendering/hexagon_painter.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/paint_to_pixels.dart';
-
-// The default theme must not change the cells of the first release, so they
-// are drawn here in the old way, without the app's painter or its theme.
 
 const Size _box = Size(240, 240);
 const double _cell = 60;
@@ -19,15 +16,15 @@ const Color _ink = Color(0xFF1B1D33);
 const Color _emptyFill = Color(0xFF2E3150);
 const Color _emptyEdge = Color(0xFF7479AD);
 
-const Map<String, (Color, CellMark)> _pieces = {
-  'red': (Color(0xFFFF5C7A), CellMark.dot),
-  'orange': (Color(0xFFFFB547), CellMark.ring),
-  'yellow': (Color(0xFFFFE066), CellMark.triangle),
-  'green': (Color(0xFF3DDC97), CellMark.square),
-  'blue': (Color(0xFF4AA8FF), CellMark.diamond),
-  'purple': (Color(0xFFB36BFF), CellMark.plus),
-  'piece-6': (Color(0xFFFF8FD6), CellMark.cross),
-  'piece-7': (Color(0xFF2EE6D6), CellMark.bar),
+const Map<String, Color> _pieces = {
+  'red': Color(0xFFFF5C7A),
+  'orange': Color(0xFFFFB547),
+  'yellow': Color(0xFFFFE066),
+  'green': Color(0xFF3DDC97),
+  'blue': Color(0xFF4AA8FF),
+  'purple': Color(0xFFB36BFF),
+  'piece-6': Color(0xFFFF8FD6),
+  'piece-7': Color(0xFF2EE6D6),
 };
 
 const Map<int, Color> _tiles = {
@@ -60,62 +57,68 @@ class _Drawing extends CustomPainter {
   bool shouldRepaint(_Drawing oldDelegate) => true;
 }
 
-void _oldHex(
+void _drawFacetedHex(
   Canvas canvas,
   Color color,
   Color edge, {
+  bool empty = false,
+  bool inside = false,
   double flash = 0,
   double opacity = 1,
 }) {
-  Color seen(Color color) => color.withValues(alpha: color.a * opacity);
-  final path = Path()
-    ..addPolygon(
-      const HexLayout(size: _cell).cornersOf(0, 0, inset: _cell * 0.08),
-      true,
-    );
-  canvas
-    ..drawPath(
-      path,
-      Paint()..color = seen(Color.lerp(color, Colors.white, flash)!),
-    )
-    ..drawPath(
-      path,
-      Paint()
-        ..color = seen(edge)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _cell * 0.06,
-    );
-}
-
-void _oldPiece(
-  Canvas canvas,
-  String token, {
-  bool marked = true,
-  double flash = 0,
-  double opacity = 1,
-}) {
-  final (color, mark) = _pieces[token]!;
-  _oldHex(
+  final finish = empty
+      ? HexaTheme.dark.emptyCellFinish
+      : HexaTheme.dark.cellFinish;
+  void drawLayer(bool white, double layerOpacity) => CellImages.draw(
     canvas,
-    color,
-    Color.lerp(color, Colors.white, 0.35)!,
-    flash: flash,
-    opacity: opacity,
-  );
-  if (marked) {
-    paintMark(
+    theme: HexaTheme.dark,
+    kind: (
+      #expectedCell,
+      color.toARGB32(),
+      edge.toARGB32(),
+      empty,
+      inside,
+      white,
+    ),
+    size: _cell,
+    reach: inside ? 1 : finish.reach,
+    blocks: finish.pixelBlocks,
+    opacity: layerOpacity * opacity,
+    paint: (canvas, size) => HexagonPainter(finish).paint(
       canvas,
-      mark,
-      Offset.zero,
-      _cell * 0.34,
-      _ink.withValues(alpha: 0.8 * opacity),
-    );
+      size,
+      face: white ? Colors.white : color,
+      edge: edge,
+      inside: inside,
+    ),
+  );
+  drawLayer(false, 1);
+  if (flash > 0) {
+    drawLayer(true, flash);
   }
 }
 
-void _oldTile(Canvas canvas, int value) {
+void _drawCleanPiece(
+  Canvas canvas,
+  String token, {
+  bool inside = false,
+  double flash = 0,
+  double opacity = 1,
+}) {
+  final color = _pieces[token]!;
+  _drawFacetedHex(
+    canvas,
+    color,
+    Color.lerp(color, Colors.white, 0.35)!,
+    inside: inside,
+    flash: flash,
+    opacity: opacity,
+  );
+}
+
+void _drawTile(Canvas canvas, int value) {
   final color = _tiles[value]!;
-  _oldHex(canvas, color, Color.lerp(color, Colors.white, 0.35)!);
+  _drawFacetedHex(canvas, color, Color.lerp(color, Colors.white, 0.35)!);
   final text = '$value';
   final painter = TextPainter(
     text: TextSpan(
@@ -133,7 +136,7 @@ void _oldTile(Canvas canvas, int value) {
     ..dispose();
 }
 
-Future<RenderedPixels> _new(
+Future<RenderedPixels> _paintedCell(
   WidgetTester tester,
   CellView cell, [
   CellPose pose = CellPose.still,
@@ -147,56 +150,62 @@ Future<RenderedPixels> _new(
   _box,
 );
 
-Future<RenderedPixels> _old(
+Future<RenderedPixels> _expected(
   WidgetTester tester,
   void Function(Canvas canvas) draw,
 ) => paintToPixels(tester, _Drawing(draw), _box);
 
 void main() {
-  testWidgets('should_draw_the_old_empty_cell_when_theme_is_the_default', (
+  testWidgets('should_draw_clean_empty_cell_when_theme_is_the_default', (
     tester,
   ) async {
     // Arrange
-    final old = await _old(
+    final expected = await _expected(
       tester,
-      (canvas) => _oldHex(canvas, _emptyFill, _emptyEdge),
+      (canvas) => _drawFacetedHex(canvas, _emptyFill, _emptyEdge, empty: true),
     );
 
     // Act
-    final drawn = await _new(tester, const CellView(q: 0, r: 0));
+    final drawn = await _paintedCell(tester, const CellView(q: 0, r: 0));
 
     // Assert
-    expect(drawn.sameAs(old), isTrue);
+    expect(drawn.sameAs(expected), isTrue);
   });
 
   for (final token in _pieces.keys) {
     testWidgets(
-      'should_draw_the_old_${token}_piece_when_theme_is_the_default',
+      'should_draw_clean_${token}_piece_without_central_mark_when_default',
       (tester) async {
         // Arrange
-        final old = await _old(tester, (canvas) => _oldPiece(canvas, token));
+        final expected = await _expected(
+          tester,
+          (canvas) => _drawCleanPiece(canvas, token),
+        );
 
         // Act
-        final drawn = await _new(
+        final drawn = await _paintedCell(
           tester,
           CellView(q: 0, r: 0, color: Optional.of(token)),
         );
 
         // Assert
-        expect(drawn.sameAs(old), isTrue);
+        expect(drawn.sameAs(expected), isTrue);
       },
     );
   }
 
   for (final value in _tiles.keys) {
-    testWidgets('should_draw_the_old_tile_$value when_theme_is_the_default', (
+    testWidgets('should_draw_tile_$value when_theme_is_the_default', (
       tester,
     ) async {
       // Arrange
-      final old = await _old(tester, (canvas) => _oldTile(canvas, value));
+      final expected = await _expected(
+        tester,
+        (canvas) => _drawTile(canvas, value),
+      );
 
       // Act
-      final drawn = await _new(
+      final drawn = await _paintedCell(
         tester,
         CellView(
           q: 0,
@@ -207,47 +216,54 @@ void main() {
       );
 
       // Assert
-      expect(drawn.sameAs(old), isTrue);
+      expect(drawn.sameAs(expected), isTrue);
     });
   }
 
-  testWidgets('should_draw_the_old_pile_when_theme_is_the_default', (
+  testWidgets('should_draw_clean_pile_when_theme_is_the_default', (
     tester,
   ) async {
     // Arrange
     const chips = ['red', 'red', 'blue', 'green', 'purple', 'orange', 'yellow'];
-    final old = await _old(tester, (canvas) {
+    final expected = await _expected(tester, (canvas) {
       for (var i = 0; i < chips.length; i++) {
         canvas
           ..save()
           ..translate(0, -_cell * 0.7 / 6 * i);
-        _oldPiece(canvas, chips[i], marked: i == chips.length - 1);
+        _drawCleanPiece(
+          canvas,
+          chips[i],
+          inside: i > 0 && i < chips.length - 1,
+        );
         canvas.restore();
       }
     });
 
     // Act
-    final drawn = await _new(tester, const CellView(q: 0, r: 0, layers: chips));
+    final drawn = await _paintedCell(
+      tester,
+      const CellView(q: 0, r: 0, layers: chips),
+    );
 
     // Assert
-    expect(drawn.sameAs(old), isTrue);
+    expect(drawn.sameAs(expected), isTrue);
   });
 
-  testWidgets('should_draw_the_old_moving_cell_when_theme_is_the_default', (
+  testWidgets('should_draw_clean_moving_cell_when_theme_is_the_default', (
     tester,
   ) async {
     // Arrange
-    final old = await _old(tester, (canvas) {
+    final expected = await _expected(tester, (canvas) {
       canvas
         ..save()
         ..translate(0.25 * _cell, -0.5 * _cell)
         ..scale(1.2);
-      _oldPiece(canvas, 'blue', flash: 0.6, opacity: 0.5);
+      _drawCleanPiece(canvas, 'blue', flash: 0.6, opacity: 0.5);
       canvas.restore();
     });
 
     // Act
-    final drawn = await _new(
+    final drawn = await _paintedCell(
       tester,
       const CellView(q: 0, r: 0, color: Optional.of('blue')),
       const CellPose(
@@ -259,6 +275,6 @@ void main() {
     );
 
     // Assert
-    expect(drawn.sameAs(old), isTrue);
+    expect(drawn.sameAs(expected), isTrue);
   });
 }

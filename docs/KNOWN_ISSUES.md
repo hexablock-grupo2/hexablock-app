@@ -4,7 +4,7 @@ Problems the team already knows about, so nobody has to rediscover them. Each on
 
 - **Severity:** **High** = affects a required deliverable or blocks other work. **Medium** = must be fixed before the delivery. **Low** = polish.
 - **When an issue is fixed,** move it to "Recently resolved" in the same pull request.
-- **Last updated:** 2026-12-11.
+- **Last updated:** 2026-12-12.
 
 ## 1. Questions for the professor
 
@@ -24,7 +24,7 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 | ID | Severity | Issue | Proposed fix |
 | --- | --- | --- | --- |
 | G-07 | Low | No class implements `IUndoable`, `IRedoable` or `ITimed` in the diagram. In the code, the session's undo, redo and timer views implement them. | Draw the three implementations, or add a note. |
-| G-10 | Low | The use case realizations of `ICommandService` / `IQueryService` have no «bind» labels. The PlantUML copy does not mark the ports (the SVG does, in green). | Add the labels and a port marker to the generator. |
+| G-10 | Low | The use case realizations of `ICommandService` / `IQueryService` are omitted from the unified SVG for legibility (`@hidden` in the model). The PlantUML copy does not mark the ports (the SVG does, in green). | Add optional labels or a port marker to the generator. |
 | G-11 | Low | Reading the leaderboard is public in the design, while an earlier note said it needed a session. | Confirm: reading is public, uploading results needs a session. |
 
 ## 4. Missing deliverables and work
@@ -40,7 +40,7 @@ Things that work as the team decided, but that a player or the jury could take f
 - "Reset progress" clears this device only, and only for the current account. If the player is logged in, the next sync brings it back from the account, because the API has no delete. The list of results already sent is kept, so the leaderboard does not get them twice. A sync that is already running when the player resets can write the progress back: reset and sync should not run at the same time.
 - Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit; it is written in ADR-0002, which is still Proposed.
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
-- The owner played `v1.0.0` on a phone, but nobody has run this version (animations, carrying a piece, new sounds, music overlap, themes) on one yet. The tests run the widgets and the whole app with fake plugins, and CI builds a debug APK. Only a phone can show how smooth the animations are, how strong the buzz is, how loud the sounds are, whether the music repeats without a gap, and whether a carried piece is far enough above the finger (70 logical pixels, less near the bottom of the screen) and lands where the player expects: the tests check the steps, the cues and the timing of the code, not what is felt or heard.
+- The welcome flow, light/dark selector, theme unlocks, alerts, and animations have been tested manually on an Android emulator; physical-device feel (haptic buzz strength, speaker volume balance, and physical-screen drag distance of 70 logical pixels) remains subject to device testing.
 - The outline of a carried piece comes from the move check, which is asked after each turn. Until the answer for a gesture is known, the piece is carried without an outline, and when the player lets go the game decides. The same holds for the hint of a player who is stuck: it needs the answer of the move check, and no hint is shown when the game has none to give. Only a phone can tell whether 5 seconds of quiet and 2.6 seconds of hint feel right.
 - Each new per-game strategy (such as the turn animation or the idle hint) edits several constructors: `IVariantModule`, `PlayableVariant`, `GameViewModel` and the wiring. A `VariantPresentation` value that groups the mappers of a game would make the next one a single change. The team knows it and left it as is.
 - `AudioBackend` mixes two jobs, effects and loops, so `PluginSoundPlayer` and `SeamlessMusic` each implement the half they do not use. Left as is.
@@ -51,7 +51,7 @@ Things that work as the team decided, but that a player or the jury could take f
 - The automated online tests (login, sync, leaderboards) run against a fake server. The API is now hosted at `https://hexablock-api.vercel.app` and wired into the web build (`https://hexablock-app.vercel.app`), while full manual gameplay testing against it on a real phone is still pending.
 - The Pact tests against the API are not written.
 - Log out only deletes the tokens on this device. The server is not told, so the session is not closed there. The tokens hold only an account id, so the account screen says that someone is logged in but not which account.
-- The web build is not a delivery target (P5). The target is an Android phone.
+- The web build (`https://hexablock-app.vercel.app`) is deployed for browser previews, while Android APK remains the main delivery target (P5).
 - Hexa Lines caps the streak bonus at 4, not the multiplier, by team decision: the multiplier is the lines of the turn plus a streak bonus of at most 4, so it can go above 4.
 
 ## 6. Recently resolved

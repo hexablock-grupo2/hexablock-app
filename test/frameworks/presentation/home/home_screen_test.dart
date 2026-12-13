@@ -5,6 +5,7 @@ import 'package:hexa_adapters/hexa_adapters.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_common/hexa_common.dart';
 import 'package:hexablock_app/frameworks/presentation/home/home_screen.dart';
+import 'package:hexablock_app/frameworks/presentation/widgets/hexa_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/game_fakes.dart';
@@ -54,6 +55,7 @@ void main() {
     await pumpScreen(tester, _screen(viewModel));
 
     // Assert
+    expect(find.byType(HexaAppBar), findsOneWidget);
     expect(find.text('HEXA LINES'), findsOneWidget);
     expect(find.text('HEXA FIT'), findsOneWidget);
     expect(find.text('HEXA SORT'), findsOneWidget);

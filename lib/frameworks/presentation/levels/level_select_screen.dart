@@ -23,6 +23,9 @@ class LevelSelectScreen extends StatefulWidget {
     required this.gameId,
     required this.onOpenLevel,
     this.routeObserver,
+    this.onOpenSettings,
+    this.onOpenLeaderboard,
+    this.onOpenAccount,
   });
 
   final LevelSelectViewModel viewModel;
@@ -32,6 +35,9 @@ class LevelSelectScreen extends StatefulWidget {
   /// When given, the levels are read again each time this screen is shown
   /// again, for example after a game was won on top of it.
   final RouteObserver<ModalRoute<void>>? routeObserver;
+  final VoidCallback? onOpenSettings;
+  final VoidCallback? onOpenLeaderboard;
+  final VoidCallback? onOpenAccount;
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -92,8 +98,34 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<HexaTheme>()!;
     return Scaffold(
-      appBar: HexaAppBar(title: variantTitle(l10n, widget.gameId)),
+      appBar: HexaAppBar(
+        title: variantTitle(l10n, widget.gameId),
+        actions: [
+          if (widget.onOpenLeaderboard case final open?)
+            IconButton(
+              tooltip: l10n.homeLeaderboardTooltip,
+              color: tokens.hudLabel,
+              icon: const Icon(Icons.emoji_events_rounded),
+              onPressed: open,
+            ),
+          if (widget.onOpenAccount case final open?)
+            IconButton(
+              tooltip: l10n.homeAccountTooltip,
+              color: tokens.hudLabel,
+              icon: const Icon(Icons.person_rounded),
+              onPressed: open,
+            ),
+          if (widget.onOpenSettings case final open?)
+            IconButton(
+              tooltip: l10n.homeSettingsTooltip,
+              color: tokens.hudLabel,
+              icon: const Icon(Icons.settings_rounded),
+              onPressed: open,
+            ),
+        ],
+      ),
       body: switch (_slots) {
         null => const LoadingView(),
         Failure() => ErrorView(message: l10n.levelLoadError, onRetry: _load),

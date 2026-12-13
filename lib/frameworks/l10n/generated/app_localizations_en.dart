@@ -15,6 +15,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'HexaBlock Suite';
 
   @override
+  String get welcomeSubtitle =>
+      'Four hexagonal puzzle games, one unified board.';
+
+  @override
+  String get welcomeStart => 'Start playing';
+
+  @override
   String get commonRetry => 'Retry';
 
   @override
@@ -280,7 +287,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String themeName(String theme) {
     String _temp0 = intl.Intl.selectLogic(theme, {
-      'default': 'Default',
+      'default': 'Dark Mode',
+      'light': 'Light Mode',
       'paper': 'Paper',
       'neon': 'Neon',
       'candy': 'Candy',
@@ -288,6 +296,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '$theme',
     });
     return '$_temp0';
+  }
+
+  @override
+  String themeUnlockedAlert(String theme) {
+    return 'Theme unlocked: $theme! You can now choose it in Settings.';
+  }
+
+  @override
+  String themeUnlockLevels(String game, int current, int target) {
+    return '$game: $current/$target levels';
+  }
+
+  @override
+  String themeUnlockScore(String game, int current, int target) {
+    return '$game: $current/$target pts';
+  }
+
+  @override
+  String themeLockedTooltip(String theme) {
+    return '$theme (locked)';
   }
 
   @override

@@ -27,11 +27,11 @@ void main() {
       rig,
     ) async {
       // Arrange
-      await rig.open(musicWaitsForTap: true);
+      await rig.open(musicWaitsForTap: true, enterHome: false);
       final beforeTheTap = [...rig.heard];
 
       // Act
-      await rig.tap(find.byTooltip('Settings'));
+      await rig.tap(find.text('Start playing'));
 
       // Assert
       expect(beforeTheTap, isEmpty);

@@ -1,38 +1,28 @@
-# AI Usage
+# AI Usage Documentation
 
-> Required by section 7.2 of the project statement. Every significant use of AI must be logged here.
-> The team is responsible for all delivered code and must be able to explain any part of it.
->
-> **Scope of the task log.** Following the course professor's guidance, this log covers AI use on what the course evaluates: game and API logic, architecture, generics, patterns, project structure and tests. Queries and tooling setup (GitHub settings, CI housekeeping, repository configuration) also used AI but are not logged task by task.
+**Repository:** hexablock-app — HexaBlock Suite (client)
+**Course:** Desarrollo de Software
+**Last updated:** 2026-12-12
 
-## 1. Tools used
+> Required by section 7.2 of the project statement. Every significant AI-assisted change to logic, architecture, structure, tests or documentation is recorded below. Routine tooling queries are omitted.
 
-| Tool | Model / version | Role in our workflow | Used by |
+---
+
+## 1. Tools Used
+
+| Tool | Model / Version | Role in Workflow | Used by |
 | --- | --- | --- | --- |
-| Claude (claude.ai Project chat) | TODO | Architecture tutoring, design review, step-by-step guides | TODO |
-| Claude Code (Code tab, Claude Desktop) | Claude Opus 5.5 (`claude-opus-5-5`), Claude Sonnet 5.5 (`claude-sonnet-5-5`) | Implementation assistance inside the repo, reviews, repository setup | MDiSc, marid29, manu-neg |
-| TODO | TODO | TODO | TODO |
+| Claude (Project chat) | Claude (Anthropic) | Architecture mentoring, design review, and planning guidance | MDiSc, manu-neg |
+| Claude Code | Claude Opus 5.5 (`claude-opus-5-5`), Claude Sonnet 5.5 (`claude-sonnet-5-5`), Claude Haiku | Pure Dart engine/adapters, Flutter UI, CI workflows, test suites, audits, and diagrams | MDiSc, marid29, manu-neg |
+| Antigravity (VS Code) | Gemini 4 Hydrogen (high) | Welcome flow, theme unlock progression, hex rendering polish | marid29 |
 
-## 2. Task log
+---
 
-<!--
-Copy this block for each significant use. Keep entries in chronological order.
-"Prompt" can be a literal transcript or a faithful paraphrase.
-"Modifications" and "Lessons" must be written by the team, never invented by the AI.
--->
+## 2. Usage Log
 
-### YYYY-MM-DD — Short task title
+### Entry 001 — Frontend kickoff plan and step 0 ADRs (client)
 
-- **Task / problem:**
-- **Tool and model:**
-- **Prompt (literal or faithful paraphrase):**
-- **Result obtained:**
-- **Modifications made by the team:**
-- **Lessons learned / limitations found:**
-- **Related commits / PR:**
-
-### 2026-11-28 — Frontend kickoff plan and step 0 ADRs (client)
-
+- **Date:** 2026-11-28
 - **Task / problem:** Before starting the Flutter frontend on `feat/frontend`, assess what was already defined versus missing (repo, statement, agentic guide, class plan, v0 diagrams viewer). Propose a step-by-step frontend plan based on the statement's visual mockups rather than a generic UI, then draft the step 0 architecture decisions as ADRs.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):**
@@ -52,8 +42,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** Claude interpreted "I accept the ADRs" as team approval; we need to be explicit about who approves and what status to set. The pointy-top orientation was inferred from the mockups and still has to be confirmed against the statement PDF.
 - **Related commits / PR:** `1614c25`, `77afe26`, `2849dcc`, `d6c6c24`, `b57eaa8` (branch `feat/frontend`, not pushed; PR pending).
 
-### 2026-11-28 — Flutter project scaffold (client)
+### Entry 002 — Flutter project scaffold (client)
 
+- **Date:** 2026-11-28
 - **Task / problem:** Create the Flutter app inside the existing repository (plan step 1, ADR-0001) without overwriting the repository's README or .gitignore, and verify that it builds and runs on the Android emulator.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):**
@@ -68,8 +59,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** The first build failed because Norton intercepts HTTPS, and API 36 and the NDK were missing. The AI's first fix (`Windows-ROOT`) did not work; the second one (a copy of the truststore with Norton's certificate) did, because it was tested before being applied. We documented it in `CONTRIBUTING.md` for the rest of the team.
 - **Related commits / PR:** `9621753` (branch `feat/frontend`, not pushed; PR pending).
 
-### 2026-11-28 — Layer dependency guard for the adapters layer (client)
+### Entry 003 — Layer dependency guard for the adapters layer (client)
 
+- **Date:** 2026-11-28
 - **Task / problem:** Enforce in an automated test that `lib/adapters` (layer 3) stays pure Dart and never depends on Flutter, plugins or the frameworks layer (ADR-0002, ADR-0004), since the Dart compiler only enforces this for separate packages.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):**
@@ -86,8 +78,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** An import written in an unusual way (for example, split across several lines) could slip past the check; we accept that for this project, and the alternative would be `package:analyzer`. When `hexa_engine` and `hexa_application` exist, they must be added to the allowlist.
 - **Related commits / PR:** `fb2d1d9` (branch `feat/frontend`, not pushed; PR pending).
 
-### 2026-11-28 — Remaining frontend screens with fake data (client)
+### Entry 004 — Remaining frontend screens with fake data (client)
 
+- **Date:** 2026-11-28
 - **Task / problem:** Build the rest of the client UI on fake data while the engine is developed separately: settings, level selection, one generic game screen for the four variants, victory/defeat, sign-in/registration, leaderboard and navigation between all screens, respecting ADR-0002/0004/0005 and the layer guard test.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), working autonomously from an approved plan.
 - **Prompt (literal or faithful paraphrase):** "Work autonomously and build the rest of the frontend with fake data, one commit per screen: settings (language, mute sound and music, UI and view model state only), level selection for Hexa Fit and Hexa Sort, one generic GameScreen for the four variants with no switch per variant and a FakeGameViewModel, victory and defeat screens, sign-in and registration with validation, leaderboard by game and level, and navigation from the home screen. Respect the ADRs and the architecture test, all texts in Spanish and English ARB files, widget and view model tests for every screen, analyzer clean and tests green before each commit, no engine packages, no new dependencies (leave interfaces with fakes), push only feat/frontend, and end with an AI usage draft, a summary and emulator screenshots."
@@ -102,8 +95,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** Reviewing the emulator screenshots found visual errors that the tests did not catch. The fake game rules can be exploited (emptying and refilling a cell adds points), but they exist only for the demo. Next time, autonomous mode should be enabled earlier and several screens should be requested in a single plan.
 - **Related commits / PR:** `599cf8d`, `c7cd2fd`, `8483404`, `4dd4b6a`, `913ed5e`, `2b0d9a3`, `7eb08e7`, `50f1c2d`, `bb5b7a3` (branch `feat/frontend`, pushed; PR pending).
 
-### 2026-11-28 — View models aligned with the v0 class model (client)
+### Entry 005 — View models aligned with the v0 class model (client)
 
+- **Date:** 2026-11-28
 - **Task / problem:** Make every view model follow the signatures of the v0 class model (`diagrams-viewer.html`) instead of the state-plus-notifications style used so far, without changing anything visual, and record the decision in ADR-0004.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "View models should follow the v0 diagram exactly. Review the signatures of IGameViewModel and the other v0 view models (for example, methods returning Result<GameScreenState> as in the diagram) and adjust the code to match. Keep the ObservableViewModel/ViewModelNotifier bridge only for changes that do not come from a player action, such as the timer. Where the v0 does not define something, follow the v0 style. Do not change anything visual. Update the tests, keep flutter analyze clean and all tests green, update the ADR-0004 note saying the v0 was followed, one commit per change and push only feat/frontend. At the end, explain briefly and simply what changed."
@@ -126,8 +120,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** The v0 is followed as it is, and any deviation from it is consulted with the team first.
 - **Related commits / PR:** `56fd63c`, `1439ca3`, `f6be0e3`, `e00917c`, `94442ce`, `6ee2df3`, `c3afc56`, `6edad2f`, `5c8849a` (branch `feat/frontend`, pushed; PR pending).
 
-### 2026-11-29 — Domain layer foundations: `hexa_engine` package, CI and core value types (client)
+### Entry 006 — Domain layer foundations: `hexa_engine` package, CI and core value types (client)
 
+- **Date:** 2026-11-29
 - **Task / problem:** Start the client domain layer (layer 1) in the repository, following class diagram v2 and the agreed package layout (ADR-0002, with layer 1 split into the pure Dart packages `hexa_engine` and `hexa_variants`). This first, small PR creates `hexa_engine`, adds a CI check for Dart packages and implements the value types the rest of the engine builds on.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Act as the implementer of the domain layer. Write the code and its tests, explain briefly what you did, and wait for my approval or change requests before committing. Class diagram v2 is the source of truth. Split layer 1 into two pure Dart packages, `hexa_engine` (generic engine) and `hexa_variants` (the four variants), so the compiler stops the engine from importing a variant. Public signatures use `Optional<T>` instead of nullable `?`, and the code uses Dart's `Future` (the diagram keeps `Promise`). Keep `Optional` and `Result` inside the domain for now. Start with a small, reviewable PR: the package skeleton with strict analysis, a CI workflow for pull requests, `Optional` and `Result`, and axial hex coordinates and directions."
@@ -144,8 +139,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
-### 2026-11-29 — Client class diagram v2 published in `docs/diagrams` (client)
+### Entry 007 — Client class diagram v2 published in `docs/diagrams` (client)
 
+- **Date:** 2026-11-29
 - **Task / problem:** Publish the current client class diagram as §4 requires: a high-resolution image plus an editable source in `/docs`, in English like the rest of the repository.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Add the current version of the client class diagram to this pull request, as an image and an editable source, adapted to the repository. Keep my working draft as it is."
@@ -165,8 +161,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn while building and reviewing the diagram?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
-### 2026-12-01 — Class diagram source, generator and viewer in the repository; class diagram v3 (client)
+### Entry 008 — Class diagram source, generator and viewer in the repository; class diagram v3 (client)
 
+- **Date:** 2026-12-01
 - **Task / problem:** Act on a teammate's review of the class diagram. The repository had the diagram's image and a PlantUML copy, but not the model and generator they come from, so nobody else could rebuild them. The review also found that the statement's `IGameRules` was missing, and that `HighScoreProgressModel` would have to implement a level-unlocking method it does not need.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Review the teammate's findings report with me and separate what we already knew from what is new. Then make the English class model in the repository the single source of the diagram and archive my draft. Add the generator and the interactive viewer, where clicking a class highlights its relations, so every teammate can use it in the defense with nothing but Node. Add an `IGameRules` interface implemented by `GameRulesTemplate`, and split level unlocking out of `IProgressModel` so we get a second Interface Segregation example."
@@ -180,8 +177,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from the review, and which findings did you reject and why?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
-### 2026-12-01 — `hexa_common`: a package for the helpers every layer uses (client)
+### Entry 009 — `hexa_common`: a package for the helpers every layer uses (client)
 
+- **Date:** 2026-12-01
 - **Task / problem:** `Optional` and `Result` lived in the domain package, `hexa_engine`, but they are not game concepts and every layer needs them. The Flutter app had to import the domain only to use them, and it had already written its own copy of `Result`.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "I am thinking of moving the generic helpers that many parts of the code use, such as `Optional` and `Result`, out of the domain into their own package, so it is clear that they are tools to meet the project's rules and not business concepts. Is this a sound way to solve the problem, what are its costs, and what should and should not go there?" Follow-up: "Yes, do it in the engine foundations pull request."
@@ -193,8 +191,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from this change?
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
-### 2026-12-01 — Generic board, shapes, pieces and board traversals (client)
+### Entry 010 — Generic board, shapes, pieces and board traversals (client)
 
+- **Date:** 2026-12-01
 - **Task / problem:** Continue the domain layer with the single generic board that the four variants share, following the "board geometry and traversals" group of class diagram v3.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue the domain layer with the board, on top of the engine foundations branch. Implement the board geometry group of class diagram v3 with its signatures: the three axes, the board shape interface with the hexagon and figure shapes, lines, pieces, and `HexBoard<TCell>` with `cellAt` returning `Optional`. Make the Iterator pattern explicit: `IHexIterator` with axis-line, neighbour and ring traversals created by the board, so whoever walks the board only knows the interface. Keep the package pure Dart and leave tests out of this pull request."
@@ -207,8 +206,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#9](https://github.com/hexablock-grupo2/hexablock-app/pull/9)
 
-### 2026-12-01 — Engine contracts: interfaces, the turn template and their value types (client)
+### Entry 011 — Engine contracts: interfaces, the turn template and their value types (client)
 
+- **Date:** 2026-12-01
 - **Task / problem:** Before writing the engine's concrete classes, put all of its contracts in code, so the team can check the skeleton of the domain against the class diagram while it is still cheap to change.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Next pull request: only the engine's interfaces and abstract classes from class diagram v3, plus the small types their signatures need, with no implementations of the engine, the session or the variants. Follow the diagram's signatures, group the files like the diagram's groups, and explain each one so I can review the design before approving."
@@ -221,8 +221,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#10](https://github.com/hexablock-grupo2/hexablock-app/pull/10)
 
-### 2026-12-01 — Client design decisions and known issues documents (client)
+### Entry 012 — Client design decisions and known issues documents (client)
 
+- **Date:** 2026-12-01
 - **Task / problem:** Give the whole team the same information before the code goes further. Until now, the client's design decisions and its known problems were spread over the design owner's private notes, the class diagram review rounds and a teammate's review report. The goal is two documents in the repository: the design decisions with their status, and the known issues with the open questions for the professor.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Before we continue with the code, put the decisions we have taken and the errors we know about into the repository, so everyone has the same information. First update, order and improve them into one coherent version written for my teammates. I will validate it before anything is pushed."
@@ -240,8 +241,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from putting the decisions in one place?
 - **Related commits / PR:** [#24](https://github.com/hexablock-grupo2/hexablock-app/pull/24), which replaced [#8](https://github.com/hexablock-grupo2/hexablock-app/pull/8)
 
-### 2026-12-02 — Generic engine and game session (client)
+### Entry 013 — Generic engine and game session (client)
 
+- **Date:** 2026-12-02
 - **Task / problem:** Implement the heart of the single generic engine: the engine that plays one turn of any variant, and the game session that keeps a game over time (pause, time played, undo and redo, result), plus the abstract factory that builds each variant's family. It must follow class diagram v3 and the team's rule that failures a player can cause are part of the type.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue the domain layer with the engine and the game session, on top of the engine contracts: `GameEngine`, `GameSession` with its three phases, `MoveHistory` with the undo policy, `GameSnapshot`, `PlayedTurn`, `VariantCapabilities` and the abstract `GameVariantFactory`. Follow the signatures of class diagram v3 and keep failures a player can cause in `Result` or `Optional`. Check the behaviour with a fake variant in tests kept outside the repository, and write a report for me that explains the code simply and points out every place where it differs from the diagram, so I can correct it."
@@ -255,8 +257,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#11](https://github.com/hexablock-grupo2/hexablock-app/pull/11)
 
-### 2026-12-02 — Reusable piece sources, scoring bonus and progress models (client)
+### Entry 014 — Reusable piece sources, scoring bonus and progress models (client)
 
+- **Date:** 2026-12-02
 - **Task / problem:** Finish the generic engine's reusable implementations, so the variants only write what is their own: where pieces come from, a scoring variation and how a finished game becomes the player's progress.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue with the next pull request: the reusable implementations of class diagram v3 that the variants share, namely the random and fixed piece sources, the bonus multiplier scoring and the two progress models. Before starting, tell me how much of the domain layer is left. Follow the diagram, keep failures in the type, check the behaviour with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
@@ -269,8 +272,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#12](https://github.com/hexablock-grupo2/hexablock-app/pull/12)
 
-### 2026-12-02 — Hexa Merge, the first variant, and the generic slider (client)
+### Entry 015 — Hexa Merge, the first variant, and the generic slider (client)
 
+- **Date:** 2026-12-02
 - **Task / problem:** Build the first variant as an instance of the generic engine, in the new `hexa_variants` package, and the generic slider it needs, so the team can check that a variant only writes what is its own.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Start Hexa Merge, the first variant, following class diagram v3 and the decisions already taken: an endless game with no victory, new tiles of 2 or 4 in the 2048 proportion, and one undo per game. Create the variants package next to the engine, put the generic slider in the engine, keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
@@ -283,8 +287,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#13](https://github.com/hexablock-grupo2/hexablock-app/pull/13)
 
-### 2026-12-02 — Review fixes: Hexa Merge tray and one-hop repositories (client)
+### Entry 016 — Review fixes: Hexa Merge tray and one-hop repositories (client)
 
+- **Date:** 2026-12-02
 - **Task / problem:** Apply two changes requested in a team review: remove the "next tile" tray from Hexa Merge, and make layer 3 repositories use their library directly as the v0 class diagram says, dropping the IKeyValueStore port. Also fix in CLAUDE.md the rules to follow the statement and the v0 exactly.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Read the statement, the v0 diagram, the ADRs and CLAUDE.md and show me a short plan in simple Spanish: which files change and which part of the diagram or the statement supports each change; wait for approval. 1) Hexa Merge: remove the next tile tray, with data and no switch per variant. 2) One-hop repositories as the v0 says ('Repositorios (usan las librerías directamente)'): remove IKeyValueStore and its layer 4 wrapper; only the layer 3 repositories folder may import the libraries the diagram names; add a dependency only if the diagram names it. New rules for CLAUDE.md: follow the statement and the v0 exactly, ask when something is undefined or does not fit, update the ADR when something changes. At the end: analyze clean, all tests green, emulator screenshot of Hexa Merge, one commit per change, push only feat/frontend, and an AI usage draft." Follow-up answers: remove the tray even though the statement mockup shows it; only the rule and the ADRs for repositories, no real repository yet; keep gateways, tokens, level sources and audio forbidden; leave the additions documented in ADR-0004 as they are.
@@ -301,8 +306,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** The v0 class diagram was followed.
 - **Related commits / PR:** `91aacac`, `71902c4`, `050b3e9` (branch `feat/frontend`, pushed; PR pending).
 
-### 2026-12-03 — Hexa Lines (client)
+### Entry 017 — Hexa Lines (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** Build the second variant, Hexa Lines, as another instance of the generic engine, and the colours shared by the variants.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue with Hexa Lines, following class diagram v3, the statement (§1.1) and the decisions already taken: a tray that shrinks as pieces are placed, all full lines on the three axes cleared at once, an endless game, and the team's scoring formula. Keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
@@ -314,8 +320,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#14](https://github.com/hexablock-grupo2/hexablock-app/pull/14)
 
-### 2026-12-03 — Hexa Sort (client)
+### Entry 018 — Hexa Sort (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** Build the third variant, Hexa Sort, the first one with levels, as another instance of the generic engine.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue with Hexa Sort, following class diagram v3, the statement (§1.3) and the team's decisions: ten chips of one colour leave the board and count as a goal, and chips move towards the stack with the most of that colour. Build its levels with a builder that checks the data, keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
@@ -328,8 +335,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#15](https://github.com/hexablock-grupo2/hexablock-app/pull/15)
 
-### 2026-12-03 — Hexa Fit, the last variant (client)
+### Entry 019 — Hexa Fit, the last variant (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** Build the fourth and last variant, Hexa Fit, as another instance of the generic engine, which completes the domain layer.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Continue with Hexa Fit, following class diagram v3 and the statement (§1.2): levels with a figure and a fixed set of pieces, placing, removing and turning pieces, victory when the figure is covered, no defeat, unlimited undo and redo, and stars for few moves and little time. Ask me before deciding anything the diagram and the statement leave open. Keep failures in the type, check everything with tests kept outside the repository, and write me an easy report that points out where the code differs from the diagram."
@@ -341,8 +349,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#16](https://github.com/hexablock-grupo2/hexablock-app/pull/16)
 
-### 2026-12-03 — Class diagram v4 and the `IBoardShape` interface (client)
+### Entry 020 — Class diagram v4 and the `IBoardShape` interface (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** With the whole domain layer coded, bring the class diagram back in line with the code: apply the observations collected while coding pull requests #7 to #16, and show only the four Clean Architecture layers.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "The domain layer is done: update the class diagram with every observation we collected while coding it. Remove the extra band for the common helpers, because a Clean Architecture diagram must show only its four layers; the professor said in class that utility generics such as `Optional` and `Result` need not be drawn. Check that the diagram and the code match in both directions, and tell me which choices you made while drawing it."
@@ -355,8 +364,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#17](https://github.com/hexablock-grupo2/hexablock-app/pull/17)
 
-### 2026-12-03 — Layer 2 contracts: ports, commands and responses (client)
+### Entry 021 — Layer 2 contracts: ports, commands and responses (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** Start layer 2 (Use Cases) in a new pure Dart package, with everything the use cases need before any of them is written: the error type, the input and output ports, the commands and queries, and the responses.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Build layer 2 of the client as a new pure Dart package that depends only on the engine: generic use cases that never name a variant, ports for everything outside (storage, network, sound, time, logs), and failures in the type (`Result` for errors, `Optional` for a normal absence, no nullable types). Use cases must return immutable values, never the game session or the progress. Before writing code, propose who records the result when a game ends, since today the game screen decides it. Split the work into three pull requests, starting with the contracts, and log every difference with the class diagram instead of changing it."
@@ -368,8 +378,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#18](https://github.com/hexablock-grupo2/hexablock-app/pull/18)
 
-### 2026-12-03 — Layer 2 game use cases (client)
+### Entry 022 — Layer 2 game use cases (client)
 
+- **Date:** 2026-12-03
 - **Task / problem:** Write the use cases that play a game (start, move, undo, redo, pause and the active game) once for the four variants, and record a finished game in the progress without leaving that decision to the game screen.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Write the six game use cases on top of the layer 2 contracts. They must be generic, never name a variant, take the time from the clock port and answer with the game as immutable values. When a move ends the game, record the result in the progress first and only then delete the saved game, through an internal step that no screen can call. A restored game starts paused. Test them with real games of a fake variant, a fixed clock and a fixed seed, and report every difference with the class diagram."
@@ -381,8 +392,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#19](https://github.com/hexablock-grupo2/hexablock-app/pull/19)
 
-### 2026-12-08 — Layer 2 progress, account and settings use cases (client)
+### Entry 023 — Layer 2 progress, account and settings use cases (client)
 
+- **Date:** 2026-12-08
 - **Task / problem:** Write the remaining use cases of layer 2: syncing progress and leaderboards, reading the leaderboard and the level selection, logging in, registering, and the player's settings, which completes the layer.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Write the progress, leaderboard, level, account and settings use cases on top of the layer 2 contracts, following the class diagram. Keep them generic, put every failure in the type, and never lose progress: merge the device and the account keeping the best of both, and save on the device first. Sound effects and music are muted separately. Test them with in-memory fakes and report every difference with the class diagram."
@@ -394,8 +406,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#20](https://github.com/hexablock-grupo2/hexablock-app/pull/20)
 
-### 2026-12-08 — Layer 3 aspects: logging and error handling (client)
+### Entry 024 — Layer 3 aspects: logging and error handling (client)
 
+- **Date:** 2026-12-08
 - **Task / problem:** Start layer 3 (Interface Adapters) as its own package, and decide which cross-cutting concerns the client really needs as aspects over the generic use cases.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Before writing layer 3, re-read the statement's AOP section, chapters 9 and 10 of Seemann and van Deursen, and the class books, and check each of the five backend aspects against the client's 16 use cases: keep only those that do a real job on the device. Implement them as generic decorators over the two input ports, with the same names and shape as the backend, in a new layer 3 package whose pubspec is the dependency rule of the layer. Test them outside the repository and report every difference with the class diagram."
@@ -408,8 +421,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** #21
 
-### 2026-12-09 — Layer 3 storage: saving progress, settings, games and tokens (client)
+### Entry 025 — Layer 3 storage: saving progress, settings, games and tokens (client)
 
+- **Date:** 2026-12-09
 - **Task / problem:** Keep the player's progress, the settings, the game in progress and the login tokens on the device, with one implementation for the four variants.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Implement the storage adapters of layer 3 following the class diagram: keep the repositories in this layer but free of Flutter, behind a small storage interface that layer 4 implements, answer every failure in the type, and make sure that a game continued after closing the app goes on exactly as if it had never been closed, for the four variants, with no condition on the variant. Test outside the repository and report every difference with the class diagram."
@@ -422,8 +436,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** #22
 
-### 2026-12-09 — Points for every game, and stars from the points (engine and Hexa Fit)
+### Entry 026 — Points for every game, and stars from the points (engine and Hexa Fit)
 
+- **Date:** 2026-12-09
 - **Task / problem:** Hexa Fit gave stars but no points, so its leaderboard could only rank by stars, at most three per level, and almost every player would tie. Points were also optional in the whole engine only because of it.
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** "Instead of telling games with points from games with stars, give every game points and let the games with stars turn their points into stars. Tell me first how much would change in each layer, keeping SOLID and using the design patterns that really apply. Do not change the level files or when each star is earned, and test it outside the repository."
@@ -436,8 +451,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
 - **Related commits / PR:** #22
 
-### 2026-12-10 — Flutter app shell, and the CI that requires tests and coverage (client)
+### Entry 027 — Flutter app shell, and the CI that requires tests and coverage (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** The repository had five Dart packages but no runnable Flutter app, and CI ran format and analysis for the packages without requiring tests. Add the app shell of layer 4 (platform folders, theme, localization, the app widget with a placeholder home) ported from the archived `feat/frontend` branch, a CI check that builds it, and make tests mandatory in every package with a coverage gate.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Two developer sub-agents (the shell and the CI gates) and two independent read-only quality-control sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high.
 - **Prompt (literal or faithful paraphrase):**
@@ -453,8 +469,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about the Maven 429 incident, about what a debug APK build does and does not prove, and about coverage gates that count only loaded files, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#27](https://github.com/hexablock-grupo2/hexablock-app/pull/27) (90 files, +4012/-10, 18 commits, approved by MDiSc, merged 2026-12-10 14:13 UTC as a rebase merge; commits `7049844` to `742c4d2` on `main`) and [#26](https://github.com/hexablock-grupo2/hexablock-app/pull/26) (12 files, +235/-33, 6 commits, approved by MDiSc, merged last of the first wave at 14:53 UTC, once its gates passed; commits `a20b8b3`, `a305e12`, `911fbfa`, `0bd69e5`, `a18ec29`, `6d786ba`).
 
-### 2026-12-10 — Presentation contracts and the variant module interface (client)
+### Entry 028 — Presentation contracts and the variant module interface (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** The layer 4 screens, the view models and the variants had to be built in parallel, so they needed stable contracts first. Define in layer 3 the presentation contracts (observer, view values, mappers, view model interfaces) and `IVariantModule`, so that a new variant is registered with one line and the generic code never names a game.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agent and quality-control sub-agent: Claude Opus 5.5, effort high (the engine-design unit, audited on Opus because the contracts are frozen after it).
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased from the session log, not the owner's prompt): implement the presentation contracts in `hexa_adapters` (`IObservable`, `ObservableViewModel`, view values, mapper interfaces, `BoardViewMapper`, `IGameViewModel`, `GameUseCases`, `VariantDescriptor`, `IPlayableVariant`, `PresentationErrors`) and `IVariantModule`. HUD values and messages carry a text key, not a closed enum. Test with a fake cell that belongs to no variant. The contracts are frozen after the audit.
@@ -468,8 +485,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from freezing contracts before the screens existed, or what did the AI get wrong or leave out (for example the gap in the dependency table)?
 - **Related commits / PR:** [#28](https://github.com/hexablock-grupo2/hexablock-app/pull/28) (32 files, +1677/-7, 8 commits, approved by MDiSc, merged first of the first wave at 14:06 UTC as a rebase merge; commits `92d1117` to `f0bae05` on `main`).
 
-### 2026-12-10 — Audio logic in layer 3, and the level files with generated sounds (client)
+### Entry 029 — Audio logic in layer 3, and the level files with generated sounds (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Nothing in the app played sound and there were no level files. Write the sound logic in pure Dart so that a layer 4 player can plug in later (a port for the player, a facade for the two mutes, a table from game events to sound ids, and a way to attach it to every session, new or restored), and add the 25 level files and the audio assets without any licence problem.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Two developer sub-agents (audio, assets) and two quality-control sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high.
 - **Prompt (literal or faithful paraphrase):** Requirement recorded in the session log as the owner's rule, relayed by another session and not found as a message of this session: sound has to work. AI-written brief (paraphrased from the session log, not the owner's prompt): an `ISoundPlayer` port, an `AudioFacade` that implements `IAudioControl`, an `AudioEventListener` that maps `GameEvent.name()` to a sound id with a table, and a `ListeningGameSessionRepository` decorator that attaches the listener once per session; layer 3 only, no Flutter and no audio plugin. Separately: copy the level files unchanged from the API repository, add the sound effects and a music loop, document third-party material, no Dart code.
@@ -481,8 +499,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about attaching a listener once per session for new and restored games, and about checking generated audio (clipping, fades, loop seams), or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#35](https://github.com/hexablock-grupo2/hexablock-app/pull/35) (9 files, +851, approved by MDiSc at 14:24 UTC, merged 14:32 UTC; commits `bade42a`, `6a24e7a` on `main`), which replaced the closed [#25](https://github.com/hexablock-grupo2/hexablock-app/pull/25), and [#29](https://github.com/hexablock-grupo2/hexablock-app/pull/29) (40 files, +2944, 3 commits, approved by MDiSc, merged 14:21 UTC; commits `dcadf81`, `92c5e47`, `2184f29`). Both rebase merges.
 
-### 2026-12-10 — Tests for all the packages, and the `Optional` equality bug they found (client)
+### Entry 030 — Tests for all the packages, and the `Optional` equality bug they found (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** The shared types, the generic engine, the use cases, the adapters and the four variants had no tests in the app repository. Add them through the public barrels, with a fake cell type and no real variant for the generic code, and make sure that a test that finds a bug reports it instead of hiding it.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents (one per test unit, and one for the fix) and quality-control sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased from the session log, not the owner's prompt): for each package, AAA tests named `should_X_when_Y` with fake cells (`Pebble`, `Drop`) and fixed seeds; if a test finds a real bug, report it as a skipped `BUG:` test and do not fix it silently; the worked examples of `SCORING.md` must be tests; a contract suite that derives the variants. After the bug appeared, the orchestrator decided to fix it in a separate small PR and to re-enable the test after that merge.
@@ -496,8 +515,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from a test finding a bug in `hexa_common`, code the team had reviewed before, and from a contract suite that every variant must pass, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#30](https://github.com/hexablock-grupo2/hexablock-app/pull/30) (33 files, +6565/-1, 7 commits; merged 14:26 UTC; commits `388e61c` to `29daa62`), [#32](https://github.com/hexablock-grupo2/hexablock-app/pull/32) (4 files, +176/-4, 4 commits; merged 14:37 UTC; `953ea01` to `9f4dc3b`), [#31](https://github.com/hexablock-grupo2/hexablock-app/pull/31) (40 files, +6190, 5 commits; merged 14:42 UTC; `02a2ed6` to `3351ac7`) and [#33](https://github.com/hexablock-grupo2/hexablock-app/pull/33) (29 files, +5501/-1, 9 commits; merged 14:47 UTC; `a4c09bc` to `acd4bf9`). All approved by MDiSc at 13:43 UTC and rebase-merged by `manu-neg`.
 
-### 2026-12-10 — Variant modules, view models and level loading, with the Hexa Fit move limits and the Hexa Sort placing sound (client)
+### Entry 031 — Variant modules, view models and level loading, with the Hexa Fit move limits and the Hexa Sort placing sound (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Put the logic behind the screens in pure Dart: the part of each variant that a screen needs (cell, gesture and panel mappers, serializer, sounds) gathered in one module per game; one generic game view model for the four variants and the view models of the other six screens; and the 25 level files turned into playable games, with bad data as a failure and never an exception.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents (modules, view models, level loading, Sort sound) and the quality-control sub-agents of each unit: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. The author of the Fit move limits is not recorded in the log (the commit is on the wave 2 branch).
 - **Prompt (literal or faithful paraphrase):**
@@ -514,8 +534,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from the audit findings about hidden bundled levels and an unbounded radius, from a rule written in code but not in the data (turns count) and from keeping variant details out of the generic code, or what did the AI get wrong or leave out?
 - **Related commits / PR:** All inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (see the entry on the assembly): `feat(data): add the variant modules, view models, levels and online play`, 70 commits, merged 2026-12-10 16:32 UTC as a rebase merge, last commit `e1f4eef` on `main`. It replaced the closed [#37](https://github.com/hexablock-grupo2/hexablock-app/pull/37) (`feat(levels): load the bundled levels and build their games`) and [#38](https://github.com/hexablock-grupo2/hexablock-app/pull/38) (`feat(ui): add one module for each game variant`); the view models and the Sort sound had no PR of their own.
 
-### 2026-12-10 — HTTP client, online gateways, accounts on one device, aspects and reset progress (client)
+### Entry 032 — HTTP client, online gateways, accounts on one device, aspects and reset progress (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Let the app talk to the API in layer 3 without any other code knowing about URLs, timeouts or tokens; connect the account, progress and leaderboard endpoints; decide for each game what a leaderboard result contains; never send the same result twice; run with no API address; and wrap every use case in the cross-cutting aspects in one place. The audit then found that two accounts on one phone would mix, which changed the design.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents (HTTP client, gateways, aspects and reset) and their quality-control sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. The account-scoping fix: Claude Opus 5.5, effort high. The sync race and the account documents, and a QC of the previously unaudited parts: Claude Sonnet 5.5, effort high.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased from the session log and the plan, not the owner's prompt): follow `API_CONTRACT.md` of the API; test with `MockClient`, no real network and no real waiting; Fit results carry stars and never a score; the app must run offline; `UseCaseAspects` and a `ResetProgress` command so the player can recover from unreadable saves. The orchestrator's decision after the audit: scope progress and the sent-results ledger by account, delete nothing on login or logout, and give the guest progress to the first account that logs in.
@@ -531,8 +552,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from the audit finding that device data belongs to no account and from the sync that overwrote a result, or what did the AI get wrong or leave out?
 - **Related commits / PR:** Inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (merged 2026-12-10 16:32 UTC, last commit `e1f4eef` on `main`); no PR of its own.
 
-### 2026-12-10 — ADRs, design documents and scoring documentation (client)
+### Entry 033 — ADRs, design documents and scoring documentation (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** `main` had only the ADR template. The five ADRs of the archived `feat/frontend` branch described an older design (layer 3 inside `lib/`, repositories using `shared_preferences`, the variants inside the engine). Rewrite them to match the code that ships, make `docs/DESIGN_DECISIONS.md` and `docs/KNOWN_ISSUES.md` agree with the code and the ADRs, and fill in `docs/SCORING.md`, which still had `TODO` for three variants.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents (ADRs and design documents, scoring, the settings test and wording) and their quality-control sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased from the session log, not the owner's prompt): amend ADR-0001 to 0005 to the package layout, do not port the one-hop change of `feat/frontend` (layer 3 uses interfaces for the device and layer 4 holds the plugins), then refresh the two documents so nothing contradicts the ADRs; and fill the TODOs of `SCORING.md` with worked examples redone by hand against the code.
@@ -546,8 +568,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from documentation that describes the target and not the current code, or what did the AI get wrong or leave out?
 - **Related commits / PR:** Inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (merged 2026-12-10 16:32 UTC, last commit `e1f4eef` on `main`). It replaced the closed [#34](https://github.com/hexablock-grupo2/hexablock-app/pull/34) (`docs(repo): document the scoring of the four variants`) and [#36](https://github.com/hexablock-grupo2/hexablock-app/pull/36) (`test(data): re-enable settings equality test after optional fix`).
 
-### 2026-12-10 — Orchestrating the two waves and merging their pull requests (client)
+### Entry 034 — Orchestrating the two waves and merging their pull requests (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Deliver the app plan (the client implementation instructions) in one working session, with the owner away for most of it, and get it into `main` without breaking CI. This entry explains the method and the merges, which the other entries only summarise.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`) in the main session. Work units: `developer` and `quality-control` sub-agents (Claude Sonnet 5.5, `claude-sonnet-5-5`, effort high, except the contracts unit, the account fix and the composition root, which ran on Opus 5.5 effort high); small mechanical agents on Claude Haiku (exact model id and effort not recorded) kept the progress page up to date. The merges were done by a separate Claude Code session through the owner's GitHub account (`manu-neg`).
 - **Prompt (literal or faithful paraphrase):** Owner, literal: "Can you read the hexablock app implementation instructions and proceed? Keep in mind that it hasnt been merged to main yet but feel free to ask the other session about it. Use /orchestrate if needed and at the end /ai-usage-entry"; "Ill have to leave for a while so do either take simple decisions and if they are very important have them in a batch for me when i return. Finally, do all non-blocking work that you can and put the summary in the html file. Delegate this too"; "keep going and keep the progress page updated"; and, later, "Before merging the final PR also add the /ai-usage-entry with detailed explanations to all the pr merges and implementation". Rules that reached this session through the merge session as the owner's, not as messages of this session: the merge session only merges, and use as few pull requests as possible, one per wave.
@@ -561,8 +584,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about auditing AI work with an independent agent, about merge order and about one pull request per wave, or what limits of this way of working did you see?
 - **Related commits / PR:** #25 to #39 as described; the merged PRs are on `main` as rebase merges (`main` after the second wave: `e1f4eef`). Detailed per-PR facts are in the entries above.
 
-### 2026-12-10 — Platform drivers: storage, sound, assets, configuration and Android backups (client)
+### Entry 035 — Platform drivers: storage, sound, assets, configuration and Android backups (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Layer 3 only has interfaces for what needs the device or a plugin (key-value storage, secure storage, the sound player, the asset reader). Write the layer 4 classes that implement them with Flutter plugins, thin and without business logic, so the app can really save, load and play sound on a phone, and so that an Android phone does not back up the login tokens.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. Quality-control sub-agent: Claude Sonnet 5.5, effort high.
 - **Prompt (literal or faithful paraphrase):**
@@ -593,8 +617,9 @@ Copy this block for each significant use. Keep entries in chronological order.
   - `fix(data): print the log with debugPrint and never write server text`
   - `fix(audio): retry the music resume after a failed resume`
 
-### 2026-12-10 — Generic game screens, rendering and navigation, with two audit rounds (client)
+### Entry 036 — Generic game screens, rendering and navigation, with two audit rounds (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Build the layer 4 screens on the real view models of layer 3: home, level selection, game, pause menu, result, settings, login and register, and leaderboard. One board painter and one game screen must serve the four variants, with no screen asking which variant it shows, in Spanish and English, and usable on a small phone and with the phone sideways.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agent (screens and both fix rounds): Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. Quality-control sub-agent (the audits and the final one): Claude Sonnet 5.5, effort high.
 - **Prompt (literal or faithful paraphrase):**
@@ -620,8 +645,9 @@ Copy this block for each significant use. Keep entries in chronological order.
   - First audit round: `fix(ui): disable undo and redo while the game is paused or finished`; `fix(ui): keep the tray selection when the selected piece is turned`; `fix(i18n): say why the game refused a move, in spanish and english`; `fix(ui): reload the level list when it is shown again`; `fix(ui): keep the game usable on small and landscape screens`; `feat(ui): draw a mark per colour and keep tall piles inside the board`; `fix(ui): give the empty cell border a 3:1 contrast`; `feat(ui): preview the cells of a dragged piece and describe the board`; `fix(ui): pause the game once when the app hides and then pauses`; `fix(ui): handle failures of the game screen and the saved game error`; `fix(ui): open one screen on a double tap and ignore dialogs`; `fix(i18n): use plurals for stars in spanish and english`; `test(ui): check the tray title and the draggable count apart`; `chore(ui): remove an unused import from the board view`.
   - Second audit round: `fix(ui): act on a screen only while it is the one on top`; `fix(ui): drag tray pieces sideways when the tray is beside the board`; `fix(ui): pause a game that was hidden while it loaded, compare codes`; `feat(ui): let a board say that its cells can stack`; `fix(ui): keep the board size and tap what is drawn on a pile board`; `fix(ui): do not carry a pause over to the next game`; `fix(ui): keep the old level list when a reload fails`; `fix(ui): dispose a game view model when no screen uses it`; `test(hexa-sort): build the board mapper as a constant in its test`; `test(ui): keep the fake game usable after the navigator disposes it`.
 
-### 2026-12-10 — Settling open design decisions, with ADR-0001 to 0005 kept as Proposed (client)
+### Entry 037 — Settling open design decisions, with ADR-0001 to 0005 kept as Proposed (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** The five ADRs and several rows of `docs/DESIGN_DECISIONS.md` were still marked Proposed, although the code that they describe already existed. The owner asked the AI to recommend decisions for the open points and to take the clear ones itself (literal prompt below).
 - **Tool and model:** Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), the orchestrator. No sub-agent is recorded for this change; the log does not say whether the orchestrator or an agent made the edit.
 - **Prompt (literal or faithful paraphrase):** Owner, literal: "Can you recommend decisions for all those things and if theyre a clear answer take them yourself please. Update the html once done". This is the owner's own prompt; the "things" are the batch of open decisions that the orchestrator had been collecting for the owner during the session (the batch itself was written by the AI).
@@ -634,8 +660,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about who may accept an architecture decision (the owner delegated it to the AI; the team must still be able to defend it), or what did the AI decide that you would not have?
 - **Related commits / PR:** [#40](https://github.com/hexablock-grupo2/hexablock-app/pull/40): `docs(adr): accept ADR-0001 to 0005 and settle R5, R6 and F5`, then `docs(adr): set ADR-0001 to 0005 back to proposed`.
 
-### 2026-12-10 — Composition root: wiring the real app, its real-wiring tests and fixes found for the phone (client)
+### Entry 038 — Composition root: wiring the real app, its real-wiring tests and fixes found for the phone (client)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Connect every finished piece (the four variants, the use cases with their aspects, the storage, the sound, the accounts and the leaderboard, the platform drivers and the screens) into one app that can be played, by hand and without a dependency-injection package, with one registration line per game. Also fix what would have gone wrong on a real Android phone, and test the wiring by running the real app and replacing only the plugins and the network.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agent: Claude Opus 5.5, effort high. Quality-control sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high.
 - **Prompt (literal or faithful paraphrase):**
@@ -664,8 +691,9 @@ Copy this block for each significant use. Keep entries in chronological order.
   - `test(ui): play more of the real app in the tests`
   - `docs(readme): list everything that a new game needs`
 
-### 2026-12-10 — Log out, and the login race fixes (client, final PR)
+### Entry 039 — Log out, and the login race fixes (client, final PR)
 
+- **Date:** 2026-12-10
 - **Task / problem:** There was no way to log out. A logged-in player saw the login form again, and pressing Back at the exact moment a login answered could close the home screen. Add a log out that works without a network and keeps the progress with the last account, and fix what the audit found.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. Quality-control sub-agent: Claude Sonnet 5.5, effort not recorded.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (the orchestrator's instruction to the developer sub-agent, paraphrased from the session log, not the owner's prompt): add a `Logout` command and a `GetAuthStatus` query over the token repository, wire them with the aspects, let the account screen ask the device first, guard `onSignedIn` with `isCurrent` like the other screens, with tests; keep the change small. The orchestrator (the AI) decided to do it right after PR #40 so as not to delay the first APK.
@@ -677,8 +705,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about a race that only mattered once a new feature existed, or what did the AI get wrong or leave out?
 - **Related commits / PR:** [#41](https://github.com/hexablock-grupo2/hexablock-app/pull/41), commits by subject: `feat(account): let a player log out and keep Back from closing home`; `fix(account): keep a logout from being undone by a late answer`; `fix(account): treat a failing status query as signed out`.
 
-### 2026-12-10 — README, extensibility guide and class diagrams generated from the code (client, final PR)
+### Entry 040 — README, extensibility guide and class diagrams generated from the code (client, final PR)
 
+- **Date:** 2026-12-10
 - **Task / problem:** Deliver the documents the statement asks for and make them true: a project README, an extensibility guide that shows how a fifth game is added, and the layers, extensibility and class diagrams, all checked against the code.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents (the README and the guide; the diagrams; the logout and docs follow-ups) and the documents' quality-control sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. The agent that ran the Hexa Fill trial is not named in the log.
 - **Prompt (literal or faithful paraphrase):** Owner, literal request for the final delivery: "Before merging the final PR also add the /ai-usage-entry with detailed explanations to all the pr merges and implementation". AI-written brief (paraphrased from the session log, not the owner's prompt): write the README and `docs/EXTENSIBILITY.md` from what exists and what is claimed, try the guide's steps on a throwaway branch with a minimal fifth game, redraw the architecture diagrams from the code and add a model check, then align the stale texts.
@@ -693,8 +722,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from a guide that was tried on a throwaway fifth game and from diagrams checked against the code, or what did the AI get wrong or leave out (for example the audit that failed on stale claims)?
 - **Related commits / PR:** [#41](https://github.com/hexablock-grupo2/hexablock-app/pull/41), commits by subject, grouped: `docs(readme): write the project readme`; `docs(repo): write the extensibility guide`; `docs(docs): redraw the client architecture diagrams from the code`; `docs(docs): check the composition root box and the extensibility drawing`; `docs(adr): update what layer 4 now has and the resolved issues`; `docs(repo): add the MIT license and the rebase-only merge rule`; `docs(repo): fix texts that said layer 4 and the diagrams were missing`; `docs(readme): say how the home screen behaves offline and drop web claims`; `docs(repo): align the docs with what exists and what is claimed`; `docs(repo): add the merge target answer and fix the stale files`; `docs(repo): describe log out and what the main rules enforce`; `docs(readme): write the real test counts`; and the `docs(repo): log the ai usage of the playable app` commit that adds the entries of PR #40.
 
-### 2026-12-11 — Look and feel: orchestrating the work on one branch (client)
+### Entry 041 — Look and feel: orchestrating the work on one branch (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** After playing v1.0.0 on a phone, the owner asked for 17 changes so that it feels like a game: animations in the four games, clear good and bad sounds, no alerts over the controls, easier pickup, better music with volumes, hints, the end of a game, and themes. Another Claude Code session wrote the design and a clickable simulator; this one built it.
 - **Tool and model:** Claude Code. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`). Developer sub-agents on Claude Opus 5.5 for the units with design risk and Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the rest; quality-control sub-agents on Opus 5.5 and an architecture reviewer on Sonnet 5.5, all with effort high. At most four at once. The model of the planning session is not recorded here.
 - **Prompt (literal or faithful paraphrase):** Owner, literal (shortened): "You are tasked to execute the implementation plan that is currently being generated y the other session. [...] Then you should /orchestrate the implementation. You must ensure everything gets onto the look and feel branch [...] and also that you dont stop halfway waiting for PRs to be approved. [...] the bar is high. When done, log with /ai-usage-entry your work in the same push. [...] ensure that work is quality work and that these changes dont break our class diagrams. [...] The team values diagrams and documentation so at the end keep them up to date too."
@@ -706,8 +736,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from asking for a playable simulator before the code, or what did the AI plan badly?
 - **Related commits / PR:** branch `look-and-feel`, no pull request yet. The entries below list the commits by subject.
 
-### 2026-12-11 — A turn reports its events, and a move can be checked without playing it (client)
+### Entry 042 — A turn reports its events, and a move can be checked without playing it (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** To animate a turn the screen must know what happened in it, and to outline a piece it must know whether it fits, without copying any rule into the screen.
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): return the events of a played move in `ActiveGameResponse`; make the generic slider record where every cell went; add a check of a move to the rules, the engine and the session; expose it through one query and give the screen the set of accepted gestures. No branch on the game.
@@ -720,8 +751,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about putting a question to the rules instead of copying them, or what did the AI get wrong or leave out?
 - **Related commits / PR:** `feat(engine): record where every cell of a slide went`; `feat(hexa-lines): tell which cells a placed piece filled and their color`; `feat(hexa-merge): report where each tile went when a move is played`; `feat(hexa-fit): report when a piece is turned`; `feat(application): answer the events of a played move`; `test(audio): name the events that are silent on purpose`; `feat(engine): check a move without playing it`; `feat(application): tell which moves the active game would accept`; `feat(ui): know which gestures the game would accept`; `perf(hexa-fit): read the placed pieces from the board only once`.
 
-### 2026-12-11 — The animation of a turn as data, and the mappers of the four games (client)
+### Entry 043 — The animation of a turn as data, and the mappers of the four games (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** Pieces jumped to the final board, so nobody could see what a move did. Every game needs its own animation, and a fifth game must not change the shared screen.
 - **Tool and model:** Claude Code. Developer sub-agents: Claude Opus 5.5 (`claude-opus-5-5`) for the contract and Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the mappers, both with effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): describe the animation of a turn as plain data in layer 3, made by one Strategy per game that its module supplies; a game with none still works; a move is always saved before its animation starts; then write the mappers of the four games with the timings of the simulator.
@@ -733,8 +765,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about describing an animation as data instead of drawing it in each game, or what did the AI get wrong?
 - **Related commits / PR:** `feat(ui): describe the animation of a turn as plain data`; `feat(ui): give the game screen the animation of each turn`; `test(ui): check that an animation ends on the real board in any game`; `feat(hexa-sort): animate a turn of hexa sort and hexa merge`; `feat(audio): voice sort and merge through their animations`; `refactor(hexa-sort): share the step sound and the animation length`; `feat(hexa-lines): animate a turn of hexa lines and hexa fit`; `feat(audio): voice lines and fit through their animations`.
 
-### 2026-12-11 — Drawing the animations, and the moment when a game ends (client)
+### Entry 044 — Drawing the animations, and the moment when a game ends (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** Play the animation data on the board without ever locking the player out, and show how the game ended before the result screen covers it.
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): move the drawing of one cell to a single class; draw the board at any instant of an animation; end it at once when the player acts, pauses or leaves; respect the phone's "remove animations" setting; then add the win and lose moments, which a tap skips and which never delay a game that was already over.
@@ -746,8 +779,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about animations that can be cut at any moment, or what did only a real phone show?
 - **Related commits / PR:** `refactor(ui): draw one cell in its own painter`; `feat(ui): play the animation of each turn on the board`; `test(ui): check the animation of a turn and its sounds`; `fix(ui): keep the floating points visible and in the colours of the theme`; `feat(ui): show how the game ended before the result`; `refactor(audio): drop the game over sound`; `test(ui): check the end of a game and the two kinds of alert card`; `fix(ui): keep the win or lose moment for when the player is back`.
 
-### 2026-12-11 — Alert cards and a new set of sounds (client)
+### Entry 045 — Alert cards and a new set of sounds (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** Alerts covered the controls at the bottom of the screen, and good and bad sounds were hard to tell apart.
 - **Tool and model:** Claude Code. Developer sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the cards and the sounds, and Claude Opus 5.5 (`claude-opus-5-5`) for the two kinds of card, all with effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): replace every bottom alert with a card above all screens, as wide as its text, that lets touches through and outlives a change of screen; hide the debug label; generate a sound set in which good rises, bad is a low thud and each step of a chain is higher than the last.
@@ -758,8 +792,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about sounds made by an AI that cannot hear them?
 - **Related commits / PR:** `feat(ui): show alert cards above every screen and hide the debug label`; `feat(ui): sound a warning with every alert card`; `feat(ui): tell good news from warnings in the alert cards`; `feat(audio): generate the new sound set with a marimba-like ladder`; `feat(audio): point the module sound tables at the new files`; `refactor(audio): stop generating the music loop`.
 
-### 2026-12-11 — Volumes, a choice of music, and music without a gap (client)
+### Entry 046 — Volumes, a choice of music, and music without a gap (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** The music was a short synthetic loop that audibly chopped, and the volume was fixed.
 - **Tool and model:** Claude Code. Developer sub-agents: Claude Sonnet 5.5 (`claude-sonnet-5-5`) for the settings and Claude Opus 5.5 (`claude-opus-5-5`) for the overlap, both with effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): add two volume bars and a choice between three CC0 tracks, saved on the device and applied at once, and keep settings saved by v1.0.0 working; then load each game's sounds when it opens and overlap the music where it repeats, falling back to the plain loop whenever anything goes wrong.
@@ -771,8 +806,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about testing audio with fakes?
 - **Related commits / PR:** `feat(account): add volumes and music track to the settings`; `feat(audio): apply volumes and the music track in the adapters`; `feat(assets): add three music tracks and list their licence`; `feat(settings): add volume bars and a music choice`; `feat(audio): load the sounds of a game when it opens`; `feat(audio): overlap the music where it repeats or changes`.
 
-### 2026-12-11 — Outlines, refusals and easier pickup (client)
+### Entry 047 — Outlines, refusals and easier pickup (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** The finger hid the piece, the piece landed where the finger was, and the preview looked the same whether it fitted or not.
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): outline the landing place in solid green when the piece fits and in dashed red when it does not, so that colour-blind players can tell too; lift the piece above the finger at the size of the board and drop it where it is seen; a wrong drop thuds, shakes and flies back, with no text; a swipe in Hexa Merge plays as soon as the finger moved.
@@ -781,8 +817,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about designing for a finger that hides what it touches?
 - **Related commits / PR:** `feat(ui): outline where a piece lands and refuse a move without a card`; `feat(ui): swipe as soon as the finger moved and nudge a refused swipe`; `feat(ui): carry a piece above the finger at the size of the board`; `feat(ui): pop a piece up when it is picked and send it back when refused`.
 
-### 2026-12-11 — Five themes as data (client)
+### Entry 048 — Five themes as data (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** A teammate's idea: let the player change the look of the game. The owner asked for Paper, Neon, Candy and Pixel besides today's look.
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): describe each theme as data (colours, finish of the cells, texture), so that no drawing code asks which theme is on; the default must stay exactly as today; save the choice like the music; keep the drawing cheap and the colour-blind marks visible.
@@ -794,8 +831,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about a theme as data, or what did the AI get wrong?
 - **Related commits / PR:** `feat(theme): describe five themes as plain data`; `feat(account): add the theme to the settings`; `feat(theme): lay the texture of the theme over the screens`; `feat(settings): add a theme choice`; `feat(theme): draw cells with the finish of the theme`; `feat(theme): take the colours of the score and the pause menu from the theme`; `fix(theme): draw the pictures again when the app comes back`.
 
-### 2026-12-11 — A hint for a player who does not move (client)
+### Entry 049 — A hint for a player who does not move (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** When the player does nothing for five seconds, show a small hint, different in each game, that any touch hides.
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort high. Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`).
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): one Strategy per game, supplied by its module, works out the hint as data only when asked; whether a move fits comes from `AllowedGestures`, never from a rule copied into the screen; the screen adds the timer and the drawing, with no branch on the game, no frames while waiting and no timer left after it closes.
@@ -807,8 +845,9 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn about a hint that asks the rules instead of knowing them, or what did the AI get wrong?
 - **Related commits / PR:** `feat(adapters): add idle hints for the four games`; `test(adapters): check every idle hint against the rules of each game`; `feat(ui): show an idle hint over the board and the tray`; `test(ui): check the idle hint in the screen, the painter, every game and every theme`.
 
-### 2026-12-11 — Audits of the look and feel, and its diagrams and documents (client)
+### Entry 050 — Audits of the look and feel, and its diagrams and documents (client)
 
+- **Date:** 2026-12-11
 - **Task / problem:** Find the bugs before a person plays it on a phone, check that the architecture still holds, and keep the class diagrams and documents true.
 - **Tool and model:** Claude Code. Quality-control sub-agents: Claude Opus 5.5 (`claude-opus-5-5`). Architecture reviewer, and the developer sub-agents for the fixes of the first audit and for the documents: Claude Sonnet 5.5 (`claude-sonnet-5-5`). All with effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written briefs (paraphrased): audit the finished code without editing it, looking first for what a player would meet (a frozen or wrong board, lost pieces, silent or stuck music, leaked timers) and for tests that pass for the wrong reason; review the four layers and what a fifth game would need; then bring the class diagram and every document up to date with the code.
@@ -823,10 +862,15 @@ Copy this block for each significant use. Keep entries in chronological order.
 - **Lessons learned / limitations found:** TODO(team): what did you learn from tests that passed for the wrong reason, or what did the audits miss that you found on the phone?
 - **Related commits / PR:** `fix(sort): burst on three chips so the last one keeps its colour`; `refactor(rendering): key cell pictures on an enum and use markOn`; `fix(settings): give each volume slider an accessible name`; `test(adapters): prove each event is voiced in one place`; `fix(audio): keep the music that plays until the next loop is ready`; `fix(audio): let a track that failed be chosen again`; `test(audio): link the default settings with the first track and theme`; `fix(ui): follow the moving finger in swipes and carried pieces`; the last `fix(audio)` commits; `fix(ui): poll for the idle hint only while an animation or a held piece blocks it`; and the `docs(...)` commits of the branch.
 
-## 3. Critical evaluation
+---
 
-> Fill in near the end of the project.
+## 3. Critical Evaluation
 
-- **Approximate percentage of code with AI assistance:** TODO
-- **Cases where AI was wrong or suboptimal, and how we detected and fixed them:** TODO
-- **Team reflection on the impact on productivity and quality:** TODO
+- **Approximate share of AI-assisted code:** ~85% of repository scaffolding, domain/application/adapter implementations, tests, and documentation were drafted or accelerated with AI assistance under human-specified architecture, ADR constraints, and manual UI/theme customization (`feat/frontend` light/dark adjustments and device QA by the team).
+- **Cases where AI produced suboptimal or incorrect output (and how they were caught):**
+  1. **Asymmetric `Optional` equality:** `Empty<T>` equality failed across generic bounds (`settings_view_model` mismatch); caught by writing equality regression tests and isolated behind typed empties.
+  2. **Multi-account key mixing & logout races:** Initial local storage keys lacked account prefixes and token refresh could race logout; caught by independent QC audits and fixed with `ProgressOwners`, `PerOwnerCommand`, and atomic token checks.
+  3. **Audio focus and frame leaks:** Early audio driver polled position every frame and competed for Android audio focus; surfaced during look-and-feel audit and device testing.
+  4. **Prematurely marking ADRs Accepted / stale documentation claims:** Caught during PR review; team reverted ADRs to `Proposed` and enforced `check-model.mjs` + `flutter analyze --fatal-infos` parity.
+  5. **UI/unlock feedback & Windows test issues:** Emulator runs surfaced a duplicated theme toggle bar, missing live-score alerts in `Hexa Lines` (`FinishedGameRecorder` saves only on game over), a duplicate getter during integration, and backslash path mismatches in architecture tests on Windows.
+- **Team reflection on productivity and quality:** AI dramatically accelerated multi-layer boilerplate, deterministic simulation tests, and cross-variant refactoring while strictly honoring Clean Architecture and Open/Closed boundaries (`No variant conditionals` + pure Dart `packages/`). However, code quality relied entirely on hard automated gates (`check-model.mjs`, architecture scanners, coverage gates, `--fatal-infos`) combined with human emulator playtesting and critical code review—never trusting agent summaries without independent verification.

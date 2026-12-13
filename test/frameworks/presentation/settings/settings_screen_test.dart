@@ -19,6 +19,9 @@ class _Setup {
   _Setup({
     UserSettings settings = const UserSettings.defaults(),
     List<String> languages = const ['es', 'en'],
+    Optional<IQueryService<GetAvailableThemes, List<ThemeAvailability>>>
+        availableThemes =
+        const Optional.empty(),
   }) : get = StubQuery<GetUserSettings, UserSettings>.success(settings),
        language = StubCommand<ChangeLanguage, void>.success(null),
        sound = StubCommand<SetSoundMuted, void>.success(null),
@@ -41,6 +44,7 @@ class _Setup {
       supportedLanguages: languages,
       musicTracks: const ['guitar', 'uke', 'piano'],
       themes: [for (final theme in hexaThemes) theme.id],
+      getAvailableThemes: availableThemes,
     );
   }
 
@@ -430,12 +434,90 @@ void main() {
       await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
 
       // Assert
-      expect(_selected(tester, 'Default'), isFalse);
+      expect(find.byType(SegmentedButton<String>), findsNothing);
+      expect(_selected(tester, 'Dark Mode'), isFalse);
+      expect(_selected(tester, 'Light Mode'), isFalse);
       expect(_selected(tester, 'Paper'), isFalse);
       expect(_selected(tester, 'Neon'), isTrue);
       expect(_selected(tester, 'Candy'), isFalse);
       expect(_selected(tester, 'Pixel'), isFalse);
     });
+
+    testWidgets('should_switch_between_dark_and_light_default_mode', (
+      tester,
+    ) async {
+      // Arrange
+      final setup = _Setup();
+      await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Light Mode'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(setup.theme.calls.last.theme, 'light');
+      expect(_selected(tester, 'Light Mode'), isTrue);
+
+      // Act
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Dark Mode'));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(setup.theme.calls.last.theme, 'default');
+      expect(_selected(tester, 'Dark Mode'), isTrue);
+    });
+
+    testWidgets(
+      'should_show_locked_themes_with_progress_and_prevent_selection',
+      (tester) async {
+        // Arrange
+        final setup = _Setup(
+          availableThemes: Optional.of(
+            StubQuery.success(const [
+              ThemeAvailability(themeId: 'default', unlocked: true),
+              ThemeAvailability(themeId: 'light', unlocked: true),
+              ThemeAvailability(
+                themeId: 'paper',
+                unlocked: false,
+                rule: Optional.of(
+                  ThemeUnlockRule(
+                    themeId: 'paper',
+                    gameId: GameId('hexa-fit'),
+                    requirement: ThemeUnlockRequirement.levelsCompleted(8),
+                  ),
+                ),
+                currentProgress: 3,
+                targetProgress: 8,
+              ),
+              ThemeAvailability(
+                themeId: 'neon',
+                unlocked: false,
+                rule: Optional.of(
+                  ThemeUnlockRule(
+                    themeId: 'neon',
+                    gameId: GameId('hexa-lines'),
+                    requirement: ThemeUnlockRequirement.bestScore(500),
+                  ),
+                ),
+                currentProgress: 120,
+                targetProgress: 500,
+              ),
+            ]),
+          ),
+        );
+        await pumpScreen(tester, setup.screen(), size: const Size(400, 1400));
+
+        // Act
+        await tester.tap(find.text('Paper'));
+        await tester.pumpAndSettle();
+
+        // Assert
+        expect(find.text('HEXA FIT: 3/8 levels'), findsOneWidget);
+        expect(find.text('HEXA LINES: 120/500 pts'), findsOneWidget);
+        expect(find.byIcon(Icons.lock_rounded), findsNWidgets(2));
+        expect(setup.theme.calls, isEmpty);
+      },
+    );
 
     testWidgets('should_choose_the_theme_when_a_theme_is_tapped', (
       tester,
@@ -468,7 +550,7 @@ void main() {
 
       // Assert
       expect(find.byKey(AlertLayer.cardKey), findsOneWidget);
-      expect(_selected(tester, 'Default'), isTrue);
+      expect(_selected(tester, 'Dark Mode'), isTrue);
     });
 
     testWidgets('should_fit_on_a_small_screen_when_the_text_is_large', (

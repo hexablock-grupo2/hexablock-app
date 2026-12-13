@@ -146,10 +146,15 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
           l10n.authSignedIn,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: tokens.text),
         ),
         const SizedBox(height: 8),
-        Text(l10n.authLogoutNote, textAlign: TextAlign.center),
+        Text(
+          l10n.authLogoutNote,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: tokens.hintText),
+        ),
         if (failure != null) ...[
           const SizedBox(height: 16),
           _failureText(tokens, l10n, failure),

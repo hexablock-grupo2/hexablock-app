@@ -87,13 +87,11 @@ double _distance(Color a, Color b) =>
 void main() {
   for (final theme in hexaThemes) {
     group('theme ${theme.id}', () {
-      testWidgets('should_show_a_mark_of_its_own_when_the_colour_differs', (
+      testWidgets('should_render_clean_face_without_central_mark_by_default', (
         tester,
       ) async {
-        // Arrange
+        // Arrange / Act
         final marks = <Set<(int, int)>>[];
-
-        // Act
         for (final token in _tokens) {
           marks.add(
             _markOf(
@@ -108,13 +106,8 @@ void main() {
         }
 
         // Assert
-        for (final (index, mark) in marks.indexed) {
-          expect(mark.length, greaterThan(40), reason: _tokens[index]);
-          for (final other in marks.skip(index + 1)) {
-            final different =
-                mark.difference(other).length + other.difference(mark).length;
-            expect(different, greaterThan(10), reason: _tokens[index]);
-          }
+        for (final mark in marks) {
+          expect(mark, isEmpty);
         }
       });
 
@@ -149,21 +142,28 @@ void main() {
         expect(_distance(middle, theme.lostCell), lessThan(25));
       });
 
-      testWidgets('should_keep_its_mark_when_the_game_is_lost', (tester) async {
+      testWidgets('should_keep_its_number_when_the_game_is_lost', (
+        tester,
+      ) async {
         // Arrange
         const lost = CellPose(lost: 1);
-        final plain = await _painted(tester, theme, _blank('blue'), lost);
+        final plain = await _painted(tester, theme, _blank('tile-16'), lost);
 
         // Act
-        final marked = await _painted(
+        final labelled = await _painted(
           tester,
           theme,
-          const CellView(q: 0, r: 0, color: Optional.of('blue')),
+          const CellView(
+            q: 0,
+            r: 0,
+            color: Optional.of('tile-16'),
+            label: Optional.of('16'),
+          ),
           lost,
         );
 
         // Assert
-        expect(marked.sameAs(plain), isFalse);
+        expect(labelled.sameAs(plain), isFalse);
       });
 
       testWidgets('should_be_white_when_the_cell_flashes', (tester) async {

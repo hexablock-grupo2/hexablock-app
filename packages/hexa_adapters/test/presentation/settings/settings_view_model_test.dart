@@ -679,4 +679,145 @@ void main() {
       expect(rig.reset.calls, 2);
     });
   });
+
+  group('theme unlocks', () {
+    test('should_load_available_themes_when_query_is_provided', () async {
+      // Arrange
+      final rig = _Rig();
+      final query =
+          ScriptedCommand<
+            GetAvailableThemes,
+            List<ThemeAvailability>
+          >.answering(
+            const Success([
+              ThemeAvailability(themeId: 'default', unlocked: true),
+              ThemeAvailability(
+                themeId: 'paper',
+                unlocked: false,
+                rule: Optional.of(
+                  ThemeUnlockRule(
+                    themeId: 'paper',
+                    gameId: GameId('hexa-fit'),
+                    requirement: ThemeUnlockRequirement.levelsCompleted(8),
+                  ),
+                ),
+                currentProgress: 3,
+                targetProgress: 8,
+              ),
+            ]),
+          );
+      final viewModel = SettingsViewModel(
+        getSettings: rig.get,
+        changeLanguage: rig.language,
+        setSoundMuted: rig.sound,
+        setMusicMuted: rig.music,
+        setSoundVolume: rig.soundVolume,
+        setMusicVolume: rig.musicVolume,
+        chooseMusic: rig.track,
+        chooseTheme: rig.theme,
+        resetProgress: rig.reset,
+        supportedLanguages: const ['es', 'en'],
+        musicTracks: const ['guitar', 'piano'],
+        themes: const ['default', 'paper'],
+        getAvailableThemes: Optional.of(query),
+      );
+
+      // Act
+      final loaded = valueOf(await viewModel.load());
+
+      // Assert
+      expect(loaded.availableThemes, hasLength(2));
+      expect(loaded.availableThemes[0].unlocked, isTrue);
+      expect(loaded.availableThemes[1].unlocked, isFalse);
+      expect(loaded.availableThemes[1].currentProgress, 3);
+      expect(loaded.availableThemes[1].targetProgress, 8);
+    });
+
+    test('should_refuse_locked_theme_when_player_tries_to_choose_it', () async {
+      // Arrange
+      final rig = _Rig();
+      final query =
+          ScriptedCommand<
+            GetAvailableThemes,
+            List<ThemeAvailability>
+          >.answering(
+            const Success([
+              ThemeAvailability(themeId: 'default', unlocked: true),
+              ThemeAvailability(themeId: 'paper', unlocked: false),
+            ]),
+          );
+      final viewModel = SettingsViewModel(
+        getSettings: rig.get,
+        changeLanguage: rig.language,
+        setSoundMuted: rig.sound,
+        setMusicMuted: rig.music,
+        setSoundVolume: rig.soundVolume,
+        setMusicVolume: rig.musicVolume,
+        chooseMusic: rig.track,
+        chooseTheme: rig.theme,
+        resetProgress: rig.reset,
+        supportedLanguages: const ['es', 'en'],
+        musicTracks: const ['guitar', 'piano'],
+        themes: const ['default', 'paper'],
+        getAvailableThemes: Optional.of(query),
+      );
+      await viewModel.load();
+
+      // Act
+      final result = await viewModel.chooseTheme('paper');
+
+      // Assert
+      expect(errorOf(result), PresentationErrors.themeLocked);
+      expect(rig.theme.calls, 0);
+      expect(viewModel.state.theme, 'default');
+    });
+
+    test('should_refresh_theme_availability_when_requested', () async {
+      // Arrange
+      final rig = _Rig();
+      var unlocked = false;
+      final query = _DynamicThemesQuery(
+        () => [
+          const ThemeAvailability(themeId: 'default', unlocked: true),
+          ThemeAvailability(themeId: 'paper', unlocked: unlocked),
+        ],
+      );
+      final viewModel = SettingsViewModel(
+        getSettings: rig.get,
+        changeLanguage: rig.language,
+        setSoundMuted: rig.sound,
+        setMusicMuted: rig.music,
+        setSoundVolume: rig.soundVolume,
+        setMusicVolume: rig.musicVolume,
+        chooseMusic: rig.track,
+        chooseTheme: rig.theme,
+        resetProgress: rig.reset,
+        supportedLanguages: const ['es', 'en'],
+        musicTracks: const ['guitar', 'piano'],
+        themes: const ['default', 'paper'],
+        getAvailableThemes: Optional.of(query),
+      );
+      await viewModel.load();
+      unlocked = true;
+
+      // Act
+      final refreshed = valueOf(await viewModel.refreshThemes());
+
+      // Assert
+      expect(refreshed[1].unlocked, isTrue);
+      expect(viewModel.state.availableThemes[1].unlocked, isTrue);
+    });
+  });
+}
+
+final class _DynamicThemesQuery
+    implements IQueryService<GetAvailableThemes, List<ThemeAvailability>> {
+  _DynamicThemesQuery(this._build);
+
+  final List<ThemeAvailability> Function() _build;
+
+  @override
+  Future<Result<List<ThemeAvailability>, AppError>> execute(
+    GetAvailableThemes query,
+  ) async => Success(_build());
 }

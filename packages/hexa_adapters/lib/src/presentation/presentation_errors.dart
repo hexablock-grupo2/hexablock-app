@@ -38,4 +38,10 @@ abstract final class PresentationErrors {
     'no-next-level',
     'There is no next level.',
   );
+
+  /// The chosen theme has not been unlocked yet.
+  static const AppError themeLocked = AppError(
+    'theme-locked',
+    'That theme is still locked.',
+  );
 }

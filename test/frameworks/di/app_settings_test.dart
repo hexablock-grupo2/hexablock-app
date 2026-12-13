@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_themes.dart';
@@ -5,6 +7,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_rig.dart';
 import '../../support/game_scripts.dart';
+
+void _unlockPaperWithFitProgress(AppRig rig) {
+  rig.preferences.data['progress.hexa-fit'] = jsonEncode({
+    'gameId': 'hexa-fit',
+    'levels': [
+      for (var i = 1; i <= 8; i++)
+        {
+          'levelId': 'hexa-fit-${i.toString().padLeft(2, '0')}',
+          'completed': true,
+          'best': 100,
+          'stars': 2,
+        },
+    ],
+  });
+}
+
+void _unlockPixelWithMergeScore(AppRig rig) {
+  rig.preferences.data['progress.hexa-merge'] = jsonEncode({
+    'gameId': 'hexa-merge',
+    'bestScore': 1000,
+    'levels': <Object>[],
+  });
+}
 
 /// Asks to reset the progress of Hexa Fit, the second game of the settings.
 Future<void> _askToResetFit(AppRig rig) async {
@@ -67,16 +92,76 @@ void main() {
       await rig.tap(find.byTooltip('Settings'));
 
       // Act
+      await rig.tap(find.text('Light Mode'));
+
+      // Assert
+      expect(shown(rig), hexaThemeOf('light'));
+      await rig.goBack();
+      expect(shown(rig), hexaThemeOf('light'));
+    });
+
+    appTest('should_unlock_theme_when_variant_milestone_is_reached', (
+      rig,
+    ) async {
+      // Arrange: Paper is initially locked (0/8 Hexa Fit levels)
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
+      expect(find.text('HEXA FIT: 0/8 levels'), findsOneWidget);
+      await rig.tap(find.text('Paper'));
+      expect(shown(rig), HexaTheme.dark);
+      await rig.close();
+
+      // Act: reach 8 completed levels in Hexa Fit and reopen Settings
+      _unlockPaperWithFitProgress(rig);
+      await rig.open();
+      await rig.tap(find.byTooltip('Settings'));
       await rig.tap(find.text('Paper'));
 
       // Assert
       expect(shown(rig), hexaThemeOf('paper'));
-      await rig.goBack();
-      expect(shown(rig), hexaThemeOf('paper'));
     });
+
+    appTest(
+      'should_unlock_and_alert_immediately_when_eighth_fit_level_is_completed',
+      (rig) async {
+        // Arrange: 7 levels completed (02..08), winning level 01 completes 8/15
+        rig.preferences.data['progress.hexa-fit'] = jsonEncode({
+          'gameId': 'hexa-fit',
+          'levels': [
+            for (var i = 2; i <= 8; i++)
+              {
+                'levelId': 'hexa-fit-${i.toString().padLeft(2, '0')}',
+                'completed': true,
+                'best': 100,
+                'stars': 2,
+              },
+          ],
+        });
+        await rig.open();
+
+        // Act: win level 1 of Hexa Fit
+        await hexaFit.start(rig);
+        await rig.placeFirstPiece(0, 0);
+        await rig.placeFirstPiece(2, 0);
+
+        // Assert: alert pops immediately and Paper is selectable in Settings
+        expect(
+          find.text(
+            'Theme unlocked: Paper! You can now choose it in Settings.',
+          ),
+          findsOneWidget,
+        );
+        await rig.waitForResult();
+        await rig.tap(find.text('Back to home'));
+        await rig.tap(find.byTooltip('Settings'));
+        await rig.tap(find.text('Paper'));
+        expect(shown(rig), hexaThemeOf('paper'));
+      },
+    );
 
     appTest('should_keep_the_theme_when_the_app_is_opened_again', (rig) async {
       // Arrange
+      _unlockPixelWithMergeScore(rig);
       await rig.open();
       await rig.tap(find.byTooltip('Settings'));
       await rig.tap(find.text('Pixel'));
@@ -98,10 +183,10 @@ void main() {
       await rig.tap(find.byTooltip('Settings'));
 
       // Act
-      await rig.tap(find.text('Candy'));
+      await rig.tap(find.text('Light Mode'));
 
       // Assert
-      expect(shown(rig), hexaThemeOf('candy'));
+      expect(shown(rig), hexaThemeOf('light'));
       final switches = rig.tester.widgetList<SwitchListTile>(
         find.byType(SwitchListTile),
       );

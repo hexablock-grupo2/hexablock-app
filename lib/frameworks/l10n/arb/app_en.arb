@@ -4,6 +4,14 @@
   "@appTitle": {
     "description": "Name of the suite, shown on the home screen and as the app title. Not translated."
   },
+  "welcomeSubtitle": "Four hexagonal puzzle games, one unified board.",
+  "@welcomeSubtitle": {
+    "description": "Short subtitle shown on the welcome screen."
+  },
+  "welcomeStart": "Start playing",
+  "@welcomeStart": {
+    "description": "Primary button on the welcome screen that opens the variant menu."
+  },
   "commonRetry": "Retry",
   "@commonRetry": {
     "description": "Button that tries a failed load again."
@@ -359,9 +367,57 @@
   "@settingsThemeSection": {
     "description": "Section header for the theme choice, uppercase like the mockup HUD labels."
   },
-  "themeName": "{theme, select, default{Default} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}",
+  "themeName": "{theme, select, default{Dark Mode} light{Light Mode} paper{Paper} neon{Neon} candy{Candy} pixel{Pixel} other{{theme}}}",
   "@themeName": {
     "description": "Name of a theme of the screens, by its id.",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "themeUnlockedAlert": "Theme unlocked: {theme}! You can now choose it in Settings.",
+  "@themeUnlockedAlert": {
+    "description": "Alert message shown when the player unlocks one or more new themes.",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "themeUnlockLevels": "{game}: {current}/{target} levels",
+  "@themeUnlockLevels": {
+    "description": "Unlock progress shown on a locked theme unlocked by completing levels.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "themeUnlockScore": "{game}: {current}/{target} pts",
+  "@themeUnlockScore": {
+    "description": "Unlock progress shown on a locked theme unlocked by reaching a high score.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "themeLockedTooltip": "{theme} (locked)",
+  "@themeLockedTooltip": {
+    "description": "Accessibility label of a theme that has not been unlocked yet.",
     "placeholders": {
       "theme": {
         "type": "String"

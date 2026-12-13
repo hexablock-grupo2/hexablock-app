@@ -404,7 +404,7 @@ async function renderView(view) {
     const italic = c.st === 'interface' || c.st === 'abstract' || c.port ? ' it' : '';
     const parts = [c.stub
       ? `<g class="stub" data-id="${c.id}" data-view="${c.home.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`
-      : `<g class="cls node" data-id="${c.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`];
+      : `<g class="cls node" data-id="${c.id}" data-band="${bandOfEdge(c.id)}" data-pattern="${esc(c.pattern || '')}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`];
     parts.push(`<title>${esc(c.name)}</title>`);
     if (m.tpH) {
       const tgW = tw(c.pattern, S.tag) + 12;

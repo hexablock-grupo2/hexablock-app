@@ -533,6 +533,10 @@ void main() {
       // Assert
       expect(setup.theme.calls.single.theme, 'paper');
       expect(_selected(tester, 'Paper'), isTrue);
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Paper'),
+      );
+      expect(chip.showCheckmark, isFalse);
     });
 
     testWidgets('should_show_the_error_when_the_theme_cannot_be_saved', (

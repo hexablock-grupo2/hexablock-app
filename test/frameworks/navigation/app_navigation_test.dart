@@ -1326,10 +1326,59 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
+      expect(find.byKey(AlertLayer.celebrationKey), findsOneWidget);
       expect(
         find.text('Theme unlocked: Neon! You can now choose it in Settings.'),
         findsOneWidget,
       );
+      expect(world.heard, contains(AlertLayer.celebrationSound));
     });
+
+    testWidgets('should_open_login_register_and_settings_from_welcome_screen', (
+      tester,
+    ) async {
+      // Arrange
+      final world = _World();
+      await _start(tester, world, enterHome: false);
+
+      // Act & Assert: Settings
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+
+      // Act & Assert: Register opens on registration mode (username field shown)
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('auth-username')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+
+      // Act & Assert: Sign in opens on login mode (no username field)
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('auth-email')), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-username')), findsNothing);
+    });
+
+    testWidgets(
+      'should_hide_login_and_register_on_welcome_when_build_is_offline',
+      (tester) async {
+        // Arrange
+        final world = _World(online: false);
+
+        // Act
+        await _start(tester, world, enterHome: false);
+
+        // Assert
+        expect(find.text('Start playing'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('Sign in'), findsNothing);
+        expect(find.text('Register'), findsNothing);
+      },
+    );
   });
 }

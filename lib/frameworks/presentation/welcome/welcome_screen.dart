@@ -6,11 +6,27 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../rendering/hex_board_painter.dart';
 import '../../theme/hexa_theme.dart';
 
-/// Initial welcome screen leading into the variant selection hub.
+/// Initial welcome screen leading into the variant selection hub, with quick
+/// access to account and settings.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, required this.onStart});
+  const WelcomeScreen({
+    super.key,
+    required this.onStart,
+    this.onLogin,
+    this.onRegister,
+    this.onSettings,
+  });
 
   final VoidCallback onStart;
+
+  /// Opens the sign-in screen. Null in offline builds.
+  final VoidCallback? onLogin;
+
+  /// Opens the registration screen. Null in offline builds.
+  final VoidCallback? onRegister;
+
+  /// Opens the settings screen.
+  final VoidCallback? onSettings;
 
   static BoardView _emblem(List<String> keys) {
     String token(int index) =>
@@ -101,12 +117,109 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onLogin != null || onRegister != null) ...[
+                    const SizedBox(height: 12),
+                    _AuthButtons(
+                      onLogin: onLogin,
+                      onRegister: onRegister,
+                      tokens: tokens,
+                      l10n: l10n,
+                    ),
+                  ],
+                  if (onSettings != null) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: onSettings,
+                      icon: const Icon(Icons.settings_rounded, size: 20),
+                      label: Text(
+                        l10n.settingsTitle,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      style: _secondaryStyle(tokens),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+ButtonStyle _secondaryStyle(HexaTheme tokens) => OutlinedButton.styleFrom(
+  foregroundColor: tokens.text,
+  backgroundColor: tokens.surface,
+  side: BorderSide(color: tokens.surfaceBorder),
+  minimumSize: const Size.fromHeight(48),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(tokens.buttonRadius),
+  ),
+);
+
+class _AuthButtons extends StatelessWidget {
+  const _AuthButtons({
+    required this.onLogin,
+    required this.onRegister,
+    required this.tokens,
+    required this.l10n,
+  });
+
+  final VoidCallback? onLogin;
+  final VoidCallback? onRegister;
+  final HexaTheme tokens;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _secondaryStyle(tokens);
+    final buttons = [
+      if (onLogin != null)
+        OutlinedButton.icon(
+          onPressed: onLogin,
+          icon: const Icon(Icons.login_rounded, size: 18),
+          label: Text(
+            l10n.authLogin,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          style: style,
+        ),
+      if (onRegister != null)
+        OutlinedButton.icon(
+          onPressed: onRegister,
+          icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+          label: Text(
+            l10n.authRegister,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          style: style,
+        ),
+    ];
+    final stacked =
+        buttons.length == 1 || MediaQuery.textScalerOf(context).scale(14) > 18;
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            buttons[i],
+          ],
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: buttons[0]),
+        const SizedBox(width: 10),
+        Expanded(child: buttons[1]),
+      ],
     );
   }
 }

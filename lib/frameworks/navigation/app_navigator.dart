@@ -16,6 +16,7 @@ import '../presentation/login/login_screen.dart';
 import '../presentation/result/result_screen.dart';
 import '../presentation/settings/settings_screen.dart';
 import '../presentation/widgets/alert_layer.dart';
+import '../theme/hexa_themes.dart';
 import 'app_dependencies.dart';
 
 /// Moves between the screens: what each button opens, the question before a
@@ -71,6 +72,13 @@ class AppNavigator {
   bool get _homeIsCurrent => startsAtHome
       ? (_watcher.top?.isFirst ?? true)
       : _watcher.top?.settings.name == homeRoute;
+
+  /// Whether the initial welcome screen is currently on top.
+  bool get _welcomeIsCurrent =>
+      !startsAtHome && (_watcher.top?.isFirst ?? true) && !_homeIsCurrent;
+
+  /// Whether either the welcome screen or the home hub is currently on top.
+  bool get _topLevelIsCurrent => _homeIsCurrent || _welcomeIsCurrent;
 
   /// Opens the screen made by [build] on top. [build] gets a check that is
   /// true only while the new screen is the current one: its buttons ask it
@@ -196,7 +204,7 @@ class AppNavigator {
   }
 
   void openSettings() {
-    if (_homeIsCurrent) {
+    if (_topLevelIsCurrent) {
       _pushSettings();
     }
   }
@@ -207,11 +215,13 @@ class AppNavigator {
     }
   }
 
-  void openAccount() {
-    if (_homeIsCurrent) {
-      _pushAccount();
+  void openAccount({bool register = false}) {
+    if (_topLevelIsCurrent) {
+      _pushAccount(register: register);
     }
   }
+
+  void openRegister() => openAccount(register: true);
 
   void _pushSettings() {
     _push(
@@ -233,10 +243,11 @@ class AppNavigator {
     );
   }
 
-  void _pushAccount() {
+  void _pushAccount({bool register = false}) {
     _push(
       (isCurrent) => LoginScreen(
         viewModel: dependencies.login,
+        initialRegister: register,
         onSignedIn: () {
           // The answer can arrive after the player pressed Back: popping
           // again would close the screen underneath.
@@ -362,9 +373,13 @@ class AppNavigator {
             final names = [
               for (final themeId in unlocked) l10n.themeName(themeId),
             ].join(', ');
-            alertKey.currentState?.show(
+            final unlockedTheme = hexaThemeOf(unlocked.first);
+            alertKey.currentState?.celebrate(
               l10n.themeUnlockedAlert(names),
-              kind: AlertKind.information,
+              colors: [
+                unlockedTheme.accent,
+                ...unlockedTheme.pieceColors.values,
+              ],
             );
           }
         }

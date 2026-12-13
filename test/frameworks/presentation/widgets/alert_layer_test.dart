@@ -272,4 +272,59 @@ void main() {
     // Assert
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('should_show_celebration_and_play_sound_when_celebrate_called', (
+    tester,
+  ) async {
+    // Arrange
+    final heard = <String>[];
+    final key = GlobalKey<AlertLayerState>();
+    await tester.pumpWidget(
+      HexaBlockApp(alertKey: key, playSound: heard.add, home: const Scaffold()),
+    );
+
+    // Act
+    key.currentState!.celebrate('Theme unlocked: Neon!');
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Assert
+    expect(heard, [AlertLayer.celebrationSound]);
+    expect(find.byKey(AlertLayer.celebrationKey), findsOneWidget);
+    expect(find.text('Theme unlocked: Neon!'), findsOneWidget);
+
+    // Auto-hides after stay duration
+    await tester.pump(const Duration(milliseconds: 4100));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AlertLayer.celebrationKey), findsNothing);
+  });
+
+  testWidgets('should_let_touches_through_when_a_celebration_is_shown', (
+    tester,
+  ) async {
+    // Arrange
+    var taps = 0;
+    final key = await _pump(
+      tester,
+      home: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => taps++,
+        child: const SizedBox.expand(),
+      ),
+    );
+    key.currentState!.celebrate('Unlocked!');
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Act
+    await tester.tap(
+      find.byKey(AlertLayer.celebrationKey),
+      warnIfMissed: false,
+    );
+
+    // Assert
+    expect(taps, 1);
+
+    // Let timer complete cleanly before test ends.
+    await tester.pump(const Duration(milliseconds: 4200));
+    await tester.pumpAndSettle();
+  });
 }

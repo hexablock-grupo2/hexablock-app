@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2864" height="2480" viewBox="0 0 2864 2480" font-family="Menlo, 'SF Mono', Consolas, 'DejaVu Sans Mono', monospace">
+<style>
+  .cls rect.box{fill:#fff;stroke:#5b5b5b;stroke-width:1}
+  .cls text{fill:#1d2330}
+  .cls .st{font-size:10px;fill:#30363f}
+  .cls .nm{font-size:12px;font-weight:700}
+  .cls .it{font-style:italic}
+  .cls .mem{font-size:10.5px}
+  .cls .tg{font-size:9.5px;fill:#5a4500}
+  .stub rect.box{fill:#fafafa;stroke:#6b7280;stroke-dasharray:4 3}
+  .stub text{fill:#1d2330}
+  .stub .st{font-size:10px;fill:#30363f}
+  .stub .nm{font-size:12px;font-weight:700}
+  .stub .it{font-style:italic}
+  .stub .cap{font-size:10px;fill:#4a5160}
+  .edge path{fill:none;stroke-width:1.15}
+  .edge text{font-size:9.5px;fill:#3d4350;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .edge text.mult{font-size:11px;font-weight:700;fill:#1d2330}
+  .band-title{font-size:17px;font-weight:700}
+  .band-pkg{font-size:11px;fill:#4a5160}
+  .sub-title{font-size:11px;font-style:italic;fill:#3d4350}
+</style>
+<defs>
+<marker id="tri-C4" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="arr-C4" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#4a5568" stroke-width="1.3"/></marker>
+<marker id="dia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#4a5568" stroke="#4a5568"/></marker>
+<marker id="odia-C4" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#4a5568" stroke-width="1.2"/></marker>
+<marker id="tri-C3" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="arr-C3" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#2d5f9e" stroke-width="1.3"/></marker>
+<marker id="dia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#2d5f9e" stroke="#2d5f9e"/></marker>
+<marker id="odia-C3" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#2d5f9e" stroke-width="1.2"/></marker>
+<marker id="tri-C2" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="arr-C2" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#6a4a9c" stroke-width="1.3"/></marker>
+<marker id="dia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#6a4a9c" stroke="#6a4a9c"/></marker>
+<marker id="odia-C2" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#6a4a9c" stroke-width="1.2"/></marker>
+<marker id="tri-C1" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L13,6 L1,11 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+<marker id="arr-C1" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,5 L1,9" fill="none" stroke="#8a6a00" stroke-width="1.3"/></marker>
+<marker id="dia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#8a6a00" stroke="#8a6a00"/></marker>
+<marker id="odia-C1" viewBox="0 0 18 10" refX="17" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#8a6a00" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="34" font-size="20" font-weight="700" fill="#1d2330">HexaBlock Suite (client) · Class diagram · Layer 3: the server side</text>
+<text x="30" y="56" font-size="12" fill="#4a5160">packages/hexa_adapters: HexaApiClient (package:http) and the gateways that implement the account, progress and leaderboard ports. OfflineServer stands in when there is no URL.</text>
+<path d="M30,84 L84,84" stroke="#444" stroke-width="1.2" fill="none" stroke-dasharray="7 4" marker-end="url(#tri-C3)"/><text x="94" y="88" font-size="11" fill="#1d2330">implements</text>
+<path d="M190,84 L244,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#tri-C3)"/><text x="254" y="88" font-size="11" fill="#1d2330">inherits</text>
+<path d="M320,84 L374,84" stroke="#444" stroke-width="1.2" fill="none"  marker-end="url(#arr-C3)"/><text x="384" y="88" font-size="11" fill="#1d2330">uses (the label «creates» marks creation)</text>
+<path d="M660,84 L714,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#odia-C3)"/><text x="724" y="88" font-size="11" fill="#1d2330">aggregation</text>
+<path d="M820,84 L874,84" stroke="#444" stroke-width="1.2" fill="none"  marker-start="url(#dia-C3)"/><text x="884" y="88" font-size="11" fill="#1d2330">composition</text>
+<text x="30" y="124" font-size="11" fill="#1d2330">«bind» &lt;…&gt; = types a generic is bound to · 1, 0..1, 0..*, 1..* = multiplicity at the target end</text>
+<rect x="760" y="118" width="58" height="12" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text x="767" y="128" font-size="9.5" fill="#5a4500">Strategy</text><text x="828" y="128" font-size="11" fill="#1d2330">= design pattern the class plays</text>
+<rect x="30" y="100" width="14" height="14" fill="#D5DAE1" stroke="#8A93A2"/><text x="50" y="111" font-size="11">Layer 4 · Frameworks &amp; Drivers</text>
+<rect x="275" y="100" width="14" height="14" fill="#C4DAF5" stroke="#6E9BD3"/><text x="295" y="111" font-size="11">Layer 3 · Interface Adapters</text>
+<rect x="507" y="100" width="14" height="14" fill="#D9C9EF" stroke="#9A7CC4"/><text x="527" y="111" font-size="11">Layer 2 · Use Cases (Application)</text>
+<rect x="772" y="100" width="14" height="14" fill="#F6E2A0" stroke="#C9A227"/><text x="792" y="111" font-size="11">Layer 1 · Entities (Domain)</text>
+<rect x="997" y="100" width="14" height="14" fill="#CFEBC8" stroke="#5b9a55"/><text x="1017" y="111" font-size="11">Port (interface owned by a layer, implemented outside it)</text>
+<text x="30" y="146" font-size="11" fill="#4a5160">· Result&lt;T, E&gt; and Optional&lt;T&gt; come from packages/hexa_common, which every layer may use; as agreed in class they are not drawn as classes. Future&lt;T&gt; is written Promise&lt;T&gt;, the course notation.</text>
+<rect x="12" y="190" width="2840" height="1956" rx="10" fill="#ECF3FC" stroke="#6E9BD3" stroke-width="1.5"/>
+<rect x="12" y="190" width="2840" height="34" rx="10" fill="#C4DAF5"/><rect x="12" y="214" width="2840" height="10" fill="#C4DAF5"/>
+<text class="band-title" x="28" y="213">Layer 3 · Interface Adapters</text><text class="band-pkg" x="333" y="212">packages/hexa_adapters (pure Dart)</text>
+<rect x="22" y="238" width="2820" height="524" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="253">HTTP client</text>
+<rect x="22" y="814" width="2820" height="217" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="829">Gateways to the server, and the offline stand-in</text>
+<rect x="22" y="1083" width="2820" height="229" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1098">What is sent to the leaderboard, and what was already sent</text>
+<rect x="22" y="1364" width="2820" height="314" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1379">What is sent to the leaderboard, and what was already sent (continued)</text>
+<rect x="22" y="1730" width="2820" height="162" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1745">Levels from the server</text>
+<rect x="22" y="1944" width="2820" height="196" rx="6" fill="none" stroke="#6E9BD3" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="1959">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<rect x="12" y="2192" width="2840" height="142" rx="10" fill="#F3EEFA" stroke="#9A7CC4" stroke-width="1.5"/>
+<rect x="12" y="2192" width="2840" height="34" rx="10" fill="#D9C9EF"/><rect x="12" y="2216" width="2840" height="10" fill="#D9C9EF"/>
+<text class="band-title" x="28" y="2215">Layer 2 · Use Cases (Application)</text><text class="band-pkg" x="384" y="2214">packages/hexa_application</text>
+<rect x="22" y="2240" width="2820" height="88" rx="6" fill="none" stroke="#9A7CC4" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+<text class="sub-title" x="32" y="2255">Referenced from other sheets (dashed boxes; the sheet that defines them is in brackets)</text>
+<g id="edges">
+<g class="edge" data-s="HttpAuthGateway" data-t="IAuthGateway" data-k="implements"><path d="M2355.0,977.0 L2355.0,1037.0 L2250.0,1037.0 L2250.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="HttpProgressGateway" data-t="IRemoteProgressGateway" data-k="implements"><path d="M199.0,990.0 L199.0,1037.0 L286.0,1037.0 L286.0,2146.0 L362.0,2146.0 L362.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="ILeaderboardGateway" data-k="implements"><path d="M1939.0,1018.7 L1939.0,1055.0 L1815.0,1055.0 L1815.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="OfflineServer" data-t="IAuthGateway" data-k="implements"><path d="M884.0,1023.0 L884.0,1055.0 L441.0,1055.0 L441.0,2146.0 L2215.0,2146.0 L2215.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="OfflineServer" data-t="IRemoteProgressGateway" data-k="implements"><path d="M651.0,1023.0 L651.0,1037.0 L421.0,1037.0 L421.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="OfflineServer" data-t="ILeaderboardGateway" data-k="implements"><path d="M768.0,1023.0 L768.0,1046.0 L431.0,1046.0 L431.0,2155.0 L1763.0,2155.0 L1763.0,2268.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="EndlessScoreSubmission" data-t="ILeaderboardSubmission" data-k="implements"><path d="M1114.0,1165.0 L1114.0,1179.0 L1278.0,1179.0 L1278.0,1236.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="LevelScoreSubmission" data-t="ILeaderboardSubmission" data-k="implements"><path d="M667.0,1165.0 L667.0,1188.0 L1194.0,1188.0 L1194.0,1236.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="LevelStarsSubmission" data-t="ILeaderboardSubmission" data-k="implements"><path d="M1561.0,1165.0 L1561.0,1179.0 L1363.0,1179.0 L1363.0,1236.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="CachedRemoteLevelSource" data-t="ILevelSource" data-k="implements"><path d="M2605.0,1884.0 L2605.0,2080.0" stroke="#2d5f9e" stroke-dasharray="7 4"  marker-end="url(#tri-C3)"/>
+</g>
+<g class="edge" data-s="HexaApiClient" data-t="IAuthTokenSource" data-k="uses"><path d="M2640.0,406.0 L2640.0,420.0 L2752.0,420.0 L2752.0,2080.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="HttpAuthGateway" data-t="HexaApiClient" data-k="aggregation"><path d="M2577.0,406.0 L2577.0,768.0 L2421.0,768.0 L2421.0,865.0" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="2583.0" y="432.0">1</text>
+</g>
+<g class="edge" data-s="HttpProgressGateway" data-t="HexaApiClient" data-k="aggregation"><path d="M2326.0,406.0 L2326.0,420.0 L1315.0,420.0 L1315.0,768.0 L160.0,768.0 L160.0,864.0" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="2332.0" y="432.0">1</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="HexaApiClient" data-k="aggregation"><path d="M2452.0,406.0 L2452.0,438.0 L2222.0,438.0 L2222.0,777.0 L2018.0,777.0 L2018.0,850.7" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="2458.0" y="432.0">1</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="ILeaderboardSubmission" data-k="uses"><path d="M1751.0,1018.7 L1751.0,1037.0 L1785.0,1037.0 L1785.0,1188.0 L1447.0,1188.0 L1447.0,1236.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="SentResultsLedger" data-k="aggregation"><path d="M2002.0,1018.7 L2002.0,1037.0 L1962.0,1037.0 L1962.0,1392.0" stroke="#2d5f9e"  marker-start="url(#odia-C3)" />
+<text class="mult" x="1968.0" y="1374.0">1</text>
+</g>
+<g class="edge" data-s="SentResultsLedger" data-t="IKeyValueStore" data-k="uses"><path d="M2028.0,1504.0 L2028.0,1972.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="CachedRemoteLevelSource" data-t="HexaApiClient" data-k="aggregation"><path d="M2514.0,406.0 L2514.0,420.0 L2567.0,420.0 L2567.0,1758.0" stroke="#2d5f9e"   marker-end="url(#odia-C3)"/>
+<text class="mult" x="2520.0" y="432.0">1</text>
+</g>
+<g class="edge" data-s="CachedRemoteLevelSource" data-t="IKeyValueStore" data-k="uses"><path d="M2378.0,1884.0 L2378.0,1898.0 L2068.0,1898.0 L2068.0,1972.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="HttpProgressGateway" data-t="ApiLimits" data-k="uses"><path d="M1718.0,754.0 L1718.0,786.0 L393.0,786.0 L393.0,864.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+</g>
+<g class="edge" data-s="HttpAuthGateway" data-t="ApiRequest" data-k="uses"><path d="M2167.0,600.0 L2167.0,614.0 L2207.0,614.0 L2207.0,786.0 L2289.0,786.0 L2289.0,865.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+<text x="2160" y="708.5">creates</text>
+</g>
+<g class="edge" data-s="HttpProgressGateway" data-t="ApiRequest" data-k="uses"><path d="M2043.0,600.0 L2043.0,614.0 L1612.0,614.0 L1612.0,777.0 L277.0,777.0 L277.0,864.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+<text x="1565" y="708.5">creates</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="ApiRequest" data-k="uses"><path d="M2084.0,600.0 L2084.0,768.0 L1908.0,768.0 L1908.0,850.7" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+<text x="2037" y="708.5">creates</text>
+</g>
+<g class="edge" data-s="HexaApiClient" data-t="ApiResponse" data-k="uses"><path d="M2389.0,406.0 L2389.0,429.0 L1433.0,429.0 L1433.0,656.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="1440" y="534.5">creates</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="ResultSubmissionDto" data-k="uses"><path d="M1814.0,1018.7 L1814.0,1037.0 L1795.0,1037.0 L1795.0,1318.0 L1384.0,1318.0 L1384.0,1560.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="SentResultsLedger" data-k="uses"><path d="M2065.0,1018.7 L2065.0,1318.0 L2094.0,1318.0 L2094.0,1392.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="2072" y="1141.5">creates</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="LeaderboardEntryDto" data-k="uses"><path d="M1877.0,1018.7 L1877.0,1046.0 L1805.0,1046.0 L1805.0,1327.0 L1600.0,1327.0 L1600.0,1392.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="HttpProgressGateway" data-t="ProgressDto" data-k="uses"><path d="M354.0,990.0 L354.0,2080.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+</g>
+<g class="edge" data-s="ILeaderboardSubmission" data-t="ResultSubmissionDto" data-k="uses"><path d="M1321.0,1304.0 L1321.0,1560.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="1274" y="1451.5">creates</text>
+</g>
+<g class="edge" data-s="HttpLeaderboardGateway" data-t="ApiLimits" data-k="uses"><path d="M1798.0,754.0 L1798.0,850.7" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+</g>
+<g class="edge" data-s="CachedRemoteLevelSource" data-t="ApiRequest" data-k="uses"><path d="M2126.0,600.0 L2126.0,786.0 L2142.0,786.0 L2142.0,1037.0 L2235.0,1037.0 L2235.0,1179.0 L2240.0,1179.0 L2240.0,1684.0 L2416.0,1684.0 L2416.0,1758.0" stroke="#2d5f9e"  marker-start="url(#arr-C3)" />
+<text x="2188" y="1141.5">creates</text>
+</g>
+<g class="edge" data-s="CachedRemoteLevelSource" data-t="LevelDto" data-k="uses"><path d="M2492.0,1884.0 L2492.0,1898.0 L2472.0,1898.0 L2472.0,2080.0" stroke="#2d5f9e"   marker-end="url(#arr-C3)"/>
+<text x="2425" y="2001.5">creates</text>
+</g>
+</g>
+<g id="nodes">
+<g class="stub" data-id="IKeyValueStore" data-view="storage" transform="translate(1987.0,1972.0)"><title>IKeyValueStore</title><g transform="translate(0,0)"><rect class="box" width="122" height="52" rx="3"/><rect width="122" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="61" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="61" y="31" text-anchor="middle">IKeyValueStore</text><text class="cap" x="61" y="43" text-anchor="middle">[storage]</text></g></g>
+<g class="stub" data-id="IAuthTokenSource" data-view="storage" transform="translate(2684.0,2080.0)"><title>IAuthTokenSource</title><g transform="translate(0,0)"><rect class="box" width="136" height="52" rx="3"/><rect width="136" height="52" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="68" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="68" y="31" text-anchor="middle">IAuthTokenSource</text><text class="cap" x="68" y="43" text-anchor="middle">[storage]</text></g></g>
+<g class="stub" data-id="ProgressDto" data-view="serializers" transform="translate(301.0,2080.0)"><title>ProgressDto</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">ProgressDto</text><text class="cap" x="53" y="32" text-anchor="middle">[serializers]</text></g></g>
+<g class="cls node" data-id="HexaApiClient" transform="translate(2263.0,266.0)"><title>HexaApiClient</title><g transform="translate(0,0)"><rect class="box" width="440" height="140" rx="3"/><rect width="440" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="220" y="20" text-anchor="middle">HexaApiClient</text><line x1="0" y1="26" x2="440" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ defaultTimeout: Duration {static}</text><text class="mem" x="8" y="55">- _client: http.Client</text><text class="mem" x="8" y="69">- _baseUrl: Uri</text><text class="mem" x="8" y="83">- _tokens: IAuthTokenSource</text><text class="mem" x="8" y="97">- _timeout: Duration</text><text class="mem" x="8" y="111">- _renewing: Promise&lt;Result&lt;AuthTokens, AppError&gt;&gt;?</text><line x1="0" y1="118" x2="440" y2="118" stroke="#5b5b5b"/><text class="mem" x="8" y="133">+ send(request: ApiRequest): Promise&lt;Result&lt;ApiResponse, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ApiRequest" transform="translate(2002.0,462.0)"><title>ApiRequest</title><g transform="translate(0,0)"><rect class="box" width="206" height="138" rx="3"/><rect width="206" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="103" y="20" text-anchor="middle">ApiRequest</text><line x1="0" y1="26" x2="206" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ method: String</text><text class="mem" x="8" y="55">+ segments: List&lt;String&gt;</text><text class="mem" x="8" y="69">+ query: Map&lt;String, String&gt;</text><text class="mem" x="8" y="83">+ body: Optional&lt;Object&gt;</text><text class="mem" x="8" y="97">+ authenticated: bool</text><text class="mem" x="8" y="111">+ account: Optional&lt;String&gt;</text><text class="mem" x="8" y="125">+ headers: Map&lt;String, String&gt;</text><line x1="0" y1="132" x2="206" y2="132" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="ApiResponse" transform="translate(1330.0,656.0)"><title>ApiResponse</title><g transform="translate(0,0)"><rect class="box" width="206" height="82" rx="3"/><rect width="206" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="103" y="20" text-anchor="middle">ApiResponse</text><line x1="0" y1="26" x2="206" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ status: int</text><text class="mem" x="8" y="55">+ json: Optional&lt;Object&gt;</text><text class="mem" x="8" y="69">+ headers: Map&lt;String, String&gt;</text><line x1="0" y1="76" x2="206" y2="76" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="ApiLimits" transform="translate(1639.0,656.0)"><title>ApiLimits</title><g transform="translate(0,0)"><rect class="box" width="238" height="98" rx="3"/><rect width="238" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="119" y="20" text-anchor="middle">ApiLimits</text><line x1="0" y1="26" x2="238" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ maxStars: int {static}</text><text class="mem" x="8" y="55">+ maxPoints: int {static}</text><line x1="0" y1="62" x2="238" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ points(points: int): int {static}</text><text class="mem" x="8" y="91">+ stars(stars: int): int {static}</text></g></g>
+<g class="cls node" data-id="HttpAuthGateway" transform="translate(2157.0,865.0)"><title>HttpAuthGateway</title><g transform="translate(0,0)"><rect class="box" width="396" height="112" rx="3"/><rect width="396" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="198" y="20" text-anchor="middle">HttpAuthGateway</text><line x1="0" y1="26" x2="396" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _api: HexaApiClient</text><line x1="0" y1="48" x2="396" y2="48" stroke="#5b5b5b"/><text class="mem" x="8" y="63">+ login(email: String,</text><text class="mem" x="8" y="77">    password: String): Promise&lt;Result&lt;AuthTokens, AppError&gt;&gt;</text><text class="mem" x="8" y="91">+ register(email: String, username: String,</text><text class="mem" x="8" y="105">    password: String): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="HttpProgressGateway" transform="translate(44.0,864.0)"><title>HttpProgressGateway</title><g transform="translate(0,0)"><rect class="box" width="465" height="126" rx="3"/><rect width="465" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="232.5" y="20" text-anchor="middle">HttpProgressGateway</text><line x1="0" y1="26" x2="465" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _api: HexaApiClient</text><text class="mem" x="8" y="55">- _owner: ProgressOwner</text><text class="mem" x="8" y="69">+ maxGames: int {static}</text><text class="mem" x="8" y="83">+ maxLevels: int {static}</text><line x1="0" y1="90" x2="465" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ pull(): Promise&lt;Result&lt;List&lt;PlayerProgress&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="119">+ push(progress: List&lt;PlayerProgress&gt;): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="HttpLeaderboardGateway" transform="translate(1688.0,850.7)"><title>HttpLeaderboardGateway</title><g transform="translate(0,0)"><rect class="box" width="440" height="168" rx="3"/><rect width="440" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="220" y="20" text-anchor="middle">HttpLeaderboardGateway</text><line x1="0" y1="26" x2="440" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ maxLimit: int {static}</text><text class="mem" x="8" y="55">- _api: HexaApiClient</text><text class="mem" x="8" y="69">- _owner: ProgressOwner</text><text class="mem" x="8" y="83">- _submissions: Map&lt;GameId, ILeaderboardSubmission&gt;</text><text class="mem" x="8" y="97">- _ledger: SentResultsLedger</text><text class="mem" x="8" y="111">- _submits: SerialQueue</text><line x1="0" y1="118" x2="440" y2="118" stroke="#5b5b5b"/><text class="mem" x="8" y="133">+ top(gameId: GameId, level: Optional&lt;LevelId&gt;,</text><text class="mem" x="8" y="147">    limit: int): Promise&lt;Result&lt;List&lt;LeaderboardEntry&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="161">+ submit(progress: PlayerProgress): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="OfflineServer" transform="translate(535.0,842.0)"><title>OfflineServer</title><rect x="0" y="0" width="75" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Null Object</text><g transform="translate(0,15)"><rect class="box" width="465" height="166" rx="3"/><rect width="465" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="232.5" y="20" text-anchor="middle">OfflineServer</text><line x1="0" y1="26" x2="465" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="465" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ login(email: String,</text><text class="mem" x="8" y="61">    password: String): Promise&lt;Result&lt;AuthTokens, AppError&gt;&gt;</text><text class="mem" x="8" y="75">+ register(email: String, username: String,</text><text class="mem" x="8" y="89">    password: String): Promise&lt;Result&lt;void, AppError&gt;&gt;</text><text class="mem" x="8" y="103">+ pull(): Promise&lt;Result&lt;List&lt;PlayerProgress&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="117">+ push(progress: List&lt;PlayerProgress&gt;): Promise&lt;Result&lt;void, AppError&gt;&gt;</text><text class="mem" x="8" y="131">+ top(gameId: GameId, level: Optional&lt;LevelId&gt;,</text><text class="mem" x="8" y="145">    limit: int): Promise&lt;Result&lt;List&lt;LeaderboardEntry&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="159">+ submit(progress: PlayerProgress): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ILeaderboardSubmission" transform="translate(1110.0,1221.0)"><title>ILeaderboardSubmission</title><rect x="0" y="0" width="58" height="14" rx="6" fill="#FFF4D6" stroke="#C9A227"/><text class="tg" x="6" y="10" style="fill:#5a4500">Strategy</text><g transform="translate(0,15)"><rect class="box" width="421" height="68" rx="3"/><rect width="421" height="40" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="st" x="210.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="210.5" y="31" text-anchor="middle">ILeaderboardSubmission</text><line x1="0" y1="40" x2="421" y2="40" stroke="#5b5b5b"/><line x1="0" y1="46" x2="421" y2="46" stroke="#5b5b5b"/><text class="mem" x="8" y="61">+ resultsOf(progress: PlayerProgress): List&lt;ResultSubmissionDto&gt;</text></g></g>
+<g class="cls node" data-id="EndlessScoreSubmission" transform="translate(903.0,1111.0)"><title>EndlessScoreSubmission</title><g transform="translate(0,0)"><rect class="box" width="421" height="54" rx="3"/><rect width="421" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="210.5" y="20" text-anchor="middle">EndlessScoreSubmission</text><line x1="0" y1="26" x2="421" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="421" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ resultsOf(progress: PlayerProgress): List&lt;ResultSubmissionDto&gt;</text></g></g>
+<g class="cls node" data-id="LevelScoreSubmission" transform="translate(456.0,1111.0)"><title>LevelScoreSubmission</title><g transform="translate(0,0)"><rect class="box" width="421" height="54" rx="3"/><rect width="421" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="210.5" y="20" text-anchor="middle">LevelScoreSubmission</text><line x1="0" y1="26" x2="421" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="421" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ resultsOf(progress: PlayerProgress): List&lt;ResultSubmissionDto&gt;</text></g></g>
+<g class="cls node" data-id="LevelStarsSubmission" transform="translate(1350.0,1111.0)"><title>LevelStarsSubmission</title><g transform="translate(0,0)"><rect class="box" width="421" height="54" rx="3"/><rect width="421" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="210.5" y="20" text-anchor="middle">LevelStarsSubmission</text><line x1="0" y1="26" x2="421" y2="26" stroke="#5b5b5b"/><line x1="0" y1="32" x2="421" y2="32" stroke="#5b5b5b"/><text class="mem" x="8" y="47">+ resultsOf(progress: PlayerProgress): List&lt;ResultSubmissionDto&gt;</text></g></g>
+<g class="cls node" data-id="SentResultsLedger" transform="translate(1830.0,1392.0)"><title>SentResultsLedger</title><g transform="translate(0,0)"><rect class="box" width="396" height="112" rx="3"/><rect width="396" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="198" y="20" text-anchor="middle">SentResultsLedger</text><line x1="0" y1="26" x2="396" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">- _store: IKeyValueStore</text><text class="mem" x="8" y="55">+ endlessKey: String {static}</text><line x1="0" y1="62" x2="396" y2="62" stroke="#5b5b5b"/><text class="mem" x="8" y="77">+ read(gameId: GameId): Promise&lt;Map&lt;String, int&gt;&gt;</text><text class="mem" x="8" y="91">+ write(gameId: GameId,</text><text class="mem" x="8" y="105">    sent: Map&lt;String, int&gt;): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="cls node" data-id="ResultSubmissionDto" transform="translate(1259.0,1560.0)"><title>ResultSubmissionDto</title><g transform="translate(0,0)"><rect class="box" width="187" height="110" rx="3"/><rect width="187" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="93.5" y="20" text-anchor="middle">ResultSubmissionDto</text><line x1="0" y1="26" x2="187" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ gameId: String</text><text class="mem" x="8" y="55">+ levelId: Optional&lt;String&gt;</text><text class="mem" x="8" y="69">+ outcome: GameOutcome</text><text class="mem" x="8" y="83">+ score: Optional&lt;int&gt;</text><text class="mem" x="8" y="97">+ stars: Optional&lt;int&gt;</text><line x1="0" y1="104" x2="187" y2="104" stroke="#5b5b5b"/></g></g>
+<g class="cls node" data-id="LeaderboardEntryDto" transform="translate(1399.0,1392.0)"><title>LeaderboardEntryDto</title><g transform="translate(0,0)"><rect class="box" width="402" height="112" rx="3"/><rect width="402" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="201" y="20" text-anchor="middle">LeaderboardEntryDto</text><line x1="0" y1="26" x2="402" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ rank: int</text><text class="mem" x="8" y="55">+ player: String</text><text class="mem" x="8" y="69">+ value: int</text><line x1="0" y1="76" x2="402" y2="76" stroke="#5b5b5b"/><text class="mem" x="8" y="91">+ read(json: dynamic): Optional&lt;LeaderboardEntryDto&gt; {static}</text><text class="mem" x="8" y="105">+ toEntry(): LeaderboardEntry</text></g></g>
+<g class="cls node" data-id="CachedRemoteLevelSource" transform="translate(2265.0,1758.0)"><title>CachedRemoteLevelSource</title><g transform="translate(0,0)"><rect class="box" width="453" height="126" rx="3"/><rect width="453" height="26" rx="3" fill="#C4DAF5" stroke="#5b5b5b"/><text class="nm" x="226.5" y="20" text-anchor="middle">CachedRemoteLevelSource</text><line x1="0" y1="26" x2="453" y2="26" stroke="#5b5b5b"/><text class="mem" x="8" y="41">+ defaultTimeout: Duration {static}</text><text class="mem" x="8" y="55">- _api: HexaApiClient</text><text class="mem" x="8" y="69">- _cache: IKeyValueStore</text><text class="mem" x="8" y="83">- _timeout: Duration</text><line x1="0" y1="90" x2="453" y2="90" stroke="#5b5b5b"/><text class="mem" x="8" y="105">+ levelsOf(gameId: GameId): Promise&lt;Result&lt;List&lt;LevelDto&gt;, AppError&gt;&gt;</text><text class="mem" x="8" y="119">+ refresh(gameId: GameId): Promise&lt;Result&lt;void, AppError&gt;&gt;</text></g></g>
+<g class="stub" data-id="ILevelSource" data-view="levels" transform="translate(2551.0,2080.0)"><title>ILevelSource</title><g transform="translate(0,0)"><rect class="box" width="107" height="52" rx="3"/><rect width="107" height="52" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53.5" y="31" text-anchor="middle">ILevelSource</text><text class="cap" x="53.5" y="43" text-anchor="middle">[levels]</text></g></g>
+<g class="stub" data-id="LevelDto" data-view="levels" transform="translate(2419.0,2080.0)"><title>LevelDto</title><g transform="translate(0,0)"><rect class="box" width="106" height="38" rx="3"/><rect width="106" height="38" rx="3" fill="#C4DAF5" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="nm" x="53" y="20" text-anchor="middle">LevelDto</text><text class="cap" x="53" y="32" text-anchor="middle">[levels]</text></g></g>
+<g class="stub" data-id="IRemoteProgressGateway" data-view="ports" transform="translate(302.0,2268.0)"><title>IRemoteProgressGateway</title><g transform="translate(0,0)"><rect class="box" width="179" height="52" rx="3"/><rect width="179" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="89.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="89.5" y="31" text-anchor="middle">IRemoteProgressGateway</text><text class="cap" x="89.5" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="ILeaderboardGateway" data-view="ports" transform="translate(1710.0,2268.0)"><title>ILeaderboardGateway</title><g transform="translate(0,0)"><rect class="box" width="158" height="52" rx="3"/><rect width="158" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="79" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="79" y="31" text-anchor="middle">ILeaderboardGateway</text><text class="cap" x="79" y="43" text-anchor="middle">[ports]</text></g></g>
+<g class="stub" data-id="IAuthGateway" data-view="ports" transform="translate(2179.0,2268.0)"><title>IAuthGateway</title><g transform="translate(0,0)"><rect class="box" width="107" height="52" rx="3"/><rect width="107" height="52" rx="3" fill="#CFEBC8" stroke="#5b5b5b" stroke-dasharray="4 3"/><text class="st" x="53.5" y="17" text-anchor="middle">«interface»</text><text class="nm it" x="53.5" y="31" text-anchor="middle">IAuthGateway</text><text class="cap" x="53.5" y="43" text-anchor="middle">[ports]</text></g></g>
+</g>
+<text x="30" y="2384" font-size="15" font-weight="700" fill="#1d2330">Design patterns on this sheet</text>
+<text x="30" y="2408" font-size="11" font-weight="700" fill="#1d2330">Pattern</text><text x="250" y="2408" font-size="11" font-weight="700" fill="#1d2330">Where</text>
+<line x1="30" y1="2414" x2="2834" y2="2414" stroke="#8A93A2"/>
+<text x="30" y="2430" font-size="11" fill="#1d2330">Null Object</text><text x="250" y="2430" font-size="11" fill="#1d2330">OfflineServer</text>
+<text x="30" y="2448" font-size="11" fill="#1d2330">Strategy</text><text x="250" y="2448" font-size="11" fill="#1d2330">ILeaderboardSubmission</text>
+</svg>

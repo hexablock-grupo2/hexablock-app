@@ -46,7 +46,7 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 
 | Welcome | Home | Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| | ![Welcome](docs/screenshots/Welcome.png) | ![Home](docs/screenshots/Home.png) | ![HexaLines](docs/screenshots/HexaLines.png) | ![HexaFit](docs/screenshots/HexaFit.png) | ![HexaSort](docs/screenshots/HexaSort.png) | ![HexaMerge](docs/screenshots/HexaMerge.png) | 
+| ![Welcome](docs/screenshots/Welcome.png) | ![Home](docs/screenshots/Home.png) | ![HexaLines](docs/screenshots/HexaLines.png) | ![HexaFit](docs/screenshots/HexaFit.png) | ![HexaSort](docs/screenshots/HexaSort.png) | ![HexaMerge](docs/screenshots/HexaMerge.png) | 
 
 > El resto de capturas se pueden encontrar en [`docs/screenshots/`](docs/screenshots/).
 > Capturas tomadas sobre el emulador de Android (`flutter run --dart-define=API_BASE_URL=https://tu-api.vercel.app`).

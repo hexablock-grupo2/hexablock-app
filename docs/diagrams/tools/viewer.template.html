@@ -7,21 +7,23 @@
 <style>
   :root {
     --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#d9dde4;
-    --accent:#3b5bdb; --out:#2563eb; --in:#059669; --sel:#e8590c;
+    --accent:#3b5bdb; --out:#2563eb; --in:#059669; --sel:#e8590c; --pat:#b45309;
   }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   body { display:flex; flex-direction:column; height:100dvh; }
-  header { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header { display:flex; align-items:center; gap:8px; padding:8px 14px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
   header h1 { font-size:15px; margin:0; font-weight:700; }
   nav, .filters { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
-  button { border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:5px 11px; border-radius:6px; cursor:pointer; font:inherit; font-size:13px; transition:background .12s, border-color .12s; }
-  button:hover { background:#f1f3f7; }
+  button, select { border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:5px 10px; border-radius:6px; cursor:pointer; font:inherit; font-size:13px; transition:background .12s, border-color .12s; }
+  button:hover, select:hover { background:#f1f3f7; }
   nav button[aria-selected="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
   .filters button[aria-pressed="true"] { background:#1d2330; border-color:#1d2330; color:#fff; }
+  #patternFilter { border-color:#d4b13f; background:#fffbeb; color:#5a4500; font-weight:600; max-width:220px; }
+  #patternFilter.active { background:#fef3c7; border-color:#b45309; box-shadow:0 0 0 2px rgba(180,83,9,.15); }
   .tools { display:flex; gap:4px; align-items:center; margin-left:auto; flex-wrap:wrap; }
-  .tools span { color:var(--muted); min-width:44px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
-  #search { border:1px solid var(--line); border-radius:6px; padding:5px 10px; font:inherit; font-size:13px; width:210px; }
+  .tools span { color:var(--muted); min-width:42px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
+  #search { border:1px solid var(--line); border-radius:6px; padding:5px 10px; font:inherit; font-size:13px; width:195px; }
   #stage { flex:1; position:relative; overflow:hidden; cursor:grab; background:#eef0f3; touch-action:none; -webkit-user-select:none; user-select:none; }
   #stage.dragging { cursor:grabbing; }
   #canvas { position:absolute; left:0; top:0; transform-origin:0 0; }
@@ -29,7 +31,7 @@
 
   /* Interactive inspector drawer */
   #info {
-    position:absolute; right:14px; top:14px; bottom:14px; width:360px; max-width:calc(100% - 28px);
+    position:absolute; right:14px; top:14px; bottom:14px; width:365px; max-width:calc(100% - 28px);
     background:rgba(255,255,255,.98); border:1px solid var(--line); border-radius:10px;
     padding:14px 16px; font-size:13px; box-shadow:0 6px 24px rgba(0,0,0,.14);
     display:none; overflow:auto;
@@ -37,6 +39,7 @@
   #info .head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:8px; }
   #info h2 { margin:0; font-family:Menlo, Consolas, monospace; font-size:14px; word-break:break-word; }
   #info .close { padding:2px 9px; font-size:16px; line-height:1.2; flex-shrink:0; }
+  #info .desc { margin:0 0 8px; color:#374151; font-size:12.5px; line-height:1.45; }
   #info .badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
   #info .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid var(--line); background:#f8f9fb; }
   #info .badge.pat { background:#FFF4D6; border-color:#C9A227; color:#5a4500; }
@@ -51,21 +54,23 @@
   #info .kind { color:var(--muted); font-size:11px; }
 
   /* Focus mode: dim unrelated nodes & edges, highlight direct relations clearly */
-  svg.focus .node, svg.focus .edge { opacity:.09; transition:opacity .15s ease; }
+  svg.focus .node, svg.focus .edge { opacity:.08; transition:opacity .15s ease; }
   svg.focus .node.on { opacity:1; }
   svg.focus .edge.on { opacity:1; }
   svg.focus .edge.on.out path { stroke:var(--out) !important; stroke-width:2.6; }
   svg.focus .edge.on.out text { fill:var(--out); font-weight:700; }
   svg.focus .edge.on.inc path { stroke:var(--in) !important; stroke-width:2.6; }
   svg.focus .edge.on.inc text { fill:var(--in); font-weight:700; }
+  svg.focus .edge.on.pat path { stroke:var(--pat) !important; stroke-width:2.4; }
   svg.focus .node.sel rect.box { stroke:var(--sel); stroke-width:3.2; filter:drop-shadow(0 0 6px rgba(232,89,12,.35)); }
+  svg.focus .node.pat-hl rect.box { stroke:var(--pat); stroke-width:2.6; filter:drop-shadow(0 0 5px rgba(180,83,9,.25)); }
   svg.focus .node.nbr-out rect.box { stroke:var(--out); stroke-width:2.2; }
   svg.focus .node.nbr-inc rect.box { stroke:var(--in); stroke-width:2.2; }
   svg.focus .node.nbr-both rect.box { stroke:#7c3aed; stroke-width:2.4; }
   svg .node { cursor:pointer; }
   svg .node:hover rect.box { stroke:var(--accent); stroke-width:2; }
 
-  footer { padding:6px 16px; font-size:12px; color:var(--muted); background:var(--panel); border-top:1px solid var(--line); }
+  footer { padding:6px 14px; font-size:12px; color:var(--muted); background:var(--panel); border-top:1px solid var(--line); }
   footer .mob { display:none; }
   @media (max-width: 760px) {
     header { padding:6px 8px; gap:6px; }
@@ -89,6 +94,23 @@
     <button data-band="C3" aria-pressed="false">L3 Adapters</button>
     <button data-band="C2" aria-pressed="false">L2 Use Cases</button>
     <button data-band="C1" aria-pressed="false">L1 Domain</button>
+    <select id="patternFilter" aria-label="Highlight a Design Pattern or AOP">
+      <option value="">Highlight Pattern / AOP…</option>
+      <option value="AOP">AOP · Decorators &amp; Pipeline</option>
+      <option value="Abstract Factory">Abstract Factory (mandatory)</option>
+      <option value="Strategy">Strategy (mandatory)</option>
+      <option value="Template Method">Template Method</option>
+      <option value="State">State (Session Phases)</option>
+      <option value="Memento">Memento (Undo / Snapshots)</option>
+      <option value="Iterator">Iterator (Hex Traversals)</option>
+      <option value="Observer">Observer (Events &amp; UI)</option>
+      <option value="Decorator">Decorator (All Decorators)</option>
+      <option value="Adapter">Adapter (Platform Drivers)</option>
+      <option value="Composite">Composite (Level Sources)</option>
+      <option value="Facade">Facade (Audio Subsystem)</option>
+      <option value="Builder">Builder (Level Builders)</option>
+      <option value="Null Object">Null Object (Offline / No-op)</option>
+    </select>
   </div>
   <div class="tools">
     <input id="search" type="search" placeholder="Find a class…" list="names" autocomplete="off">
@@ -103,8 +125,8 @@
 </header>
 <div id="stage"><div id="canvas"></div><aside id="info" aria-live="polite"></aside></div>
 <footer>
-  <span class="mob"><b>Tap any class</b> to highlight its direct relations (tap background to clear) · pinch to zoom · drag to move.</span>
-  <span class="desk"><b>Click any class</b> to highlight its direct relations (<span style="color:var(--out);font-weight:600">blue = depends on</span>, <span style="color:var(--in);font-weight:600">green = used by</span>) · click background or <kbd>Esc</kbd> to clear · wheel: zoom · drag: pan · <kbd>0</kbd> fit · <kbd>W</kbd> width · <kbd>1</kbd> 100%.</span>
+  <span class="mob"><b>Tap any class</b> to highlight its direct relations · use <b>Pattern / AOP</b> menu to highlight patterns.</span>
+  <span class="desk"><b>Click any class</b> to highlight direct relations (<span style="color:var(--out);font-weight:600">blue = depends on</span>, <span style="color:var(--in);font-weight:600">green = used by</span>) · use <b>Highlight Pattern / AOP</b> for oral-defense walkthroughs · click background or <kbd>Esc</kbd> to clear · wheel: zoom · drag: pan · <kbd>0</kbd> fit · <kbd>W</kbd> width · <kbd>1</kbd> 100%.</span>
 </footer>
 <script>
 (() => {
@@ -115,6 +137,32 @@
     C2: 'Layer 2 · Use Cases (Application)',
     C1: 'Layer 1 · Entities (Domain)',
   };
+  const PATTERN_NOTES = {
+    'AOP': 'Cross-cutting concerns implemented as pure-Dart generic Decorators over ICommandService & IQueryService (zero AOP library): UseCaseAspects wraps every use case as LoggingDecorator → ErrorHandlingDecorator → PerOwnerCommand → UseCase.',
+    'Abstract Factory': 'Mandatory pattern (§3.3): GameVariantFactory builds a matching domain family (shape, pieces, rules, scoring) per variant; IVariantModule builds the matching Layer 3 presentation/persistence family.',
+    'Strategy': 'Mandatory pattern (§3.3): Interchangeable rules, scoring, star rating, piece sources, progress/unlock policies, board shapes, undo policies, serializers, mappers, level readers, and leaderboard submissions — zero variant conditionals.',
+    'Template Method': 'GameRulesTemplate.playTurn fixes the invariant turn skeleton (validate → apply → resolve → evaluate) while concrete variant rules override only the protected steps.',
+    'State': 'ISessionPhase (PlayingPhase, PausedPhase, FinishedPhase) models session lifecycle and pause-safe elapsed time without phase conditionals.',
+    'Memento': 'GameSnapshot captures immutable state snapshots managed by MoveHistory for undo, redo, and continue-game restoration.',
+    'Iterator': 'Explicit framework-independent IHexIterator<T> with 4 concrete traversals (CellIterator, AxisLineIterator, NeighborIterator, RingIterator) created by HexBoard.',
+    'Observer': 'GameEngine notifies IGameEventListener (AudioEventListener) without knowing about audio; ViewModels implement IObservable to notify Flutter via ViewModelNotifier.',
+    'Decorator': 'Adds logging, error handling/retries, audio-listener attachment (ListeningGameSessionRepository), per-account key prefixing (OwnedKeyValueStore), and score multipliers (BonusMultiplierScoring) without editing wrapped classes.',
+    'Adapter': 'Layer 4 platform adapters bridge Flutter plugins (SharedPreferences, SecureStorage, Audioplayers, AssetBundle, ChangeNotifier) to pure-Dart Layer 3/2 ports.',
+    'Composite': 'CompositeLevelSource combines AssetLevelSource and CachedRemoteLevelSource behind one ILevelSource contract with offline fallback.',
+    'Facade': 'AudioFacade provides one unified interface over music, sound effects, volume controls, and separate mute switches.',
+    'Builder': 'FitLevelBuilder and SortLevelBuilder construct and validate complex level definitions step by step, returning Result<Level, InvalidLevel>.',
+    'Null Object': 'OfflineServer, NoTurnAnimations, and NoIdleHint provide safe no-op implementations when a backend, animations, or hints are absent.',
+  };
+  // Extra classes closely participating in a pattern even if their primary badge is another role
+  const PATTERN_EXTRA_IDS = {
+    'AOP': ['ICommandService', 'IQueryService'],
+    'Template Method': ['LinesRules', 'FitRules', 'SortRules', 'MergeRules'],
+    'State': ['GameSession'],
+    'Memento': ['GameSession'],
+    'Iterator': ['HexBoard'],
+    'Observer': ['GameEngine'],
+    'Facade': ['IAudioControl', 'ISoundPlayer'],
+  };
 
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('canvas');
@@ -124,6 +172,7 @@
   const names = document.getElementById('names');
   const nav = document.getElementById('tabs');
   const layerFilters = document.getElementById('layerFilters');
+  const patternFilter = document.getElementById('patternFilter');
   let scale = 1, x = 0, y = 0, current = 0, svg = null, W = 1, H = 1;
 
   const INDEX = new Map();
@@ -147,7 +196,7 @@
     label.textContent = Math.round(scale * 100) + '%';
   };
   const zoomAt = (f, cx, cy) => {
-    const next = Math.min(6, Math.max(0.05, scale * f));
+    const next = Math.min(6, Math.max(0.04, scale * f));
     x = cx - (cx - x) * (next / scale); y = cy - (cy - y) * (next / scale);
     scale = next; apply();
   };
@@ -169,11 +218,13 @@
   }
 
   function setLayerFilter(band) {
+    patternFilter.value = '';
+    patternFilter.classList.remove('active');
     layerFilters.querySelectorAll('button').forEach((b) =>
       b.setAttribute('aria-pressed', String((b.dataset.band || '') === band))
     );
     if (!svg) return;
-    clearFocus(false);
+    clearFocus(false, false);
     if (!band) return;
     svg.classList.add('focus');
     const inBand = new Set();
@@ -182,15 +233,65 @@
       inBand.add(n.dataset.id);
     });
     svg.querySelectorAll('.edge').forEach((e) => {
-      if (inBand.has(e.dataset.s) || inBand.has(e.dataset.t)) {
-        e.classList.add('on');
+      if (inBand.has(e.dataset.s) || inBand.has(e.dataset.t)) e.classList.add('on');
+    });
+  }
+
+  function setPatternFilter(pat) {
+    if (!svg) return;
+    clearFocus(true, false);
+    patternFilter.value = pat;
+    patternFilter.classList.toggle('active', Boolean(pat));
+    if (!pat) return;
+
+    svg.classList.add('focus');
+    const matched = new Set();
+    const extraIds = new Set(PATTERN_EXTRA_IDS[pat] || []);
+    const list = [];
+
+    svg.querySelectorAll('.cls.node').forEach((n) => {
+      const p = n.dataset.pattern || '';
+      const id = n.dataset.id;
+      const isMatch =
+        extraIds.has(id) ||
+        p === pat ||
+        (pat === 'AOP' && p.includes('AOP')) ||
+        (pat === 'Decorator' && p.includes('Decorator'));
+      if (isMatch) {
+        n.classList.add('on', 'pat-hl');
+        matched.add(id);
+        list.push({ id, name: n.querySelector('title')?.textContent || id, band: n.dataset.band || '' });
       }
+    });
+
+    svg.querySelectorAll('.edge').forEach((e) => {
+      if (matched.has(e.dataset.s) && matched.has(e.dataset.t)) {
+        e.classList.add('on', 'pat');
+      } else if (pat === 'AOP' && (e.dataset.t === 'ICommandService' || e.dataset.t === 'IQueryService')) {
+        e.classList.add('on');
+        const src = svg.querySelector(`.node[data-id="${CSS.escape(e.dataset.s)}"]`);
+        src?.classList.add('on');
+      }
+    });
+
+    info.innerHTML =
+      `<div class="head"><h2>${esc(pat)}</h2><button class="close" aria-label="Close">×</button></div>` +
+      `<div class="badges"><span class="badge pat">${list.length} core classes</span></div>` +
+      (PATTERN_NOTES[pat] ? `<p class="desc">${esc(PATTERN_NOTES[pat])}</p>` : '') +
+      `<div class="sec"><div class="sec-title">Click a class to inspect &amp; jump</div><ul>` +
+      list.map((c) => `<li><button class="rel-link" data-jump="${esc(c.id)}">${esc(c.name)}</button> <span class="kind">(${esc(c.band)})</span></li>`).join('') +
+      `</ul></div>`;
+    info.style.display = 'block';
+    info.querySelector('.close').onclick = () => clearFocus();
+    info.querySelectorAll('button.rel-link').forEach((btn) => {
+      btn.onclick = () => focus(btn.dataset.jump, true);
     });
   }
 
   layerFilters.querySelectorAll('button').forEach((b) => {
     b.addEventListener('click', () => setLayerFilter(b.dataset.band || ''));
   });
+  patternFilter.addEventListener('change', () => setPatternFilter(patternFilter.value));
 
   function show(i, focusId) {
     current = (i + DIAGRAMS.length) % DIAGRAMS.length;
@@ -206,16 +307,20 @@
     if (focusId) focus(focusId, true);
   }
 
-  function clearFocus(resetBandButtons = true) {
+  function clearFocus(resetBandButtons = true, resetPattern = true) {
     if (resetBandButtons) {
       layerFilters.querySelectorAll('button').forEach((b) =>
         b.setAttribute('aria-pressed', String((b.dataset.band || '') === ''))
       );
     }
+    if (resetPattern) {
+      patternFilter.value = '';
+      patternFilter.classList.remove('active');
+    }
     if (!svg) return;
     svg.classList.remove('focus');
-    svg.querySelectorAll('.on, .sel, .nbr-out, .nbr-inc, .nbr-both, .out, .inc').forEach((e) =>
-      e.classList.remove('on', 'sel', 'nbr-out', 'nbr-inc', 'nbr-both', 'out', 'inc')
+    svg.querySelectorAll('.on, .sel, .pat-hl, .pat, .nbr-out, .nbr-inc, .nbr-both, .out, .inc').forEach((e) =>
+      e.classList.remove('on', 'sel', 'pat-hl', 'pat', 'nbr-out', 'nbr-inc', 'nbr-both', 'out', 'inc')
     );
     info.style.display = 'none';
   }
@@ -274,8 +379,8 @@
       const m = node.transform.baseVal.consolidate()?.matrix;
       const cx = (m ? m.e : 0) + b.x + b.width / 2;
       const cy = (m ? m.f : 0) + b.y + b.height / 2;
-      scale = Math.max(scale, 0.75);
-      const viewW = stage.clientWidth > 800 ? stage.clientWidth - 360 : stage.clientWidth;
+      scale = Math.max(scale, 0.72);
+      const viewW = stage.clientWidth > 800 ? stage.clientWidth - 365 : stage.clientWidth;
       x = viewW / 2 - cx * scale;
       y = stage.clientHeight / 2 - cy * scale;
       apply();
@@ -318,7 +423,7 @@
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && pts.size >= 2) {
       const t = two();
-      const next = Math.min(6, Math.max(0.05, pinch.scale * (t.d / pinch.d)));
+      const next = Math.min(6, Math.max(0.04, pinch.scale * (t.d / pinch.d)));
       x = t.m.x - (pinch.m.x - pinch.x) * (next / pinch.scale);
       y = t.m.y - (pinch.m.y - pinch.y) * (next / pinch.scale);
       scale = next; apply(); return;

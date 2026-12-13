@@ -1,8 +1,8 @@
 # ADR-0005: Render pointy-top hexagons, keep orientation out of the domain
 
-- **Status:** Proposed
-- **Date:** 2026-11-28 (amended 2026-12-10)
-- **Deciders:** TODO(team)
+- **Status:** Accepted
+- **Date:** 2026-11-28 (amended 2026-12-10, accepted 2026-12-13)
+- **Deciders:** MDiSc, manu-neg, marid29
 
 ## Context
 
@@ -30,4 +30,4 @@ One piece of layer 3 also knows the orientation: the angle of a `Swipe` is given
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code in this pull request. The orientation is inferred from the statement's mockups; the team must confirm it against the images. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the implemented pointy-top rendering boundary. Orientation verified against the statement mockups and accepted by the team (`AI_USAGE.md` Entries 001, 033, 037).

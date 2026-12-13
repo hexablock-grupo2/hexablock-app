@@ -1,8 +1,8 @@
 # ADR-0002: Map the Clean Architecture layers to packages and folders
 
-- **Status:** Proposed
-- **Date:** 2026-11-28 (amended 2026-12-10)
-- **Deciders:** TODO(team)
+- **Status:** Accepted
+- **Date:** 2026-11-28 (amended 2026-12-10, accepted 2026-12-13)
+- **Deciders:** MDiSc, manu-neg, marid29
 
 ## Context
 
@@ -60,4 +60,4 @@ The cost: for the repositories and the sound there are two hops (layer 3 interfa
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code in this pull request. The team decides. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the implemented four-layer package boundaries. Reviewed and accepted by the team (`AI_USAGE.md` Entries 001, 033, 037).

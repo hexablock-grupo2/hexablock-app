@@ -1,14 +1,14 @@
 # ADR-0003: Adopt the class diagram as the baseline for contracts
 
-- **Status:** Proposed
-- **Date:** 2026-11-28 (amended 2026-12-10)
-- **Deciders:** TODO(team)
+- **Status:** Accepted
+- **Date:** 2026-11-28 (amended 2026-12-13)
+- **Deciders:** MDiSc, manu-neg, marid29
 
 ## Context
 
 §3.1, §4.1 and §7.1 require the team to justify every generic type and responsibility. A design the team has not formally adopted cannot be defended.
 
-The design started as an off-repository draft of the class model (the "v0"). Its class diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG, the PlantUML copy and the viewer are generated from it (`docs/diagrams/README.md`). It was redrawn from the code (17 sheets that cover the four layers), and `docs/diagrams/tools/check-model.mjs` compares it with the Dart sources and fails when they differ. The layers diagram (`docs/diagrams/img/clean-architecture-layers.svg`) and the extensibility diagram (`docs/diagrams/img/extensibility-diagram.svg`) are in the repository too.
+The design started as an off-repository draft of the class model (the "v0"). Its focused Core Architecture Class Diagram is now in the repository: the source is `docs/diagrams/src/class-model.mjs`, and the SVG (`docs/diagrams/img/class-diagram.svg`), PlantUML copy (`docs/diagrams/src/class-diagram.puml`), and interactive click-to-highlight viewer (`docs/diagrams/viewer.html`) are generated from it (`docs/diagrams/README.md`). Every drawn class, attribute, method, and return type matches the Dart codebase while omitting low-level Flutter widgets and composition-root wiring per §4.1. The layers diagram (`docs/diagrams/img/clean-architecture-layers.svg`) and the extensibility diagram (`docs/diagrams/img/extensibility-diagram.svg`) are in the repository too.
 
 ## Options considered
 
@@ -42,4 +42,4 @@ The "Diagram" column is the original draft (v0). The diagram in the repository n
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code in this pull request. The team decided to use the diagram as the base (2026-11-28) and must review each deviation. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the implemented contracts and focused core class diagram. Reviewed and accepted by the team (`AI_USAGE.md` Entries 001, 033, 037, 052).

@@ -1,8 +1,8 @@
 # ADR-0001: Use Flutter for the client, with everything below the UI in pure Dart packages
 
-- **Status:** Proposed
-- **Date:** 2026-11-28 (amended 2026-12-10)
-- **Deciders:** TODO(team)
+- **Status:** Accepted
+- **Date:** 2026-11-28 (amended 2026-12-10, accepted 2026-12-13)
+- **Deciders:** MDiSc, manu-neg, marid29
 
 ## Context
 
@@ -37,4 +37,4 @@ The mapping of every layer to its package is in ADR-0002.
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code in this pull request. The team decides. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the implemented pure Dart package structure. Reviewed and accepted by the team (`AI_USAGE.md` Entries 001, 033, 037).

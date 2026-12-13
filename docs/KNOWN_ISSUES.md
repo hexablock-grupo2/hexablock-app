@@ -4,14 +4,14 @@ Problems the team already knows about, so nobody has to rediscover them. Each on
 
 - **Severity:** **High** = affects a required deliverable or blocks other work. **Medium** = must be fixed before the delivery. **Low** = polish.
 - **When an issue is fixed,** move it to "Recently resolved" in the same pull request.
-- **Last updated:** 2026-12-12.
+- **Last updated:** 2026-12-13.
 
 ## 1. Questions for the professor
 
 | ID | Question | What depends on the answer |
 | --- | --- | --- |
 | Q1 | May immutable domain values (board, score, ids) reach the view models, or must every use case response be a DTO? | A5: today responses carry domain values (`ActiveGameResponse`) and the view models turn them into view values; with strict DTOs, each variant needs extra classes in layer 2 |
-| Q2 | Should the class diagram draw the composition root (`main.dart`)? | The diagram draws it now, as one box (`lib/main.dart` and `lib/frameworks/di/`). This only confirms it |
+| Q2 | Should the class diagram draw the composition root (`main.dart`)? | Following §4.1, the focused core class diagram omits low-level Flutter widgets and the composition root to keep business logic and layer boundaries readable; `AppComposition` is documented in `README.md` and `clean-architecture-layers.svg`. |
 | Q3 | Hexa Merge: victory on the target tile (§1.4) or an endless game (§5.1)? | R1: today it is endless (`SCORING.md`); a target is a new rules class wrapping `MergeRules` plus a new factory and one registration (`docs/EXTENSIBILITY.md`) |
 | Q4 | The team put a pure Dart interface in layer 3 for what needs a plugin (F4, ADR-0002), instead of the one-hop design on the whiteboard. Does the professor accept that? | F4: the team has decided; this only confirms it for the defense |
 
@@ -23,8 +23,8 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 
 | ID | Severity | Issue | Proposed fix |
 | --- | --- | --- | --- |
-| G-07 | Low | No class implements `IUndoable`, `IRedoable` or `ITimed` in the diagram. In the code, the session's undo, redo and timer views implement them. | Draw the three implementations, or add a note. |
-| G-10 | Low | The use case realizations of `ICommandService` / `IQueryService` are omitted from the unified SVG for legibility (`@hidden` in the model). The PlantUML copy does not mark the ports (the SVG does, in green). | Add optional labels or a port marker to the generator. |
+| G-07 | Low | The internal session views implementing `IUndoable`, `IRedoable`, and `ITimed` are omitted from the focused core class diagram to keep Layer 1 uncluttered; `GameSession` exposes those interfaces directly. | Keep omitted per §4.1 or expand in a follow-up sheet if requested. |
+| G-10 | Low | The generated PlantUML export (`src/class-diagram.puml`) does not color-code port stereotypes, whereas the official SVG (`img/class-diagram.svg`) and `viewer.html` highlight ports in green and direct relations interactively. | Optional styling enhancement for the PlantUML export. |
 | G-11 | Low | Reading the leaderboard is public in the design, while an earlier note said it needed a session. | Confirm: reading is public, uploading results needs a session. |
 
 ## 4. Missing deliverables and work
@@ -38,7 +38,7 @@ None open. `feat/frontend` was built against an earlier draft of the class diagr
 Things that work as the team decided, but that a player or the jury could take for bugs.
 
 - "Reset progress" clears this device only, and only for the current account. If the player is logged in, the next sync brings it back from the account, because the API has no delete. The list of results already sent is kept, so the leaderboard does not get them twice. A sync that is already running when the player resets can write the progress back: reset and sync should not run at the same time.
-- Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit; it is written in ADR-0002, which is still Proposed.
+- Progress belongs to an account, but a game left half played does not: it belongs to the phone. A player who logs in as another account can continue it, and its result goes to the account that finishes it. The settings are shared in the same way. The team accepted this limit in ADR-0002.
 - Hexa Merge undo does not rewind the random generator, by team decision: after an undo, the next new tile can be different.
 - The welcome flow, light/dark selector, theme unlocks, alerts, and animations have been tested manually on an Android emulator; physical-device feel (haptic buzz strength, speaker volume balance, and physical-screen drag distance of 70 logical pixels) remains subject to device testing.
 - The outline of a carried piece comes from the move check, which is asked after each turn. Until the answer for a gesture is known, the piece is carried without an outline, and when the player lets go the game decides. The same holds for the hint of a player who is stuck: it needs the answer of the move check, and no hint is shown when the game has none to give. Only a phone can tell whether 5 seconds of quiet and 2.6 seconds of hint feel right.
@@ -76,7 +76,7 @@ Things that work as the team decided, but that a player or the jury could take f
 | G-05, G-08, G-09, G-12: the class diagram was behind the code (old names, no layer 3 types, no per-variant mappers, no composition root, no message types) | The diagram was redrawn from the code. `docs/diagrams/tools/check-model.mjs` compares it with the Dart sources and finds no difference. `JsonMap` is a type alias, so it has no box |
 | M-01: the layers and extensibility diagrams were missing | `docs/diagrams/img/clean-architecture-layers.svg` and `extensibility-diagram.svg`, with their sources in `docs/diagrams/src/`. The extensibility drawing shows the example Hexa Fill and the registration line |
 | M-03: `docs/EXTENSIBILITY.md` was a template | It has a worked example of a fifth game, with every step checked against the code, and a table of small rule changes |
-| M-04: the README sections of §6.1 were TODO | The README has every required section |
+| M-04: the README sections of §6.1 were placeholders | The README has every required section and embeds all three §4 diagrams |
 | M-06: no `LICENSE` file, and the licence decision was proposed | The `LICENSE` file (MIT) exists and P6 is decided. The code dependencies are declared in each `pubspec.yaml` and keep their own licences (`THIRD_PARTY_NOTICES.md`) |
 | `HighScoreProgressModel` had to implement level unlocking, which it never needs | Level unlocking moved to `ILevelUnlockPolicy` (D13, diagram v3) |
 | The statement's `IGameRules` was missing from the class diagram | Added; `GameRulesTemplate` implements it (D4, diagram v3) |

@@ -1,8 +1,8 @@
 # ADR-0004: Use ChangeNotifier for view-model state, only at the framework boundary
 
-- **Status:** Proposed
-- **Date:** 2026-11-28 (amended 2026-12-10)
-- **Deciders:** TODO(team)
+- **Status:** Accepted
+- **Date:** 2026-11-28 (amended 2026-12-10, accepted 2026-12-13)
+- **Deciders:** MDiSc, manu-neg, marid29
 
 ## Context
 
@@ -39,4 +39,4 @@ Option 4.
 
 ## AI assistance
 
-Drafted with Claude Code and amended to match the code in this pull request. The team chose `ChangeNotifier` (2026-11-28) and decides how to reconcile it with the rule. `AI_USAGE.md` entry: pending.
+Drafted with Claude Code and amended to match the `IObservable` + `ViewModelNotifier` Adapter implementation. Reviewed and accepted by the team (`AI_USAGE.md` Entries 001, 033, 037).

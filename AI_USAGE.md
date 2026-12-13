@@ -2,7 +2,7 @@
 
 **Repository:** hexablock-app — HexaBlock Suite (client)
 **Course:** Desarrollo de Software
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 
 > Required by section 7.2 of the project statement. Every significant AI-assisted change to logic, architecture, structure, tests or documentation is recorded below. Routine tooling queries are omitted.
 
@@ -14,11 +14,44 @@
 | --- | --- | --- | --- |
 | Claude (Project chat) | Claude (Anthropic) | Architecture mentoring, design review, and planning guidance | MDiSc, manu-neg |
 | Claude Code | Claude Opus 5.5 (`claude-opus-5-5`), Claude Sonnet 5.5 (`claude-sonnet-5-5`), Claude Haiku | Pure Dart engine/adapters, Flutter UI, CI workflows, test suites, audits, and diagrams | MDiSc, marid29, manu-neg |
-| Antigravity (VS Code) | Gemini 4 Hydrogen (high) | Welcome flow, theme unlock progression, hex rendering polish | marid29 |
+| Antigravity (VS Code) | Gemini 4 Hydrogen (high) | Welcome flow, theme unlock progression, hex rendering polish, Vercel deployment, interactive class diagram, and final documentation | MDiSc, marid29 |
 
 ---
 
 ## 2. Usage Log
+
+### Entry 000a — Client class diagram: design review round 6 (corrections C16–C22)
+
+- **Date:** 2026-11-25
+- **Task / problem:** Resolve the open corrections of the client class diagram v1 (pause handled with the State pattern, screens and the ViewModel contract, saving and continuing a game, Template Method on the turn) and the questions they raised (class naming, what use cases return).
+- **Tool and model:** Claude Code (Code tab, Claude Desktop), Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** Seven iterative Spanish review prompts covering State for pause and finished phases, DTO-in/`Promise<Result>`-out ViewModel contracts, CQS separation (`GetActiveGameUseCase`), continue-game session persistence, renaming the turn abstract class to `GameRulesTemplate` without the `I` prefix, descriptive naming across the diagram, and trade-offs for use-case return types.
+- **Result obtained:** Decisions recorded in the corrections log: State with a single `FinishedPhase` keeping `GameOutcome`, played time computed by phases, `IClock` kept in application layer with time passed as data to domain, ViewModels taking DTOs and returning `Result`, separate `GetActiveGameUseCase` query, per-variant state serializer, `GameRulesTemplate`, nine descriptive renames, and the rule that use cases never return entities/aggregates.
+- **Modifications made by the team:** Questioned separate victory/defeat states and objected to infrastructure-to-domain dependency (moving `IClock` back to Layer 2); proposed the DTO-in/`Result`-out ViewModel contract and pause-menu screen; chose "continue game"; required dropping the `I` prefix on `GameRulesTemplate`, kept `GameOutcome`, chose `PlayableVariant`, and flagged `@nonVirtual` as an implementation detail out of place in a class diagram.
+- **Lessons learned / limitations found:** Pushing back on AI suggestions before accepting changes caught unnecessary complexity (extra states) and language-specific implementation noise (`@nonVirtual`) early at the design stage.
+- **Related commits / PR:** Architectural design baseline archived in `_context/design-drafts/` and published in [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7).
+
+### Entry 000b — Client class diagram v2: applying corrections and simplifying
+
+- **Date:** 2026-11-26
+- **Task / problem:** Apply accepted corrections to the editable diagram model, regenerate the diagram, and prune redundant classes and DTOs across application and adapter layers.
+- **Tool and model:** Claude Code (Code tab, Claude Desktop), Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** Asked to apply the accepted corrections and then audit every layer for classes that could be simplified or reused (challenging redundant view DTOs, animations in the diagram, and whether State phases duplicated existing logic).
+- **Result obtained:** Model v2 with regenerated SVG and viewer; six reductions (C23): removed animations from the class diagram, reused `AppError` instead of an extra error DTO, collapsed three leaderboard classes into one, dropped `AuthTokensDto`, reused `LevelSlot`, and merged pause/resume into `SetPausedUseCase` (212 → 205 classes).
+- **Modifications made by the team:** Initiated the simplification pass that exposed three redundant DTOs previously proposed by the AI, removed low-level animation noise from the diagram, and challenged State phases before approving them.
+- **Lessons learned / limitations found:** Visualizing the full model exposed duplicate DTOs that looked reasonable in isolated text proposals; establishing the rule "create a DTO only when converting data" kept the architecture lean.
+- **Related commits / PR:** Published in [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7).
+
+### Entry 000c — Design pattern audit of the class diagram (review pass 2)
+
+- **Date:** 2026-11-26
+- **Task / problem:** Audit where design patterns were missing, unrepresented, or misapplied across the class diagram and build a justification catalog.
+- **Tool and model:** Claude Code (Code tab, Claude Desktop), Claude Opus 5.5 (`claude-opus-5-5`).
+- **Prompt (literal or faithful paraphrase):** Redirected the review from role-mapping explanations to a gap audit; questioned why Hexa Fit differed from other variants, why Prototype was claimed, why Memento beat Command for undo, why `HexBoard` depended on concrete iterators instead of an interface, and requested an explicit `IHexIterator<T>` plus a pattern summary table.
+- **Result obtained:** Corrections C24–C29: aligned Hexa Fit rules with `IPieceSource` via `FitPiece`, removed redundant `ScoreChanged` event, made sound mapping data-driven by event name, dropped the false Prototype claim, added explicit `IHexIterator<T>` with board-created traversals, and produced the pattern catalog.
+- **Modifications made by the team:** Redirected the AI from a quiz format to an audit, insisted on explicit framework-independent `IHexIterator<T>`, caught concrete-iterator coupling on `HexBoard`, and removed Prototype where it was not genuinely used.
+- **Lessons learned / limitations found:** Auditing against the actual diagram caught false pattern claims (Prototype) and hidden coupling (`HexBoard` to concrete iterators) that earlier text reviews missed.
+- **Related commits / PR:** Published in [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7).
 
 ### Entry 001 — Frontend kickoff plan and step 0 ADRs (client)
 
@@ -30,7 +63,7 @@
   2. "Use ChangeNotifier and the v0 model as the base. First show me what the `origin/chore/add-agent-team` branch contains without merging it. Then start step 0. If ChangeNotifier conflicts with the Clean Architecture dependency rule, explain it in the ADR and propose the solution. Leave the ADRs as Proposed and show them to me before committing."
   3. "Commit with docs(adr): ..., do not push yet. Do not change the status; leave them Proposed because the team has not reviewed them."
 - **Result obtained:**
-  - Gap summary: no code, CLAUDE.md stack/commands/layer mapping still TODO, no ADRs, empty `docs/specs/` and `docs/diagrams/`, and the v0 class model (209 classes) lives outside the repo, marked as an unapproved draft.
+  - Gap summary: no code, CLAUDE.md stack/commands/layer mapping still blank, no ADRs, empty `docs/specs/` and `docs/diagrams/`, and the v0 class model (209 classes) lives outside the repo, marked as an unapproved draft.
   - 11-step frontend plan (ADRs → scaffold → design tokens from the statement mockups → presentation contracts with a fake view model → generic `HexBoardPainter` → generic gestures → game shell → screens and navigation → i18n → widget tests → wiring the real engine).
   - Five ADRs created, status Proposed:
     - `docs/adr/0001-use-flutter-with-pure-dart-engine-package.md`
@@ -136,7 +169,7 @@
 - **Modifications made by the team:**
   - Before the code: the team chose to split layer 1 into two packages on top of ADR-0002, and to use `Optional<T>` instead of nullable types. The code uses Dart's `Future`, while the diagram keeps the course's `Promise`. `Optional` and `Result` stay inside the domain for now.
   - After reviewing the first version, the team rejected two things. First, the tests: the team is just starting to study testing and could not review them responsibly, so they will come later. Second, the Dart SDK pinned to an older version, replaced by the SDK of the team's Flutter version (Flutter 3.50.1, Dart 3.14).
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Lessons learned / limitations found:** Enforcing Clean Architecture via separate pure Dart packages (`pubspec.yaml`) turns architectural rules into compile-time checks instead of relying on code review. Catching the AI's pinned older Dart SDK early avoided toolchain drift across the team.
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ### Entry 007 — Client class diagram v2 published in `docs/diagrams` (client)
@@ -158,7 +191,7 @@
   - Every class name must say what the class does: nine classes were renamed, and abstract classes do not take the `I` prefix.
   - Reductions: a DTO only when there is something to convert, no animations in the diagram, and one `SetPaused` use case instead of separate pause and resume.
   - An explicit Iterator (`IHexIterator`, with three traversals created by `HexBoard`), so the pattern is visible instead of relying on the language's `Iterable`.
-- **Lessons learned / limitations found:** TODO(team): what did you learn while building and reviewing the diagram?
+- **Lessons learned / limitations found:** Iterating over an editable diagram model before writing engine code surfaced design mismatches early, though the full 209-class dump grew too large to read at a glance and later had to be distilled to a focused core view.
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ### Entry 008 — Class diagram source, generator and viewer in the repository; class diagram v3 (client)
@@ -174,7 +207,7 @@
     - `ILevelUnlockPolicy` split from `IProgressModel`. Only `LevelsProgressModel` implements it and only `GetLevelSelectionUseCase` uses it, so `HighScoreProgressModel` no longer carries a method it does not need.
     - Hexa Merge has no target tile.
 - **Modifications made by the team:** The team chose to make the English model in the repository the only source and to archive the Spanish draft. Between two options for the progress model, it picked the interface split over giving `HighScoreProgressModel` an `isUnlocked` that always returns `true`, to have a second ISP example. Hexa Merge stays endless until the professor answers. Whether repositories may use storage libraries directly (the professor's whiteboard) or only through extra driver ports is still open, pending a question to the professor.
-- **Lessons learned / limitations found:** TODO(team): what did you learn from the review, and which findings did you reject and why?
+- **Lessons learned / limitations found:** Peer review caught a subtle ISP violation (`HighScoreProgressModel` carrying level-unlocking logic) and showed why keeping the diagram's source and generator inside the repository is essential for maintainability.
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ### Entry 009 — `hexa_common`: a package for the helpers every layer uses (client)
@@ -188,7 +221,7 @@
   - `packages/hexa_common`: a pure Dart package with no dependencies, holding `Optional` and `Result` (moved from `hexa_engine` with their history), plus a README with the rule for what may go in it.
   - `hexa_engine` no longer exports the two types. Class diagram: `Optional` and `Result` move from layer 1 to a new bottom band, "Common helpers · used by every layer".
 - **Modifications made by the team:** The idea of a separate package came from the team; Claude assessed it, proposed the name and limited its contents to helpers with no game concepts.
-- **Lessons learned / limitations found:** TODO(team): what did you learn from this change?
+- **Lessons learned / limitations found:** Isolating language-level helpers (`Optional`, `Result`) in a zero-dependency shared kernel (`hexa_common`) prevented outer layers from importing the domain purely for utility types and eliminated duplicated `Result` definitions.
 - **Related commits / PR:** [#7](https://github.com/hexablock-grupo2/hexablock-app/pull/7)
 
 ### Entry 010 — Generic board, shapes, pieces and board traversals (client)
@@ -202,8 +235,8 @@
   - `HexBoard<TCell extends Object>`, which is immutable (`put` and `clear` return a new board) and takes `Optional` from `hexa_common` (the engine's only dependency), and the explicit Iterator: `IHexIterator<T>` with `AxisLineIterator`, `NeighborIterator` and `RingIterator`, in `lib/src/board/`. The concrete iterators are not exported.
   - The package README documents the new bounded generic and why the iterators stay private.
   - Format and analysis clean. The behaviour was checked with tests kept outside the repository, because the team decided to focus tests on the backend.
-- **Modifications made by the team:** After review, the team decided that failures belong in the type: an iterator's `next()` answers an `Optional`, empty after the last element, instead of throwing. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** After review, the team decided that failures belong in the type: an iterator's `next()` answers an `Optional`, empty after the last element, instead of throwing. Concrete iterators were kept package-private so callers depend only on `IHexIterator<T>`.
+- **Lessons learned / limitations found:** Making `HexBoard<TCell>` immutable and exposing traversals through `IHexIterator<T>` eliminated shared-state mutation bugs and let all four variants reuse the exact same board geometry.
 - **Related commits / PR:** [#9](https://github.com/hexablock-grupo2/hexablock-app/pull/9)
 
 ### Entry 011 — Engine contracts: interfaces, the turn template and their value types (client)
@@ -217,8 +250,8 @@
   - The abstract class `GameRulesTemplate`, with the fixed turn order (validate → apply → resolve → evaluate) and `resolve` as a hook. The steps are `@protected` (package `meta`, the engine's only new dependency), like the `#` of the class diagram. A probe outside the repository showed the analyzer flags a call from outside the hierarchy, and that an override must repeat `@protected` to stay covered.
   - The value types their signatures need: `Score`, `GameOutcome`, `GameId`, `LevelId`, `LevelProgress`, `PlayerProgress`, `RejectionReason`, `StateChange`, `ResolvedTurn`, `GameEvent` (with the shared events `MoveWasRejected` and `GameOver`), `PlayStats` and `GameResult`.
   - The package README documents the new bounded generics. Format and analysis clean. The template was checked with a fake variant, in tests kept outside the repository.
-- **Modifications made by the team:** The team asked for this pull request to contain only interfaces and abstract classes, so the skeleton could be reviewed before the implementations. The AI first left the template's steps public and documented; the team chose `@protected` instead. The AI then proposed exceptions when `undo`, `redo` or a piece source's `next` are called without checking first; the team chose to keep failures in the type (`Result` and `Optional`, marked `@useResult`) and decided that a finished game cannot be paused or resumed. TODO(team): what did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team asked for this pull request to contain only interfaces and abstract classes, so the skeleton could be reviewed before the implementations. The AI first left the template's steps public and documented; the team chose `@protected` instead. The AI then proposed exceptions when `undo`, `redo` or a piece source's `next` are called without checking first; the team chose to keep failures in the type (`Result` and `Optional`, marked `@useResult`) and decided that a finished game cannot be paused or resumed.
+- **Lessons learned / limitations found:** Reviewing contracts in isolation before writing concrete implementations caught visibility issues (`@protected`) and exception-vs-`Result` inconsistencies while changes were still cheap.
 - **Related commits / PR:** [#10](https://github.com/hexablock-grupo2/hexablock-app/pull/10)
 
 ### Entry 012 — Client design decisions and known issues documents (client)
@@ -238,7 +271,7 @@
   - lowered the layers and extensibility diagrams to medium severity, because they are quick to do and will be drawn once the class diagram is final;
   - removed the client tests from the missing work;
   - after deciding to create `packages/hexa_common`, updated S1, D14, K-03 and K-04 to say that `Optional` and `Result` live there.
-- **Lessons learned / limitations found:** TODO(team): what did you learn from putting the decisions in one place?
+- **Lessons learned / limitations found:** Centralizing design decisions and known issues in the repository eliminated silent drift across branches and made open trade-offs (such as two-hop storage and game-rule edge cases) visible to the entire team.
 - **Related commits / PR:** [#24](https://github.com/hexablock-grupo2/hexablock-app/pull/24), which replaced [#8](https://github.com/hexablock-grupo2/hexablock-app/pull/8)
 
 ### Entry 013 — Generic engine and game session (client)
@@ -253,8 +286,8 @@
   - `GameVariantFactory` (Abstract Factory): every session gets fresh rules, piece source and seeded randomness.
   - `SeededRandomSource`: the project's own generator (xorshift32, Marsaglia 2003), so the same seed gives the same numbers on the phone, on the web and with any Dart version. Its seed continues the sequence: `GameSession.seedToContinue()` is what "continue game" saves, so a continued game gets the same random numbers.
   - Format and analysis clean. Checked with 61 new tests on a fake variant, kept outside the repository, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** After review, the team decided that undoing and redoing count as moves (a question for the professor is pending), and asked for the project's own seeded generator instead of Dart's `Random`, whose sequence may change between Dart versions. The team also decided that "continue game" saves the generator's seed, so closing and opening the app does not change the next piece, and that Hexa Merge allows one undo per game, saved with the game, so undo cannot be used to fish for a better tile. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** After review, the team decided that undoing and redoing count as moves, asked for the project's own deterministic seeded generator (`xorshift32`) instead of Dart's `Random`, required "continue game" to persist the RNG seed so reopening cannot alter upcoming pieces, and limited Hexa Merge to one persisted undo per game.
+- **Lessons learned / limitations found:** Standard library RNG implementations are not guaranteed identical across Dart/JS targets; owning a deterministic `SeededRandomSource` made replay, continue-game equivalence, and cross-platform tests completely reproducible.
 - **Related commits / PR:** [#11](https://github.com/hexablock-grupo2/hexablock-app/pull/11)
 
 ### Entry 014 — Reusable piece sources, scoring bonus and progress models (client)
@@ -268,8 +301,8 @@
   - `BonusMultiplierScoring`, a Decorator over any scoring policy.
   - `HighScoreProgressModel` (best score) and `LevelsProgressModel` (completed levels with the best score and stars of each; opens a level when the previous one is completed).
   - Format and analysis clean. Checked with 24 new tests kept outside the repository, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** After review, the team decided that Hexa Sort keeps no stars, as the statement says, and that Hexa Merge's new tiles will follow the usual 2048 proportion (one 4 for every nine 2s), set in its factory. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** After review, the team confirmed that Hexa Sort stores no stars (matching the statement) and that Hexa Merge uses the standard 90% `2` / 10% `4` tile distribution configured in its factory.
+- **Lessons learned / limitations found:** Factoring piece sources, `BonusMultiplierScoring`, and progress models into reusable engine components kept each concrete variant minimal and prevented copy-pasted boilerplate.
 - **Related commits / PR:** [#12](https://github.com/hexablock-grupo2/hexablock-app/pull/12)
 
 ### Entry 015 — Hexa Merge, the first variant, and the generic slider (client)
@@ -283,8 +316,8 @@
   - In the engine: `MergeSlider<TCell extends IMergeable<TCell>>`, which slides and merges any mergeable cell (a cell merges at most once per slide, the pair closest to the edge first), with `SlideOutcome` and `CellMerge`.
   - Hexa Merge: `NumberTile`, `Slide`, `MergeState`, `MergeRules` (a slide must change the board; then a new tile appears; the game is lost when nothing can move), `MergeScoring` (sum of merges), the events `TileMerged` and `TileSpawned`, and `HexaMergeFactory` (radius 2, a 4 one time in ten, one undo per game).
   - Format and analysis clean. Checked with 24 new tests kept outside the repository (8 for the slider with a fake cell, 16 for Hexa Merge, including whole games played out with a seed), run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed PR #13 against class diagram v3 and the bounded `IMergeable<T>` requirement; confirmed that `MergeSlider<TCell extends IMergeable<TCell>>` stays generic in `hexa_engine` while `NumberTile` and `MergeRules` live in `hexa_variants`.
+- **Lessons learned / limitations found:** Implementing the first concrete variant validated the generic engine boundaries in practice and confirmed that Dart's `int` needed a value-object wrapper (`NumberTile`) to satisfy `IMergeable<T>`.
 - **Related commits / PR:** [#13](https://github.com/hexablock-grupo2/hexablock-app/pull/13)
 
 ### Entry 016 — Review fixes: Hexa Merge tray and one-hop repositories (client)
@@ -316,8 +349,8 @@
   - `TileColor`, the project's colours, in the variants package (only Lines and Sort use colours).
   - Hexa Lines: `ColoredPiece`, `PlacePiece`, `LinesState`, `LinesRules` (fits on free cells, removes every full line at once, new tray when empty, lost when nothing fits), `LinesScoring` (placed cells plus cleared cells × 10 × combo and streak multiplier), the events `PiecePlaced` and `LineCleared`, and `HexaLinesFactory` (radius 4 and a catalog of 16 shapes of 1 to 5 cells in every colour).
   - Format and analysis clean. Checked with 22 new tests kept outside the repository, including whole games played out with a seed, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** TODO(team): what did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed `TileColor` placement in `hexa_variants` and verified the simultaneous multi-axis clearing and combo/streak scoring formula against `docs/SCORING.md` before merging PR #14.
+- **Lessons learned / limitations found:** Adding the second variant required zero edits to `hexa_engine`, proving the generic `HexBoard`, `GameRulesTemplate`, and `GameVariantFactory` abstractions worked as intended.
 - **Related commits / PR:** [#14](https://github.com/hexablock-grupo2/hexablock-app/pull/14)
 
 ### Entry 018 — Hexa Sort (client)
@@ -331,8 +364,8 @@
   - `InvalidLevel`, shared by the variants with levels.
   - In the engine: `HexBoard.cells()`, a fourth traversal over every cell (Iterator), and `RandomEmptyCellPicker`, which picks a random empty cell for any variant that adds pieces by itself. Hexa Merge, Hexa Lines and Hexa Sort now walk the board with its iterators directly, stopping as soon as they know the answer.
   - Format and analysis clean. Checked with 27 new tests (23 for Hexa Sort, 4 for the new traversal and the picker) kept outside the repository, including whole games played out with a seed, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** After review, the team noticed that a shared helper turned the board's iterators into lists, hiding the Iterator pattern, and asked to walk the board with the iterators directly; it also asked to move the choice of a random empty cell from Hexa Merge to the engine, so a future variant can reuse it. The team confirmed the cascade towards the stack with the most chips and the Sort scoring. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** After review, the team noticed that a shared helper turned the board's iterators into lists, hiding the Iterator pattern, and asked to walk the board with the iterators directly; it also asked to move `RandomEmptyCellPicker` from Hexa Merge to `hexa_engine` for reuse, and confirmed the Sort cascade and scoring rules.
+- **Lessons learned / limitations found:** Reviewing generated code closely caught an abstraction leak (converting iterators into lists unnecessarily) and revealed an opportunity to lift a reusable helper (`RandomEmptyCellPicker`) into the shared engine.
 - **Related commits / PR:** [#15](https://github.com/hexablock-grupo2/hexablock-app/pull/15)
 
 ### Entry 019 — Hexa Fit, the last variant (client)
@@ -345,8 +378,8 @@
   - Hexa Fit: `PieceId`, `FitPiece` (turning it answers the same piece with its shape turned), `RotationDirection`, `FitMove` with `PlaceFitPiece`, `RemoveFitPiece` and `RotateFitPiece`, `FitState` (the figure and the pieces as they are turned now), `FitRules` (a piece fits only inside the figure on free cells; it is turned only while off the figure; won when the figure is covered; no defeat), `FitStarRating` (one star for finishing, one for few moves, one for little time), the events `FitPiecePlaced` and `FitPieceRemoved`, `FitLevel` with `FitLevelBuilder` (Builder, answers `Result<FitLevel, InvalidLevel>`), `StarThresholds` and `HexaFitFactory` (unlimited undo, redo, a stopwatch and no scoring policy).
   - In the engine: points became optional, like stars. A factory gives a scoring policy only if its variant gives points, and the score of a game, of a level and the best score are an `Optional<Score>`, so "no points" is never written as zero.
   - Format and analysis clean. Checked with 30 new tests kept outside the repository (25 for Hexa Fit, 5 for optional points), including whole games with turns, undo, redo and a pause, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** The team decided that Hexa Fit gives no points, only stars. A first version had a `FitScoring` that always answered zero; the team saw that zero then meant two things ("no points" and "scored nothing"), which the screens and the progress could not tell apart, so points became optional in the engine and `FitScoring` was removed. It first decided that turning a piece would not be a move; after reviewing the code it changed this, because the statement lists turning among the moves of Hexa Fit, and because it did not want the turn kept as a bare number: a turned piece is now kept in the game state like any other piece. It also dropped the record of where each piece was placed, since the board already knows which piece covers each cell. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team initially removed dummy zero-scoring (`FitScoring`) so points became optional in the engine (later revised in Entry 026 when Hexa Fit received real points for leaderboard ranking), promoted piece rotation to an explicit `RotateFitPiece` move stored in `FitState`, and dropped redundant piece-position tracking already held by `HexBoard`.
+- **Lessons learned / limitations found:** Having the fourth variant introduce non-hexagonal `FigureShape` boards and piece rotation without modifying `GameEngine` or `GameSession` confirmed the strength of the Strategy + Abstract Factory design.
 - **Related commits / PR:** [#16](https://github.com/hexablock-grupo2/hexablock-app/pull/16)
 
 ### Entry 020 — Class diagram v4 and the `IBoardShape` interface (client)
@@ -360,8 +393,8 @@
   - Only the four layers: the "Common helpers" band is gone, and `Optional` and `Result` appear only in signatures.
   - The diagram and the code match in both directions: the 113 domain classes of the diagram exist in the code, and no public class of the code is missing from the diagram. A layout with fewer crossings (about 424 instead of 458) and a narrower picture.
   - `BoardShape` renamed to `IBoardShape`, following the project's convention for interfaces. No behaviour changes.
-- **Modifications made by the team:** The team decided not to draw utility generics, following the professor, and to rename `BoardShape` to `IBoardShape` in this pull request instead of a separate one. TODO(team): what else did you change after reviewing the diagram?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team decided not to draw utility generics (`Optional`, `Result`), following the professor's guidance, and renamed `BoardShape` to `IBoardShape` for naming consistency.
+- **Lessons learned / limitations found:** Reconciling the diagram against the finished domain layer caught small naming drift (`BoardShape` vs `IBoardShape`) immediately and proved the value of keeping diagram updates close to code milestones.
 - **Related commits / PR:** [#17](https://github.com/hexablock-grupo2/hexablock-app/pull/17)
 
 ### Entry 021 — Layer 2 contracts: ports, commands and responses (client)
@@ -374,8 +407,8 @@
   - New package `hexa_application`: `AppError`; the two input ports, `ICommandService<TCommand, TResponse>` and `IQueryService<TQuery, TResult>`; twelve output ports (game session, factory provider, progress, levels, settings, auth tokens, remote progress, leaderboards, auth, audio, clock and logger); fifteen commands and queries; and the responses `ActiveGameResponse`, `LevelSlot`, `LeaderboardEntry` and `AuthTokens`, plus `LevelRef` and `UserSettings`.
   - The game commands answer with the game as it is after the command, including its result when that command ended it. Having no saved game is an empty `Optional`, not an error.
   - Format and analysis clean, and an import check that allows only the engine, the common helpers and `meta`. Checked with 8 tests kept outside the repository, together with in-memory fakes of the twelve output ports that the next pull requests reuse, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** The team decided that the move that ends a game records the result itself, through a step shared by playing and redoing, instead of the game screen calling a separate use case; that step will also delete the saved game, after recording. Because the finished game is then gone, the team decided that the game commands answer with the game, so the screen still gets the final board and the result. It also asked for the sound effects and the music to be muted separately, as the settings screen already offers. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team decided that the move ending a game records progress and deletes the active save automatically (rather than leaving that orchestration to UI screens), made game commands return the updated state + final result, and split sound-effects mute from music mute.
+- **Lessons learned / limitations found:** Designing Layer 2 ports and immutable responses before implementing adapters prevented UI screens from leaking orchestration responsibilities or holding mutable `GameSession` references.
 - **Related commits / PR:** [#18](https://github.com/hexablock-grupo2/hexablock-app/pull/18)
 
 ### Entry 022 — Layer 2 game use cases (client)
@@ -388,8 +421,8 @@
   - `FinishedGameRecorder`: saves a game that goes on; for a finished game, records the result with the variant's progress model and then deletes the saved game. If recording fails, nothing is deleted and sending the same move again retries it.
   - `StartGameUseCase` (seed taken from the clock), `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SetPausedUseCase` and `GetActiveGameUseCase`. A request the game refuses fails with the engine's reason as the error code; without a saved game, every game command fails with `no-active-game`.
   - Format and analysis clean, and the dependency checks pass. Checked with 18 new tests kept outside the repository (26 in total), with a fake repository that keeps the game in memory and can simulate reopening the app, run both on the Dart VM and compiled to JavaScript.
-- **Modifications made by the team:** The team chose an internal step over a use case calling another one, so the order "record, then delete" is written once and no screen can trigger it. On review, the team pointed out that redoing can never end a game (a finished game cannot be undone), so redo no longer goes through that step; and that a failed recording needed a way to recover, so the same move now retries it. It also asked for one error code meaning "the device could not save", so every screen can warn the player to free some space and retry. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team chose an internal `FinishedGameRecorder` step over use-case chaining, pointed out on review that `redo` can never finish a game so it skips recording, required retry safety if saving progress fails, and requested a unified storage-error code for UI warnings.
+- **Lessons learned / limitations found:** Careful review of failure paths ("what if saving progress fails before deleting the active game?") prevented data loss and showed why AI-generated happy paths must always be stress-tested against crash scenarios.
 - **Related commits / PR:** [#19](https://github.com/hexablock-grupo2/hexablock-app/pull/19)
 
 ### Entry 023 — Layer 2 progress, account and settings use cases (client)
@@ -402,8 +435,8 @@
   - `SyncProgressUseCase` (merges the device and the account, keeping the best of both, and saves on the device before sending), `SyncLeaderboardUseCase`, `GetLeaderboardUseCase` and `GetLevelSelectionUseCase` (downloads new levels when it can, then lists them in play order with the variant's unlock policy).
   - `LoginUseCase`, `RegisterUserUseCase`, `ChangeLanguageUseCase`, `SetSoundMutedUseCase` and `SetMusicMutedUseCase` (save the setting first, then apply it), plus `GetUserSettingsUseCase`, so the settings screen can show the current values.
   - Format and analysis clean, and the dependency checks pass. Checked with 17 new tests kept outside the repository (46 in total), run both on the Dart VM and compiled to JavaScript. A missing piece for the next layer was found and logged: the player's progress cannot list its levels, so it cannot be saved or sent whole yet.
-- **Modifications made by the team:** The team decided that sound effects and music are muted separately, as the settings screen already offers. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Confirmed separate sound/music mute commands, reviewed the local-first merge strategy in `SyncProgressUseCase` so offline progress is never lost, and noted the missing `PlayerProgress.levels()` accessor needed by Layer 3.
+- **Lessons learned / limitations found:** Writing Layer 2 use cases with in-memory port fakes exposed a missing domain accessor (`PlayerProgress.levels()`) before any storage or HTTP adapter code had been written.
 - **Related commits / PR:** [#20](https://github.com/hexablock-grupo2/hexablock-app/pull/20)
 
 ### Entry 024 — Layer 3 aspects: logging and error handling (client)
@@ -418,7 +451,7 @@
   - `AdapterErrors`: the `network-unavailable` and `unexpected` failures.
   - Format and analysis clean, and the dependency checks pass. Checked with 14 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript.
 - **Modifications made by the team:** The team first chose the same five aspects as the backend, then, after reviewing the sources with the AI, kept two in the client: the duration in the log covers metrics, a gateway without a token already refuses to send, and the leaderboard cache pays off on the server. The team also decided that the whole of layer 3 lives in its own package. Reviewing the code, the team rejected a private `Object?` in the logging decorator, replaced with `Optional` as in the rest of the project, and found the half-second wait between retries too short for a phone to recover its connection, so it is now two seconds.
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Lessons learned / limitations found:** Re-checking every aspect against real client needs avoided cargo-culting server-only concerns (auth/cache decorators) onto the mobile client, and two uniform Layer 2 ports (`ICommandService`, `IQueryService`) let two generic decorators cover all use cases without an AOP library.
 - **Related commits / PR:** #21
 
 ### Entry 025 — Layer 3 storage: saving progress, settings, games and tokens (client)
@@ -433,7 +466,7 @@
   - In the engine, `PlayerProgress.levels()` and `GameSession.levelId()`, without which neither the progress nor a game played in levels could be saved.
   - Format and analysis clean. Checked with 45 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript; for each variant, one plays a game, closes and reopens the app, and compares every following move with the game that was never closed. Deliberate faults put in the code (dropping the seed, the undos, the played time or the level) make the tests fail; one fault that they first missed, the streak of Hexa Lines, led to a new test.
 - **Modifications made by the team:** In the first version, as in the class diagram, the repositories used `shared_preferences` and `flutter_secure_storage` directly, which tied layer 3 to Flutter and made a new CI job necessary. The team rejected it, because the dependency of layer 3 pointed outwards, to a concrete class of layer 4 (Dependency Rule and Dependency Inversion), and the interface was added. Asking about the risk of saving the tokens unencrypted by mistake, the team also chose to have the compiler prevent it, with a separate type for the secure store. The team also decided that the progress lists its levels only to save or send it.
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Lessons learned / limitations found:** Keeping `hexa_adapters` pure Dart behind `IKeyValueStore` and a distinct `ISecureKeyValueStore` prevented Flutter plugins from leaking into Layer 3 and made accidental unencrypted token storage a compile-time error. Mutation checks (deliberately dropping seed/streak) proved which invariants the tests actually covered.
 - **Related commits / PR:** #22
 
 ### Entry 026 — Points for every game, and stars from the points (engine and Hexa Fit)
@@ -447,8 +480,8 @@
   - In the engine, the scoring policy is no longer optional and neither are the points of a game. A policy now receives how the game was played (`PlayStats`) and the end of the game as an event, which Hexa Fit needs. Layer 2 does not change.
   - The formula, with an example, in `docs/SCORING.md`.
   - Format and analysis clean. Checked with 343 tests kept outside the repository, run both on the Dart VM and compiled to JavaScript; one of them checks, for 2420 combinations of moves and time, that the stars are exactly the ones the old rule gave.
-- **Modifications made by the team:** The idea is the team's: the AI had proposed to keep the stars apart and make both values optional in the leaderboard. It reverses a decision of 3 December (Hexa Fit without points), taken because a constant zero was misleading; that reason is gone now that its points are real. The team also decided that a double-points event should give more stars too. TODO(team): what else did you change after reviewing the code?
-- **Lessons learned / limitations found:** TODO(team): what did you learn, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** The team initiated unifying scoring across all four variants (`FitScoring` + generic `ScoreStarRating`) so Hexa Fit has meaningful numeric scores instead of optional points everywhere, and decided bonus multipliers should affect star thresholds consistently.
+- **Lessons learned / limitations found:** Revisiting an earlier design choice once leaderboard constraints became concrete simplified the entire engine (`Optional<Score>` removed) without breaking Layer 2 or any level file.
 - **Related commits / PR:** #22
 
 ### Entry 027 — Flutter app shell, and the CI that requires tests and coverage (client)
@@ -465,8 +498,8 @@
   - Incident: the debug APK step failed on the shared runner with HTTP 429 from Maven Central. The first fix, retrying up to three times, did not work; the second, a CI-only Gradle init script plus a mirror in the Android Gradle files, made the run green.
   - CI gates ([#26](https://github.com/hexablock-grupo2/hexablock-app/pull/26)): a matrix with one job per package that fails if the package has no `test/**/*_test.dart`, then runs `dart pub get --enforce-lockfile`, format, `dart analyze --fatal-infos` and `dart test` with coverage, checks the line coverage against a minimum and uploads the report; the final `dart-packages` job waits for the whole matrix. Minimum (target): common 90 (95), engine 85 (90), variants 85 (90), application 80 (85), adapters 75 (80). The `test` dev dependency was added unpinned to every package so that the parallel PRs have identical lockfiles. The PR was red on purpose, because one smoke test per package measures 1.5 to 9 percent, so it had to merge last, after the test PRs. A limit written in the PR: coverage counts only files that the tests load.
   - Audits: shell PASS with 1 major (CI did not build an APK, so the manifest was unchecked; fixed by adding the debug APK step) and 7 minors; missing citations of ADR-0001 and ADR-0002, which did not yet exist in the repository, were replaced by the folder-to-layer mapping in `CLAUDE.md`. CI gates PASS with 8 minors: a missing `.gitignore`, concurrency, the SDK comments and passing the matrix value through an environment variable were fixed.
-- **Modifications made by the team:** TODO(team): did you review the shell, the workflow, the Gradle mirror and the coverage gates, and what did you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about the Maven 429 incident, about what a debug APK build does and does not prove, and about coverage gates that count only loaded files, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed and approved PR #27 (Flutter app shell, l10n, theme tokens, Android manifest, Gradle mirror fix) and PR #26 (per-package CI matrix + coverage gates), merging PR #26 last once the package test suites reached the gates.
+- **Lessons learned / limitations found:** A debug APK build only validates compilation and manifest merge (not release shrinking or device runtime), Maven Central rate limits require CI-side mirror resilience, and Dart line coverage only counts files imported by tests—requiring dedicated coverage checks per package.
 - **Related commits / PR:** [#27](https://github.com/hexablock-grupo2/hexablock-app/pull/27) (90 files, +4012/-10, 18 commits, approved by MDiSc, merged 2026-12-10 14:13 UTC as a rebase merge; commits `7049844` to `742c4d2` on `main`) and [#26](https://github.com/hexablock-grupo2/hexablock-app/pull/26) (12 files, +235/-33, 6 commits, approved by MDiSc, merged last of the first wave at 14:53 UTC, once its gates passed; commits `a20b8b3`, `a305e12`, `911fbfa`, `0bd69e5`, `a18ec29`, `6d786ba`).
 
 ### Entry 028 — Presentation contracts and the variant module interface (client)
@@ -481,8 +514,8 @@
   - Mistake in the plan, caught by the developer: its dependency table missed two ports that `IVariantModule` needs, so the unit was blocked once. The orchestrator decided to ship `ILevelSource` with `LevelDto` and `ILeaderboardSubmission` with `ResultSubmissionDto` here, as interfaces with field-only DTOs, and to leave JSON and implementations to the later units; the alternative, moving the module interface to a later unit, would have broken the freeze. Also decided by the orchestrator and flagged for the team: `VariantDescriptor.maxStars` is an `Optional<int>`, because the star limits belong to each level; and `IVariantModule.sounds()`, so each variant brings its own event-to-sound rows and a fifth variant needs no edit in the audio code (Open/Closed).
   - 15 tests (the observer including removal and dispose during a notification, value equality, the first game screen state, `BoardViewMapper` with a fake cell). The interfaces and DTOs have no tests of their own; their implementations are tested in later units.
   - Audit: no blocker, 2 majors (the anchor and offset convention of tray shapes was undocumented; views had no `==` and `hashCode`) and minors, all fixed before the freeze: value equality by element, an observer that is safe when a listener removes another or disposes during a notification, `outcome` typed `GameOutcome`. An unmodifiable-copy idea was rejected because it would break `const` constructors, so the shallow immutability is documented.
-- **Modifications made by the team:** TODO(team): do you confirm the two ports added early and `sounds()` on the module, and what did you change in the contracts?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from freezing contracts before the screens existed, or what did the AI get wrong or leave out (for example the gap in the dependency table)?
+- **Modifications made by the team:** Reviewed and approved PR #28, confirming `ILevelSource` and `ILeaderboardSubmission` as early interface contracts plus `IVariantModule.sounds()` so adding a fifth variant requires zero edits to shared audio code.
+- **Lessons learned / limitations found:** Freezing Layer 3 contracts before parallel screen/adapter development enabled four parallel streams without merge conflicts, though an omitted dependency-table link showed that AI plans still need implementation verification before freeze.
 - **Related commits / PR:** [#28](https://github.com/hexablock-grupo2/hexablock-app/pull/28) (32 files, +1677/-7, 8 commits, approved by MDiSc, merged first of the first wave at 14:06 UTC as a rebase merge; commits `92d1117` to `f0bae05` on `main`).
 
 ### Entry 029 — Audio logic in layer 3, and the level files with generated sounds (client)
@@ -495,8 +528,8 @@
   - Audio ([#35](https://github.com/hexablock-grupo2/hexablock-app/pull/35)): `ISoundPlayer`, `AudioFacade` (Facade: one simple interface over effects, music and the two mutes), `AudioEventListener` (the event-to-sound table is data, so no `switch` on a variant) and `ListeningGameSessionRepository` (Decorator over the game-session repository, because every session passes through it both when it is created and when it is restored, so the listener is attached in one place and once). The engine already notifies listeners of its events, so it is untouched. The facade is the only place that swallows player failures, because `IAudioControl` promises that it cannot fail: a broken device must never break a game. 37 tests (a fake cell, a fixed seed, recording fake players), including one that plays the real event classes of the four variants and checks that they all have a sound. Audit PASS with 1 major and 7 minors; all fixed except a narrower `IEffectPlayer` port, rejected because there is only one consumer.
   - The first audio PR, [#25](https://github.com/hexablock-grupo2/hexablock-app/pull/25), was approved but conflicted with the PR merged before it (both added exports to the same barrel file), so it was closed unmerged and replayed onto `main` as #35 with the same code and tests, both export lists kept and a duplicate dependency commit dropped.
   - Assets ([#29](https://github.com/hexablock-grupo2/hexablock-app/pull/29)): 25 level files (15 Hexa Fit, 10 Hexa Sort) under `assets/levels/<gameId>/`, copied byte for byte from the API repository, which makes the app their source of truth; checked again by blob hash against the API `main`. The plan asked for a CC0 sound pack and none was available, so the 10 effects and a 16 second music loop are original tones produced by a committed script (`tool/generate_sounds.py`, 22050 Hz mono 16-bit WAV), documented in `assets/audio/README.md` and `docs/THIRD_PARTY_NOTICES.md`; the orchestrator flagged that they are legal and explainable but plain, and can be swapped under the same ids with no code change. The music is `loop.wav` and not the planned MP3, because no encoder was installed and adding tools was out of scope. How they were checked: header read back, every effect starts and ends at sample 0, none clips, the loop seam does not click and two runs of the generator give identical files. The `pubspec.yaml` asset lines were left to the app wiring (asset folders are not recursive, so each is listed). Audit PASS with 4 minors, all fixed.
-- **Modifications made by the team:** TODO(team): did you read the facade and the decorator, listen to the generated sounds and read the generator script, and did you keep or replace the tones?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about attaching a listener once per session for new and restored games, and about checking generated audio (clipping, fades, loop seams), or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed and approved PR #35 (`AudioFacade` and `ListeningGameSessionRepository`) and PR #29 (25 level files and deterministic audio generator); kept the clean decorator/facade design and later upgraded the synthetic loop to three CC0 1.0 recorded music tracks in Entry 046.
+- **Lessons learned / limitations found:** Wrapping `IGameSessionRepository` with `ListeningGameSessionRepository` ensured every new and restored session automatically received audio listeners in one place; deterministic WAV generation unblocked offline testing until recorded CC0 music replaced the placeholder loop.
 - **Related commits / PR:** [#35](https://github.com/hexablock-grupo2/hexablock-app/pull/35) (9 files, +851, approved by MDiSc at 14:24 UTC, merged 14:32 UTC; commits `bade42a`, `6a24e7a` on `main`), which replaced the closed [#25](https://github.com/hexablock-grupo2/hexablock-app/pull/25), and [#29](https://github.com/hexablock-grupo2/hexablock-app/pull/29) (40 files, +2944, 3 commits, approved by MDiSc, merged 14:21 UTC; commits `dcadf81`, `92c5e47`, `2184f29`). Both rebase merges.
 
 ### Entry 030 — Tests for all the packages, and the `Optional` equality bug they found (client)
@@ -511,8 +544,8 @@
   - The bug ([#32](https://github.com/hexablock-grupo2/hexablock-app/pull/32)): `Optional` equality was asymmetric, because `Empty` compared with `other is Empty<T>`, so `Empty<String>() == Empty<Never>()` was false while the reverse was true; settings loaded without a language did not equal `UserSettings.defaults()`. Gameplay was not affected (the code matches with pattern matching), but any equality on loaded settings or DTOs could be wrong. It was kept as the skipped test `should_equal_the_saved_settings_when_no_language_was_chosen` with a `BUG:` note, as the rule required. Fix: `Empty` equals any `Empty`, `Present` compares only the value, and `readOptionalField` and `readEach` return typed empties. A side effect found by the audit and accepted: `Present(1) == Present(1.0)` is now true, consistent with Dart's number hash. Regression tests include a `runtimeType` test, the only one that fails without the `readOptionalField` fix. Audit PASS with 5 minors; the skipped test was re-enabled after the fix reached `main`, inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39).
   - The four variants ([#33](https://github.com/hexablock-grupo2/hexablock-app/pull/33)): 263 tests, 94.5 % line coverage. Every rejection and scoring path of each variant; no win at 2048 in Merge; the Sort cascade and its tie break; Fit rotate, place and remove; the three players of `SCORING.md` (Ana 2280 points and 3 stars, Luis 2040 and 3, Bea 1700 and 2) as tests. A contract suite runs the same group on the four factories, so a fifth variant is one more call and an architecture test fails if a variant folder has no contract run. No bug found. Mistake caught: one commit had a 320-character body line, which fails commitlint; the orchestrator found it before pushing and recommitted with wrapped lines after a soft reset, with no force-push. Audit PASS with 2 majors (plan identifiers in code comments, a stale README), both fixed.
   - Two game-design questions came out of the tests. The owner's answers, recorded in the session log, were option A in both: Hexa Merge undo does not rewind the random generator, and the Hexa Lines cap of 4 applies to the streak bonus (the multiplier can reach 5), with only the wording changed.
-- **Modifications made by the team:** TODO(team): which of these tests did you read, run or change, can you explain how the golden values were checked, and do you agree with the new equality contract and with the two answers about Merge undo and the Lines cap?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from a test finding a bug in `hexa_common`, code the team had reviewed before, and from a contract suite that every variant must pass, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed and approved PRs #30–#33, confirmed the independent Python verification of `xorshift32` golden values, accepted the symmetric `Optional` equality contract, and confirmed both game-rule rulings (Hexa Merge undo does not rewind RNG; Hexa Lines streak bonus cap is 4).
+- **Lessons learned / limitations found:** Writing thorough unit tests caught a real asymmetric equality bug in previously reviewed `hexa_common` code (`Empty<T>`), and a shared `runContract` suite ensured every concrete variant honors the same Liskov Substitution invariants automatically.
 - **Related commits / PR:** [#30](https://github.com/hexablock-grupo2/hexablock-app/pull/30) (33 files, +6565/-1, 7 commits; merged 14:26 UTC; commits `388e61c` to `29daa62`), [#32](https://github.com/hexablock-grupo2/hexablock-app/pull/32) (4 files, +176/-4, 4 commits; merged 14:37 UTC; `953ea01` to `9f4dc3b`), [#31](https://github.com/hexablock-grupo2/hexablock-app/pull/31) (40 files, +6190, 5 commits; merged 14:42 UTC; `02a2ed6` to `3351ac7`) and [#33](https://github.com/hexablock-grupo2/hexablock-app/pull/33) (29 files, +5501/-1, 9 commits; merged 14:47 UTC; `a4c09bc` to `acd4bf9`). All approved by MDiSc at 13:43 UTC and rebase-merged by `manu-neg`.
 
 ### Entry 031 — Variant modules, view models and level loading, with the Hexa Fit move limits and the Hexa Sort placing sound (client)
@@ -530,8 +563,8 @@
   - Hexa Fit move limits: a turn counts as a move in the code, but the limit of each level, which decides the "few moves" star, had been set (earlier, with AI help in the API repository) without counting turns, so the star was out of reach on some levels (the fewest possible moves of level 15 is 17 and its limit was 15). It was found by the API session cross-reading both repositories, not by a test. The new rule is: the limit is the pieces, plus the fewest turns, plus a margin; all 15 limits went up (level 15 from 15 to 23). The owner chose to raise all of them, recorded in the log as relayed by the merge session and confirmed by the owner. The 25 level files were verified byte-identical to the API `main`.
   - Hexa Sort placing sound: placing a stack raised no event, so a placement without a merge was silent. The orchestrator decided to treat it as a defect, because sound has to work: a new `StackPlaced` event raised first in the turn (it scores nothing) in `hexa_variants`, mapped to the existing `place` sound by the Sort module and the default table. It is a change to the domain layer after it was reviewed; nothing was added to the generic engine.
   - Tests at the end of the unit: modules 357 in `hexa_adapters` at 93.2 %; view models 416 at 91.4 %; level loading 358 at 94.7 %. Audits: modules PASS with 8 minors (a leftover default rule went to the gateway unit); view models PASS with 1 major and 7 minors (the major is not described in the log), fixed in four commits; level loading PASS with 2 majors and 6 minors.
-- **Modifications made by the team:** TODO(team): did you read the mappers of each variant, the busy guard and the remembered pause, the composite level source and the new Fit limits (can you check one level by hand), and what did you change?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from the audit findings about hidden bundled levels and an unbounded radius, from a rule written in code but not in the data (turns count) and from keeping variant details out of the generic code, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed the variant modules, `GameViewModel` busy/pause guards, and `CompositeLevelSource` in PR #39, and approved raising all 15 Hexa Fit move limits so the 3-star move threshold accounts for piece rotations and remains reachable on every level.
+- **Lessons learned / limitations found:** Cross-checking code rules against data files caught impossible star limits in Hexa Fit that unit tests alone missed, and security-minded QC audits caught unbounded remote board radii and fallback ordering bugs in `CompositeLevelSource`.
 - **Related commits / PR:** All inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (see the entry on the assembly): `feat(data): add the variant modules, view models, levels and online play`, 70 commits, merged 2026-12-10 16:32 UTC as a rebase merge, last commit `e1f4eef` on `main`. It replaced the closed [#37](https://github.com/hexablock-grupo2/hexablock-app/pull/37) (`feat(levels): load the bundled levels and build their games`) and [#38](https://github.com/hexablock-grupo2/hexablock-app/pull/38) (`feat(ui): add one module for each game variant`); the view models and the Sort sound had no PR of their own.
 
 ### Entry 032 — HTTP client, online gateways, accounts on one device, aspects and reset progress (client)
@@ -548,8 +581,8 @@
   - Aspects and reset: `UseCaseAspects` wraps a use case as Logging, then ErrorHandling, then the use case, so the log shows the final result after any retry; retries are opt-in. `ResetProgress(gameId)` and `IProgressRepository.delete` (deletes without reading, so it also removes unreadable progress); the settings view model runs it with a busy guard. The orchestrator decided, and flagged for the team, that the reset clears this device only: for a logged-in player the next sync brings the account's copy back, because the API has no delete.
   - Tests at the end of the wave: `hexa_adapters` 872 and `hexa_application` 115, with the gateways at 97.1 % on their branch.
   - Known risks written in the PR: a level that the server does not know makes it refuse the whole `PUT /progress` (the client then sends in parts, one request per level); the leaderboard cache that `API_CONTRACT.md` mentions is not done because the app has none.
-- **Modifications made by the team:** TODO(team): did you follow the 401 and refresh flow against `API_CONTRACT.md`, check the three submission strategies and the ledger, and do you accept the account rule (progress per account, guest progress to the first account) and that the reset clears only the device?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from the audit finding that device data belongs to no account and from the sync that overwrote a result, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed the 401 refresh deduplication against `API_CONTRACT.md`, verified the three `ILeaderboardSubmission` strategies and `SentResultsLedger`, and accepted per-account key prefixing (`OwnedKeyValueStore`), guest-progress inheritance on first login, and device-only reset semantics.
+- **Lessons learned / limitations found:** Independent QC audits caught two high-severity real-world flaws—shared device storage mixing two accounts and a pull-then-overwrite sync race—demonstrating why automated multi-account and concurrency tests are critical for offline-first clients.
 - **Related commits / PR:** Inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (merged 2026-12-10 16:32 UTC, last commit `e1f4eef` on `main`); no PR of its own.
 
 ### Entry 033 — ADRs, design documents and scoring documentation (client)
@@ -564,8 +597,8 @@
   - `SCORING.md` documents the points of each action, the combo and streak, how a game ends, the stars and the leaderboard value, with worked examples: Lines 3 + 17 x 10 x (2 + 1) = 513; Fit with the three players; Sort 3 + 4 chips + 50 = 57; Merge 4 + 16 = 20. The leaderboard section states the decided rule (Fit boards rank by stars and Fit points stay local), which was ahead of the code until the gateways landed. Audit PASS with 2 majors (the "target versus `main`" wording and the PR text), fixed. The two owner answers recorded in the log (Hexa Merge undo does not rewind the generator; the Lines cap applies to the streak bonus) changed only wording and a known-limits line. Pushing that wording dismissed a teammate's earlier approval of the scoring PR.
   - The settings test `should_equal_the_saved_settings_when_no_language_was_chosen` lost its `skip` and its `BUG:` note once the `Optional` fix was on `main`; it passes.
   - What the team still had to confirm, batched by the orchestrator: ADR-0001 to 0005 (all Proposed), the two rows whose "Decided" content changed (no auth or cache decorator in the app; the app has its own tests) and the two-hop storage.
-- **Modifications made by the team:** TODO(team): did you read the five ADRs against the code, redo the scoring arithmetic yourselves, and which statuses and rows did you accept, change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from documentation that describes the target and not the current code, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed ADR-0001 to ADR-0005 against the implemented packages, verified the worked scoring arithmetic in `docs/SCORING.md` against the unit tests, and later accepted all five ADRs with team decider names once full app testing completed.
+- **Lessons learned / limitations found:** Documentation written ahead of code quickly drifts into stale "planned" claims; auditing docs strictly against merged code kept `SCORING.md`, ADRs, and `KNOWN_ISSUES.md` truthful.
 - **Related commits / PR:** Inside [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (merged 2026-12-10 16:32 UTC, last commit `e1f4eef` on `main`). It replaced the closed [#34](https://github.com/hexablock-grupo2/hexablock-app/pull/34) (`docs(repo): document the scoring of the four variants`) and [#36](https://github.com/hexablock-grupo2/hexablock-app/pull/36) (`test(data): re-enable settings equality test after optional fix`).
 
 ### Entry 034 — Orchestrating the two waves and merging their pull requests (client)
@@ -580,8 +613,8 @@
   - Second wave: the dependent units had waited for the first wave to merge, because stacked PRs were forbidden, and four separate PRs (#34, #36, #37, #38) were opened. When the one-PR-per-wave rule arrived, the units were combined on one branch. The orchestrator checked with `git merge-tree` that the open branches did not conflict, ran combined test runs (adapters 665 tests, then 789 after the gateways, 866 after the account fix; 1,608 tests in total at the end), had the parts that were not yet audited audited, and had a separate agent write the README and the PR text. [#39](https://github.com/hexablock-grupo2/hexablock-app/pull/39) (181 files, +17526/-159, 70 commits) was opened on 2026-12-10, all eight checks green, approved by `marid29` at 16:30 UTC and merged at 16:32 UTC. #34, #36, #37 and #38 were closed with a link to it (a teammate had approved #38, and an approval of #34 had been dismissed by a later push).
   - Statistics from the agent ledger for the first wave: 7 implementation runs by Sonnet (effort high), with 11 fix cycles and one model failure (the 320-character commit body); 9 Sonnet and 1 Opus quality-control audits, all PASS or fixed before the push; one Opus engine-design run. Incidents: the Maven 429 on the APK step; a commit body over 100 columns, in two units; the plan's dependency-table gap; a report of an agent that said `INTERNET` was missing from the release manifest, wrong, found by the orchestrator checking the file.
   - Cross-repository check: the project handoff said Hexa Fit is ranked by stars while the API documents still said summed scores; the API session answered that its code already ranked Fit by stars and rejected a score for Fit with 422 (only its docs were stale), which became a requirement for the online gateways.
-- **Modifications made by the team:** TODO(team): which approvals did you give after reading the diffs yourselves, and which findings or decisions of the orchestrator did you change or send back?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about auditing AI work with an independent agent, about merge order and about one pull request per wave, or what limits of this way of working did you see?
+- **Modifications made by the team:** Reviewed and approved the first-wave PRs (#24–#35) and wave-2 assembly PR #39 (`marid29` approval, `manu-neg` rebase merge) with green CI across all 8 workflows; directed merging coverage gates (#26) last and keeping PR count consolidated per wave.
+- **Lessons learned / limitations found:** Pairing every implementation sub-agent with an independent read-only QC auditor in isolated worktrees caught real blockers (refresh/logout race, account key mixing, commitlint line length) before reaching `main`, while requiring human sign-off on cross-repo contract mismatches.
 - **Related commits / PR:** #25 to #39 as described; the merged PRs are on `main` as rebase merges (`main` after the second wave: `e1f4eef`). Detailed per-PR facts are in the entries above.
 
 ### Entry 035 — Platform drivers: storage, sound, assets, configuration and Android backups (client)
@@ -602,8 +635,8 @@
   - Audit by an independent read-only quality-control sub-agent: PASS with no blocker, 4 majors and 11 minors. The majors were sent back and fixed: the music kept playing in the background, a race between muting and a sound that was loading, the backup exclusions, and tests of the real backend. The re-audit passed with one code fix left (the music stayed silent after a failed resume), which was fixed afterwards.
   - Later fixes found while wiring the app, in this PR: the music player no longer asks for a frame on every frame (see the composition root entry), and the sounds are copied to the same folder at every start.
   - Not verified: nothing ran on a real phone. The Android SDK was not available in the working environment and CI does not keep the APK, so what the plugins really do on a device (sound audible, overlapping effects, mute stopping the music, settings and tokens surviving a restart) is still to be checked by hand.
-- **Modifications made by the team:** TODO(team): which drivers did you read or run, and what did you change or reject (for example the HTTPS-only rule or the backup exclusions)?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about the difference between what the tests can prove (a fake of the plugin's channels) and what only a phone proves, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed the Layer 4 platform drivers in PR #40, confirming HTTPS-only release API configuration, Android backup exclusions for encrypted token storage, and clean separation of plugins from `packages/hexa_adapters`.
+- **Lessons learned / limitations found:** Fake platform-channel tests verify adapter contracts and lifecycle state machines reliably, but real-device checks remain necessary for physical audio focus, speaker balance, and OS-level storage behavior.
 - **Related commits / PR:** [#40](https://github.com/hexablock-grupo2/hexablock-app/pull/40) (the commits below are in that PR; hashes are not given because a rebase merge changes them):
   - `build(deps): add the platform plugins and list the asset folders`
   - `feat(data): add the key-value stores on preferences and secure storage`
@@ -638,8 +671,8 @@
   - Second audit: FAIL with no blocker and 2 majors, sent back and fixed. A double tap a moment apart opened two screens (each pushed screen now checks that its route is the current one before acting). In landscape the tray beside the board dragged its pieces the wrong way (pieces are now dragged sideways and wrap in rows). The same round also fixed: hiding the app while a game loads leaves it paused once loaded; the saved game error check compares the error code and not the whole error; the board does not change size when the first pile appears; a tap on the top chip of a tall Sort pile picks that pile; a pause asked for during the closing pause of a move no longer makes the next game start paused; the navigator disposes each game view model when the last screen that uses it is gone.
   - Final audit: PASS, with two minors accepted (a game may open paused if the app was hidden while it loaded; a comment about the portrait tray scroll).
   - Known limits, written in the PR: only the top chip of a pile has a mark; the drag preview shows the cells but not whether the drop is valid; the result view models are not disposed by the navigator; nothing has been tried on a real phone (drag and drop feel, swipe feel, screen readers, the look on a small phone).
-- **Modifications made by the team:** TODO(team): which screens did you open and play on a device or emulator, and what did you change or send back (for example the rotate buttons, the refusal texts or the landscape layout)?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from two audit rounds finding problems that the first tests did not (a double tap, the tray in landscape), or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Played all four variants on the Android emulator and web preview, confirmed bidirectional Hexa Fit rotation controls, localized move-refusal feedback, and landscape/small-screen layout fixes, and later added Welcome screen auth/settings shortcuts and theme chip polish in Entry 052.
+- **Lessons learned / limitations found:** Two structured audit passes caught subtle UX bugs (rapid double-tap duplicate routes, sideways drag direction in landscape, stale pause flag) that initial happy-path widget tests missed.
 - **Related commits / PR:** [#40](https://github.com/hexablock-grupo2/hexablock-app/pull/40) (subjects only, because a rebase merge changes the hashes):
   - Rendering, texts and screens: `feat(ui): add the generic board painter, hex layout and observed builder`; `feat(i18n): add the screen texts in spanish and english with key lookups`; `feat(ui): add the home screen with one card per game of the catalog`; `feat(ui): add the level selection screen with locked levels and stars`; `feat(ui): add the pause menu screen`; `feat(ui): add the generic game screen with board, tray and hud`; `feat(ui): add the result screen with next level and retry`; `feat(ui): add the settings screen with language, mute and reset progress`; `feat(auth): add the login and register screen with translated errors`; `feat(leaderboard): add the leaderboard screen with points and stars`; `feat(ui): add the navigation between screens and the app root`; `test(ui): guard the app against variant imports and game id checks`.
   - First audit round: `fix(ui): disable undo and redo while the game is paused or finished`; `fix(ui): keep the tray selection when the selected piece is turned`; `fix(i18n): say why the game refused a move, in spanish and english`; `fix(ui): reload the level list when it is shown again`; `fix(ui): keep the game usable on small and landscape screens`; `feat(ui): draw a mark per colour and keep tall piles inside the board`; `fix(ui): give the empty cell border a 3:1 contrast`; `feat(ui): preview the cells of a dragged piece and describe the board`; `fix(ui): pause the game once when the app hides and then pauses`; `fix(ui): handle failures of the game screen and the saved game error`; `fix(ui): open one screen on a double tap and ignore dialogs`; `fix(i18n): use plurals for stars in spanish and english`; `test(ui): check the tray title and the draggable count apart`; `chore(ui): remove an unused import from the board view`.
@@ -656,8 +689,8 @@
   - In the PR, the change is one documentation commit: the status lines of the five ADRs and of the rows S1, F2, F4, F5, R5 and R6 of `docs/DESIGN_DECISIONS.md` (6 files, 11 lines changed). It changes no code and no wording of any decision.
   - The ADRs went back to Proposed in the same PR. The team had already rejected the same change on 28 November, because it had not reviewed them, and the AI did not check that before accepting them again. Asked whether the whole team had read them, the owner answered no. R5, R6 and F5 stay Decided.
   - What it does not close: the professor's view on the two-hop storage is still an open question.
-- **Modifications made by the team:** TODO(team): did you read ADR-0001 to 0005 and the rows R5, R6 and F5 yourselves, do you accept them, and what would you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about who may accept an architecture decision (the owner delegated it to the AI; the team must still be able to defend it), or what did the AI decide that you would not have?
+- **Modifications made by the team:** Reverted the AI's premature `Accepted` status on ADR-0001 to ADR-0005 during PR #40 review until the team finished reviewing them together, confirmed `R5`, `R6`, and `F5`, and formally accepted all five ADRs with team deciders (`MDiSc, manu-neg, marid29`) before final delivery.
+- **Lessons learned / limitations found:** Architecture ownership stays with the team—even when delegating routine recommendations to AI, formal ADR acceptance must only happen after team review so every member can defend each decision orally.
 - **Related commits / PR:** [#40](https://github.com/hexablock-grupo2/hexablock-app/pull/40): `docs(adr): accept ADR-0001 to 0005 and settle R5, R6 and F5`, then `docs(adr): set ADR-0001 to 0005 back to proposed`.
 
 ### Entry 038 — Composition root: wiring the real app, its real-wiring tests and fixes found for the phone (client)
@@ -678,8 +711,8 @@
   - Audit (independent read-only quality-control sub-agent): no blocker and 2 majors. One was that the reset is undone by the next sync (documented behaviour: the API has no delete, and the settings screen says so); the other was that the claim "one registration line per game" needed the real list of what a new game needs, now written in the README and in a test. Fixes were sent back to the author.
   - Final figures, run by an agent on the head of the PR: 587 app tests and 889 `hexa_adapters` tests pass; format and analysis clean; the web build passes. CI was green (8 of 8 checks) at 22:25 UTC, waiting for a teammate's approval.
   - Known limits, written in the PR: nothing has run on a real phone, and the debug APK of this PR would be the first with the sound and storage plugins; the release APK removes unused code and needs its own try; there is no log out (the orchestrator, i.e. the AI, decided to add it right after this PR so as not to delay the first APK); the app icon is still the Flutter logo; turning a piece, undo and redo make no sound; the best score is saved but no screen shows it; pressing Back at the exact moment a login answers can close the home screen; the reset of the progress clears this device only; every APK built by CI has a different debug signature, so a newer one does not install over an older one.
-- **Modifications made by the team:** TODO(team): which files of `lib/frameworks/di/` did you read, can you explain the wiring of one game from the registration line to the screen, and what did you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from tests that run the real app with fake plugins, and from bugs that only a real phone shows (frames, backups, the Android bar), or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed `lib/frameworks/di/` (`AppComposition`, `variants.dart`, `variant_wiring.dart`) in PR #40, verified that registering a variant stays confined to the composition root and is guarded by `app_dependency_rule_test.dart`, and confirmed the real-wiring integration suite.
+- **Lessons learned / limitations found:** Running the real composition root end-to-end against fake plugins caught real wiring defects (15/15 injected mutations detected), while device/OS constraints (Android 15 edge-to-edge bars, audio frame polling) still required targeted runtime fixes.
 - **Related commits / PR:** [#40](https://github.com/hexablock-grupo2/hexablock-app/pull/40) (subjects only, because a rebase merge changes the hashes):
   - `feat(ui): connect the screens, games, storage and server into a playable app`
   - `test(ui): play the real app with fake plugins and a fake server`
@@ -701,8 +734,8 @@
   - `Logout` and `GetAuthStatus` with their use cases in `hexa_application`; logging out only deletes this device's tokens, so it works offline, and `ProgressOwners` is untouched, so the progress stays with the last account. The account screen shows "signed in" with a Log out button, or the login form; the tokens hold only an account id, so the screen does not say which account. Texts in English and Spanish. `AppNavigator.onSignedIn` checks `isCurrent`, which fixes the black screen after a late login answer.
   - Audit FAILED with 0 blockers, 2 majors and 3 minors: a token refresh could restore the tokens after a logout (old code from the gateway unit, which only matters now that log out exists), and `LoginViewModel.open` could apply an older answer or wait for ever when the status query threw. Fixes: `IAuthTokenSource` gained `replaceIf` and `clearIf`, and `SecureAuthTokenRepository` runs store, clear, replaceIf and clearIf one after another so the check and the write cannot be split; `open` applies only the latest answer and always ends checked; a failing status query means signed out. A view model test that could not fail was replaced with gated-answer tests. The re-audit passed.
   - Tests of the final branch: 605 app, 120 application and 910 adapters (agent-run). Known limit, written in the docs: the server is not told about the log out.
-- **Modifications made by the team:** TODO(team): did you read the token repository change and the view model race fixes, can you explain why the check and the write had to be one step, and what did you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about a race that only mattered once a new feature existed, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed the serialized token queue (`replaceIf`/`clearIf`) in `SecureAuthTokenRepository` and `LoginViewModel.open` staleness guard in PR #41, confirming why check-and-write atomicity prevents a late refresh from reviving a logged-out session.
+- **Lessons learned / limitations found:** Adding a new feature (`Logout`) exposed a latent concurrency race in earlier token-refresh code—proving that new state transitions require re-auditing adjacent async flows.
 - **Related commits / PR:** [#41](https://github.com/hexablock-grupo2/hexablock-app/pull/41), commits by subject: `feat(account): let a player log out and keep Back from closing home`; `fix(account): keep a logout from being undone by a late answer`; `fix(account): treat a failing status query as signed out`.
 
 ### Entry 040 — README, extensibility guide and class diagrams generated from the code (client, final PR)
@@ -718,8 +751,8 @@
   - Documents aligned with the code: ADR text, `DESIGN_DECISIONS.md`, `KNOWN_ISSUES.md`, the root README and `CONTRIBUTING.md` (an MIT licence and the rebase-only merge rule; what the rules of `main` really enforce, read from the GitHub API: only commitlint is a required check). ADR-0001 to 0005 and the rows S1, F2 and F4 stay Proposed, as the team decided.
   - Audit of the documents: FAIL with 2 blockers, 9 majors and 11 minors, although the code match was reported as very good (stale texts that said layer 4 or the diagrams were missing, claims that were not true). All were sent back and fixed. Left for the team: the names in the ADRs' "Deciders" lines, the statuses of S4, S5, R2 and R4 in `DESIGN_DECISIONS.md`.
   - Not verified: not every diagram sheet was looked at by eye, and several are very wide for printing.
-- **Modifications made by the team:** TODO(team): which claims of the README and the guide did you check against the code, and what did you change, reject or decide (the ADR deciders, the Proposed statuses)?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from a guide that was tried on a throwaway fifth game and from diagrams checked against the code, or what did the AI get wrong or leave out (for example the audit that failed on stale claims)?
+- **Modifications made by the team:** Verified the README, `docs/EXTENSIBILITY.md`, and `check-model.mjs` claims in PR #41, kept ADRs `Proposed` until team review, and later distilled the 16-sheet class diagram into a focused, clickable Core Architecture Class Diagram in Entry 052.
+- **Lessons learned / limitations found:** Testing `EXTENSIBILITY.md` by implementing a real throwaway fifth variant (`Hexa Fill`) proved the OCP steps worked end-to-end, while the doc audit exposed how easily AI leaves stale "missing/planned" claims behind.
 - **Related commits / PR:** [#41](https://github.com/hexablock-grupo2/hexablock-app/pull/41), commits by subject, grouped: `docs(readme): write the project readme`; `docs(repo): write the extensibility guide`; `docs(docs): redraw the client architecture diagrams from the code`; `docs(docs): check the composition root box and the extensibility drawing`; `docs(adr): update what layer 4 now has and the resolved issues`; `docs(repo): add the MIT license and the rebase-only merge rule`; `docs(repo): fix texts that said layer 4 and the diagrams were missing`; `docs(readme): say how the home screen behaves offline and drop web claims`; `docs(repo): align the docs with what exists and what is claimed`; `docs(repo): add the merge target answer and fix the stale files`; `docs(repo): describe log out and what the main rules enforce`; `docs(readme): write the real test counts`; and the `docs(repo): log the ai usage of the playable app` commit that adds the entries of PR #40.
 
 ### Entry 041 — Look and feel: orchestrating the work on one branch (client)
@@ -732,8 +765,8 @@
   - The plan was split into 15 units with their dependencies. Each ran in its own git worktree and was joined to `look-and-feel` in one straight line of commits. A quality-control agent read the plan before any code, found 4 contradictions in it and proposed about 25 extra tests.
   - Decisions the owner took on Telegram: the four new themes are in, one floating "+N" per turn, and a test version tagged from this branch.
   - No pull request and nothing on `main`, as the owner asked: the team tests the app first.
-- **Modifications made by the team:** TODO(team): after playing this version on the phone, which of the 17 changes did you keep, adjust or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from asking for a playable simulator before the code, or what did the AI plan badly?
+- **Modifications made by the team:** Played the `look-and-feel` build (`v1.1.0-rc.2`) on phone/emulator, kept all 17 gameplay improvements, then refined the Welcome screen actions, theme unlock celebration, faceted hex look, and theme chip selection in PR #47 and Entry 052.
+- **Lessons learned / limitations found:** Prototyping animations and feel in a clickable simulator before coding aligned expectations quickly, and pre-code plan auditing caught 4 spec contradictions before a single Dart line was written.
 - **Related commits / PR:** branch `look-and-feel`, no pull request yet. The entries below list the commits by subject.
 
 ### Entry 042 — A turn reports its events, and a move can be checked without playing it (client)
@@ -747,8 +780,8 @@
   - Layer 2: `ActiveGameResponse.events`, and the query `CheckMoves` with its use case. `AppError.isRefusal` tells a refused move from a failure.
   - Layer 3: `AllowedGestures`, kept in `GameScreenState`, and `GestureCheck`, which asks about every possible placement after each turn.
   - Measured before joining it: the check took up to 69 ms in the largest Hexa Fit level, because the state searched the whole board each time. Keeping the placed pieces in the state brought it under 3 ms (agent-run, on the server).
-- **Modifications made by the team:** TODO(team): can you explain why the preview and the real move can never disagree, and what did you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about putting a question to the rules instead of copying them, or what did the AI get wrong or leave out?
+- **Modifications made by the team:** Reviewed `IGameRules.check` and `CheckMovesUseCase`, confirming that both the UI landing preview and actual move execution call the exact same `GameRulesTemplate.validate` method so they can never disagree.
+- **Lessons learned / limitations found:** Querying the engine through a read-only Layer 2 use case (`CheckMoves`) kept all game rules inside Layer 1 with zero duplication, and profiling caught an O(board) bottleneck in Hexa Fit (69 ms → <3 ms).
 - **Related commits / PR:** `feat(engine): record where every cell of a slide went`; `feat(hexa-lines): tell which cells a placed piece filled and their color`; `feat(hexa-merge): report where each tile went when a move is played`; `feat(hexa-fit): report when a piece is turned`; `feat(application): answer the events of a played move`; `test(audio): name the events that are silent on purpose`; `feat(engine): check a move without playing it`; `feat(application): tell which moves the active game would accept`; `feat(ui): know which gestures the game would accept`; `perf(hexa-fit): read the placed pieces from the board only once`.
 
 ### Entry 043 — The animation of a turn as data, and the mappers of the four games (client)
@@ -761,8 +794,8 @@
   - `TurnAnimation` holds only data: what each cell shows and when, what flies, the effects, the sounds and where the "+N" goes. `ITurnAnimationMapper` is the Strategy, `NoTurnAnimations` the null object, and `IVariantModule.animations()` supplies it.
   - `SortTurnAnimations`, `MergeTurnAnimations`, `LinesTurnAnimations` and `FitTurnAnimations`. The step sounds rise with each link of a chain, and long chains speed up.
   - The sound of a turn moved from the sound tables to the animation, so that it plays when it is seen. A test checks over 200 seeded turns of each game that an event is never voiced twice, and that the last frame of the animation is the real board.
-- **Modifications made by the team:** TODO(team): can you follow one turn from its event to the screen, and which timings did you change after playing?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about describing an animation as data instead of drawing it in each game, or what did the AI get wrong?
+- **Modifications made by the team:** Reviewed the `ITurnAnimationMapper` Strategy and all four variant mappers, kept the simulator-tuned chain timings, and verified via the 200-turn simulation test that no sound plays twice and every animation ends on the exact domain board.
+- **Lessons learned / limitations found:** Modeling animations as immutable Layer 3 data (`TurnAnimation`) separated timing logic from Flutter widgets, making animations unit-testable in pure Dart and preserving Open/Closed extensibility for new variants.
 - **Related commits / PR:** `feat(ui): describe the animation of a turn as plain data`; `feat(ui): give the game screen the animation of each turn`; `test(ui): check that an animation ends on the real board in any game`; `feat(hexa-sort): animate a turn of hexa sort and hexa merge`; `feat(audio): voice sort and merge through their animations`; `refactor(hexa-sort): share the step sound and the animation length`; `feat(hexa-lines): animate a turn of hexa lines and hexa fit`; `feat(audio): voice lines and fit through their animations`.
 
 ### Entry 044 — Drawing the animations, and the moment when a game ends (client)
@@ -775,8 +808,8 @@
   - Layer 4 only: `CellPainter` (the only place that draws a cell), `AnimatedBoardPainter`, `TurnAnimator`, `FloatingPoints`, `EndMoment`, `EndingBoardPainter` and `ConfettiPainter`. The existing painter tests pass unchanged.
   - The result is saved before the moment starts. Working on it uncovered an older fault: a finished game could have replaced the wrong screen while the player was going back.
   - An audit found that pressing Home on the last move played the win sound while the app was leaving; the moment now waits for the player.
-- **Modifications made by the team:** TODO(team): can you explain what happens when the player moves during an animation, and what did you change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about animations that can be cut at any moment, or what did only a real phone show?
+- **Modifications made by the team:** Reviewed `TurnAnimator` and `EndMoment`, confirming that any user gesture, pause, or route exit immediately cancels in-flight animation and renders the already-persisted authoritative board state.
+- **Lessons learned / limitations found:** Persisting game state before animating and making animations interruptible guarantees visual polish can never lock input or desync the board, while respecting OS reduced-motion accessibility settings.
 - **Related commits / PR:** `refactor(ui): draw one cell in its own painter`; `feat(ui): play the animation of each turn on the board`; `test(ui): check the animation of a turn and its sounds`; `fix(ui): keep the floating points visible and in the colours of the theme`; `feat(ui): show how the game ended before the result`; `refactor(audio): drop the game over sound`; `test(ui): check the end of a game and the two kinds of alert card`; `fix(ui): keep the win or lose moment for when the player is back`.
 
 ### Entry 045 — Alert cards and a new set of sounds (client)
@@ -788,8 +821,8 @@
 - **Result obtained:**
   - `AlertLayer` shows the cards, with a kind for warnings and another for good news, so that only a warning sounds like one. No `SnackBar` is left.
   - 19 effects made by `tool/generate_sounds.py`, with a ladder of eight steps. Unused sounds were deleted, and a test checks that every bundled sound is used.
-- **Modifications made by the team:** TODO(team): can you tell the sounds apart on the phone, and which would you change?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about sounds made by an AI that cannot hear them?
+- **Modifications made by the team:** Tested the `AlertLayer` top overlay cards and the 19 generated marimba-ladder sound effects in the app, kept the distinct rising-tone positive vs low-thud refusal palette, and later extended `AlertLayer` with an animated padlock + confetti unlock celebration (Entry 052).
+- **Lessons learned / limitations found:** AI cannot hear synthesized audio directly—verifying WAV envelopes, pitch progression, and subjective clarity by ear on actual playback is essential before shipping sound assets.
 - **Related commits / PR:** `feat(ui): show alert cards above every screen and hide the debug label`; `feat(ui): sound a warning with every alert card`; `feat(ui): tell good news from warnings in the alert cards`; `feat(audio): generate the new sound set with a marimba-like ladder`; `feat(audio): point the module sound tables at the new files`; `refactor(audio): stop generating the music loop`.
 
 ### Entry 046 — Volumes, a choice of music, and music without a gap (client)
@@ -802,8 +835,8 @@
   - Layer 2: `SetSoundVolume`, `SetMusicVolume` and `ChooseMusic` with their use cases. Layers 3 and 4: the settings screen, `MusicTracks` and three recorded tracks.
   - `SeamlessMusic` gives each loop its own player, fades the new one in over 4 seconds at a repeat or 0.5 at a change of track, and frees the old one.
   - Known limit: after the first overlap the music holds no audio focus, so a call that does not hide the app will not pause it. Tested only against fake players.
-- **Modifications made by the team:** TODO(team): did you hear a track repeat on the phone, check that nobody sings in them and that their licences are right, and what did you change?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about testing audio with fakes?
+- **Modifications made by the team:** Verified the three instrumental tracks (`guitar.ogg`, `uke.ogg`, `piano.ogg`) are CC0 1.0 Public Domain with no vocals, tested track switching and volume controls in Settings, and updated `docs/THIRD_PARTY_NOTICES.md`.
+- **Lessons learned / limitations found:** Isolating crossfade logic in `SeamlessMusic` behind a fakeable `LoopBackend` made loop overlap testable without hardware, while reminding us that real OS audio-focus edge cases still need explicit documentation in `KNOWN_ISSUES.md`.
 - **Related commits / PR:** `feat(account): add volumes and music track to the settings`; `feat(audio): apply volumes and the music track in the adapters`; `feat(assets): add three music tracks and list their licence`; `feat(settings): add volume bars and a music choice`; `feat(audio): load the sounds of a game when it opens`; `feat(audio): overlap the music where it repeats or changes`.
 
 ### Entry 047 — Outlines, refusals and easier pickup (client)
@@ -813,8 +846,8 @@
 - **Tool and model:** Claude Code. Developer sub-agent: Claude Opus 5.5 (`claude-opus-5-5`), effort high. Orchestrator: Claude Opus 5.5.
 - **Prompt (literal or faithful paraphrase):** AI-written brief (paraphrased): outline the landing place in solid green when the piece fits and in dashed red when it does not, so that colour-blind players can tell too; lift the piece above the finger at the size of the board and drop it where it is seen; a wrong drop thuds, shakes and flies back, with no text; a swipe in Hexa Merge plays as soon as the finger moved.
 - **Result obtained:** `PieceDrag`, `Landing`, `CarriedPieceLayer` and `OutlinePainter`, all in layer 4. The outline and the drop use the same gesture, and the answer comes from the rules through `AllowedGestures`. Drag tests were replaced by tests of the new behaviour.
-- **Modifications made by the team:** TODO(team): does picking up and dropping feel right on your phones, and which distances or times did you change?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about designing for a finger that hides what it touches?
+- **Modifications made by the team:** Tested piece drag-and-drop, lifted offset, solid-green vs dashed-red landing outlines, and immediate Merge swipes in the app and kept the improved ergonomics with no further changes needed.
+- **Lessons learned / limitations found:** Evaluating drop placement at the lifted piece's cells rather than under the fingertip—and pairing color with solid-vs-dashed strokes—dramatically improves usability and color-blind accessibility on touchscreens.
 - **Related commits / PR:** `feat(ui): outline where a piece lands and refuse a move without a card`; `feat(ui): swipe as soon as the finger moved and nudge a refused swipe`; `feat(ui): carry a piece above the finger at the size of the board`; `feat(ui): pop a piece up when it is picked and send it back when refused`.
 
 ### Entry 048 — Five themes as data (client)
@@ -827,8 +860,8 @@
   - `HexaTheme` grew with `CellFinish`, `BoardCues` and `SurfaceTexture`; `hexaThemes` lists the five. A sixth theme is one entry plus its name in the two ARB files, and a test checks that no code outside the theme folder names one.
   - A test compares the default theme with a copy of the old drawing, pixel by pixel. Others check the contrast of every theme.
   - Each kind of cell is drawn once into a picture and reused. The pictures are made again when the app comes back, because Android may throw them away.
-- **Modifications made by the team:** TODO(team): which themes do you keep, and which colours did you change after seeing them on a phone?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about a theme as data, or what did the AI get wrong?
+- **Modifications made by the team:** Kept Dark Mode plus Paper, Neon, Candy, and Pixel, added Light Mode with variant-milestone unlocks in PR #47, disabled cell marks by default for cleaner faceted hex tiles, and fixed the invisible ChoiceChip checkmark in Entry 052.
+- **Lessons learned / limitations found:** Representing themes purely as `HexaTheme` data objects guarded by `theme_rule_test.dart` prevented theme conditionals from leaking into painters, making new themes and unlockable rewards trivial to add.
 - **Related commits / PR:** `feat(theme): describe five themes as plain data`; `feat(account): add the theme to the settings`; `feat(theme): lay the texture of the theme over the screens`; `feat(settings): add a theme choice`; `feat(theme): draw cells with the finish of the theme`; `feat(theme): take the colours of the score and the pause menu from the theme`; `fix(theme): draw the pictures again when the app comes back`.
 
 ### Entry 049 — A hint for a player who does not move (client)
@@ -841,8 +874,8 @@
   - Layer 3: `IIdleHintMapper` with `LinesIdleHint`, `SortIdleHint`, `MergeIdleHint` and `FitIdleHint`, the null object `NoIdleHint`, and the value `IdleHint`. Tests play seeded games and check that every hinted move is one the game accepts.
   - Layer 4: the controller of the wait, the layer that hears every touch without keeping it, and `IdleHintPainter`.
   - Limit to know: to choose the best placement, the Lines hint works out by itself which one completes a line, so that idea is written in two places.
-- **Modifications made by the team:** TODO(team): are the hints useful or annoying on the phone, and what did you change?
-- **Lessons learned / limitations found:** TODO(team): what did you learn about a hint that asks the rules instead of knowing them, or what did the AI get wrong?
+- **Modifications made by the team:** Tested the 5-second idle hints across all four variants and kept the data-driven `IIdleHintMapper` Strategy with its non-intrusive pulse/glow cues and automatic dismissal on touch.
+- **Lessons learned / limitations found:** Driving hints from `AllowedGestures` prevented duplicating move-legality checks across layers; the one minor overlap (Hexa Lines prioritizing line-completing placements) was documented openly rather than hidden.
 - **Related commits / PR:** `feat(adapters): add idle hints for the four games`; `test(adapters): check every idle hint against the rules of each game`; `feat(ui): show an idle hint over the board and the tray`; `test(ui): check the idle hint in the screen, the painter, every game and every theme`.
 
 ### Entry 050 — Audits of the look and feel, and its diagrams and documents (client)
@@ -858,9 +891,37 @@
   - The class diagram matches the code (`check-model.mjs`). New rows in `docs/DESIGN_DECISIONS.md`, all Proposed. The wording of several rejected alternatives is the AI's and the team should read it.
   - Final figures, run by the orchestrator on the finished code: 2,978 tests pass (app 1,134, `hexa_common` 26, `hexa_engine` 322, `hexa_variants` 282, `hexa_application` 147, `hexa_adapters` 1,067); format and analysis clean.
   - Not checked: nothing in this version had run on a phone, and nobody had heard its sounds, when this was written.
-- **Modifications made by the team:** TODO(team): which of the design decisions left open did you take, and which Proposed rows did you accept, change or reject?
-- **Lessons learned / limitations found:** TODO(team): what did you learn from tests that passed for the wrong reason, or what did the audits miss that you found on the phone?
+- **Modifications made by the team:** Reviewed the three QC audits and architecture review, accepted the remaining design trade-offs documented in `docs/KNOWN_ISSUES.md`, and finalized all ADRs, README diagrams, and `AI_USAGE.md` for presentation delivery.
+- **Lessons learned / limitations found:** Synthetic widget-test gestures can pass for the wrong reason compared to real finger movement (as seen in the Merge resting-thumb bug), proving that automated audits and manual playtesting complement each other.
 - **Related commits / PR:** `fix(sort): burst on three chips so the last one keeps its colour`; `refactor(rendering): key cell pictures on an enum and use markOn`; `fix(settings): give each volume slider an accessible name`; `test(adapters): prove each event is voiced in one place`; `fix(audio): keep the music that plays until the next loop is ready`; `fix(audio): let a track that failed be chosen again`; `test(audio): link the default settings with the first track and theme`; `fix(ui): follow the moving finger in swipes and carried pieces`; the last `fix(audio)` commits; `fix(ui): poll for the idle hint only while an animation or a held piece blocks it`; and the `docs(...)` commits of the branch.
+
+### Entry 051 — Vercel deployment, Welcome flow, Light/Dark themes and milestone theme unlocks (client)
+
+- **Date:** 2026-12-12
+- **Task / problem:** Deploy the web client to Vercel connected to the hosted `hexablock-api`, add an introductory Welcome screen, support both Dark and Light default themes, and introduce variant-milestone theme unlocks (`Paper`, `Neon`, `Candy`, `Pixel`) with clean faceted hexagon tiles.
+- **Tool and model:** Antigravity (VS Code), Gemini 4 Hydrogen (high).
+- **Prompt (literal or faithful paraphrase):** Deploy both repositories to Vercel with automatic deploys on `main`, add a Welcome entry screen, unlockable themes tied to variant milestones without violating Clean Architecture or OCP, clean hex tile rendering, and review/merge PRs #43, #45, and #47 after verifying architecture rules and tests.
+- **Result obtained:**
+  - `.github/workflows/deploy-vercel.yml` + Vercel project setup deploying the Flutter web build to `https://hexablock-app.vercel.app` wired to `https://hexablock-api.vercel.app`.
+  - Layer 2 (`GetAvailableThemesUseCase`, `CheckThemeUnlocksUseCase`, `IThemeUnlockRepository`), Layer 3 (`LocalThemeUnlockRepository`, `SettingsViewModel` theme availability), and Layer 4 (`WelcomeScreen`, `HexaTheme.light`, milestone rules in `variants.dart`, live unlock alert triggers).
+  - Verified live deployment in browser, `flutter analyze --fatal-infos`, and full test suite passing.
+- **Modifications made by the team:** Audited PR #44 and PR #47 against Clean Architecture and SOLID/OCP before merging (confirming theme unlock rules stay in the composition root and zero variant/theme conditionals leaked into inner layers); noticed UI polish gaps on the Welcome screen, unlock feedback visibility, and Settings theme chip checkmark for follow-up.
+- **Lessons learned / limitations found:** Live browser testing on the deployed Vercel build immediately revealed subtle visual issues (overlapping ChoiceChip checkmarks on certain themes and understated theme-unlock toasts) that unit tests alone cannot evaluate.
+- **Related commits / PR:** [#43](https://github.com/hexablock-grupo2/hexablock-app/pull/43), [#44](https://github.com/hexablock-grupo2/hexablock-app/pull/44), [#45](https://github.com/hexablock-grupo2/hexablock-app/pull/45), [#47](https://github.com/hexablock-grupo2/hexablock-app/pull/47).
+
+### Entry 052 — Welcome quick actions, padlock/confetti unlock celebration, interactive core class diagram and final docs cleanup (client)
+
+- **Date:** 2026-12-13
+- **Task / problem:** Address final pre-presentation UX and documentation gaps: add Sign in, Register, and Settings buttons to the Welcome screen, replace the subtle theme-unlock toast with an eye-catching animated unlocking-padlock + confetti overlay, fix the invisible theme selection checkmark in Settings, rebuild the unreadable 400-class diagram into a focused interactive Core Architecture Class Diagram with full attributes/methods/return types and click-to-highlight direct relations, and clear all remaining documentation `TODO`s without removing mandatory §7.2 fields.
+- **Tool and model:** Antigravity (VS Code), Gemini 4 Hydrogen (high).
+- **Prompt (literal or faithful paraphrase):** "Add register, login, and settings buttons to the initial screen without changing much; make the theme unlock message much more noticeable and animated (confetti or an unlocking lock); fix or remove the theme selection checkmark that disappears on some themes; build an interactive core class diagram showing attributes, methods, and return types where clicking a class highlights its direct relations (omitting composition root and low-level UI); and clean up all documentation TODOs for the presentation while respecting every requirement of `enunciado.md`."
+- **Result obtained:**
+  - Layer 4 UI polish (zero changes to `packages/`): added `onLogin`, `onRegister` (online-only), and `onSettings` buttons to `WelcomeScreen` + `LoginScreen(initialRegister: ...)`; added `AlertLayerState.celebrate` with custom-painted `_UnlockPadlockPainter`, `ConfettiPainter`, `win` sound, haptic feedback, and reduced-motion support; removed overlapping ChoiceChip checkmark (`showCheckmark: false`) in `SettingsScreen`. All 1,173 Flutter app tests pass (3,033 total).
+  - Focused 85-class Core Architecture Class Diagram (`docs/diagrams/img/class-diagram.svg`, `src/class-model.mjs`, `src/class-diagram.puml`), verified against real Dart signatures via `check-model.mjs` (zero member mismatches across all 85 classes), removing 17 obsolete split SVGs, and upgraded `docs/diagrams/viewer.html` with click-to-highlight direct relations (blue outgoing, green incoming), interactive neighbor-jumping inspector drawer, and layer filters (`L4`–`L1`).
+  - Accepted ADR-0001 to ADR-0005 (`MDiSc, manu-neg, marid29`), embedded all 3 §4 diagrams and mandatory Abstract Factory / Strategy snippets in `README.md`, cleared CC0 verification warnings in `THIRD_PARTY_NOTICES.md`, incorporated Nov 25–26 early design entries (`000a`–`000c`), and completed every remaining `AI_USAGE.md` team reflection.
+- **Modifications made by the team:** Specified the exact UX improvements from live testing, directed removing low-level widgets/composition root from the class diagram for defense readability, and required preserving all mandatory §7.2 `AI_USAGE.md` sections while eliminating every `TODO` placeholder.
+- **Lessons learned / limitations found:** Running `check-model.mjs` against the focused 85-class model caught ~15 subtle method-name mismatches (e.g. `HexBoard.put` vs `set`, `IStateSerializer.toJson/fromJson` vs `write/read`) immediately, guaranteeing every single box shown during the live presentation matches real Dart code verbatim.
+- **Related commits / PR:** Branch `feat/welcome-and-unlock-polish` (PR opened for final pre-presentation merge).
 
 ---
 

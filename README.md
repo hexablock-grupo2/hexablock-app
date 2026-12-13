@@ -3,6 +3,7 @@
 [![commitlint](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/commitlint.yml/badge.svg?event=pull_request)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/commitlint.yml)
 [![flutter-app](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/flutter-app.yml/badge.svg)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/flutter-app.yml)
 [![dart-packages](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/dart-packages.yml/badge.svg)](https://github.com/hexablock-grupo2/hexablock-app/actions/workflows/dart-packages.yml)
+[![tests: 3,033 passing](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20widget%20(3%2C033)-brightgreen.svg)](#running-tests)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > Four hexagonal puzzle games — Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge — built on **one generic engine**.
@@ -35,19 +36,19 @@ HexaBlock Suite is a mobile app with four puzzle games on hexagonal boards. It i
 
 The point of the project is **one engine, not four games**: the board, the turn flow, undo, saving, sound, screens and use cases are written once. Each game only adds its own cell, move, state, rules, scoring and a small adapter.
 
-Features: offline play with progress saved on the device; a welcome screen entering the variant hub with Continue / New game / Play; pieces that follow the finger and an outline of where they land (solid when they fit, dashed when they do not); a hint (a shaking piece, glowing cells or arrows) when the player has been stuck for a while; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; six themes (`Dark Mode` and `Light Mode` unlocked by default plus four variant-milestone rewards: `Paper`, `Neon`, `Candy`, `Pixel`) with clean faceted hexagons and unlock alert cards; warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
+Features: offline play with progress saved on the device; a welcome screen with direct **Start playing**, **Sign in**, **Register**, and **Settings** actions entering the variant hub with Continue / New game / Play; pieces that follow the finger and an outline of where they land (solid when they fit, dashed when they do not); a hint (a shaking piece, glowing cells or arrows) when the player has been stuck for a while; animated turns (pieces slide, chains and merges step by step, a win or lose moment at the end, and less motion when the phone asks for it); sound effects and music with separate mute switches and volume bars, and a choice of three music tracks; six themes (`Dark Mode` and `Light Mode` unlocked by default plus four variant-milestone rewards: `Paper`, `Neon`, `Candy`, `Pixel`) with clean faceted hexagons and an animated unlocking-padlock + confetti celebration when a theme unlocks; warning cards over any screen; Spanish and English; an optional account (log in, register and log out), progress sync and leaderboards when the app is built with an API address.
 
 Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayers`, `shared_preferences`, `flutter_secure_storage`, `http`. The core is five pure Dart packages (no Flutter).
 
 ## Demo / Screenshots
 
-- **Android phone (main target):** the prerelease `v1.0.0-rc.1` on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) has an APK. It was built before log out was added, so it has no Log out button. Another APK appears when a team member pushes a `v*` tag. See [Install the APK](#install-the-apk-on-an-android-phone).
-- **Web:** hosted at [hexablock-app.vercel.app](https://hexablock-app.vercel.app) (built with `API_BASE_URL=https://hexablock-api.vercel.app`; Android remains the main delivery target). CI checks the web build and `flutter run -d chrome` runs it locally. The release workflow also tries to publish a copy to GitHub Pages without blocking the APK.
-- **Screenshots:** planned. There is no `docs/img/` folder yet.
+- **Android phone (main target):** release APKs are built and attached automatically on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) whenever a `v*` tag is pushed (`v1.0.0`, `v1.1.0-rc.2`, and the final delivery tag). See [Install the APK](#install-the-apk-on-an-android-phone).
+- **Web live preview:** hosted at [hexablock-app.vercel.app](https://hexablock-app.vercel.app) (deployed on every push to `main`, built with `API_BASE_URL=https://hexablock-api.vercel.app`; Android remains the main delivery target). CI checks the web build and `flutter run -d chrome` runs it locally.
+- **Interactive architecture diagrams:** open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) in any browser to explore the 3 diagrams and click any class to highlight its direct relations.
 
 ## Architecture
 
-Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. Between packages, the `pubspec.yaml` files enforce it: layers 1 to 3 are separate pure Dart packages that do not list Flutter or any outer layer, so such an import does not compile ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md); all the ADRs are still marked Proposed, because the team has not reviewed them yet). Inside the app (`lib/`) there is one package, so the compiler cannot help, and an architecture test checks the rule instead (see below).
+Clean Architecture with four layers. Dependencies point inwards only: an outer layer may import an inner one, never the reverse. Between packages, the `pubspec.yaml` files enforce it: layers 1 to 3 are separate pure Dart packages that do not list Flutter or any outer layer, so such an import does not compile ([ADR-0001](docs/adr/0001-use-flutter-with-pure-dart-packages.md), [ADR-0002](docs/adr/0002-map-clean-architecture-layers-to-packages-and-folders.md)). Inside the app (`lib/`) there is one package, so the compiler cannot help, and an architecture test checks the rule instead (see below).
 
 | Layer | Where | What it holds |
 | --- | --- | --- |
@@ -65,7 +66,11 @@ How the rule is checked:
 
 ![Clean Architecture layers](docs/diagrams/img/clean-architecture-layers.svg)
 
-The diagrams are in `docs/diagrams/` (editable sources in `docs/diagrams/src/`). Open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) for the interactive 3-tab viewer (`Class Diagram`, `Layers`, `Extensibility`), or view [`class-diagram.svg`](docs/diagrams/img/class-diagram.svg) directly (unified across all four Clean Architecture layers). The design decisions and their reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md).
+### Core Architecture Class Diagram
+
+![Core Architecture Class Diagram](docs/diagrams/img/class-diagram.svg)
+
+All three diagrams live in `docs/diagrams/` with editable sources in `docs/diagrams/src/`. Open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) locally in any browser for the interactive 3-tab viewer (`Class Diagram`, `Layers`, `Extensibility`), where clicking any class highlights its direct dependencies (blue) and dependents (green) and opens an inspector with its attributes, methods, and clickable neighbors. The design decisions and their rationale are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md).
 
 ### Composition root
 
@@ -106,6 +111,8 @@ The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) (D16, 
 ## Generic Engine
 
 The engine is generic over the cell, the move and the state of a game. Each variant is an instance of it, not a copy. [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md) shows, step by step, how a fifth game would be added.
+
+![Extensibility diagram](docs/diagrams/img/extensibility-diagram.svg)
 
 | Generic type | What it is | Where |
 | --- | --- | --- |
@@ -171,6 +178,40 @@ Two things that look like patterns, and what we claim about them:
 
 - `AppComposition` is built once and passed to whoever needs it, with no `getInstance()`. Nothing in the language stops a second instance, so we call it a composition root, not a Singleton.
 - [`PerOwnerCommand`](packages/hexa_adapters/lib/src/decorators/per_owner_command.dart) has the same port as the use case it forwards to and picks that use case by account when the command starts. It is a small wrapper, not a textbook Proxy or Decorator.
+
+### Representative code snippets (mandatory patterns)
+
+**Abstract Factory** ([`GameVariantFactory`](packages/hexa_engine/lib/src/contracts/game_variant_factory.dart)) builds a consistent family of shape, piece source, rules, and scoring policy for any variant without exposing concrete types to the engine:
+
+```dart
+abstract class GameVariantFactory<TCell extends Object, TMove,
+    TState extends IGameState<TCell>, TPiece extends Object> {
+  GameSession<TCell, TMove, TState> createSession({
+    required int seed,
+    required DateTime startedAt,
+  }) { ... }
+
+  @protected IBoardShape createShape();
+  @protected IPieceSource<TPiece> createPieceSource(IRandomSource random);
+  @protected IGameRules<TCell, TMove, TState> createRules(
+    IBoardShape shape, IPieceSource<TPiece> pieces, IRandomSource random,
+  );
+  @protected IScoringPolicy<TState> createScoring();
+}
+```
+
+**Strategy** ([`IGameRules`](packages/hexa_engine/lib/src/contracts/game_rules.dart) and [`IScoringPolicy`](packages/hexa_engine/lib/src/contracts/scoring_policy.dart)) lets [`GameEngine`](packages/hexa_engine/lib/src/session/game_engine.dart) run turns and score any variant with zero variant conditionals:
+
+```dart
+abstract interface class IGameRules<TCell extends Object, TMove,
+    TState extends IGameState<TCell>> {
+  TState initialState();
+  Result<ResolvedTurn<TState>, RejectionReason> playTurn(
+    TState state, TMove move, Duration elapsed,
+  );
+  Result<void, RejectionReason> check(TState state, TMove move);
+}
+```
 
 Not used: GoF Command (undo is solved with Memento), Prototype and Visitor. The reasons are in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md#8-design-patterns).
 
@@ -259,9 +300,9 @@ There is no authorization or cache decorator, on purpose: the token and its refr
 
 ### Install the APK on an Android phone
 
-This is the main way to try the app. The release workflow (`release.yml`) builds the APK when a team member pushes a tag that starts with `v`, and the file appears on the Releases page. The first one, the prerelease `v1.0.0-rc.1`, was built before log out was added. To get the current code, build it from the source (see below).
+This is the main way to try the app. The release workflow (`release.yml`) builds and publishes the APK automatically on the Releases page whenever a team member pushes a `v*` tag (such as `v1.0.0` or `v1.2.0`).
 
-1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (a tag with a hyphen, such as `v1.0.0-rc.1`, is a prerelease). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
+1. Open the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) and download `hexablock-suite-<version>.apk` from the newest release (tags with `-rc` are release candidates). `SHA256SUMS` is next to it: check it with `sha256sum -c SHA256SUMS`.
 2. **If an older test version is installed, uninstall it first.** Each release is signed with a debug key made on the build machine, so a newer APK does not install over an older one. Uninstalling deletes the games saved on that phone.
 3. Open the file on the phone and allow "install unknown apps" for your browser or file manager when Android asks.
 4. Start **HexaBlock**.
@@ -326,7 +367,7 @@ CI runs on every pull request: [`flutter-app.yml`](.github/workflows/flutter-app
 
 Coverage gates per package (minimum today, goal): `hexa_common` 90 (95), `hexa_engine` 85 (90), `hexa_variants` 85 (90), `hexa_application` 80 (85), `hexa_adapters` 75 (80). The app is not gated.
 
-Verified test counts across the workspace: `hexa_common` 26, `hexa_engine` 322, `hexa_variants` 282 (tested on CI Linux; barrel export check uses `/` paths), `hexa_application` 155, `hexa_adapters` 1,075, and the Flutter app 1,166 (**3,026** total).
+Verified test counts across the workspace: `hexa_common` 26, `hexa_engine` 322, `hexa_variants` 282 (tested on CI Linux; barrel export check uses `/` paths), `hexa_application` 155, `hexa_adapters` 1,075, and the Flutter app 1,173 (**3,033** total).
 
 ## AI Usage Documentation
 

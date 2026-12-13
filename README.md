@@ -42,6 +42,15 @@ Technologies: Dart 3.14 and Flutter 3.50.2 (stable), `material_ui`, `audioplayer
 
 ## Demo / Screenshots
 
+## Demo
+
+| Welcome | Home | Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| | ![Welcome](docs/screenshots/Welcome.png) | ![Home](docs/screenshots/Home.png) | ![HexaLines](docs/screenshots/HexaLines.png) | ![HexaFit](docs/screenshots/HexaFit.png) | ![HexaSort](docs/screenshots/HexaSort.png) | ![HexaMerge](docs/screenshots/HexaMerge.png) | 
+
+> El resto de capturas se pueden encontrar en [`docs/screenshots/`](docs/screenshots/).
+> Capturas tomadas sobre el emulador de Android (`flutter run --dart-define=API_BASE_URL=https://tu-api.vercel.app`).
+
 - **Android phone (main target):** release APKs are built and attached automatically on the [Releases page](https://github.com/hexablock-grupo2/hexablock-app/releases) whenever a `v*` tag is pushed (`v1.0.0`, `v1.1.0-rc.2`, and the final delivery tag). See [Install the APK](#install-the-apk-on-an-android-phone).
 - **Web live preview:** hosted at [hexablock-app.vercel.app](https://hexablock-app.vercel.app) (deployed on every push to `main`, built with `API_BASE_URL=https://hexablock-api.vercel.app`; Android remains the main delivery target). CI checks the web build and `flutter run -d chrome` runs it locally.
 - **Interactive architecture diagrams:** open [`docs/diagrams/viewer.html`](docs/diagrams/viewer.html) in any browser to explore the 3 diagrams and click any class to highlight its direct relations.

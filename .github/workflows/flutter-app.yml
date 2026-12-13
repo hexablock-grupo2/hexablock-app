@@ -25,7 +25,7 @@ jobs:
 
       # The Android Gradle build needs JDK 17 (android/app/build.gradle.kts).
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17

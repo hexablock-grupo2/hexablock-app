@@ -25,12 +25,16 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.viewModel,
     required this.onSignedIn,
+    this.initialRegister = false,
   });
 
   final LoginViewModel viewModel;
 
   /// Called once the player is signed in.
   final VoidCallback onSignedIn;
+
+  /// Whether the screen starts on the registration form instead of sign in.
+  final bool initialRegister;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -40,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
-  _Mode _mode = _Mode.login;
+  late _Mode _mode;
 
   /// The last failure of the server or the device, if any.
   AppError? _failure;
@@ -52,6 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    _mode = widget.initialRegister ? _Mode.register : _Mode.login;
     unawaited(widget.viewModel.open());
   }
 

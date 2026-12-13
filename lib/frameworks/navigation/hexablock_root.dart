@@ -54,7 +54,12 @@ class _HexaBlockRootState extends State<HexaBlockRoot> {
           alertKey: _alertKey,
           playSound: dependencies.playSound,
           navigatorObservers: [_navigator.observer, _navigator.routes],
-          home: WelcomeScreen(onStart: _navigator.openHome),
+          home: WelcomeScreen(
+            onStart: _navigator.openHome,
+            onLogin: dependencies.online ? _navigator.openAccount : null,
+            onRegister: dependencies.online ? _navigator.openRegister : null,
+            onSettings: _navigator.openSettings,
+          ),
         );
       },
     );

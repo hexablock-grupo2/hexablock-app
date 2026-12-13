@@ -329,13 +329,16 @@ class _ThemeChip extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: preview.background,
-          border: Border.all(color: preview.accent, width: 2.5),
+          border: Border.all(
+            color: selected ? tokens.onAccent : preview.accent,
+            width: 2.5,
+          ),
         ),
       ),
       label: Text(l10n.themeName(option.themeId)),
       selected: selected,
+      showCheckmark: false,
       selectedColor: tokens.accent,
-      checkmarkColor: tokens.onAccent,
       labelStyle: TextStyle(
         color: selected ? tokens.onAccent : tokens.text,
         fontWeight: FontWeight.w800,
